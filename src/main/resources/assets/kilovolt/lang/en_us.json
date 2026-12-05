@@ -1,0 +1,9 @@
+{
+  "kilovolt.configuration.title": "KiloVolt Configs",
+  "kilovolt.configuration.section.kilovolt.server.toml": "KiloVolt Server Configs",
+  "kilovolt.configuration.section.kilovolt.server.toml.title": "KiloVolt Server Configs",
+  "kilovolt.configuration.fePerJoule": "FE per Joule",
+  "kilovolt.configuration.solverIntervalTicks": "Solver Interval (ticks)",
+  "kilovolt.configuration.threadedSolver": "Threaded Solver",
+  "kilovolt.configuration.realism": "Realism Preset"
+}

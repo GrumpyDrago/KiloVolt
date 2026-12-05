@@ -1,0 +1,155 @@
+package io.github.grumpydrago.kilovolt.sim.grid;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Runs a {@link GridEngine} on its own thread, tied to server ticks.
+ *
+ * <p>All public methods must be called from the <b>server thread</b>. Per tick:
+ * <pre>
+ *   SimResult r = sim.collect();      // start of tick: newest finished result
+ *   ... apply r to the world; queue edits / demand changes ...
+ *   sim.endTick(gameTick);            // end of tick: hand the batch to the solver thread
+ * </pre>
+ * Results lag one tick behind (more if a solve overruns; the last result is reused meanwhile).
+ * Edits and value changes made while the solver is busy are batched, never dropped.
+ * In inline mode ({@code threaded = false}) the solve runs inside {@code endTick}, with the
+ * same one-tick latency, which makes debugging easy.
+ */
+public final class GridSimulator implements AutoCloseable {
+    private static final System.Logger LOG = System.getLogger("kilovolt.sim");
+
+    private final GridEngine engine;
+    private final ExecutorService executor; // null when inline
+
+    private final List<GridEdit> pendingEdits = new ArrayList<>();
+    private final Map<Long, Double> pendingLoads = new LinkedHashMap<>();
+    private final Map<Long, Double> pendingSources = new LinkedHashMap<>();
+
+    private CompletableFuture<SimResult> inFlight;
+    private SimResult latest = SimResult.EMPTY;
+    private Throwable lastError;
+    private boolean closed;
+
+    public GridSimulator(SimSettings settings, boolean threaded, String threadName) {
+        this.engine = new GridEngine(settings);
+        this.executor = threaded
+                ? Executors.newSingleThreadExecutor(r -> {
+                    Thread t = new Thread(r, threadName);
+                    t.setDaemon(true);
+                    return t;
+                })
+                : null;
+    }
+
+    public boolean isThreaded() {
+        return executor != null;
+    }
+
+    public void queueEdit(GridEdit edit) {
+        pendingEdits.add(edit);
+    }
+
+    public void setLoadDemand(long loadId, double watts) {
+        pendingLoads.put(loadId, watts);
+    }
+
+    public void setSourceAvailable(long sourceId, double watts) {
+        pendingSources.put(sourceId, watts);
+    }
+
+    /** Newest finished result. Call at the start of each tick. */
+    public SimResult collect() {
+        if (inFlight != null && inFlight.isDone()) {
+            take();
+        }
+        return latest;
+    }
+
+    /** Hands the batched changes to the solver unless it is still busy. Call at the end of each tick. */
+    public void endTick(long gameTick) {
+        if (closed || inFlight != null) {
+            return; // still busy: keep batching
+        }
+        SimInputs inputs = drain(gameTick);
+        if (executor == null) {
+            try {
+                latest = engine.step(inputs);
+            } catch (RuntimeException e) {
+                recordError(e);
+            }
+        } else {
+            inFlight = CompletableFuture.supplyAsync(() -> engine.step(inputs), executor);
+        }
+    }
+
+    /** Waits for any running solve. Call before saving and on shutdown. */
+    public SimResult flush() {
+        if (inFlight != null) {
+            take();
+        }
+        return latest;
+    }
+
+    public boolean isBusy() {
+        return inFlight != null && !inFlight.isDone();
+    }
+
+    /** Last solver failure, if any (the previous good result keeps being served). */
+    public Throwable lastError() {
+        return lastError;
+    }
+
+    @Override
+    public void close() {
+        if (closed) {
+            return;
+        }
+        closed = true;
+        flush();
+        if (executor != null) {
+            executor.shutdown();
+            try {
+                if (!executor.awaitTermination(5, TimeUnit.SECONDS)) {
+                    executor.shutdownNow();
+                }
+            } catch (InterruptedException e) {
+                executor.shutdownNow();
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
+    private void take() {
+        try {
+            latest = inFlight.join();
+        } catch (CompletionException e) {
+            recordError(e.getCause() != null ? e.getCause() : e);
+        } finally {
+            inFlight = null;
+        }
+    }
+
+    private void recordError(Throwable t) {
+        lastError = t;
+        LOG.log(System.Logger.Level.ERROR, "KiloVolt grid solve failed; keeping previous result", t);
+    }
+
+    private SimInputs drain(long tick) {
+        SimInputs.Builder b = SimInputs.builder(tick).edits(pendingEdits);
+        pendingLoads.forEach(b::loadDemand);
+        pendingSources.forEach(b::sourceAvailable);
+        pendingEdits.clear();
+        pendingLoads.clear();
+        pendingSources.clear();
+        return b.build();
+    }
+}

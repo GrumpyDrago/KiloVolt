@@ -1,0 +1,189 @@
+package io.github.grumpydrago.kilovolt.sim.grid;
+
+import io.github.grumpydrago.kilovolt.sim.CircuitType;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.TreeMap;
+
+/**
+ * Mutable grid topology plus current demand/availability values. Owned by exactly one thread
+ * (the solver thread). TreeMaps keep iteration order by id, so compilation is deterministic.
+ */
+final class GridModel {
+    record Node(long id, double nominalVolts) {}
+
+    record Branch(long id, long from, long to, BranchKind kind, CircuitType circuit,
+                  double ohms, double ratio, double ratedAmps, boolean closed) {}
+
+    record Load(long id, long node, int priority) {}
+
+    record Source(long id, long node, SourceKind kind, double maxWatts, double setpointVolts) {}
+
+    final TreeMap<Long, Node> nodes = new TreeMap<>();
+    final TreeMap<Long, Branch> branches = new TreeMap<>();
+    final TreeMap<Long, Load> loads = new TreeMap<>();
+    final TreeMap<Long, Source> sources = new TreeMap<>();
+
+    private final Map<Long, Double> loadDemand = new HashMap<>();
+    private final Map<Long, Double> sourceAvailable = new HashMap<>();
+    private double totalDemand;
+    private boolean topologyDirty = true;
+    private int rejectedEdits;
+
+    boolean apply(GridEdit edit) {
+        boolean ok = switch (edit) {
+            case GridEdit.AddNode e -> addNode(e);
+            case GridEdit.RemoveNode e -> removeNode(e.id());
+            case GridEdit.AddBranch e -> addBranch(e);
+            case GridEdit.RemoveBranch e -> branches.remove(e.id()) != null;
+            case GridEdit.SetBranchClosed e -> setClosed(e);
+            case GridEdit.AddLoad e -> addLoad(e);
+            case GridEdit.RemoveLoad e -> removeLoad(e.id());
+            case GridEdit.AddSource e -> addSource(e);
+            case GridEdit.RemoveSource e -> removeSource(e.id());
+        };
+        if (ok) {
+            topologyDirty = true;
+        } else {
+            rejectedEdits++;
+        }
+        return ok;
+    }
+
+    private boolean addNode(GridEdit.AddNode e) {
+        if (!(e.nominalVolts() > 0) || !Double.isFinite(e.nominalVolts())) {
+            return false;
+        }
+        nodes.put(e.id(), new Node(e.id(), e.nominalVolts()));
+        return true;
+    }
+
+    private boolean removeNode(long id) {
+        if (nodes.remove(id) == null) {
+            return false;
+        }
+        branches.values().removeIf(b -> b.from() == id || b.to() == id);
+        loads.values().stream().filter(l -> l.node() == id).map(Load::id).toList().forEach(this::removeLoad);
+        sources.values().stream().filter(s -> s.node() == id).map(Source::id).toList().forEach(this::removeSource);
+        return true;
+    }
+
+    private boolean addBranch(GridEdit.AddBranch e) {
+        if (!nodes.containsKey(e.from()) || !nodes.containsKey(e.to()) || e.from() == e.to()
+                || !(e.ohms() >= 0) || !(e.ratio() > 0) || !(e.ratedAmps() >= 0)
+                || !Double.isFinite(e.ohms()) || !Double.isFinite(e.ratio())) {
+            return false;
+        }
+        branches.put(e.id(), new Branch(e.id(), e.from(), e.to(), e.kind(), e.circuit(),
+                e.ohms(), e.ratio(), e.ratedAmps(), e.closed()));
+        return true;
+    }
+
+    private boolean setClosed(GridEdit.SetBranchClosed e) {
+        Branch b = branches.get(e.id());
+        if (b == null) {
+            return false;
+        }
+        branches.put(b.id(), new Branch(b.id(), b.from(), b.to(), b.kind(), b.circuit(),
+                b.ohms(), b.ratio(), b.ratedAmps(), e.closed()));
+        return true;
+    }
+
+    private boolean addLoad(GridEdit.AddLoad e) {
+        if (!nodes.containsKey(e.node())) {
+            return false;
+        }
+        loads.put(e.id(), new Load(e.id(), e.node(), e.priority()));
+        loadDemand.putIfAbsent(e.id(), 0.0);
+        return true;
+    }
+
+    private boolean removeLoad(long id) {
+        if (loads.remove(id) == null) {
+            return false;
+        }
+        Double old = loadDemand.remove(id);
+        if (old != null) {
+            totalDemand -= old;
+        }
+        return true;
+    }
+
+    private boolean addSource(GridEdit.AddSource e) {
+        if (!nodes.containsKey(e.node()) || !(e.maxWatts() >= 0) || !(e.setpointVolts() > 0)
+                || !Double.isFinite(e.maxWatts()) || !Double.isFinite(e.setpointVolts())) {
+            return false;
+        }
+        Source previous = sources.put(e.id(), new Source(e.id(), e.node(), e.kind(), e.maxWatts(), e.setpointVolts()));
+        if (previous == null) {
+            sourceAvailable.put(e.id(), e.maxWatts());
+        } else {
+            sourceAvailable.computeIfPresent(e.id(), (k, v) -> Math.min(v, e.maxWatts()));
+        }
+        return true;
+    }
+
+    private boolean removeSource(long id) {
+        sourceAvailable.remove(id);
+        return sources.remove(id) != null;
+    }
+
+    /** @return absolute change in watts (0 if the load is unknown) */
+    double setLoadDemand(long id, double watts) {
+        if (!loads.containsKey(id)) {
+            return 0;
+        }
+        double w = sanitize(watts, Double.MAX_VALUE);
+        double old = loadDemand.getOrDefault(id, 0.0);
+        loadDemand.put(id, w);
+        totalDemand += w - old;
+        return Math.abs(w - old);
+    }
+
+    /** @return absolute change in watts (0 if the source is unknown) */
+    double setSourceAvailable(long id, double watts) {
+        Source s = sources.get(id);
+        if (s == null) {
+            return 0;
+        }
+        double w = sanitize(watts, s.maxWatts());
+        double old = sourceAvailable.getOrDefault(id, 0.0);
+        sourceAvailable.put(id, w);
+        return Math.abs(w - old);
+    }
+
+    private static double sanitize(double watts, double max) {
+        if (!(watts > 0)) {
+            return 0; // also catches NaN
+        }
+        return Math.min(watts, max);
+    }
+
+    double loadDemand(long id) {
+        return loadDemand.getOrDefault(id, 0.0);
+    }
+
+    double sourceAvailable(long id) {
+        return sourceAvailable.getOrDefault(id, 0.0);
+    }
+
+    double totalDemand() {
+        return Math.max(0, totalDemand);
+    }
+
+    boolean isTopologyDirty() {
+        return topologyDirty;
+    }
+
+    void clearTopologyDirty() {
+        topologyDirty = false;
+    }
+
+    void markTopologyDirty() {
+        topologyDirty = true;
+    }
+
+    int rejectedEdits() {
+        return rejectedEdits;
+    }
+}

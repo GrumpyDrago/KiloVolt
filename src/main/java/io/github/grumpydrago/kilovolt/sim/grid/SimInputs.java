@@ -1,0 +1,117 @@
+package io.github.grumpydrago.kilovolt.sim.grid;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+/**
+ * Everything the engine needs for one step: topology edits plus changed demand / availability values.
+ * Only <em>changed</em> values need to be sent; the engine remembers the rest. Immutable once built.
+ */
+public final class SimInputs {
+    private final long tick;
+    private final List<GridEdit> edits;
+    private final long[] loadIds;
+    private final double[] loadWatts;
+    private final long[] sourceIds;
+    private final double[] sourceWatts;
+
+    private SimInputs(long tick, List<GridEdit> edits, long[] loadIds, double[] loadWatts,
+                      long[] sourceIds, double[] sourceWatts) {
+        this.tick = tick;
+        this.edits = List.copyOf(edits);
+        this.loadIds = loadIds;
+        this.loadWatts = loadWatts;
+        this.sourceIds = sourceIds;
+        this.sourceWatts = sourceWatts;
+    }
+
+    public static Builder builder(long tick) {
+        return new Builder(tick);
+    }
+
+    public long tick() {
+        return tick;
+    }
+
+    public List<GridEdit> edits() {
+        return edits;
+    }
+
+    public int loadUpdateCount() {
+        return loadIds.length;
+    }
+
+    public long loadId(int i) {
+        return loadIds[i];
+    }
+
+    public double loadWatts(int i) {
+        return loadWatts[i];
+    }
+
+    public int sourceUpdateCount() {
+        return sourceIds.length;
+    }
+
+    public long sourceId(int i) {
+        return sourceIds[i];
+    }
+
+    public double sourceWatts(int i) {
+        return sourceWatts[i];
+    }
+
+    public static final class Builder {
+        private final long tick;
+        private final List<GridEdit> edits = new ArrayList<>();
+        private long[] loadIds = new long[8];
+        private double[] loadWatts = new double[8];
+        private int loadCount;
+        private long[] sourceIds = new long[8];
+        private double[] sourceWatts = new double[8];
+        private int sourceCount;
+
+        private Builder(long tick) {
+            this.tick = tick;
+        }
+
+        public Builder edit(GridEdit edit) {
+            edits.add(edit);
+            return this;
+        }
+
+        public Builder edits(List<GridEdit> more) {
+            edits.addAll(more);
+            return this;
+        }
+
+        /** Sets how many watts a load wants right now. */
+        public Builder loadDemand(long loadId, double watts) {
+            if (loadCount == loadIds.length) {
+                loadIds = Arrays.copyOf(loadIds, loadCount * 2);
+                loadWatts = Arrays.copyOf(loadWatts, loadCount * 2);
+            }
+            loadIds[loadCount] = loadId;
+            loadWatts[loadCount++] = watts;
+            return this;
+        }
+
+        /** Sets how many watts a source can supply right now (sun, wind, fuel...). */
+        public Builder sourceAvailable(long sourceId, double watts) {
+            if (sourceCount == sourceIds.length) {
+                sourceIds = Arrays.copyOf(sourceIds, sourceCount * 2);
+                sourceWatts = Arrays.copyOf(sourceWatts, sourceCount * 2);
+            }
+            sourceIds[sourceCount] = sourceId;
+            sourceWatts[sourceCount++] = watts;
+            return this;
+        }
+
+        public SimInputs build() {
+            return new SimInputs(tick, edits,
+                    Arrays.copyOf(loadIds, loadCount), Arrays.copyOf(loadWatts, loadCount),
+                    Arrays.copyOf(sourceIds, sourceCount), Arrays.copyOf(sourceWatts, sourceCount));
+        }
+    }
+}
