@@ -2,7 +2,8 @@ package io.github.grumpydrago.kilovolt.block;
 
 import io.github.grumpydrago.kilovolt.grid.OverheadLines;
 import io.github.grumpydrago.kilovolt.grid.OverheadWires;
-import io.github.grumpydrago.kilovolt.registry.KVItems;
+import io.github.grumpydrago.kilovolt.item.WireCoilItem;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Supplier;
@@ -24,23 +25,62 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * An insulator that overhead wires attach to. Place it on any face (e.g. the top of a utility pole);
- * it also joins the grid like any device, so cables touching it connect.
- * Breaking it removes its wires and drops the aerial cable they used.
+ * An insulator that overhead wires attach to. Place it on any face (e.g. the top of a utility pole or the
+ * end of a tower cross-arm); it also joins the grid like any device, so cables touching it connect.
+ * Each voltage class has its own insulator (LV spool, MV pin insulator, HV insulator string) and only takes
+ * wire of that class. Breaking it removes its wires and drops the cable they used.
  */
 public class ConnectorBlock extends DeviceBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
-    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
-    static {
-        for (Direction d : Direction.values()) {
-            SHAPES.put(d, Shapes.or(box(d, 6, 0, 6, 10, 8, 10), box(d, 5, 5, 5, 11, 6.5, 11)));
+    /** Geometry per class, for an up-facing insulator, in pixels: stem half-width, height, shed y positions. */
+    public enum Style {
+        LV(2, 8, new float[] {5}),
+        MV(1.5f, 12, new float[] {4, 7, 10}),
+        HV(1, 16, new float[] {3, 6, 9, 12, 15});
+
+        public final float stemHalf;
+        public final float height;
+        public final float[] sheds;
+
+        Style(float stemHalf, float height, float[] sheds) {
+            this.stemHalf = stemHalf;
+            this.height = height;
+            this.sheds = sheds;
+        }
+
+        public static Style of(VoltageClass c) {
+            return values()[c.ordinal()];
         }
     }
 
-    public ConnectorBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type) {
+    private final VoltageClass voltageClass;
+    private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
+
+    public ConnectorBlock(VoltageClass voltageClass, Properties properties,
+                          Supplier<? extends BlockEntityType<?>> type) {
         super(properties, type);
+        this.voltageClass = voltageClass;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.UP));
+        Style style = Style.of(voltageClass);
+        for (Direction d : Direction.values()) {
+            float lo = 8 - style.stemHalf;
+            float hi = 8 + style.stemHalf;
+            VoxelShape shape = box(d, lo, 0, lo, hi, style.height, hi);
+            for (float y : style.sheds) {
+                shape = Shapes.or(shape, box(d, 5, y, 5, 11, y + 1.5f, 11));
+            }
+            shapes.put(d, shape.optimize());
+        }
+    }
+
+    public VoltageClass voltageClass() {
+        return voltageClass;
+    }
+
+    /** How far beyond the block centre (in blocks) wires attach, along {@link #FACING}. */
+    public double attachOffset() {
+        return Math.max(0.3, Style.of(voltageClass).height / 16.0 - 0.55);
     }
 
     @Override
@@ -55,20 +95,19 @@ public class ConnectorBlock extends DeviceBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.get(state.getValue(FACING));
+        return shapes.get(state.getValue(FACING));
     }
 
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) {
-            int refund = 0;
             for (OverheadWires.Wire wire : OverheadLines.disconnectAll(server, pos)) {
-                refund += OverheadLines.cost(wire.a(), wire.b());
-            }
-            while (refund > 0) {
-                int n = Math.min(refund, 64);
-                popResource(level, pos, new ItemStack(KVItems.LV_AERIAL_CABLE.get(), n));
-                refund -= n;
+                int refund = OverheadLines.cost(wire.a(), wire.b());
+                while (refund > 0) {
+                    int n = Math.min(refund, 64);
+                    popResource(level, pos, new ItemStack(WireCoilItem.forSpec(wire.spec()), n));
+                    refund -= n;
+                }
             }
         }
         super.onRemove(state, level, pos, newState, moved);

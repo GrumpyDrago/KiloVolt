@@ -10,6 +10,8 @@ import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.TransformerBlockEntity;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.sim.grid.ThermalStage;
 import java.util.ArrayList;
 import java.util.List;
@@ -54,6 +56,11 @@ public final class Readings {
         if (be instanceof InlineDeviceBlockEntity device) {
             CompoundTag tag = new CompoundTag();
             tag.put("dev", device.snapshot(GridManager.getIfPresent(level)));
+            return tag;
+        }
+        if (be instanceof TransformerBlockEntity transformer) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("xfmr", transformer.snapshot(GridManager.getIfPresent(level)));
             return tag;
         }
         if (be instanceof DistributionBoardBlockEntity board) {
@@ -106,6 +113,10 @@ public final class Readings {
         }
         if (tag.contains("board")) {
             boardLines(tag.getCompound("board"), out);
+            return out;
+        }
+        if (tag.contains("xfmr")) {
+            transformerLines(tag.getCompound("xfmr"), out);
             return out;
         }
         if (tag.contains("slots", Tag.TAG_LIST)) {
@@ -166,6 +177,10 @@ public final class Readings {
         double pu = r.voltsPerUnit();
         out.add(Component.translatable("readout.kilovolt.voltage",
                 Units.volts(r.volts()), coloured(Units.percent(pu), voltageColour(pu))));
+        VoltageClass insulation = VoltageClass.forVolts(r.nominalVolts());
+        if (r.volts() > insulation.maxVolts() * 1.1) {
+            out.add(overstressLine(insulation));
+        }
 
         if (r.ratedAmps() > 0) {
             double f = r.loadFraction();
@@ -227,6 +242,9 @@ public final class Readings {
                     : Component.translatable("readout.kilovolt.no_supply");
             out.add(Component.translatable("readout.kilovolt.line_load", vin, Units.volts(t.getDouble("vout")))
                     .withStyle(ChatFormatting.GRAY));
+            if (t.contains("vmax") && Math.max(t.getDouble("vin"), t.getDouble("vout")) > t.getDouble("vmax") * 1.1) {
+                out.add(overstressLine(VoltageClass.forVolts(t.getDouble("vmax"))));
+            }
         }
         if (type == InlineDeviceBlock.Type.METER) {
             out.add(Component.translatable("readout.kilovolt.meter", Units.energy(t.getDouble("energy")),
@@ -258,6 +276,43 @@ public final class Readings {
             };
             out.add(Component.translatable("readout.kilovolt.way", i + 1, spec.label(), status));
         }
+    }
+
+    private static void transformerLines(CompoundTag t, List<Component> out) {
+        out.add(Component.translatable("readout.kilovolt.transformer.rating", Units.voltAmps(t.getDouble("va")),
+                Units.volts(t.getDouble("vpn")), Units.volts(t.getDouble("vsn")))
+                .withStyle(ChatFormatting.GRAY));
+        if (!t.getBoolean("live")) {
+            out.add(Component.translatable("readout.kilovolt.dead").withStyle(ChatFormatting.RED));
+        } else {
+            double ppu = t.getDouble("vp") / t.getDouble("vpn");
+            double spu = t.getDouble("vs") / t.getDouble("vsn");
+            out.add(Component.translatable("readout.kilovolt.transformer.volts",
+                    coloured(Units.volts(t.getDouble("vp")), voltageColour(ppu)),
+                    coloured(Units.volts(t.getDouble("vs")), voltageColour(spu))));
+            double f = t.getDouble("amps") / t.getDouble("rated");
+            out.add(Component.translatable("readout.kilovolt.transformer.load",
+                    Units.voltAmps(t.getDouble("amps") * t.getDouble("vs")), Units.amps(t.getDouble("amps")),
+                    coloured(Units.percent(f), loadColour(f))));
+            ThermalStage stage = ThermalStage.values()[Math.floorMod(t.getByte("stage"), ThermalStage.values().length)];
+            if (stage != ThermalStage.NORMAL) {
+                out.add(stageLine(stage));
+            }
+            VoltageClass primary = VoltageClass.forVolts(t.getDouble("vpn"));
+            VoltageClass secondary = VoltageClass.forVolts(t.getDouble("vsn"));
+            if (t.getDouble("vs") > secondary.maxVolts() * 1.1) {
+                out.add(overstressLine(secondary));
+            } else if (t.getDouble("vp") > primary.maxVolts() * 1.1) {
+                out.add(overstressLine(primary));
+            }
+        }
+        out.add(Component.translatable(t.getBoolean("auto") ? "readout.kilovolt.transformer.tap_auto"
+                : "readout.kilovolt.transformer.tap", t.getString("tap")).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static Component overstressLine(VoltageClass insulation) {
+        return Component.translatable("readout.kilovolt.overstress", insulation.name())
+                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD);
     }
 
     private static Component stageLine(ThermalStage stage) {

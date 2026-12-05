@@ -3,6 +3,9 @@ package io.github.grumpydrago.kilovolt.registry;
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
+import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
+import io.github.grumpydrago.kilovolt.block.TowerPartBlock;
+import io.github.grumpydrago.kilovolt.block.TransformerBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.block.DistributionBoardBlock;
 import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
@@ -14,6 +17,7 @@ import io.github.grumpydrago.kilovolt.block.HeaterBlock;
 import io.github.grumpydrago.kilovolt.block.TickingEntityBlock;
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.Cables;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import java.util.List;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -27,6 +31,7 @@ public final class KVBlocks {
     public static final DeferredBlock<CableBlock> LIGHT_LV_CABLE = cable(Cables.LIGHT_LV, 2, MapColor.COLOR_LIGHT_GRAY);
     public static final DeferredBlock<CableBlock> STANDARD_LV_CABLE = cable(Cables.STANDARD_LV, 3, MapColor.COLOR_BLACK);
     public static final DeferredBlock<CableBlock> HEAVY_LV_CABLE = cable(Cables.HEAVY_LV, 4, MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<CableBlock> MV_CABLE = cable(Cables.MV, 4, MapColor.COLOR_RED);
 
     public static final DeferredBlock<DeviceBlock> CREATIVE_GENERATOR = BLOCKS.register("creative_generator",
             () -> new DeviceBlock(device().mapColor(MapColor.COLOR_PURPLE).strength(-1f, 3_600_000f),
@@ -61,9 +66,8 @@ public final class KVBlocks {
     public static final DeferredBlock<JunctionBoxBlock> JUNCTION_BOX = BLOCKS.register("junction_box",
             () -> new JunctionBoxBlock(device().mapColor(MapColor.COLOR_GRAY), KVBlockEntities.JUNCTION_BOX));
 
-    public static final DeferredBlock<ConnectorBlock> LV_WIRE_CONNECTOR = BLOCKS.register("lv_wire_connector",
-            () -> new ConnectorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE)
-                    .strength(1f, 3f).sound(SoundType.STONE).noOcclusion(), KVBlockEntities.CONNECTOR));
+    public static final DeferredBlock<ConnectorBlock> LV_WIRE_CONNECTOR = connector("lv_wire_connector",
+            VoltageClass.LV, MapColor.TERRACOTTA_WHITE);
 
     public static final DeferredBlock<UtilityPoleBlock> UTILITY_POLE = BLOCKS.register("utility_pole",
             () -> new UtilityPoleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2f)
@@ -80,8 +84,6 @@ public final class KVBlocks {
             InlineDeviceBlock.Type.CONTACTOR, MapColor.COLOR_GRAY);
     public static final DeferredBlock<InlineDeviceBlock> ENERGY_METER = inline("energy_meter",
             InlineDeviceBlock.Type.METER, MapColor.COLOR_LIGHT_GRAY);
-    public static final List<DeferredBlock<InlineDeviceBlock>> INLINE_DEVICES =
-            List.of(CIRCUIT_BREAKER, FUSE, ISOLATOR_SWITCH, CONTACTOR, ENERGY_METER);
 
     public static final DeferredBlock<DistributionBoardBlock> DISTRIBUTION_BOARD = BLOCKS.register(
             "distribution_board", () -> new DistributionBoardBlock(device().mapColor(MapColor.QUARTZ),
@@ -91,11 +93,65 @@ public final class KVBlocks {
             BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.GLASS)
                     .lightLevel(s -> s.getValue(HeaterBlock.LIT) ? 15 : 0), KVBlockEntities.LAMP));
 
-    public static final List<DeferredBlock<CableBlock>> CABLES = List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE);
+    // ---- Phase 5: transformers and transmission ----
+    public static final DeferredBlock<ConnectorBlock> MV_INSULATOR = connector("mv_insulator", VoltageClass.MV,
+            MapColor.TERRACOTTA_BROWN);
+    public static final DeferredBlock<ConnectorBlock> HV_INSULATOR = connector("hv_insulator", VoltageClass.HV,
+            MapColor.COLOR_LIGHT_GRAY);
+    public static final List<DeferredBlock<ConnectorBlock>> CONNECTORS =
+            List.of(LV_WIRE_CONNECTOR, MV_INSULATOR, HV_INSULATOR);
+
+    public static final DeferredBlock<TransformerBlock> POLE_TRANSFORMER = transformer("pole_transformer",
+            TransformerBlock.Kind.POLE);
+    public static final DeferredBlock<TransformerBlock> PAD_TRANSFORMER = transformer("pad_transformer",
+            TransformerBlock.Kind.PAD);
+    public static final DeferredBlock<TransformerBlock> POWER_TRANSFORMER = transformer("power_transformer",
+            TransformerBlock.Kind.POWER);
+    public static final List<DeferredBlock<TransformerBlock>> TRANSFORMERS =
+            List.of(POLE_TRANSFORMER, PAD_TRANSFORMER, POWER_TRANSFORMER);
+
+    public static final DeferredBlock<InlineDeviceBlock> MV_CIRCUIT_BREAKER = inline("mv_circuit_breaker",
+            InlineDeviceBlock.Type.BREAKER, VoltageClass.MV, MapColor.COLOR_GRAY);
+    public static final DeferredBlock<InlineDeviceBlock> MV_DISCONNECTOR = inline("mv_disconnector",
+            InlineDeviceBlock.Type.ISOLATOR, VoltageClass.MV, MapColor.COLOR_GRAY);
+    public static final DeferredBlock<InlineDeviceBlock> HV_CIRCUIT_BREAKER = inline("hv_circuit_breaker",
+            InlineDeviceBlock.Type.BREAKER, VoltageClass.HV, MapColor.COLOR_GRAY);
+    public static final DeferredBlock<InlineDeviceBlock> HV_DISCONNECTOR = inline("hv_disconnector",
+            InlineDeviceBlock.Type.ISOLATOR, VoltageClass.HV, MapColor.COLOR_GRAY);
+    /** Every in-line device, LV and MV / HV (declared after all of them: static init order). */
+    public static final List<DeferredBlock<InlineDeviceBlock>> INLINE_DEVICES = List.of(CIRCUIT_BREAKER, FUSE,
+            ISOLATOR_SWITCH, CONTACTOR, ENERGY_METER, MV_CIRCUIT_BREAKER, MV_DISCONNECTOR, HV_CIRCUIT_BREAKER,
+            HV_DISCONNECTOR);
+
+    public static final DeferredBlock<TowerPartBlock> LATTICE_MAST = BLOCKS.register("lattice_mast",
+            () -> new TowerPartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
+    public static final DeferredBlock<CrossarmBlock> TOWER_CROSSARM = BLOCKS.register("tower_crossarm",
+            () -> new CrossarmBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f)
+                    .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
+
+    public static final List<DeferredBlock<CableBlock>> CABLES =
+            List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
 
     private static DeferredBlock<InlineDeviceBlock> inline(String name, InlineDeviceBlock.Type type, MapColor color) {
-        return BLOCKS.register(name, () -> new InlineDeviceBlock(type, device().mapColor(color),
+        return inline(name, type, VoltageClass.LV, color);
+    }
+
+    private static DeferredBlock<InlineDeviceBlock> inline(String name, InlineDeviceBlock.Type type,
+                                                           VoltageClass voltageClass, MapColor color) {
+        return BLOCKS.register(name, () -> new InlineDeviceBlock(type, voltageClass, device().mapColor(color),
                 KVBlockEntities.INLINE_DEVICE));
+    }
+
+    private static DeferredBlock<ConnectorBlock> connector(String name, VoltageClass voltageClass, MapColor color) {
+        return BLOCKS.register(name, () -> new ConnectorBlock(voltageClass, BlockBehaviour.Properties.of()
+                .mapColor(color).strength(1f, 3f).sound(SoundType.STONE).noOcclusion(), KVBlockEntities.CONNECTOR));
+    }
+
+    private static DeferredBlock<TransformerBlock> transformer(String name, TransformerBlock.Kind kind) {
+        return BLOCKS.register(name, () -> new TransformerBlock(kind, device().mapColor(MapColor.COLOR_GRAY)
+                .strength(kind == TransformerBlock.Kind.POWER ? 5f : 3f, 6f).noOcclusion()
+                .requiresCorrectToolForDrops(), KVBlockEntities.TRANSFORMER));
     }
 
     private static DeferredBlock<CableRouteBlock> route(String name, CableRouteBlock.Kind kind,

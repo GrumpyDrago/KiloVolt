@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "kilovolt:block/pole_transformer",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kilovolt:block/pole_transformer"
+    },
+    "facing=south": {
+      "model": "kilovolt:block/pole_transformer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "kilovolt:block/pole_transformer",
+      "y": 270
+    }
+  }
+}

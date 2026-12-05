@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/mv_disconnector",
+    "east": "kilovolt:block/mv_disconnector",
+    "north": "kilovolt:block/terminal_out",
+    "particle": "kilovolt:block/mv_disconnector",
+    "south": "kilovolt:block/terminal_in",
+    "up": "kilovolt:block/mv_disconnector_top_on",
+    "west": "kilovolt:block/mv_disconnector"
+  }
+}

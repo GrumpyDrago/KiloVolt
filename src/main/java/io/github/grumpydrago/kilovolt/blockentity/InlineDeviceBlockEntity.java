@@ -9,6 +9,7 @@ import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Units;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
 import io.github.grumpydrago.kilovolt.sim.protection.ProtectionState;
 import net.minecraft.ChatFormatting;
@@ -48,7 +49,12 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     public InlineDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.INLINE_DEVICE.get(), pos, state);
         this.closed = state.getValue(InlineDeviceBlock.ON);
-        this.spec = type() == InlineDeviceBlock.Type.FUSE ? ProtectionSpec.DEFAULT_FUSE : ProtectionSpec.DEFAULT_MCB;
+        this.spec = type() == InlineDeviceBlock.Type.FUSE ? ProtectionSpec.DEFAULT_FUSE
+                : voltageClass() == VoltageClass.LV ? ProtectionSpec.DEFAULT_MCB : ProtectionSpec.DEFAULT_RELAY;
+    }
+
+    public VoltageClass voltageClass() {
+        return getBlockState().getBlock() instanceof InlineDeviceBlock b ? b.voltageClass() : VoltageClass.LV;
     }
 
     public InlineDeviceBlock.Type type() {
@@ -76,8 +82,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     @Override
     protected void joinGrid(GridManager grid) {
         Direction facing = getBlockState().getValue(InlineDeviceBlock.FACING);
-        grid.register(lineKey(), ElectricalNode.terminal(ElectricalNode.face(facing.getOpposite())));
-        grid.register(loadKey(), ElectricalNode.terminal(ElectricalNode.face(facing)));
+        double volts = voltageClass().systemVolts();
+        grid.register(lineKey(), ElectricalNode.terminal(ElectricalNode.face(facing.getOpposite()), volts));
+        grid.register(loadKey(), ElectricalNode.terminal(ElectricalNode.face(facing), volts));
         branchId = grid.addSwitch(lineKey(), loadKey(), closed);
     }
 
@@ -315,6 +322,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             t.putDouble("vin", grid.nodeVolts(lineKey()));
             t.putDouble("vout", grid.nodeVolts(loadKey()));
             t.putBoolean("live", grid.isEnergised(lineKey()));
+            t.putDouble("vmax", voltageClass().maxVolts());
         }
         if (type() == InlineDeviceBlock.Type.METER) {
             t.putDouble("energy", energyJoules);

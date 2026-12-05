@@ -14,6 +14,9 @@ public record ProtectionSpec(int amps, TripCurve curve) {
     public static final int[] FUSE_RATINGS = {2, 4, 6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125};
     public static final ProtectionSpec DEFAULT_MCB = new ProtectionSpec(16, TripCurve.B);
     public static final ProtectionSpec DEFAULT_FUSE = new ProtectionSpec(16, TripCurve.GG);
+    /** Overcurrent relay settings for MV / HV circuit breakers (primary amps). */
+    public static final int[] RELAY_RATINGS = {25, 50, 100, 200, 400, 630, 800, 1250, 2500};
+    public static final ProtectionSpec DEFAULT_RELAY = new ProtectionSpec(200, TripCurve.C);
 
     private static final Codec<TripCurve> CURVE_CODEC = Codec.STRING.xmap(TripCurve::byLabel, TripCurve::label);
 
@@ -33,7 +36,11 @@ public record ProtectionSpec(int amps, TripCurve curve) {
 
     /** The next standard rating (wrapping), same curve. */
     public ProtectionSpec nextRating() {
-        int[] ratings = curve.isFuse() ? FUSE_RATINGS : MCB_RATINGS;
+        return nextRating(curve.isFuse() ? FUSE_RATINGS : MCB_RATINGS);
+    }
+
+    /** The next rating from {@code ratings} (wrapping), same curve. */
+    public ProtectionSpec nextRating(int[] ratings) {
         for (int r : ratings) {
             if (r > amps) {
                 return new ProtectionSpec(r, curve);

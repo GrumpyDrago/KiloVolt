@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.grid;
 
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
 import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
@@ -19,7 +20,7 @@ import org.jetbrains.annotations.Nullable;
 public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec cable, double ratingFactor,
                              int channel, int tapSlot, int faces, @Nullable Source source, @Nullable Load load) {
 
-    /** Everything runs at single-phase LV until transformers arrive (Phase 5). */
+    /** LV system voltage (single phase). MV and HV equipment run at {@link VoltageClass#systemVolts()}. */
     public static final double LV_VOLTS = 230.0;
     public static final int ALL_FACES = 0b111111;
 
@@ -44,11 +45,11 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     }
 
     public static ElectricalNode cable(CableSpec spec) {
-        return new ElectricalNode(Kind.CABLE, LV_VOLTS, spec, 1.0, -1, -1, ALL_FACES, null, null);
+        return new ElectricalNode(Kind.CABLE, spec.voltageClass().systemVolts(), spec, 1.0, -1, -1, ALL_FACES, null, null);
     }
 
     public static ElectricalNode routeSlot(CableSpec spec, double ratingFactor, int slot) {
-        return new ElectricalNode(Kind.ROUTE_SLOT, LV_VOLTS, spec, ratingFactor, slot, -1, ALL_FACES, null, null);
+        return new ElectricalNode(Kind.ROUTE_SLOT, spec.voltageClass().systemVolts(), spec, ratingFactor, slot, -1, ALL_FACES, null, null);
     }
 
     public static ElectricalNode junction(int tapSlot) {
@@ -56,7 +57,12 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     }
 
     public static ElectricalNode connector() {
-        return new ElectricalNode(Kind.CONNECTOR, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES, null, null);
+        return connector(VoltageClass.LV);
+    }
+
+    public static ElectricalNode connector(VoltageClass voltageClass) {
+        return new ElectricalNode(Kind.CONNECTOR, voltageClass.systemVolts(), null, 1.0, -1, -1, ALL_FACES,
+                null, null);
     }
 
     public static ElectricalNode generator(double maxWatts) {
@@ -70,7 +76,12 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
 
     /** A device terminal that only connects through the given faces. */
     public static ElectricalNode terminal(int faces) {
-        return new ElectricalNode(Kind.TERMINAL, LV_VOLTS, null, 1.0, -1, -1, faces, null, null);
+        return terminal(faces, LV_VOLTS);
+    }
+
+    /** A device terminal at a given system voltage (e.g. a transformer winding). */
+    public static ElectricalNode terminal(int faces, double nominalVolts) {
+        return new ElectricalNode(Kind.TERMINAL, nominalVolts, null, 1.0, -1, -1, faces, null, null);
     }
 
     public static ElectricalNode boardWay(int way, int faces) {
@@ -84,6 +95,11 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
 
     public boolean connectsThrough(Direction side) {
         return (faces & face(side)) != 0;
+    }
+
+    /** Insulation class: what this node may safely be energised at. */
+    public VoltageClass insulation() {
+        return VoltageClass.forVolts(nominalVolts);
     }
 
     /** Continuous current rating, or 0 for "no thermal limit" (devices). */

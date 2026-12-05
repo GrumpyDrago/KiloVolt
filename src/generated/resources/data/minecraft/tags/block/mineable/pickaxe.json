@@ -14,6 +14,17 @@
     "kilovolt:isolator_switch",
     "kilovolt:contactor",
     "kilovolt:energy_meter",
-    "kilovolt:distribution_board"
+    "kilovolt:distribution_board",
+    "kilovolt:mv_insulator",
+    "kilovolt:hv_insulator",
+    "kilovolt:pole_transformer",
+    "kilovolt:pad_transformer",
+    "kilovolt:power_transformer",
+    "kilovolt:mv_circuit_breaker",
+    "kilovolt:mv_disconnector",
+    "kilovolt:hv_circuit_breaker",
+    "kilovolt:hv_disconnector",
+    "kilovolt:lattice_mast",
+    "kilovolt:tower_crossarm"
   ]
 }

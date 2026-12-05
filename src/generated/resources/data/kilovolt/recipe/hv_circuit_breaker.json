@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "H": {
+      "item": "kilovolt:hv_insulator"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "HLH",
+    "IRI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:hv_circuit_breaker"
+  }
+}

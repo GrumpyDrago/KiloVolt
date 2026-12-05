@@ -2,8 +2,12 @@ package io.github.grumpydrago.kilovolt.item;
 
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.grid.OverheadLines;
+import io.github.grumpydrago.kilovolt.grid.Units;
 import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
+import io.github.grumpydrago.kilovolt.registry.KVItems;
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
+import io.github.grumpydrago.kilovolt.sim.CircuitType;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
@@ -62,12 +66,24 @@ public class WireCoilItem extends Item {
                     .withStyle(ChatFormatting.RED), true);
             return InteractionResult.FAIL;
         }
-        OverheadLines.Result result = OverheadLines.connect(server, start, pos, spec);
+        OverheadLines.Check check = OverheadLines.check(server, start, pos, spec);
+        OverheadLines.Result result = check.result() == OverheadLines.Result.OK
+                ? OverheadLines.connect(server, start, pos, spec) : check.result();
         if (result != OverheadLines.Result.OK) {
-            player.displayClientMessage(Component.translatable(
-                    "message.kilovolt.wire." + result.name().toLowerCase(Locale.ROOT)).withStyle(ChatFormatting.RED),
-                    true);
-            if (result != OverheadLines.Result.CONNECTOR_FULL) {
+            BlockPos at = check.at();
+            String key = "message.kilovolt.wire." + result.name().toLowerCase(Locale.ROOT);
+            Component message = switch (result) {
+                case TOO_LONG -> Component.translatable(key, (int) OverheadLines.maxSpan(spec.voltageClass()));
+                case WRONG_INSULATOR -> Component.translatable(key, spec.voltageClass().name());
+                case OBSTRUCTED -> Component.translatable(key, OverheadLines.clearance(spec.voltageClass()),
+                        at == null ? "?" : at.toShortString());
+                case TOO_LOW -> Component.translatable(key, OverheadLines.groundClearance(spec.voltageClass()),
+                        at == null ? "?" : at.toShortString());
+                default -> Component.translatable(key);
+            };
+            player.displayClientMessage(message.copy().withStyle(ChatFormatting.RED), true);
+            if (result != OverheadLines.Result.CONNECTOR_FULL && result != OverheadLines.Result.OBSTRUCTED
+                    && result != OverheadLines.Result.TOO_LOW) {
                 stack.remove(KVDataComponents.WIRE_START.get());
             }
             return InteractionResult.FAIL;
@@ -100,14 +116,33 @@ public class WireCoilItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
+        VoltageClass c = spec.voltageClass();
         tooltip.add(Component.translatable("tooltip.kilovolt.aerial_cable",
-                String.format(Locale.ROOT, "%.0f", spec.ratedAmps()), (int) OverheadLines.MAX_SPAN)
+                String.format(Locale.ROOT, "%.0f", spec.ratedAmps()), (int) OverheadLines.maxSpan(c))
                 .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.kilovolt.aerial_cable.class", c.name(),
+                Units.volts(c.systemVolts()),
+                Units.watts(spec.ratedWatts(c.systemVolts(), CircuitType.SINGLE_PHASE)))
+                .withStyle(ChatFormatting.GRAY));
+        if (OverheadLines.clearance(c) > 0) {
+            tooltip.add(Component.translatable("tooltip.kilovolt.aerial_cable.clearance", OverheadLines.clearance(c),
+                    OverheadLines.groundClearance(c)).withStyle(ChatFormatting.DARK_GRAY));
+        }
         BlockPos start = stack.get(KVDataComponents.WIRE_START.get());
         if (start != null) {
             tooltip.add(Component.translatable("tooltip.kilovolt.aerial_cable.start",
                     start.getX(), start.getY(), start.getZ()).withStyle(ChatFormatting.AQUA));
         }
+    }
+
+    /** The coil item for a wire spec. */
+    public static Item forSpec(CableSpec spec) {
+        for (var item : KVItems.WIRE_COILS) {
+            if (item.get().spec() == spec) {
+                return item.get();
+            }
+        }
+        return KVItems.LV_AERIAL_CABLE.get();
     }
 
     private int countInInventory(Player player) {

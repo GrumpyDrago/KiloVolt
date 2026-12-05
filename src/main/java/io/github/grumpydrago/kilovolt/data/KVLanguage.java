@@ -93,7 +93,12 @@ final class KVLanguage extends LanguageProvider {
         add("message.kilovolt.wire.not_enough", "You need %s m of aerial cable for that span");
         add("message.kilovolt.wire.ok", "OK");
         add("message.kilovolt.wire.same_point", "That's the same connector");
-        add("message.kilovolt.wire.too_long", "Too far: spans can be at most 32 blocks");
+        add("message.kilovolt.wire.too_long", "Too far: spans can be at most %s blocks");
+        add("message.kilovolt.wire.wrong_insulator", "That line needs %s insulators at both ends");
+        add("message.kilovolt.wire.obstructed",
+                "Clearance: the line must stay %s block(s) from anything solid (blocked at %s)");
+        add("message.kilovolt.wire.too_low",
+                "Clearance: the line must hang at least %s blocks above anything below it (at %s)");
         add("message.kilovolt.wire.connector_full", "That connector already has 4 wires");
         add("message.kilovolt.wire.already_connected", "Those connectors are already wired together");
         add("message.kilovolt.wire.not_a_connector", "The starting connector is gone");
@@ -123,6 +128,47 @@ final class KVLanguage extends LanguageProvider {
         add("readout.kilovolt.fe_received", "Receiving: %s FE/t");
         add("readout.kilovolt.dead", "No power: this grid has no generator");
         add("readout.kilovolt.grid", "Grid: %s nodes, %s demand, %s generated, %s lost");
+
+        // ---- Phase 5 ----
+        add(KVBlocks.MV_CABLE.get(), "MV Cable");
+        add(KVBlocks.MV_INSULATOR.get(), "MV Pin Insulator");
+        add(KVBlocks.HV_INSULATOR.get(), "HV Insulator String");
+        add(KVItems.MV_OVERHEAD_LINE.get(), "MV Overhead Line");
+        add(KVItems.HV_OVERHEAD_LINE.get(), "HV Overhead Line");
+        add(KVBlocks.POLE_TRANSFORMER.get(), "Pole-Mount Transformer");
+        add(KVBlocks.PAD_TRANSFORMER.get(), "Pad-Mount Transformer");
+        add(KVBlocks.POWER_TRANSFORMER.get(), "Power Transformer");
+        add(KVBlocks.MV_CIRCUIT_BREAKER.get(), "MV Circuit Breaker");
+        add(KVBlocks.MV_DISCONNECTOR.get(), "MV Disconnector");
+        add(KVBlocks.HV_CIRCUIT_BREAKER.get(), "HV Circuit Breaker");
+        add(KVBlocks.HV_DISCONNECTOR.get(), "HV Disconnector");
+        add(KVBlocks.LATTICE_MAST.get(), "Lattice Mast");
+        add(KVBlocks.TOWER_CROSSARM.get(), "Tower Cross-Arm");
+
+        add("tooltip.kilovolt.aerial_cable.class", "%s line: runs at %s, ≈%s");
+        add("tooltip.kilovolt.aerial_cable.clearance",
+                "Bare conductor: keep %s block(s) clear around it and %s blocks clear below");
+        add("tooltip.kilovolt.protection.use_relay",
+                "Right-click air: change relay setting. Sneak: change curve. Switchgear for substations");
+        add("tooltip.kilovolt.transformer.rating", "%s, %s / %s");
+        add("tooltip.kilovolt.transformer.faces", "High-voltage side: back and top. Low-voltage side: front");
+        add("tooltip.kilovolt.transformer.taps_manual",
+                "Off-circuit taps ±%s × %s: right-click (sneak: down) while de-energised");
+        add("tooltip.kilovolt.transformer.taps_auto", "On-load tap changer ±%s × %s with automatic regulation");
+        add("tooltip.kilovolt.tower", "Decorative: build towers to carry MV and HV lines");
+
+        add("message.kilovolt.transformer.tap", "Tap %s: secondary %s at no load");
+        add("message.kilovolt.transformer.live",
+                "Off-circuit tap changer: isolate the transformer before changing taps");
+        add("message.kilovolt.transformer.limit", "The tap changer is at its limit");
+        add("message.kilovolt.transformer.auto", "Automatic tap changer: tap %s, holding %s");
+
+        add("readout.kilovolt.transformer.rating", "%s, %s / %s");
+        add("readout.kilovolt.transformer.volts", "Primary %s, secondary %s");
+        add("readout.kilovolt.transformer.load", "Load: %s, %s (%s)");
+        add("readout.kilovolt.transformer.tap", "Tap %s");
+        add("readout.kilovolt.transformer.tap_auto", "Tap %s (automatic)");
+        add("readout.kilovolt.overstress", "INSULATION OVERSTRESSED: %s-rated equipment!");
 
         add("config.jade.plugin_kilovolt.electrical", "KiloVolt electrical readings");
 

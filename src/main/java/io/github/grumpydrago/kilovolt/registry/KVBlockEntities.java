@@ -12,6 +12,7 @@ import io.github.grumpydrago.kilovolt.blockentity.CreativeGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.TransformerBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -26,7 +27,7 @@ public final class KVBlockEntities {
     @SuppressWarnings("DataFlowIssue") // the datafixer type may be null
     public static final Supplier<BlockEntityType<CableBlockEntity>> CABLE = BLOCK_ENTITIES.register("cable",
             () -> BlockEntityType.Builder.of(CableBlockEntity::new, KVBlocks.LIGHT_LV_CABLE.get(),
-                    KVBlocks.STANDARD_LV_CABLE.get(), KVBlocks.HEAVY_LV_CABLE.get()).build(null));
+                    KVBlocks.STANDARD_LV_CABLE.get(), KVBlocks.HEAVY_LV_CABLE.get(), KVBlocks.MV_CABLE.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<CreativeGeneratorBlockEntity>> CREATIVE_GENERATOR =
@@ -61,8 +62,9 @@ public final class KVBlockEntities {
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<ConnectorBlockEntity>> CONNECTOR =
-            BLOCK_ENTITIES.register("wire_connector", () -> BlockEntityType.Builder.of(
-                    ConnectorBlockEntity::new, KVBlocks.LV_WIRE_CONNECTOR.get()).build(null));
+            BLOCK_ENTITIES.register("wire_connector", () -> BlockEntityType.Builder.of(ConnectorBlockEntity::new,
+                    KVBlocks.CONNECTORS.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<InlineDeviceBlockEntity>> INLINE_DEVICE =
@@ -79,6 +81,12 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<LampBlockEntity>> LAMP =
             BLOCK_ENTITIES.register("lamp", () -> BlockEntityType.Builder.of(
                     LampBlockEntity::new, KVBlocks.LAMP.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<TransformerBlockEntity>> TRANSFORMER =
+            BLOCK_ENTITIES.register("transformer", () -> BlockEntityType.Builder.of(TransformerBlockEntity::new,
+                    KVBlocks.TRANSFORMERS.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
 
     /** FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts. */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

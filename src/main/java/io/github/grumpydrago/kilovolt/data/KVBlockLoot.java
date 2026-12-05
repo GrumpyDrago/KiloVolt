@@ -21,7 +21,8 @@ final class KVBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        Set<Block> keepsRating = Set.of(KVBlocks.CIRCUIT_BREAKER.get(), KVBlocks.FUSE.get());
+        Set<Block> keepsRating = Set.of(KVBlocks.CIRCUIT_BREAKER.get(), KVBlocks.FUSE.get(),
+                KVBlocks.MV_CIRCUIT_BREAKER.get(), KVBlocks.HV_CIRCUIT_BREAKER.get());
         for (var entry : KVBlocks.BLOCKS.getEntries()) {
             Block block = entry.get();
             if (keepsRating.contains(block)) {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "pattern": [
+    "B B",
+    "BIB",
+    "B B"
+  ],
+  "result": {
+    "count": 8,
+    "id": "kilovolt:lattice_mast"
+  }
+}

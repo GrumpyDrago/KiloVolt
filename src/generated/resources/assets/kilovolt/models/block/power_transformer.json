@@ -1,0 +1,207 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        13,
+        14
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#radiator"
+        },
+        "east": {
+          "texture": "#radiator"
+        },
+        "north": {
+          "texture": "#radiator"
+        },
+        "south": {
+          "texture": "#radiator"
+        },
+        "up": {
+          "texture": "#radiator"
+        },
+        "west": {
+          "texture": "#radiator"
+        }
+      },
+      "from": [
+        0,
+        2,
+        4
+      ],
+      "to": [
+        2,
+        12,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#radiator"
+        },
+        "east": {
+          "texture": "#radiator"
+        },
+        "north": {
+          "texture": "#radiator"
+        },
+        "south": {
+          "texture": "#radiator"
+        },
+        "up": {
+          "texture": "#radiator"
+        },
+        "west": {
+          "texture": "#radiator"
+        }
+      },
+      "from": [
+        14,
+        2,
+        4
+      ],
+      "to": [
+        16,
+        12,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hv"
+        },
+        "east": {
+          "texture": "#hv"
+        },
+        "north": {
+          "texture": "#hv"
+        },
+        "south": {
+          "texture": "#hv"
+        },
+        "up": {
+          "texture": "#hv"
+        },
+        "west": {
+          "texture": "#hv"
+        }
+      },
+      "from": [
+        3.5,
+        13,
+        10
+      ],
+      "to": [
+        5.5,
+        16,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hv"
+        },
+        "east": {
+          "texture": "#hv"
+        },
+        "north": {
+          "texture": "#hv"
+        },
+        "south": {
+          "texture": "#hv"
+        },
+        "up": {
+          "texture": "#hv"
+        },
+        "west": {
+          "texture": "#hv"
+        }
+      },
+      "from": [
+        7,
+        13,
+        10
+      ],
+      "to": [
+        9,
+        16,
+        12
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#hv"
+        },
+        "east": {
+          "texture": "#hv"
+        },
+        "north": {
+          "texture": "#hv"
+        },
+        "south": {
+          "texture": "#hv"
+        },
+        "up": {
+          "texture": "#hv"
+        },
+        "west": {
+          "texture": "#hv"
+        }
+      },
+      "from": [
+        10.5,
+        13,
+        10
+      ],
+      "to": [
+        12.5,
+        16,
+        12
+      ]
+    }
+  ],
+  "textures": {
+    "back": "kilovolt:block/power_transformer_back",
+    "bushing": "kilovolt:block/mv_insulator",
+    "front": "kilovolt:block/power_transformer_front",
+    "hv": "kilovolt:block/hv_insulator",
+    "particle": "kilovolt:block/power_transformer_side",
+    "radiator": "kilovolt:block/power_transformer_radiator",
+    "side": "kilovolt:block/power_transformer_side",
+    "top": "kilovolt:block/power_transformer_top"
+  }
+}

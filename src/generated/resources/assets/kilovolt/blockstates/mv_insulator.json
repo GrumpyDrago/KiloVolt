@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "kilovolt:block/mv_insulator",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "kilovolt:block/mv_insulator",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "kilovolt:block/mv_insulator",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "kilovolt:block/mv_insulator",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "kilovolt:block/mv_insulator"
+    },
+    "facing=west": {
+      "model": "kilovolt:block/mv_insulator",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

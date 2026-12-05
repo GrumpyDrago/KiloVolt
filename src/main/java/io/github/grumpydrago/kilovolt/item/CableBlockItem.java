@@ -41,7 +41,7 @@ public class CableBlockItem extends BlockItem {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
-        double volts = ElectricalNode.LV_VOLTS;
+        double volts = spec.voltageClass().systemVolts();
         CircuitType circuit = CircuitType.SINGLE_PHASE;
         tooltip.add(Component.translatable("tooltip.kilovolt.cable.rating", Units.amps(spec.ratedAmps()),
                 Units.watts(spec.ratedWatts(volts, circuit)), Units.volts(volts)).withStyle(ChatFormatting.GRAY));

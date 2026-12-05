@@ -3,17 +3,13 @@ package io.github.grumpydrago.kilovolt.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import io.github.grumpydrago.kilovolt.KiloVolt;
-import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
+import io.github.grumpydrago.kilovolt.grid.WireGeometry;
 import io.github.grumpydrago.kilovolt.network.ClientWires;
 import io.github.grumpydrago.kilovolt.network.WiresPayload;
 import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -56,13 +52,13 @@ public final class WireRenderer {
         pose.translate(-cam.x, -cam.y, -cam.z);
         Matrix4f matrix = pose.last().pose();
         for (WiresPayload.WireView wire : wires) {
-            Vec3 a = attachPoint(mc.level, wire.a());
-            Vec3 b = attachPoint(mc.level, wire.b());
+            Vec3 a = WireGeometry.attachPoint(mc.level, wire.a());
+            Vec3 b = WireGeometry.attachPoint(mc.level, wire.b());
             Vec3 mid = a.add(b).scale(0.5);
             if (mid.distanceToSqr(cam) > MAX_DISTANCE_SQR) {
                 continue;
             }
-            drawWire(out, matrix, a, b, colour(wire.specId()));
+            drawWire(out, matrix, a, b, colour(wire.specId()), halfWidth(wire.specId()));
         }
         pose.popPose();
         buffers.endBatch(RenderType.debugQuads());
@@ -73,24 +69,21 @@ public final class WireRenderer {
         ClientWires.clear();
     }
 
-    /** The tip of the insulator, or the block centre if the connector isn't loaded. */
-    private static Vec3 attachPoint(Level level, BlockPos pos) {
-        Vec3 centre = Vec3.atCenterOf(pos);
-        BlockState state = level.getBlockState(pos);
-        if (state.getBlock() instanceof ConnectorBlock) {
-            Direction facing = state.getValue(ConnectorBlock.FACING);
-            return centre.add(facing.getStepX() * 0.3, facing.getStepY() * 0.3, facing.getStepZ() * 0.3);
-        }
-        return centre;
-    }
-
+    /** Insulated LV aerial cable is black; bare MV / HV aluminium conductors are dull silver. */
     private static int[] colour(String specId) {
-        return new int[] {38, 38, 42};
+        return switch (specId) {
+            case "mv" -> new int[] {150, 152, 156};
+            case "hv" -> new int[] {170, 172, 176};
+            default -> new int[] {38, 38, 42};
+        };
     }
 
-    private static void drawWire(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, int[] rgb) {
-        double horizontal = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.z - a.z) * (b.z - a.z));
-        double sag = 0.05 + 0.025 * horizontal;
+    private static float halfWidth(String specId) {
+        return "hv".equals(specId) ? HALF_WIDTH * 1.6f : HALF_WIDTH;
+    }
+
+    private static void drawWire(VertexConsumer out, Matrix4f m, Vec3 a, Vec3 b, int[] rgb, float halfWidth) {
+        double sag = WireGeometry.sag(a, b);
         // Sideways offset for the vertical ribbon: perpendicular to the wire in the horizontal plane.
         double sx = -(b.z - a.z);
         double sz = b.x - a.x;
@@ -100,22 +93,16 @@ public final class WireRenderer {
             sz = 0;
             len = 1;
         }
-        float ox = (float) (sx / len * HALF_WIDTH);
-        float oz = (float) (sz / len * HALF_WIDTH);
+        float ox = (float) (sx / len * halfWidth);
+        float oz = (float) (sz / len * halfWidth);
 
-        Vec3 prev = point(a, b, 0, sag);
+        Vec3 prev = WireGeometry.point(a, b, 0, sag);
         for (int i = 1; i <= SEGMENTS; i++) {
-            Vec3 next = point(a, b, i / (double) SEGMENTS, sag);
+            Vec3 next = WireGeometry.point(a, b, i / (double) SEGMENTS, sag);
             quad(out, m, prev, next, ox, 0, oz, rgb);          // flat ribbon
-            quad(out, m, prev, next, 0, HALF_WIDTH, 0, rgb);   // upright ribbon
+            quad(out, m, prev, next, 0, halfWidth, 0, rgb);    // upright ribbon
             prev = next;
         }
-    }
-
-    private static Vec3 point(Vec3 a, Vec3 b, double t, double sag) {
-        return new Vec3(a.x + (b.x - a.x) * t,
-                a.y + (b.y - a.y) * t - sag * 4 * t * (1 - t),
-                a.z + (b.z - a.z) * t);
     }
 
     private static void quad(VertexConsumer out, Matrix4f m, Vec3 p, Vec3 q, float ox, float oy, float oz, int[] c) {

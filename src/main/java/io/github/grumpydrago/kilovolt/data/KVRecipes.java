@@ -139,5 +139,84 @@ final class KVRecipes extends RecipeProvider {
                 .pattern("GTG").pattern(" C ")
                 .define('G', Items.GLASS).define('T', Items.GLOWSTONE_DUST).define('C', Items.COPPER_INGOT)
                 .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        // ---- Phase 5: transformers and transmission ----
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_CABLE.get(), 4)
+                .pattern("KDK").pattern("CIC").pattern("KDK")
+                .define('K', Items.DRIED_KELP).define('D', Items.RED_DYE)
+                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_OVERHEAD_LINE.get(), 16)
+                .pattern("III").pattern("CCC")
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HV_OVERHEAD_LINE.get(), 16)
+                .pattern("III").pattern("III").pattern("CCC")
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_INSULATOR.get(), 2)
+                .pattern("P").pattern("P").pattern("I")
+                .define('P', KVItems.PORCELAIN_INSULATOR.get()).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_porcelain", has(KVItems.PORCELAIN_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HV_INSULATOR.get())
+                .pattern("M").pattern("M").pattern("I")
+                .define('M', KVItems.MV_INSULATOR.get()).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.POLE_TRANSFORMER.get())
+                .pattern(" M ").pattern("CBC").pattern("III")
+                .define('M', KVItems.MV_INSULATOR.get()).define('C', Items.COPPER_INGOT)
+                .define('B', Items.IRON_BLOCK).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.PAD_TRANSFORMER.get())
+                .pattern("IMI").pattern("CBC").pattern("III")
+                .define('M', KVItems.MV_INSULATOR.get()).define('C', Items.COPPER_BLOCK)
+                .define('B', Items.IRON_BLOCK).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.POWER_TRANSFORMER.get())
+                .pattern("HHH").pattern("CPC").pattern("BBB")
+                .define('H', KVItems.HV_INSULATOR.get()).define('C', Items.COPPER_BLOCK)
+                .define('P', KVItems.PAD_TRANSFORMER.get()).define('B', Items.IRON_BLOCK)
+                .unlockedBy("has_hv_insulator", has(KVItems.HV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_CIRCUIT_BREAKER.get())
+                .pattern("MLM").pattern("IRI")
+                .define('M', KVItems.MV_INSULATOR.get()).define('L', Items.LEVER)
+                .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
+                .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_DISCONNECTOR.get())
+                .pattern("MLM").pattern("ICI")
+                .define('M', KVItems.MV_INSULATOR.get()).define('L', Items.LEVER)
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HV_CIRCUIT_BREAKER.get())
+                .pattern("HLH").pattern("IRI")
+                .define('H', KVItems.HV_INSULATOR.get()).define('L', Items.LEVER)
+                .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
+                .unlockedBy("has_hv_insulator", has(KVItems.HV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HV_DISCONNECTOR.get())
+                .pattern("HLH").pattern("ICI")
+                .define('H', KVItems.HV_INSULATOR.get()).define('L', Items.LEVER)
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_hv_insulator", has(KVItems.HV_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.LATTICE_MAST.get(), 8)
+                .pattern("B B").pattern("BIB").pattern("B B")
+                .define('B', Items.IRON_BARS).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.TOWER_CROSSARM.get(), 4)
+                .pattern("BBB").pattern("I I")
+                .define('B', Items.IRON_BARS).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
     }
 }

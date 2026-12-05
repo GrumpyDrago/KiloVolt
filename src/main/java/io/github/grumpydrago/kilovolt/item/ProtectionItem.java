@@ -21,15 +21,26 @@ import net.minecraft.world.level.block.Block;
  */
 public class ProtectionItem extends BlockItem {
     private final boolean fuse;
+    private final boolean relay;
 
     public ProtectionItem(Block block, boolean fuse, Properties properties) {
+        this(block, fuse, false, properties);
+    }
+
+    /** @param relay an MV / HV circuit breaker: relay settings instead of MCB ratings */
+    public ProtectionItem(Block block, boolean fuse, boolean relay, Properties properties) {
         super(block, properties.component(KVDataComponents.PROTECTION.get(),
-                fuse ? ProtectionSpec.DEFAULT_FUSE : ProtectionSpec.DEFAULT_MCB));
+                fuse ? ProtectionSpec.DEFAULT_FUSE : relay ? ProtectionSpec.DEFAULT_RELAY : ProtectionSpec.DEFAULT_MCB));
         this.fuse = fuse;
+        this.relay = relay;
     }
 
     public boolean isFuse() {
         return fuse;
+    }
+
+    public boolean isRelay() {
+        return relay;
     }
 
     public static ProtectionSpec spec(ItemStack stack) {
@@ -42,7 +53,8 @@ public class ProtectionItem extends BlockItem {
         ItemStack stack = player.getItemInHand(hand);
         if (!level.isClientSide) {
             ProtectionSpec spec = spec(stack);
-            ProtectionSpec next = player.isShiftKeyDown() ? spec.nextCurve() : spec.nextRating();
+            ProtectionSpec next = player.isShiftKeyDown() ? spec.nextCurve()
+                    : relay ? spec.nextRating(ProtectionSpec.RELAY_RATINGS) : spec.nextRating();
             stack.set(KVDataComponents.PROTECTION.get(), next);
             player.displayClientMessage(Component.translatable("message.kilovolt.protection.set", next.label()), true);
         }
@@ -65,6 +77,7 @@ public class ProtectionItem extends BlockItem {
         tooltip.add(Component.translatable("tooltip.kilovolt.protection.thermal",
                 Units.amps(2 * spec.amps()), Units.seconds(spec.curve().tripSeconds(2))).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(fuse ? "tooltip.kilovolt.protection.use_fuse"
-                : "tooltip.kilovolt.protection.use_mcb").withStyle(ChatFormatting.DARK_GRAY));
+                : relay ? "tooltip.kilovolt.protection.use_relay" : "tooltip.kilovolt.protection.use_mcb")
+                .withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_block"
+    },
+    "C": {
+      "item": "minecraft:copper_block"
+    },
+    "H": {
+      "item": "kilovolt:hv_insulator"
+    },
+    "P": {
+      "item": "kilovolt:pad_transformer"
+    }
+  },
+  "pattern": [
+    "HHH",
+    "CPC",
+    "BBB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:power_transformer"
+  }
+}

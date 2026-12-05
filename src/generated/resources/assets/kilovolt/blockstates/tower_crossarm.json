@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "kilovolt:block/tower_crossarm"
+    },
+    "axis=z": {
+      "model": "kilovolt:block/tower_crossarm",
+      "y": 90
+    }
+  }
+}

@@ -29,8 +29,11 @@ public final class KVItems {
     public static final DeferredItem<CableBlockItem> HEAVY_LV_CABLE = ITEMS.register("heavy_lv_cable",
             () -> new CableBlockItem(KVBlocks.HEAVY_LV_CABLE.get(), new Item.Properties()));
 
+    public static final DeferredItem<CableBlockItem> MV_CABLE = ITEMS.register("mv_cable",
+            () -> new CableBlockItem(KVBlocks.MV_CABLE.get(), new Item.Properties()));
+
     public static final List<DeferredItem<CableBlockItem>> CABLE_ITEMS =
-            List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE);
+            List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
 
     public static final DeferredItem<?> CREATIVE_GENERATOR = ITEMS.registerSimpleBlockItem(
             KVBlocks.CREATIVE_GENERATOR, new Item.Properties().rarity(Rarity.EPIC));
@@ -59,6 +62,28 @@ public final class KVItems {
     public static final DeferredItem<?> ENERGY_METER = ITEMS.registerSimpleBlockItem(KVBlocks.ENERGY_METER);
     public static final DeferredItem<?> DISTRIBUTION_BOARD = ITEMS.registerSimpleBlockItem(KVBlocks.DISTRIBUTION_BOARD);
     public static final DeferredItem<?> LAMP = ITEMS.registerSimpleBlockItem(KVBlocks.LAMP);
+
+    // ---- Phase 5 ----
+    public static final DeferredItem<?> MV_INSULATOR = ITEMS.registerSimpleBlockItem(KVBlocks.MV_INSULATOR);
+    public static final DeferredItem<?> HV_INSULATOR = ITEMS.registerSimpleBlockItem(KVBlocks.HV_INSULATOR);
+    public static final DeferredItem<WireCoilItem> MV_OVERHEAD_LINE = ITEMS.register("mv_overhead_line",
+            () -> new WireCoilItem(Cables.MV, new Item.Properties()));
+    public static final DeferredItem<WireCoilItem> HV_OVERHEAD_LINE = ITEMS.register("hv_overhead_line",
+            () -> new WireCoilItem(Cables.HV, new Item.Properties()));
+    public static final List<DeferredItem<WireCoilItem>> WIRE_COILS =
+            List.of(LV_AERIAL_CABLE, MV_OVERHEAD_LINE, HV_OVERHEAD_LINE);
+    public static final DeferredItem<?> POLE_TRANSFORMER = ITEMS.registerSimpleBlockItem(KVBlocks.POLE_TRANSFORMER);
+    public static final DeferredItem<?> PAD_TRANSFORMER = ITEMS.registerSimpleBlockItem(KVBlocks.PAD_TRANSFORMER);
+    public static final DeferredItem<?> POWER_TRANSFORMER = ITEMS.registerSimpleBlockItem(
+            KVBlocks.POWER_TRANSFORMER, new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<ProtectionItem> MV_CIRCUIT_BREAKER = ITEMS.register("mv_circuit_breaker",
+            () -> new ProtectionItem(KVBlocks.MV_CIRCUIT_BREAKER.get(), false, true, new Item.Properties()));
+    public static final DeferredItem<?> MV_DISCONNECTOR = ITEMS.registerSimpleBlockItem(KVBlocks.MV_DISCONNECTOR);
+    public static final DeferredItem<ProtectionItem> HV_CIRCUIT_BREAKER = ITEMS.register("hv_circuit_breaker",
+            () -> new ProtectionItem(KVBlocks.HV_CIRCUIT_BREAKER.get(), false, true, new Item.Properties()));
+    public static final DeferredItem<?> HV_DISCONNECTOR = ITEMS.registerSimpleBlockItem(KVBlocks.HV_DISCONNECTOR);
+    public static final DeferredItem<?> LATTICE_MAST = ITEMS.registerSimpleBlockItem(KVBlocks.LATTICE_MAST);
+    public static final DeferredItem<?> TOWER_CROSSARM = ITEMS.registerSimpleBlockItem(KVBlocks.TOWER_CROSSARM);
 
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));

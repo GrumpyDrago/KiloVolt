@@ -4,6 +4,7 @@ import io.github.grumpydrago.kilovolt.KiloVoltConfig;
 import io.github.grumpydrago.kilovolt.KiloVoltConfig.RealismPreset;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
+import io.github.grumpydrago.kilovolt.block.TransformerBlock;
 import io.github.grumpydrago.kilovolt.block.RouteCable;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,7 +65,8 @@ final class Burnout {
             at = Vec3.atCenterOf(wire.a()).add(Vec3.atCenterOf(wire.b())).scale(0.5);
         } else {
             BlockState state = level.getBlockState(pos);
-            if (target.slot() == GridManager.BLOCK_SLOT && state.getBlock() instanceof CableBlock) {
+            if (target.slot() == GridManager.BLOCK_SLOT
+                    && (state.getBlock() instanceof CableBlock || state.getBlock() instanceof TransformerBlock)) {
                 level.destroyBlock(pos, false);
             } else if (target.slot() >= 0 && state.getBlock() instanceof CableRouteBlock) {
                 level.setBlock(pos, state.setValue(CableRouteBlock.SLOTS.get(target.slot()), RouteCable.NONE),
@@ -79,6 +81,51 @@ final class Burnout {
         level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 8, 0.2, 0.2, 0.2, 0.0);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 12, 0.2, 0.3, 0.2, 0.02);
         level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.BLOCKS, 1f, 0.8f);
+    }
+
+    /** Ticks an over-voltage has to last before the insulation fails (STANDARD / HARDCORE). */
+    static final int FLASHOVER_STANDARD_TICKS = 60;
+    static final int FLASHOVER_HARDCORE_TICKS = 20;
+
+    /**
+     * Insulation breakdown: equipment energised well above its voltage class flashes over and is destroyed
+     * (a cable burns, a route loses that cable, a device or insulator shatters). CASUAL: sparks only.
+     */
+    static void checkFlashover(ServerLevel level, Map<GridManager.NodeKey, Long> overstressedSince) {
+        RealismPreset preset = KiloVoltConfig.REALISM.get();
+        if (preset == RealismPreset.CASUAL) {
+            return;
+        }
+        boolean hardcore = preset == RealismPreset.HARDCORE;
+        int ticks = hardcore ? FLASHOVER_HARDCORE_TICKS : FLASHOVER_STANDARD_TICKS;
+        long now = level.getGameTime();
+        List<GridManager.NodeKey> failed = new ArrayList<>();
+        for (Map.Entry<GridManager.NodeKey, Long> e : overstressedSince.entrySet()) {
+            if (now - e.getValue() >= ticks) {
+                failed.add(e.getKey());
+            }
+        }
+        failed.forEach(overstressedSince::remove);
+        for (GridManager.NodeKey key : failed) {
+            BlockPos pos = BlockPos.of(key.pos());
+            BlockState state = level.getBlockState(pos);
+            if (key.slot() >= 0 && key.slot() < CableRouteBlock.MAX_SLOTS && state.getBlock() instanceof CableRouteBlock) {
+                level.setBlock(pos, state.setValue(CableRouteBlock.SLOTS.get(key.slot()), RouteCable.NONE),
+                        Block.UPDATE_ALL);
+            } else if (!state.isAir()) {
+                level.destroyBlock(pos, false);
+            } else {
+                continue;
+            }
+            Vec3 at = Vec3.atCenterOf(pos);
+            level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.4, 0.4, 0.5);
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 10, 0.2, 0.3, 0.2, 0.02);
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.7f, 1.6f);
+            if (hardcore) {
+                igniteNear(level, pos);
+            }
+        }
     }
 
     private static void igniteNear(ServerLevel level, BlockPos pos) {

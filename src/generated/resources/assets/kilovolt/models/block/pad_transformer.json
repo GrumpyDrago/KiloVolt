@@ -1,0 +1,141 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#top"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "north": {
+          "texture": "#front"
+        },
+        "south": {
+          "texture": "#back"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "west": {
+          "texture": "#side"
+        }
+      },
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        14,
+        16
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bushing"
+        },
+        "east": {
+          "texture": "#bushing"
+        },
+        "north": {
+          "texture": "#bushing"
+        },
+        "south": {
+          "texture": "#bushing"
+        },
+        "up": {
+          "texture": "#bushing"
+        },
+        "west": {
+          "texture": "#bushing"
+        }
+      },
+      "from": [
+        3,
+        14,
+        11
+      ],
+      "to": [
+        4.5,
+        16,
+        12.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bushing"
+        },
+        "east": {
+          "texture": "#bushing"
+        },
+        "north": {
+          "texture": "#bushing"
+        },
+        "south": {
+          "texture": "#bushing"
+        },
+        "up": {
+          "texture": "#bushing"
+        },
+        "west": {
+          "texture": "#bushing"
+        }
+      },
+      "from": [
+        7,
+        14,
+        11
+      ],
+      "to": [
+        8.5,
+        16,
+        12.5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#bushing"
+        },
+        "east": {
+          "texture": "#bushing"
+        },
+        "north": {
+          "texture": "#bushing"
+        },
+        "south": {
+          "texture": "#bushing"
+        },
+        "up": {
+          "texture": "#bushing"
+        },
+        "west": {
+          "texture": "#bushing"
+        }
+      },
+      "from": [
+        11,
+        14,
+        11
+      ],
+      "to": [
+        12.5,
+        16,
+        12.5
+      ]
+    }
+  ],
+  "textures": {
+    "back": "kilovolt:block/pad_transformer_back",
+    "bushing": "kilovolt:block/mv_insulator",
+    "front": "kilovolt:block/pad_transformer_front",
+    "particle": "kilovolt:block/pad_transformer_side",
+    "side": "kilovolt:block/pad_transformer_side",
+    "top": "kilovolt:block/pad_transformer_top"
+  }
+}

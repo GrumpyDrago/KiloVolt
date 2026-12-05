@@ -10,7 +10,8 @@ public enum RouteCable implements StringRepresentable {
     NONE("none", null),
     LIGHT("light", Cables.LIGHT_LV),
     STANDARD("standard", Cables.STANDARD_LV),
-    HEAVY("heavy", Cables.HEAVY_LV);
+    HEAVY("heavy", Cables.HEAVY_LV),
+    MV("mv", Cables.MV);
 
     private final String name;
     private final @Nullable CableSpec spec;

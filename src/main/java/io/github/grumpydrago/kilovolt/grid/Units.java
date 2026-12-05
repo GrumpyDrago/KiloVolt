@@ -10,11 +10,21 @@ public final class Units {
         return scaled(w, "W");
     }
 
+    /** Apparent power (transformer ratings). */
+    public static String voltAmps(double va) {
+        return scaled(va, "VA");
+    }
+
     public static String volts(double v) {
         return scaled(v, "V");
     }
 
+    /** Amps; below 0.1 A in mA (MV / HV currents for small loads are tiny). */
     public static String amps(double a) {
+        double abs = Math.abs(a);
+        if (abs > 0 && abs < 0.1) {
+            return String.format(Locale.ROOT, "%.0f mA", a * 1000);
+        }
         return scaled(a, "A");
     }
 

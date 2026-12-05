@@ -16,7 +16,15 @@ powers machines from any tech mod.
 - **Circuit Breaker / Fuse**: real MCB (types B, C, D) and gG fuse trip curves; set the rating in hand
 - **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit
 - **Isolator Switch, Contactor** (redstone-controlled), **Energy Meter**, **Lamp**
-- Overloaded cables without protection **burn out** (configurable realism preset)
+- **Transformers**: Pole-Mount and Pad-Mount (11 kV / 230 V, 50 kVA and 500 kVA, off-circuit taps ±5 %) and the
+  substation **Power Transformer** (132 kV / 11 kV, 30 MVA, automatic on-load tap changer). They work both
+  ways: feed the low side to step up
+- **MV Cable**, **MV / HV Overhead Lines** on **MV Pin Insulators** and **HV Insulator Strings** (spans up to
+  48 / 64 blocks, with clearance rules: keep trees and buildings away from bare conductors)
+- **MV / HV Circuit Breakers** (adjustable overcurrent relay) and **Disconnectors** for substations;
+  **Lattice Mast** and **Tower Cross-Arm** to build transmission towers
+- Wire something to a higher voltage than it's rated for and its insulation **flashes over**
+- Overloaded cables and transformers without protection **burn out** (configurable realism preset)
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)
 - **Resistive Heater**: test load; right-click to change power (0.5–5 kW)
 - **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals

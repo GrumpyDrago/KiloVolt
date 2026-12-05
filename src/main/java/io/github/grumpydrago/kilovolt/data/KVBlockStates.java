@@ -4,6 +4,8 @@ import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
+import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
+import io.github.grumpydrago.kilovolt.block.TransformerBlock;
 import io.github.grumpydrago.kilovolt.block.DistributionBoardBlock;
 import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.WayState;
@@ -67,24 +69,9 @@ final class KVBlockStates extends BlockStateProvider {
                 ConfiguredModel.builder().modelFile(junction).build());
         simpleBlockItem(KVBlocks.JUNCTION_BOX.get(), junction);
 
-        ModelFile connector = models().getBuilder("lv_wire_connector")
-                .parent(models().getExistingFile(mcLoc("block/block")))
-                .texture("particle", tex("lv_wire_connector")).texture("all", tex("lv_wire_connector"))
-                .element().from(6, 0, 6).to(10, 8, 10).allFaces((d, f) -> f.texture("#all")).end()
-                .element().from(5, 5, 5).to(11, 6.5f, 11).allFaces((d, f) -> f.texture("#all")).end()
-                .element().from(5.5f, 2.5f, 5.5f).to(10.5f, 3.5f, 10.5f).allFaces((d, f) -> f.texture("#all")).end();
-        getVariantBuilder(KVBlocks.LV_WIRE_CONNECTOR.get()).forAllStates(state -> {
-            Direction facing = state.getValue(ConnectorBlock.FACING);
-            int x = facing == Direction.UP ? 0 : facing == Direction.DOWN ? 180 : 90;
-            int y = switch (facing) {
-                case SOUTH -> 180;
-                case EAST -> 90;
-                case WEST -> 270;
-                default -> 0;
-            };
-            return ConfiguredModel.builder().modelFile(connector).rotationX(x).rotationY(y).build();
-        });
-        simpleBlockItem(KVBlocks.LV_WIRE_CONNECTOR.get(), connector);
+        for (var connector : KVBlocks.CONNECTORS) {
+            connector(connector.get(), connector.getId().getPath());
+        }
 
         ModelFile pole = models().getBuilder("utility_pole")
                 .parent(models().getExistingFile(mcLoc("block/block")))
@@ -111,6 +98,92 @@ final class KVBlockStates extends BlockStateProvider {
 
         itemModels().basicItem(KVItems.LV_AERIAL_CABLE.get());
         itemModels().basicItem(KVItems.PORCELAIN_INSULATOR.get());
+        // ---- Phase 5 ----
+        itemModels().basicItem(KVItems.MV_OVERHEAD_LINE.get());
+        itemModels().basicItem(KVItems.HV_OVERHEAD_LINE.get());
+        for (var transformer : KVBlocks.TRANSFORMERS) {
+            transformer(transformer.get(), transformer.getId().getPath());
+        }
+        ModelFile mast = models().cubeAll("lattice_mast", tex("lattice_mast")).renderType("cutout");
+        simpleBlock(KVBlocks.LATTICE_MAST.get(), mast);
+        simpleBlockItem(KVBlocks.LATTICE_MAST.get(), mast);
+        ModelFile arm = models().getBuilder("tower_crossarm")
+                .parent(models().getExistingFile(mcLoc("block/block"))).renderType("cutout")
+                .texture("particle", tex("lattice_mast")).texture("lattice", tex("lattice_mast"))
+                .element().from(0, 10, 4).to(16, 16, 12).allFaces((d, f) -> f.texture("#lattice")).end();
+        getVariantBuilder(KVBlocks.TOWER_CROSSARM.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(arm).rotationY(state.getValue(CrossarmBlock.AXIS) == Direction.Axis.Z ? 90 : 0).build());
+        simpleBlockItem(KVBlocks.TOWER_CROSSARM.get(), arm);
+    }
+
+    /** Insulator: a stem with one porcelain shed per {@link ConnectorBlock.Style}, rotated to the face. */
+    private void connector(ConnectorBlock block, String name) {
+        ConnectorBlock.Style style = ConnectorBlock.Style.of(block.voltageClass());
+        float lo = 8 - style.stemHalf;
+        float hi = 8 + style.stemHalf;
+        BlockModelBuilder model = models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex(name)).texture("all", tex(name))
+                .element().from(lo, 0, lo).to(hi, style.height, hi).allFaces((d, f) -> f.texture("#all")).end();
+        for (float y : style.sheds) {
+            model.element().from(5, y, 5).to(11, y + 1.5f, 11).allFaces((d, f) -> f.texture("#all")).end();
+        }
+        getVariantBuilder(block).forAllStates(state -> {
+            Direction facing = state.getValue(ConnectorBlock.FACING);
+            int x = facing == Direction.UP ? 0 : facing == Direction.DOWN ? 180 : 90;
+            int y = switch (facing) {
+                case SOUTH -> 180;
+                case EAST -> 90;
+                case WEST -> 270;
+                default -> 0;
+            };
+            return ConfiguredModel.builder().modelFile(model).rotationX(x).rotationY(y).build();
+        });
+        simpleBlockItem(block, model);
+    }
+
+    /**
+     * Transformer drawn facing north: low-voltage terminals on the north face, high-voltage on the south face,
+     * bushings on top.
+     */
+    private void transformer(TransformerBlock block, String name) {
+        BlockModelBuilder model = models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex(name + "_side"))
+                .texture("side", tex(name + "_side")).texture("top", tex(name + "_top"))
+                .texture("front", tex(name + "_front")).texture("back", tex(name + "_back"))
+                .texture("bushing", tex("mv_insulator"));
+        float[] box = switch (block.kind()) {
+            case POLE -> new float[] {3, 0, 3, 13, 13, 13};
+            case PAD -> new float[] {0, 0, 0, 16, 14, 16};
+            case POWER -> new float[] {2, 0, 2, 14, 13, 14};
+        };
+        model.element().from(box[0], box[1], box[2]).to(box[3], box[4], box[5]).allFaces((d, f) -> f.texture(
+                switch (d) {
+                    case NORTH -> "#front";
+                    case SOUTH -> "#back";
+                    case UP, DOWN -> "#top";
+                    default -> "#side";
+                })).end();
+        if (block.kind() == TransformerBlock.Kind.POWER) {
+            model.texture("radiator", tex("power_transformer_radiator"))
+                    .texture("hv", tex("hv_insulator"));
+            model.element().from(0, 2, 4).to(2, 12, 12).allFaces((d, f) -> f.texture("#radiator")).end();
+            model.element().from(14, 2, 4).to(16, 12, 12).allFaces((d, f) -> f.texture("#radiator")).end();
+            for (float x : new float[] {3.5f, 7f, 10.5f}) {
+                model.element().from(x, 13, 10).to(x + 2, 16, 12).allFaces((d, f) -> f.texture("#hv")).end();
+            }
+        } else {
+            float top = box[4];
+            for (float x : block.kind() == TransformerBlock.Kind.POLE ? new float[] {5f, 9.5f}
+                    : new float[] {3f, 7f, 11f}) {
+                model.element().from(x, top, 11).to(x + 1.5f, top + 2, 12.5f)
+                        .allFaces((d, f) -> f.texture("#bushing")).end();
+            }
+        }
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder().modelFile(model)
+                .rotationY(yRot(state.getValue(TransformerBlock.FACING))).build());
+        simpleBlockItem(block, model);
     }
 
     private BlockModelBuilder trayModel() {

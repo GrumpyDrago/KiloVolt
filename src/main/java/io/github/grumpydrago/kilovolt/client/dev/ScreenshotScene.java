@@ -2,6 +2,8 @@ package io.github.grumpydrago.kilovolt.client.dev;
 
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
+import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
+import io.github.grumpydrago.kilovolt.block.TransformerBlock;
 import io.github.grumpydrago.kilovolt.block.DistributionBoardBlock;
 import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.JunctionBoxBlock;
@@ -32,6 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * z =  6  cable trench
  * z =  9  conduit
  * z = 14+ utility poles with connectors and overhead wires
+ * x = 30+ transmission: step-up substation, HV line over a lattice tower, step-down substation,
+ *         and (z = 8) an MV overhead line to a pole-mounted transformer
  * </pre>
  */
 final class ScreenshotScene {
@@ -93,6 +97,97 @@ final class ScreenshotScene {
 
         devices(level, o.offset(0, 0, -14));
         board(level, o.offset(16, 0, 0));
+        transmission(level, o.offset(30, 0, 0));
+    }
+
+    /**
+     * Phase 5: generator → pad transformer (step-up to 11 kV) → MV breaker → power transformer (step-up to
+     * 132 kV) → HV disconnector and breaker → post insulators → HV line over a lattice tower → post insulators
+     * on a power transformer (step-down to 11 kV, automatic taps) → MV cable → pad transformer → lamp.
+     * From the MV cable a branch climbs a pole to an MV line feeding a pole-mounted transformer and a lamp.
+     */
+    private static void transmission(ServerLevel level, BlockPos b) {
+        set(level, b, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        set(level, b.east(1), KVBlocks.HEAVY_LV_CABLE.get().defaultBlockState());
+        set(level, b.east(2), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.WEST));
+        set(level, b.east(3), KVBlocks.MV_CABLE.get().defaultBlockState());
+        set(level, b.east(4), inline(KVBlocks.MV_CIRCUIT_BREAKER.get()));
+        set(level, b.east(5), KVBlocks.MV_CABLE.get().defaultBlockState());
+        set(level, b.east(6), transformer(KVBlocks.POWER_TRANSFORMER.get(), Direction.WEST));
+        set(level, b.east(7), inline(KVBlocks.HV_DISCONNECTOR.get()));
+        set(level, b.east(8), inline(KVBlocks.HV_CIRCUIT_BREAKER.get()));
+        BlockPos postA = b.east(9);
+        for (int y = 0; y <= 7; y++) {
+            set(level, postA.above(y), insulator(KVBlocks.HV_INSULATOR.get(), Direction.UP));
+        }
+
+        BlockPos tower = b.east(24);
+        for (int y = 0; y <= 12; y++) {
+            set(level, tower.above(y), KVBlocks.LATTICE_MAST.get().defaultBlockState());
+        }
+        for (int dz = -2; dz <= 2; dz++) {
+            if (dz != 0) {
+                set(level, tower.offset(0, 12, dz), KVBlocks.TOWER_CROSSARM.get().defaultBlockState()
+                        .setValue(CrossarmBlock.AXIS, Direction.Axis.Z));
+            }
+        }
+        BlockPos hang = tower.offset(0, 11, 2);
+        set(level, hang, insulator(KVBlocks.HV_INSULATOR.get(), Direction.DOWN));
+        set(level, tower.offset(0, 11, -2), insulator(KVBlocks.HV_INSULATOR.get(), Direction.DOWN));
+
+        BlockPos stepDown = b.east(39);
+        set(level, stepDown, transformer(KVBlocks.POWER_TRANSFORMER.get(), Direction.EAST));
+        for (int y = 1; y <= 7; y++) {
+            set(level, stepDown.above(y), insulator(KVBlocks.HV_INSULATOR.get(), Direction.UP));
+        }
+        log("HV span 1", OverheadLines.connect(level, postA.above(7), hang, Cables.HV));
+        log("HV span 2", OverheadLines.connect(level, hang, stepDown.above(7), Cables.HV));
+
+        for (int x = 40; x <= 45; x++) {
+            set(level, b.east(x), KVBlocks.MV_CABLE.get().defaultBlockState());
+        }
+        set(level, b.east(46), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.EAST));
+        set(level, b.east(47), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
+        set(level, b.east(48), KVBlocks.LAMP.get().defaultBlockState());
+
+        // MV branch: up a pole at z = 8, across to a pole-mounted transformer
+        for (int z = 1; z <= 7; z++) {
+            set(level, b.offset(45, 0, z), KVBlocks.MV_CABLE.get().defaultBlockState());
+        }
+        BlockPos poleA = b.offset(45, 0, 8);
+        BlockPos poleB = b.offset(57, 0, 8);
+        for (int y = 0; y <= 5; y++) {
+            set(level, poleA.above(y), KVBlocks.MV_CABLE.get().defaultBlockState());
+            if (y <= 4) {
+                set(level, poleB.above(y), KVBlocks.UTILITY_POLE.get().defaultBlockState());
+            }
+        }
+        set(level, poleA.above(6), insulator(KVBlocks.MV_INSULATOR.get(), Direction.UP));
+        set(level, poleB.above(5), transformer(KVBlocks.POLE_TRANSFORMER.get(), Direction.EAST));
+        set(level, poleB.above(6), insulator(KVBlocks.MV_INSULATOR.get(), Direction.UP));
+        log("MV span", OverheadLines.connect(level, poleA.above(6), poleB.above(6), Cables.MV));
+        for (int y = 5; y >= 0; y--) {
+            set(level, poleB.offset(1, y, 0), KVBlocks.LIGHT_LV_CABLE.get().defaultBlockState());
+        }
+        set(level, poleB.offset(2, 0, 0), KVBlocks.LAMP.get().defaultBlockState());
+    }
+
+    private static void log(String what, OverheadLines.Result result) {
+        if (result != OverheadLines.Result.OK) {
+            com.mojang.logging.LogUtils.getLogger().warn("[AutoShot] {} not strung: {}", what, result);
+        }
+    }
+
+    private static BlockState transformer(Block block, Direction front) {
+        return block.defaultBlockState().setValue(TransformerBlock.FACING, front);
+    }
+
+    private static BlockState inline(Block block) {
+        return block.defaultBlockState().setValue(InlineDeviceBlock.FACING, Direction.EAST);
+    }
+
+    private static BlockState insulator(Block block, Direction facing) {
+        return block.defaultBlockState().setValue(ConnectorBlock.FACING, facing);
     }
 
     /** Phase 4 row: breaker, isolator, meter, fuse, contactor (held on by redstone) and a lamp. */

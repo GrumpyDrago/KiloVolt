@@ -47,6 +47,8 @@ public final class GridManager {
     private static final Map<ServerLevel, GridManager> MANAGERS = new IdentityHashMap<>();
     private static final double CONTACT_OHMS = 1e-4;
     private static final CircuitType CIRCUIT = CircuitType.SINGLE_PHASE;
+    /** Insulation tolerates this much above its class's maximum before it starts to break down. */
+    private static final double OVERSTRESS_MARGIN = 1.1;
 
     private final ServerLevel level;
     private final GridSimulator sim;
@@ -60,6 +62,10 @@ public final class GridManager {
     private final Map<Long, ThermalStage> hotBranches = new HashMap<>();
     /** Game tick at which each branch became CRITICAL (for burn-out). */
     private final Map<Long, Long> criticalSince = new HashMap<>();
+    /** Transformer branches as last sent, so a tap change can resend them with a new ratio. */
+    private final Map<Long, GridEdit.AddBranch> transformers = new HashMap<>();
+    /** Nodes energised above their insulation class, and the game tick it started (for flashover). */
+    private final Map<NodeKey, Long> overstressedSince = new HashMap<>();
     private long nextNodeId = 1;
     private long nextBranchId = 1;
     private boolean closed;
@@ -94,7 +100,9 @@ public final class GridManager {
         /** An overhead wire between connectors. */
         WIRE,
         /** A switchable branch inside one device (breaker, fuse, switch, board way). */
-        SWITCH
+        SWITCH,
+        /** A transformer's windings, primary to secondary. */
+        TRANSFORMER
     }
 
     /** Unordered pair of node ids plus how they are joined. */
@@ -161,6 +169,46 @@ public final class GridManager {
         if (!criticalSince.isEmpty()) {
             Burnout.check(this, level, criticalSince);
         }
+        if (level.getGameTime() % 10 == 0) {
+            checkInsulation();
+        }
+    }
+
+    /**
+     * Finds nodes energised beyond what their insulation is rated for (an LV cable touching an 11 kV
+     * line, a transformer wired backwards...). They arc, and after a while flash over (see {@link Burnout}).
+     */
+    private void checkInsulation() {
+        long now = level.getGameTime();
+        Set<NodeKey> seen = new HashSet<>();
+        for (Map.Entry<NodeKey, Entry> e : nodes.entrySet()) {
+            ElectricalNode node = e.getValue().node;
+            double volts = Math.abs(orZero(result.nodeVolts(e.getValue().id)));
+            if (volts > node.insulation().maxVolts() * OVERSTRESS_MARGIN) {
+                seen.add(e.getKey());
+                overstressedSince.putIfAbsent(e.getKey(), now);
+            }
+        }
+        overstressedSince.keySet().retainAll(seen);
+        if (overstressedSince.isEmpty()) {
+            return;
+        }
+        for (NodeKey key : overstressedSince.keySet()) {
+            BlockPos pos = BlockPos.of(key.pos());
+            if (level.isLoaded(pos)) {
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.5,
+                        pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.2);
+                if (level.random.nextInt(3) == 0) {
+                    level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.8f, 1.8f);
+                }
+            }
+        }
+        Burnout.checkFlashover(level, overstressedSince);
+    }
+
+    /** Whether a node is energised above its insulation class (for readouts and tests). */
+    public boolean isOverstressed(NodeKey key) {
+        return overstressedSince.containsKey(key);
     }
 
     /** End of the level tick: hand this tick's changes to the solver. */
@@ -229,6 +277,7 @@ public final class GridManager {
             return;
         }
         keyById.remove(entry.id);
+        overstressedSince.remove(key);
         List<NodeKey> atPos = keysAtPos.get(key.pos());
         if (atPos != null) {
             atPos.remove(key);
@@ -242,6 +291,7 @@ public final class GridManager {
                 linkById.remove(branch);
                 hotBranches.remove(branch);
                 criticalSince.remove(branch);
+                transformers.remove(branch);
             }
             NodeKey otherKey = keyById.get(link.other(entry.id));
             Entry other = otherKey == null ? null : nodes.get(otherKey);
@@ -325,6 +375,54 @@ public final class GridManager {
         return id;
     }
 
+    /**
+     * Joins a transformer's two winding nodes. Re-registering either node removes it.
+     *
+     * @param ratio      primary volts / secondary volts at the current tap
+     * @param ohms       series resistance referred to the secondary
+     * @param ratedAmps  secondary current rating
+     * @return the branch id, or -1 if either node is missing
+     */
+    public long addTransformer(NodeKey primary, NodeKey secondary, double ratio, double ohms, double ratedAmps) {
+        Entry ep = nodes.get(primary);
+        Entry es = nodes.get(secondary);
+        if (closed() || ep == null || es == null) {
+            return -1;
+        }
+        Link link = Link.of(ep.id, es.id, LinkType.TRANSFORMER);
+        Long existing = links.get(link);
+        long id = existing != null ? existing : nextBranchId++;
+        if (existing == null) {
+            links.put(link, id);
+            linkById.put(id, link);
+            ep.links.add(link);
+            es.links.add(link);
+        }
+        GridEdit.AddBranch edit = new GridEdit.AddBranch(id, ep.id, es.id, BranchKind.TRANSFORMER, CIRCUIT,
+                ohms, ratio, ratedAmps, true);
+        transformers.put(id, edit);
+        sim.queueEdit(edit);
+        return id;
+    }
+
+    /** Changes a transformer's ratio (a tap change). */
+    public void setTransformerRatio(long branchId, double ratio) {
+        GridEdit.AddBranch old = transformers.get(branchId);
+        if (closed() || old == null || old.ratio() == ratio) {
+            return;
+        }
+        GridEdit.AddBranch edit = new GridEdit.AddBranch(old.id(), old.from(), old.to(), old.kind(), old.circuit(),
+                old.ohms(), ratio, old.ratedAmps(), old.closed());
+        transformers.put(branchId, edit);
+        sim.queueEdit(edit);
+    }
+
+    /** Thermal stage of a branch at the last solve. */
+    public ThermalStage branchStage(long branchId) {
+        ThermalStage s = branchId < 0 ? null : result.branchStage(branchId);
+        return s == null ? ThermalStage.NORMAL : s;
+    }
+
     public void setSwitch(long branchId, boolean closed) {
         if (!closed() && linkById.containsKey(branchId)) {
             sim.queueEdit(new GridEdit.SetBranchClosed(branchId, closed));
@@ -334,6 +432,14 @@ public final class GridManager {
     /** Current through a branch at the last solve (A, magnitude), 0 if unknown. */
     public double branchAmps(long branchId) {
         return branchId < 0 ? 0 : Math.abs(orZero(result.branchAmps(branchId)));
+    }
+
+    /**
+     * Signed current through a branch at the last solve: positive from its first node to its second
+     * (for a transformer, primary to secondary).
+     */
+    public double branchFlow(long branchId) {
+        return branchId < 0 ? 0 : orZero(result.branchAmps(branchId));
     }
 
     /** Voltage at a node at the last solve, 0 if dead or unknown. */
@@ -367,6 +473,9 @@ public final class GridManager {
         NodeKey kb = keyById.get(link.b());
         if (ka == null || kb == null) {
             return null;
+        }
+        if (link.type() == LinkType.TRANSFORMER) {
+            return new BurnTarget(BlockPos.of(ka.pos()), BLOCK_SLOT, null); // the whole transformer
         }
         if (link.type() == LinkType.WIRE) {
             return new BurnTarget(BlockPos.of(ka.pos()), ka.slot(), OverheadWires.get(level).at(BlockPos.of(ka.pos()))

@@ -83,7 +83,7 @@ public class DistributionBoardBlock extends TickingEntityBlock implements Electr
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                               Player player, InteractionHand hand, BlockHitResult hit) {
-        if (!(stack.getItem() instanceof ProtectionItem item) || item.isFuse()) {
+        if (!(stack.getItem() instanceof ProtectionItem item) || item.isFuse() || item.isRelay()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         int way = wayAt(state, pos, hit);

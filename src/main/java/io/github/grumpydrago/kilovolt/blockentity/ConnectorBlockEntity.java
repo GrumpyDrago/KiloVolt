@@ -1,8 +1,10 @@
 package io.github.grumpydrago.kilovolt.blockentity;
 
+import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -14,7 +16,8 @@ public class ConnectorBlockEntity extends ElectricalBlockEntity {
 
     @Override
     protected ElectricalNode describe() {
-        return ElectricalNode.connector();
+        return ElectricalNode.connector(getBlockState().getBlock() instanceof ConnectorBlock c
+                ? c.voltageClass() : VoltageClass.LV);
     }
 
     @Override

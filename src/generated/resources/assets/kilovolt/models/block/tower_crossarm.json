@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#lattice"
+        },
+        "east": {
+          "texture": "#lattice"
+        },
+        "north": {
+          "texture": "#lattice"
+        },
+        "south": {
+          "texture": "#lattice"
+        },
+        "up": {
+          "texture": "#lattice"
+        },
+        "west": {
+          "texture": "#lattice"
+        }
+      },
+      "from": [
+        0,
+        10,
+        4
+      ],
+      "to": [
+        16,
+        16,
+        12
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "lattice": "kilovolt:block/lattice_mast",
+    "particle": "kilovolt:block/lattice_mast"
+  }
+}

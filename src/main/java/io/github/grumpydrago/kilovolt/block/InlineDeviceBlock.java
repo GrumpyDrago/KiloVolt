@@ -3,6 +3,7 @@ package io.github.grumpydrago.kilovolt.block;
 import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import io.github.grumpydrago.kilovolt.item.ProtectionItem;
 import java.util.function.Supplier;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -50,15 +51,27 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
     }
 
     private final Type type;
+    private final VoltageClass voltageClass;
 
     public InlineDeviceBlock(Type type, Properties properties, Supplier<? extends BlockEntityType<?>> beType) {
+        this(type, VoltageClass.LV, properties, beType);
+    }
+
+    /** MV / HV switchgear: the same devices, insulated for a higher class. */
+    public InlineDeviceBlock(Type type, VoltageClass voltageClass, Properties properties,
+                             Supplier<? extends BlockEntityType<?>> beType) {
         super(properties, beType);
         this.type = type;
+        this.voltageClass = voltageClass;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ON, type != Type.CONTACTOR));
     }
 
     public Type type() {
         return type;
+    }
+
+    public VoltageClass voltageClass() {
+        return voltageClass;
     }
 
     @Override
