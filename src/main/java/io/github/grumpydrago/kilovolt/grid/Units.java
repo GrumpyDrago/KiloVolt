@@ -1,0 +1,43 @@
+package io.github.grumpydrago.kilovolt.grid;
+
+import java.util.Locale;
+
+/** Human-readable formatting of electrical quantities. */
+public final class Units {
+    private Units() {}
+
+    public static String watts(double w) {
+        return scaled(w, "W");
+    }
+
+    public static String volts(double v) {
+        return scaled(v, "V");
+    }
+
+    public static String amps(double a) {
+        return scaled(a, "A");
+    }
+
+    public static String percent(double fraction) {
+        return String.format(Locale.ROOT, "%.0f%%", fraction * 100);
+    }
+
+    public static String fe(double fePerTick) {
+        return fePerTick >= 100 ? String.format(Locale.ROOT, "%,.0f", fePerTick)
+                : String.format(Locale.ROOT, "%.1f", fePerTick);
+    }
+
+    static String scaled(double value, String unit) {
+        double abs = Math.abs(value);
+        if (abs >= 1e6) {
+            return String.format(Locale.ROOT, "%.2f M%s", value / 1e6, unit);
+        }
+        if (abs >= 1e3) {
+            return String.format(Locale.ROOT, "%.2f k%s", value / 1e3, unit);
+        }
+        if (abs >= 100 || abs == 0) {
+            return String.format(Locale.ROOT, "%.0f %s", value, unit);
+        }
+        return String.format(Locale.ROOT, "%.1f %s", value, unit);
+    }
+}

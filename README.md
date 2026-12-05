@@ -6,6 +6,14 @@ powers machines from any tech mod.
 
 > Early development. See [PLAN.md](PLAN.md) for the roadmap and design decisions.
 
+## Current content (early alpha)
+- **Light / Standard / Heavy LV Cable**: 16 A / 32 A / 100 A, with real resistance and voltage drop
+- **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)
+- **Resistive Heater**: test load; right-click to change power (0.5–5 kW)
+- **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals
+- Creative: **Creative Generator** (230 V, 1 MW), **FE Load Bank** (FE sink that shows what it receives)
+- Jade shows live readings; sneak for the whole-grid summary
+
 ## Building
 Requires JDK 21.
 

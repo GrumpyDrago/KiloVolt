@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "kilovolt:standard_lv_cable"
+    }
+  },
+  "pattern": [
+    "ICI",
+    "RSR",
+    "ICI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:fe_outlet"
+  }
+}

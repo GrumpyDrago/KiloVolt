@@ -1,0 +1,7 @@
+{
+  "values": [
+    "kilovolt:resistive_heater",
+    "kilovolt:fe_outlet",
+    "kilovolt:fe_load_bank"
+  ]
+}

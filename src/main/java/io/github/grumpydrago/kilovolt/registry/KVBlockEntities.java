@@ -1,0 +1,54 @@
+package io.github.grumpydrago.kilovolt.registry;
+
+import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.blockentity.CableBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.CreativeGeneratorBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class KVBlockEntities {
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, KiloVolt.MOD_ID);
+
+    @SuppressWarnings("DataFlowIssue") // the datafixer type may be null
+    public static final Supplier<BlockEntityType<CableBlockEntity>> CABLE = BLOCK_ENTITIES.register("cable",
+            () -> BlockEntityType.Builder.of(CableBlockEntity::new, KVBlocks.LIGHT_LV_CABLE.get(),
+                    KVBlocks.STANDARD_LV_CABLE.get(), KVBlocks.HEAVY_LV_CABLE.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<CreativeGeneratorBlockEntity>> CREATIVE_GENERATOR =
+            BLOCK_ENTITIES.register("creative_generator", () -> BlockEntityType.Builder.of(
+                    CreativeGeneratorBlockEntity::new, KVBlocks.CREATIVE_GENERATOR.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<ResistiveHeaterBlockEntity>> RESISTIVE_HEATER =
+            BLOCK_ENTITIES.register("resistive_heater", () -> BlockEntityType.Builder.of(
+                    ResistiveHeaterBlockEntity::new, KVBlocks.RESISTIVE_HEATER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<FeOutletBlockEntity>> FE_OUTLET =
+            BLOCK_ENTITIES.register("fe_outlet", () -> BlockEntityType.Builder.of(
+                    FeOutletBlockEntity::new, KVBlocks.FE_OUTLET.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<FeLoadBankBlockEntity>> FE_LOAD_BANK =
+            BLOCK_ENTITIES.register("fe_load_bank", () -> BlockEntityType.Builder.of(
+                    FeLoadBankBlockEntity::new, KVBlocks.FE_LOAD_BANK.get()).build(null));
+
+    /** FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts. */
+    public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
+                (be, side) -> be.energyPort());
+        event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),
+                (be, side) -> be.energySink());
+    }
+
+    private KVBlockEntities() {}
+}

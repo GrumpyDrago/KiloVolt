@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "kilovolt:block/resistive_heater"
+    },
+    "lit=true": {
+      "model": "kilovolt:block/resistive_heater_on"
+    }
+  }
+}

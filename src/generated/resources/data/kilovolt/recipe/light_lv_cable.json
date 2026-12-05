@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "K": {
+      "item": "minecraft:dried_kelp"
+    }
+  },
+  "pattern": [
+    "KKK",
+    "CCC",
+    "KKK"
+  ],
+  "result": {
+    "count": 8,
+    "id": "kilovolt:light_lv_cable"
+  }
+}

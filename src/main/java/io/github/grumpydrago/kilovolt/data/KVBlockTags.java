@@ -1,0 +1,22 @@
+package io.github.grumpydrago.kilovolt.data;
+
+import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.registry.KVBlocks;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.data.PackOutput;
+import net.minecraft.tags.BlockTags;
+import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.ExistingFileHelper;
+
+final class KVBlockTags extends BlockTagsProvider {
+    KVBlockTags(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup, ExistingFileHelper files) {
+        super(output, lookup, KiloVolt.MOD_ID, files);
+    }
+
+    @Override
+    protected void addTags(HolderLookup.Provider provider) {
+        tag(BlockTags.MINEABLE_WITH_PICKAXE).add(KVBlocks.RESISTIVE_HEATER.get(), KVBlocks.FE_OUTLET.get(),
+                KVBlocks.FE_LOAD_BANK.get());
+    }
+}

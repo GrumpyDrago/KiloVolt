@@ -1,6 +1,9 @@
 package io.github.grumpydrago.kilovolt;
 
 import com.mojang.logging.LogUtils;
+import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
+import io.github.grumpydrago.kilovolt.registry.KVBlocks;
+import io.github.grumpydrago.kilovolt.registry.KVItems;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -16,7 +19,12 @@ public final class KiloVolt {
     public KiloVolt(IEventBus modBus, ModContainer container) {
         // SERVER config: stored per world, synced to clients.
         container.registerConfig(ModConfig.Type.SERVER, KiloVoltConfig.SPEC);
-        LOGGER.info("KiloVolt initialising");
+
+        KVBlocks.BLOCKS.register(modBus);
+        KVItems.ITEMS.register(modBus);
+        KVItems.TABS.register(modBus);
+        KVBlockEntities.BLOCK_ENTITIES.register(modBus);
+        modBus.addListener(KVBlockEntities::registerCapabilities);
     }
 
     public static ResourceLocation id(String path) {

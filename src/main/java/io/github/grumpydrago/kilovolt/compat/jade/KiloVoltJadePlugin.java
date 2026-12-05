@@ -1,5 +1,9 @@
 package io.github.grumpydrago.kilovolt.compat.jade;
 
+import io.github.grumpydrago.kilovolt.block.CableBlock;
+import io.github.grumpydrago.kilovolt.block.TickingEntityBlock;
+import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import snownee.jade.api.IWailaClientRegistration;
 import snownee.jade.api.IWailaCommonRegistration;
 import snownee.jade.api.IWailaPlugin;
@@ -7,17 +11,20 @@ import snownee.jade.api.WailaPlugin;
 
 /**
  * Jade integration. Jade discovers this class by annotation, so it is never loaded when Jade is absent.
- * Phase 2 adds providers for voltage, current, load % and network id.
+ * Shows voltage, current / load %, temperature band and power; sneak for the whole-grid summary.
  */
 @WailaPlugin
 public final class KiloVoltJadePlugin implements IWailaPlugin {
     @Override
     public void register(IWailaCommonRegistration registration) {
-        // Server-data providers go here.
+        registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE, ElectricalBlockEntity.class);
+        registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE, FeLoadBankBlockEntity.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        // Tooltip component providers go here.
+        // DeviceBlock and HeaterBlock extend TickingEntityBlock.
+        registration.registerBlockComponent(ElectricalJadeProvider.INSTANCE, CableBlock.class);
+        registration.registerBlockComponent(ElectricalJadeProvider.INSTANCE, TickingEntityBlock.class);
     }
 }
