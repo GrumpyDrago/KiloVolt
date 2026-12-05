@@ -12,6 +12,7 @@ build/
 out/
 !**/src/**/out/
 .run/
+run-screenshots/
 
 ### Eclipse ###
 .apt_generated

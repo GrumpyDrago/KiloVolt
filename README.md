@@ -25,8 +25,12 @@ Requires JDK 21.
 ```
 gradlew build                # compile + unit tests
 gradlew runGameTestServer    # headless in-world tests
-gradlew runClient            # play in a dev client (needs a GPU)
+gradlew runClient            # play in a dev client
+gradlew runScreenshots       # build a test scene, screenshot it, quit (run-screenshots/screenshots)
 ```
+
+No GPU? Point `mesaDir` in `~/.gradle/gradle.properties` at Mesa's x64 folder
+([mesa-dist-win](https://github.com/pal1000/mesa-dist-win)) to render on the CPU. See PLAN.md, "Testing".
 
 ## Optional integrations
 Jade · JEI · EMI

@@ -45,7 +45,10 @@ public final class WireRenderer {
             return;
         }
         Vec3 cam = event.getCamera().getPosition();
-        PoseStack pose = event.getPoseStack();
+        // At this stage NeoForge passes no pose stack and the camera rotation is not yet on
+        // RenderSystem's model-view stack, so apply it ourselves.
+        PoseStack pose = new PoseStack();
+        pose.mulPose(event.getModelViewMatrix());
         MultiBufferSource.BufferSource buffers = mc.renderBuffers().bufferSource();
         VertexConsumer out = buffers.getBuffer(RenderType.debugQuads());
 

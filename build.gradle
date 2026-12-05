@@ -57,10 +57,21 @@ neoForge {
     }
 
     runs {
-        // Needs a GPU - run this on a gaming PC, not the headless dev server.
+        // Needs a GPU, or Mesa's software OpenGL via -PmesaDir (see below and PLAN.md "Testing").
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            useSoftwareGl(it)
+        }
+
+        // Automated screenshots (client/dev/AutoShot): fresh superflat world, test scene, photos, quit.
+        // Output: run-screenshots/screenshots/kv_*.png
+        screenshots {
+            client()
+            gameDirectory = project.file('run-screenshots')
+            systemProperty 'kilovolt.autoshot', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+            useSoftwareGl(it)
         }
 
         server {
@@ -93,6 +104,39 @@ neoForge {
             sourceSet(sourceSets.main)
         }
     }
+}
+
+/**
+ * Software rendering for machines without a GPU: Mesa llvmpipe (https://github.com/pal1000/mesa-dist-win).
+ * Set mesaDir to the folder holding Mesa's x64 opengl32.dll, e.g. in ~/.gradle/gradle.properties:
+ *   mesaDir=C:/Users/you/tools/mesa-26.3.1/x64
+ * Unset: nothing changes and the real GPU driver is used.
+ */
+def useSoftwareGl(run) {
+    def mesaDir = providers.gradleProperty('mesaDir').orNull
+    if (mesaDir) {
+        def dll = new File(mesaDir, 'opengl32.dll').absolutePath
+        // GLFW loads opengl32.dll by name; the agent loads Mesa's copy first so that one is used.
+        run.jvmArgument "-javaagent:${layout.buildDirectory.file('softgl/softgl-agent.jar').get().asFile}=${dll}"
+        run.systemProperty 'org.lwjgl.opengl.libname', dll
+        run.environment 'GALLIUM_DRIVER', 'llvmpipe'
+        run.environment 'PATH', mesaDir + File.pathSeparator + System.getenv('PATH')
+    }
+}
+
+sourceSets {
+    softgl // dev-only agent, see useSoftwareGl
+}
+
+def softGlAgentJar = tasks.register('softGlAgentJar', Jar) {
+    from sourceSets.softgl.output
+    archiveFileName = 'softgl-agent.jar'
+    destinationDirectory = layout.buildDirectory.dir('softgl')
+    manifest { attributes 'Premain-Class': 'io.github.grumpydrago.kilovolt.softgl.SoftGlAgent' }
+}
+
+tasks.matching { it.name in ['runClient', 'runScreenshots'] }.configureEach {
+    dependsOn softGlAgentJar
 }
 
 // 'localRuntime' = on our dev runtime classpath, but never published as a dependency.
