@@ -25,7 +25,14 @@ final class KVBlockLoot extends BlockLootSubProvider {
                 KVBlocks.MV_CIRCUIT_BREAKER.get(), KVBlocks.HV_CIRCUIT_BREAKER.get());
         for (var entry : KVBlocks.BLOCKS.getEntries()) {
             Block block = entry.get();
-            if (keepsRating.contains(block)) {
+            if (block instanceof io.github.grumpydrago.kilovolt.block.BatteryBlock) {
+                // Batteries keep their charge and health.
+                add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(LootItem.lootTableItem(block).apply(CopyComponentsFunction
+                                .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(KVDataComponents.BATTERY.get()))))));
+            } else if (keepsRating.contains(block)) {
                 // The dropped breaker / fuse keeps its rating and curve.
                 add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))

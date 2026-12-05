@@ -25,6 +25,13 @@
     "kilovolt:hv_circuit_breaker",
     "kilovolt:hv_disconnector",
     "kilovolt:lattice_mast",
-    "kilovolt:tower_crossarm"
+    "kilovolt:tower_crossarm",
+    "kilovolt:lead_acid_battery",
+    "kilovolt:nickel_iron_battery",
+    "kilovolt:lfp_battery",
+    "kilovolt:hybrid_inverter",
+    "kilovolt:grid_tie_inverter",
+    "kilovolt:ups",
+    "kilovolt:automatic_transfer_switch"
   ]
 }

@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/automatic_transfer_switch_side",
+    "east": "kilovolt:block/backup_terminal",
+    "north": "kilovolt:block/terminal_out",
+    "particle": "kilovolt:block/automatic_transfer_switch_side",
+    "south": "kilovolt:block/terminal_in",
+    "up": "kilovolt:block/automatic_transfer_switch_top",
+    "west": "kilovolt:block/automatic_transfer_switch_side"
+  }
+}

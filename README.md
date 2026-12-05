@@ -23,6 +23,10 @@ powers machines from any tech mod.
   48 / 64 blocks, with clearance rules: keep trees and buildings away from bare conductors)
 - **MV / HV Circuit Breakers** (adjustable overcurrent relay) and **Disconnectors** for substations;
   **Lattice Mast** and **Tower Cross-Arm** to build transmission towers
+- **Batteries**: Lead-Acid, Nickel-Iron and LiFePO₄ modules with real charge rates, efficiency and ageing;
+  stack them into a rack
+- **Hybrid Inverter** (charges from the grid, takes over in a blackout), **Grid-Tie Inverter** (exports
+  battery power; never islands), **UPS** and **Automatic Transfer Switch** for backup supplies
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)

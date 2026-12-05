@@ -69,7 +69,13 @@ public final class AutoShot {
             new Shot("tower", new Vec3(46, 8, -9), new Vec3(54.5, 10, 0.5), false),
             new Shot("pole_transformer", new Vec3(82, 7, 1), new Vec3(87.5, 5.5, 8.5), false),
             new Shot("jade_transformer", new Vec3(69.5, 1.1, -1.7), new Vec3(69.5, 0.5, 0.5), true),
-            new Shot("jade_stepup", new Vec3(36.5, 1.1, -1.7), new Vec3(36.5, 0.5, 0.5), true));
+            new Shot("jade_stepup", new Vec3(36.5, 1.1, -1.7), new Vec3(36.5, 0.5, 0.5), true),
+            new Shot("storage", new Vec3(9.5, 4.5, -27), new Vec3(9.5, 0.5, -19.5), false),
+            new Shot("jade_battery", new Vec3(0.5, 1.6, -21.7), new Vec3(0.5, 1.5, -19.5), true),
+            new Shot("jade_inverter", new Vec3(2.5, 1.1, -21.7), new Vec3(2.5, 0.5, -19.5), true),
+            new Shot("jade_grid_tie", new Vec3(7.5, 1.1, -21.7), new Vec3(7.5, 0.5, -19.5), true),
+            new Shot("jade_ups", new Vec3(14.5, 1.1, -21.7), new Vec3(14.5, 0.5, -19.5), true),
+            new Shot("jade_ats", new Vec3(18.5, 1.1, -21.7), new Vec3(18.5, 0.5, -19.5), true));
 
     private enum Stage { WAIT_MENU, LOADING, BUILDING, SHOOTING, FINISHING, DONE }
 

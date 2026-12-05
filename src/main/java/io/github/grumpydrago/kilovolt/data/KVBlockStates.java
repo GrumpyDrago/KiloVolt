@@ -1,7 +1,10 @@
 package io.github.grumpydrago.kilovolt.data;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.block.BackupDeviceBlock;
+import io.github.grumpydrago.kilovolt.block.BatteryBlock;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
+import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
@@ -114,6 +117,46 @@ final class KVBlockStates extends BlockStateProvider {
         getVariantBuilder(KVBlocks.TOWER_CROSSARM.get()).forAllStates(state -> ConfiguredModel.builder()
                 .modelFile(arm).rotationY(state.getValue(CrossarmBlock.AXIS) == Direction.Axis.Z ? 90 : 0).build());
         simpleBlockItem(KVBlocks.TOWER_CROSSARM.get(), arm);
+
+        // ---- Phase 6 ----
+        for (var battery : KVBlocks.BATTERIES) {
+            String name = battery.getId().getPath();
+            ModelFile[] levels = new ModelFile[5];
+            for (int i = 0; i <= 4; i++) {
+                levels[i] = models().cubeBottomTop(name + "_" + i, tex(name + "_side_" + i), tex(name + "_top"),
+                        tex(name + "_top"));
+            }
+            getVariantBuilder(battery.get()).forAllStates(state ->
+                    ConfiguredModel.builder().modelFile(levels[state.getValue(BatteryBlock.CHARGE)]).build());
+            simpleBlockItem(battery.get(), levels[4]);
+        }
+        for (var inverter : KVBlocks.INVERTERS) {
+            String name = inverter.getId().getPath();
+            ModelFile idle = models().cube(name, tex(name + "_side"), tex(name + "_top"), tex("terminal_out"),
+                    tex("dc_terminal"), tex(name + "_side"), tex(name + "_side")).texture("particle", tex(name + "_side"));
+            ModelFile active = models().cube(name + "_active", tex(name + "_side"), tex(name + "_top_active"),
+                    tex("terminal_out"), tex("dc_terminal"), tex(name + "_side"), tex(name + "_side"))
+                    .texture("particle", tex(name + "_side"));
+            getVariantBuilder(inverter.get()).forAllStates(state -> ConfiguredModel.builder()
+                    .modelFile(state.getValue(InverterBlock.ACTIVE) ? active : idle)
+                    .rotationY(yRot(state.getValue(InverterBlock.FACING))).build());
+            simpleBlockItem(inverter.get(), idle);
+        }
+        backupDevice(KVBlocks.UPS.get(), "ups", "ups_side");
+        backupDevice(KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get(), "automatic_transfer_switch", "backup_terminal");
+    }
+
+    /** Drawn facing north: load out on the north face, supply in on the south, (ATS) backup in on the east. */
+    private void backupDevice(BackupDeviceBlock block, String name, String east) {
+        ModelFile normal = models().cube(name, tex(name + "_side"), tex(name + "_top"), tex("terminal_out"),
+                tex("terminal_in"), tex(east), tex(name + "_side")).texture("particle", tex(name + "_side"));
+        ModelFile backup = models().cube(name + "_backup", tex(name + "_side"), tex(name + "_top_backup"),
+                tex("terminal_out"), tex("terminal_in"), tex(east), tex(name + "_side"))
+                .texture("particle", tex(name + "_side"));
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(BackupDeviceBlock.BACKUP) ? backup : normal)
+                .rotationY(yRot(state.getValue(BackupDeviceBlock.FACING))).build());
+        simpleBlockItem(block, normal);
     }
 
     /** Insulator: a stem with one porcelain shed per {@link ConnectorBlock.Style}, rotated to the face. */

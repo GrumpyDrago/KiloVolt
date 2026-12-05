@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/lead_acid_battery_top",
+    "side": "kilovolt:block/lead_acid_battery_side_3",
+    "top": "kilovolt:block/lead_acid_battery_top"
+  }
+}

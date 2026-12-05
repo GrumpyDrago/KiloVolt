@@ -218,5 +218,48 @@ final class KVRecipes extends RecipeProvider {
                 .pattern("BBB").pattern("I I")
                 .define('B', Items.IRON_BARS).define('I', Items.IRON_INGOT)
                 .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
+
+        // ---- Phase 6: storage and power electronics ----
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LEAD_ACID_BATTERY.get())
+                .pattern("CIC").pattern("LWL").pattern("LWL")
+                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
+                .define('L', Items.RAW_IRON).define('W', Items.WATER_BUCKET)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.NICKEL_IRON_BATTERY.get())
+                .pattern("CIC").pattern("IWI").pattern("IRI")
+                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
+                .define('W', Items.WATER_BUCKET).define('R', Items.REDSTONE)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LFP_BATTERY.get())
+                .pattern("CIC").pattern("RLR").pattern("CIC")
+                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
+                .define('R', Items.REDSTONE_BLOCK).define('L', Items.LAPIS_BLOCK)
+                .unlockedBy("has_redstone", has(Items.REDSTONE)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HYBRID_INVERTER.get())
+                .pattern("IQI").pattern("CRC").pattern("IHI")
+                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('R', Items.REPEATER).define('H', Items.HOPPER)
+                .unlockedBy("has_quartz", has(Items.QUARTZ)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GRID_TIE_INVERTER.get())
+                .pattern("IQI").pattern("CRC").pattern("IKI")
+                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('R', Items.REPEATER).define('K', Items.COMPARATOR)
+                .unlockedBy("has_quartz", has(Items.QUARTZ)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.UPS.get())
+                .pattern("IQI").pattern("CBC").pattern("III")
+                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('B', KVItems.LEAD_ACID_BATTERY.get())
+                .unlockedBy("has_battery", has(KVItems.LEAD_ACID_BATTERY.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.AUTOMATIC_TRANSFER_SWITCH.get())
+                .pattern("IRI").pattern("KCK").pattern("III")
+                .define('I', Items.IRON_INGOT).define('R', Items.REPEATER).define('C', Items.COMPARATOR)
+                .define('K', KVItems.CONTACTOR.get())
+                .unlockedBy("has_contactor", has(KVItems.CONTACTOR.get())).save(out);
     }
 }

@@ -24,7 +24,10 @@ final class KVBlockTags extends BlockTagsProvider {
                 KVBlocks.DISTRIBUTION_BOARD.get(), KVBlocks.MV_INSULATOR.get(), KVBlocks.HV_INSULATOR.get(),
                 KVBlocks.POLE_TRANSFORMER.get(), KVBlocks.PAD_TRANSFORMER.get(), KVBlocks.POWER_TRANSFORMER.get(),
                 KVBlocks.MV_CIRCUIT_BREAKER.get(), KVBlocks.MV_DISCONNECTOR.get(), KVBlocks.HV_CIRCUIT_BREAKER.get(),
-                KVBlocks.HV_DISCONNECTOR.get(), KVBlocks.LATTICE_MAST.get(), KVBlocks.TOWER_CROSSARM.get());
+                KVBlocks.HV_DISCONNECTOR.get(), KVBlocks.LATTICE_MAST.get(), KVBlocks.TOWER_CROSSARM.get(),
+                KVBlocks.LEAD_ACID_BATTERY.get(), KVBlocks.NICKEL_IRON_BATTERY.get(), KVBlocks.LFP_BATTERY.get(),
+                KVBlocks.HYBRID_INVERTER.get(), KVBlocks.GRID_TIE_INVERTER.get(), KVBlocks.UPS.get(),
+                KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get());
         tag(BlockTags.MINEABLE_WITH_AXE).add(KVBlocks.UTILITY_POLE.get());
     }
 }

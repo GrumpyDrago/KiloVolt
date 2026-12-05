@@ -12,7 +12,11 @@ import io.github.grumpydrago.kilovolt.blockentity.CreativeGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.AtsBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.InverterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.TransformerBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.UpsBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -87,6 +91,27 @@ public final class KVBlockEntities {
             BLOCK_ENTITIES.register("transformer", () -> BlockEntityType.Builder.of(TransformerBlockEntity::new,
                     KVBlocks.TRANSFORMERS.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
                             .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<BatteryBlockEntity>> BATTERY =
+            BLOCK_ENTITIES.register("battery", () -> BlockEntityType.Builder.of(BatteryBlockEntity::new,
+                    KVBlocks.BATTERIES.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<InverterBlockEntity>> INVERTER =
+            BLOCK_ENTITIES.register("inverter", () -> BlockEntityType.Builder.of(InverterBlockEntity::new,
+                    KVBlocks.INVERTERS.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<UpsBlockEntity>> UPS = BLOCK_ENTITIES.register("ups",
+            () -> BlockEntityType.Builder.of(UpsBlockEntity::new, KVBlocks.UPS.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<AtsBlockEntity>> ATS = BLOCK_ENTITIES.register(
+            "automatic_transfer_switch", () -> BlockEntityType.Builder.of(AtsBlockEntity::new,
+                    KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get()).build(null));
 
     /** FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts. */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

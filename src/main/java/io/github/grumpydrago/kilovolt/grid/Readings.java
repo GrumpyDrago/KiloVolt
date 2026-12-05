@@ -10,7 +10,11 @@ import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.AtsBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.InverterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.TransformerBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.UpsBlockEntity;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.sim.grid.ThermalStage;
 import java.util.ArrayList;
@@ -56,6 +60,27 @@ public final class Readings {
         if (be instanceof InlineDeviceBlockEntity device) {
             CompoundTag tag = new CompoundTag();
             tag.put("dev", device.snapshot(GridManager.getIfPresent(level)));
+            return tag;
+        }
+        if (be instanceof BatteryBlockEntity battery) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("batt", battery.snapshot());
+            return tag;
+        }
+        GridManager present = GridManager.getIfPresent(level);
+        if (be instanceof InverterBlockEntity inverter) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("inv", inverter.snapshot(present));
+            return tag;
+        }
+        if (be instanceof UpsBlockEntity ups) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("ups", ups.snapshot(present));
+            return tag;
+        }
+        if (be instanceof AtsBlockEntity ats) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("ats", ats.snapshot(present));
             return tag;
         }
         if (be instanceof TransformerBlockEntity transformer) {
@@ -117,6 +142,55 @@ public final class Readings {
         }
         if (tag.contains("xfmr")) {
             transformerLines(tag.getCompound("xfmr"), out);
+            return out;
+        }
+        if (tag.contains("batt")) {
+            CompoundTag t = tag.getCompound("batt");
+            out.add(chargeLine(t.getDouble("energy"), t.getDouble("cap")));
+            double health = t.getDouble("health");
+            out.add(Component.translatable("readout.kilovolt.battery.health", coloured(Units.percent(health),
+                    health >= 0.9 ? ChatFormatting.GREEN : health >= 0.8 ? ChatFormatting.YELLOW : ChatFormatting.RED))
+                    .withStyle(ChatFormatting.GRAY));
+            return out;
+        }
+        if (tag.contains("inv")) {
+            CompoundTag t = tag.getCompound("inv");
+            out.add(Component.translatable("readout.kilovolt.inverter." + t.getString("mode"))
+                    .withStyle(t.getString("mode").equals("off") ? ChatFormatting.GOLD : ChatFormatting.GREEN));
+            double ac = t.getDouble("ac");
+            if (Math.abs(ac) > 0.5) {
+                out.add(Component.translatable(ac > 0 ? "readout.kilovolt.inverter.out" : "readout.kilovolt.inverter.in",
+                        Units.watts(Math.abs(ac))));
+            }
+            if (t.getInt("modules") == 0) {
+                out.add(Component.translatable("readout.kilovolt.inverter.no_battery").withStyle(ChatFormatting.RED));
+            } else {
+                out.add(chargeLine(t.getDouble("energy"), t.getDouble("cap")));
+                out.add(Component.translatable("readout.kilovolt.inverter.modules", t.getInt("modules"))
+                        .withStyle(ChatFormatting.GRAY));
+                if (ac > 0.5) {
+                    double hours = t.getDouble("energy") / ac;
+                    out.add(Component.translatable("readout.kilovolt.battery.remaining", Units.seconds(hours * 3600))
+                            .withStyle(ChatFormatting.GRAY));
+                }
+            }
+            return out;
+        }
+        if (tag.contains("ups")) {
+            CompoundTag t = tag.getCompound("ups");
+            String mode = t.getString("mode");
+            out.add(Component.translatable("readout.kilovolt.ups." + mode).withStyle(mode.equals("online")
+                    ? ChatFormatting.GREEN : mode.equals("battery") ? ChatFormatting.GOLD : ChatFormatting.RED));
+            out.add(Component.translatable("readout.kilovolt.ups.load", Units.watts(t.getDouble("load"))));
+            out.add(chargeLine(t.getDouble("energy"), t.getDouble("cap")));
+            return out;
+        }
+        if (tag.contains("ats")) {
+            CompoundTag t = tag.getCompound("ats");
+            out.add(Component.translatable("readout.kilovolt.ats." + t.getString("source"))
+                    .withStyle(t.getString("source").equals("main") ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            out.add(Component.translatable("readout.kilovolt.ats.supplies",
+                    supplyState(t.getBoolean("main")), supplyState(t.getBoolean("backup"))));
             return out;
         }
         if (tag.contains("slots", Tag.TAG_LIST)) {
@@ -308,6 +382,18 @@ public final class Readings {
         }
         out.add(Component.translatable(t.getBoolean("auto") ? "readout.kilovolt.transformer.tap_auto"
                 : "readout.kilovolt.transformer.tap", t.getString("tap")).withStyle(ChatFormatting.GRAY));
+    }
+
+    private static Component chargeLine(double energyWh, double capWh) {
+        double soc = capWh > 0 ? energyWh / capWh : 0;
+        return Component.translatable("readout.kilovolt.battery.charge", Units.energy(energyWh * 3600),
+                Units.energy(capWh * 3600), coloured(Units.percent(soc),
+                        soc >= 0.5 ? ChatFormatting.GREEN : soc >= 0.2 ? ChatFormatting.YELLOW : ChatFormatting.RED));
+    }
+
+    private static Component supplyState(boolean live) {
+        return Component.translatable(live ? "readout.kilovolt.ats.live" : "readout.kilovolt.ats.dead")
+                .withStyle(live ? ChatFormatting.GREEN : ChatFormatting.RED);
     }
 
     private static Component overstressLine(VoltageClass insulation) {

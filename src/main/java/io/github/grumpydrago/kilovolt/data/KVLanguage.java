@@ -170,6 +170,58 @@ final class KVLanguage extends LanguageProvider {
         add("readout.kilovolt.transformer.tap_auto", "Tap %s (automatic)");
         add("readout.kilovolt.overstress", "INSULATION OVERSTRESSED: %s-rated equipment!");
 
+        // ---- Phase 6 ----
+        add(KVBlocks.LEAD_ACID_BATTERY.get(), "Lead-Acid Battery");
+        add(KVBlocks.NICKEL_IRON_BATTERY.get(), "Nickel-Iron Battery");
+        add(KVBlocks.LFP_BATTERY.get(), "LiFePO₄ Battery");
+        add(KVBlocks.HYBRID_INVERTER.get(), "Hybrid Inverter");
+        add(KVBlocks.GRID_TIE_INVERTER.get(), "Grid-Tie Inverter");
+        add(KVBlocks.UPS.get(), "UPS");
+        add(KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get(), "Automatic Transfer Switch");
+
+        add("tooltip.kilovolt.battery.spec", "%s module, discharges up to %s, charges up to %s");
+        add("tooltip.kilovolt.battery.life", "%s round-trip efficiency, ~%s cycles");
+        add("tooltip.kilovolt.battery.charge", "Charge %s, health %s");
+        add("tooltip.kilovolt.battery.use", "Stack batteries into a rack; an inverter's back connects to it");
+        add("tooltip.kilovolt.inverter.rating", "%s, 48 V battery to 230 V");
+        add("tooltip.kilovolt.inverter.hybrid",
+                "Charges its batteries from the grid; takes over as the supply when the grid fails");
+        add("tooltip.kilovolt.inverter.grid_tie",
+                "Exports battery power into a live grid; charges instead with a redstone signal. "
+                        + "Shuts down if the grid fails");
+        add("tooltip.kilovolt.inverter.faces", "Batteries on the back, AC on the front");
+        add("tooltip.kilovolt.ups", "Keeps up to 1 kW running for an hour from its own battery during outages");
+        add("tooltip.kilovolt.ups.faces", "Supply in at the back, load out at the front");
+        add("tooltip.kilovolt.ats",
+                "Switches the load to the backup supply when the main fails, and back 5 s after it returns");
+        add("tooltip.kilovolt.ats.faces", "Main supply: back. Backup: right-hand side. Load: front");
+
+        add("message.kilovolt.inverter.status", "%s; %s battery module(s), %s charged");
+        add("message.kilovolt.ups.status", "%s; battery %s");
+        add("message.kilovolt.ats.status", "%s");
+
+        add("readout.kilovolt.battery.charge", "Charge: %s of %s (%s)");
+        add("readout.kilovolt.battery.health", "Health: %s");
+        add("readout.kilovolt.battery.remaining", "About %s left at this load");
+        add("readout.kilovolt.inverter.off", "Standby");
+        add("readout.kilovolt.inverter.charging", "Grid up: charging");
+        add("readout.kilovolt.inverter.forming", "Supplying the grid (no other supply)");
+        add("readout.kilovolt.inverter.exporting", "Exporting to the grid");
+        add("readout.kilovolt.inverter.out", "Output: %s");
+        add("readout.kilovolt.inverter.in", "Charging at %s");
+        add("readout.kilovolt.inverter.no_battery", "No batteries behind it");
+        add("readout.kilovolt.inverter.modules", "%s battery module(s)");
+        add("readout.kilovolt.ups.online", "On line");
+        add("readout.kilovolt.ups.battery", "ON BATTERY");
+        add("readout.kilovolt.ups.off", "Battery flat: load off");
+        add("readout.kilovolt.ups.load", "Load: %s");
+        add("readout.kilovolt.ats.main", "On main supply");
+        add("readout.kilovolt.ats.backup", "On BACKUP supply");
+        add("readout.kilovolt.ats.none", "No supply");
+        add("readout.kilovolt.ats.supplies", "Main: %s, backup: %s");
+        add("readout.kilovolt.ats.live", "live");
+        add("readout.kilovolt.ats.dead", "dead");
+
         add("config.jade.plugin_kilovolt.electrical", "KiloVolt electrical readings");
 
         add("kilovolt.configuration.title", "KiloVolt Configs");

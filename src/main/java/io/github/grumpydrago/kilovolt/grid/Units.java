@@ -33,10 +33,16 @@ public final class Units {
         return scaled(joules / 3600.0, "Wh");
     }
 
-    /** A duration such as "0.4 s", "13 s" or "6.2 min". */
+    /** A duration such as "0.4 s", "13 s", "6.2 min", "3.5 h" or "4.2 days". */
     public static String seconds(double s) {
         if (Double.isInfinite(s)) {
             return "∞";
+        }
+        if (s >= 2 * 86_400) {
+            return String.format(Locale.ROOT, "%.1f days", s / 86_400);
+        }
+        if (s >= 2 * 3600) {
+            return String.format(Locale.ROOT, "%.1f h", s / 3600);
         }
         if (s >= 120) {
             return String.format(Locale.ROOT, "%.1f min", s / 60);

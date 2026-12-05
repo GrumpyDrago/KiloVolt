@@ -32,7 +32,11 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
         BOARD_WAY
     }
 
-    public record Source(SourceKind kind, double maxWatts, double setpointVolts) {}
+    /**
+     * @param storage battery-backed (inverters, UPS): these only form the grid when nothing else does, so
+     *                {@link GridManager#hasGridSupply} ignores them
+     */
+    public record Source(SourceKind kind, double maxWatts, double setpointVolts, boolean storage) {}
 
     public record Load(int priority) {}
 
@@ -67,7 +71,7 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
 
     public static ElectricalNode generator(double maxWatts) {
         return new ElectricalNode(Kind.GENERATOR, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES,
-                new Source(SourceKind.GRID_FORMING, maxWatts, LV_VOLTS), null);
+                new Source(SourceKind.GRID_FORMING, maxWatts, LV_VOLTS, false), null);
     }
 
     public static ElectricalNode load(Kind kind, int priority) {
@@ -87,6 +91,19 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     public static ElectricalNode boardWay(int way, int faces) {
         return new ElectricalNode(Kind.BOARD_WAY, LV_VOLTS, null, 1.0, way, -1, faces, null, null);
     }
+
+    /**
+     * A battery-backed device terminal (inverter, UPS) in one of its modes: forming or following the grid
+     * ({@code source}), charging ({@code load}), or neither.
+     */
+    public static ElectricalNode storage(int faces, @Nullable SourceKind kind, double maxWatts, boolean charging) {
+        return new ElectricalNode(Kind.TERMINAL, LV_VOLTS, null, 1.0, -1, -1, faces,
+                kind == null ? null : new Source(kind, maxWatts, LV_VOLTS, true),
+                charging ? new Load(CHARGING_PRIORITY) : null);
+    }
+
+    /** Battery charging is the first thing shed when supply runs short. */
+    public static final int CHARGING_PRIORITY = -10;
 
     /** Route slots and board ways carry a numbered circuit and only meet the same number. */
     public boolean isChannel() {

@@ -10,6 +10,7 @@ import io.github.grumpydrago.kilovolt.sim.grid.IslandSummary;
 import io.github.grumpydrago.kilovolt.sim.grid.SimEvent;
 import io.github.grumpydrago.kilovolt.sim.grid.SimResult;
 import io.github.grumpydrago.kilovolt.sim.grid.SimSettings;
+import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
 import io.github.grumpydrago.kilovolt.sim.grid.ThermalStage;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -66,6 +67,8 @@ public final class GridManager {
     private final Map<Long, GridEdit.AddBranch> transformers = new HashMap<>();
     /** Nodes energised above their insulation class, and the game tick it started (for flashover). */
     private final Map<NodeKey, Long> overstressedSince = new HashMap<>();
+    /** Nodes with a grid-forming source. */
+    private final Set<Entry> formers = new HashSet<>();
     private long nextNodeId = 1;
     private long nextBranchId = 1;
     private boolean closed;
@@ -86,6 +89,7 @@ public final class GridManager {
         final ElectricalNode node;
         final Set<Link> links = new HashSet<>();
         double sentDemand = Double.NaN;
+        double sentAvailable = Double.NaN;
 
         Entry(long id, ElectricalNode node) {
             this.id = id;
@@ -236,6 +240,9 @@ public final class GridManager {
         keysAtPos.computeIfAbsent(key.pos(), p -> new ArrayList<>(1)).add(key);
 
         sim.queueEdit(new GridEdit.AddNode(entry.id, node.nominalVolts()));
+        if (node.source() != null && node.source().kind() == SourceKind.GRID_FORMING) {
+            formers.add(entry);
+        }
         if (node.source() != null) {
             sim.queueEdit(new GridEdit.AddSource(entry.id, entry.id, node.source().kind(),
                     node.source().maxWatts(), node.source().setpointVolts()));
@@ -278,6 +285,7 @@ public final class GridManager {
         }
         keyById.remove(entry.id);
         overstressedSince.remove(key);
+        formers.remove(entry);
         List<NodeKey> atPos = keysAtPos.get(key.pos());
         if (atPos != null) {
             atPos.remove(key);
@@ -448,6 +456,12 @@ public final class GridManager {
         return entry == null ? 0 : orZero(result.nodeVolts(entry.id));
     }
 
+    /** Whether the last solve included this node (so "not energised" really means dead, not "too new"). */
+    public boolean isSolved(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry != null && result.islandOfNode(entry.id) != null;
+    }
+
     public boolean isEnergised(NodeKey key) {
         Entry entry = nodes.get(key);
         IslandSummary island = entry == null ? null : result.islandOfNode(entry.id);
@@ -541,7 +555,11 @@ public final class GridManager {
 
     /** Sets how many watts the load at {@code pos} wants. Only sends real changes to the solver. */
     public void setDemand(BlockPos pos, double watts) {
-        Entry entry = nodes.get(NodeKey.block(pos));
+        setDemand(NodeKey.block(pos), watts);
+    }
+
+    public void setDemand(NodeKey key, double watts) {
+        Entry entry = nodes.get(key);
         if (closed || entry == null) {
             return;
         }
@@ -553,8 +571,53 @@ public final class GridManager {
 
     /** Watts the load at {@code pos} is currently receiving (0 if none / not solved yet). */
     public double servedWatts(BlockPos pos) {
-        Entry entry = nodes.get(NodeKey.block(pos));
-        return entry == null ? 0 : orZero(result.loadServedWatts(entry.id));
+        return servedWatts(NodeKey.block(pos));
+    }
+
+    public double servedWatts(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null || entry.node.load() == null ? 0 : orZero(result.loadServedWatts(entry.id));
+    }
+
+    /** Sets how many watts the source at {@code key} can give (battery charge, fuel...). Real changes only. */
+    public void setAvailable(NodeKey key, double watts) {
+        Entry entry = nodes.get(key);
+        if (closed || entry == null || entry.node.source() == null) {
+            return;
+        }
+        if (!(Math.abs(entry.sentAvailable - watts) <= 1e-3)) {
+            entry.sentAvailable = watts;
+            sim.setSourceAvailable(entry.id, watts);
+        }
+    }
+
+    /** Watts the source at {@code key} delivered at the last solve (0 if none). */
+    public double sourceWatts(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null || entry.node.source() == null ? 0 : orZero(result.sourceOutputWatts(entry.id));
+    }
+
+    /**
+     * Whether the island {@code key} is on has a grid-forming source other than {@code key} itself, i.e. a
+     * real supply. With {@code excludeStorage}, battery-backed formers (inverters, UPS) don't count, so
+     * a backup inverter can tell "the grid is up" from "I am the grid".
+     */
+    public boolean hasGridSupply(NodeKey key, boolean excludeStorage) {
+        Entry self = nodes.get(key);
+        IslandSummary island = self == null ? null : result.islandOfNode(self.id);
+        if (island == null || !island.energised()) {
+            return false;
+        }
+        for (Entry f : formers) {
+            if (f == self || (excludeStorage && f.node.source().storage())) {
+                continue;
+            }
+            IslandSummary other = result.islandOfNode(f.id);
+            if (other != null && other.id() == island.id()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---- readings ---------------------------------------------------------------------------

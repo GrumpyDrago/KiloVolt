@@ -1,7 +1,10 @@
 package io.github.grumpydrago.kilovolt.registry;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.block.BackupDeviceBlock;
+import io.github.grumpydrago.kilovolt.block.BatteryBlock;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
+import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
 import io.github.grumpydrago.kilovolt.block.TowerPartBlock;
@@ -18,6 +21,7 @@ import io.github.grumpydrago.kilovolt.block.TickingEntityBlock;
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.Cables;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
+import io.github.grumpydrago.kilovolt.sim.storage.BatteryChemistry;
 import java.util.List;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -130,6 +134,28 @@ public final class KVBlocks {
             () -> new CrossarmBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f)
                     .sound(SoundType.METAL).noOcclusion().requiresCorrectToolForDrops()));
 
+    // ---- Phase 6: storage and power electronics ----
+    public static final DeferredBlock<BatteryBlock> LEAD_ACID_BATTERY = battery("lead_acid_battery",
+            BatteryChemistry.LEAD_ACID, MapColor.COLOR_GRAY);
+    public static final DeferredBlock<BatteryBlock> NICKEL_IRON_BATTERY = battery("nickel_iron_battery",
+            BatteryChemistry.NICKEL_IRON, MapColor.COLOR_BROWN);
+    public static final DeferredBlock<BatteryBlock> LFP_BATTERY = battery("lfp_battery",
+            BatteryChemistry.LITHIUM_IRON_PHOSPHATE, MapColor.COLOR_LIGHT_BLUE);
+    public static final List<DeferredBlock<BatteryBlock>> BATTERIES =
+            List.of(LEAD_ACID_BATTERY, NICKEL_IRON_BATTERY, LFP_BATTERY);
+    public static final DeferredBlock<InverterBlock> HYBRID_INVERTER = BLOCKS.register("hybrid_inverter",
+            () -> new InverterBlock(InverterBlock.Kind.HYBRID, device().mapColor(MapColor.SNOW), KVBlockEntities.INVERTER));
+    public static final DeferredBlock<InverterBlock> GRID_TIE_INVERTER = BLOCKS.register("grid_tie_inverter",
+            () -> new InverterBlock(InverterBlock.Kind.GRID_TIE, device().mapColor(MapColor.SNOW),
+                    KVBlockEntities.INVERTER));
+    public static final List<DeferredBlock<InverterBlock>> INVERTERS = List.of(HYBRID_INVERTER, GRID_TIE_INVERTER);
+    public static final DeferredBlock<BackupDeviceBlock> UPS = BLOCKS.register("ups",
+            () -> new BackupDeviceBlock(BackupDeviceBlock.Kind.UPS, device().mapColor(MapColor.COLOR_BLACK),
+                    KVBlockEntities.UPS));
+    public static final DeferredBlock<BackupDeviceBlock> AUTOMATIC_TRANSFER_SWITCH = BLOCKS.register(
+            "automatic_transfer_switch", () -> new BackupDeviceBlock(BackupDeviceBlock.Kind.ATS,
+                    device().mapColor(MapColor.COLOR_GRAY), KVBlockEntities.ATS));
+
     public static final List<DeferredBlock<CableBlock>> CABLES =
             List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
 
@@ -141,6 +167,11 @@ public final class KVBlocks {
                                                            VoltageClass voltageClass, MapColor color) {
         return BLOCKS.register(name, () -> new InlineDeviceBlock(type, voltageClass, device().mapColor(color),
                 KVBlockEntities.INLINE_DEVICE));
+    }
+
+    private static DeferredBlock<BatteryBlock> battery(String name, BatteryChemistry chemistry, MapColor color) {
+        return BLOCKS.register(name, () -> new BatteryBlock(chemistry, device().mapColor(color),
+                KVBlockEntities.BATTERY));
     }
 
     private static DeferredBlock<ConnectorBlock> connector(String name, VoltageClass voltageClass, MapColor color) {

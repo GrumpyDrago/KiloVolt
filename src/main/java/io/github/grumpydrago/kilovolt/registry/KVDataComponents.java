@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.registry;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.grid.BatteryCharge;
 import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -19,6 +20,10 @@ public final class KVDataComponents {
     /** Rating and curve of a circuit breaker or fuse item. */
     public static final Supplier<DataComponentType<ProtectionSpec>> PROTECTION = COMPONENTS.registerComponentType(
             "protection", b -> b.persistent(ProtectionSpec.CODEC).networkSynchronized(ProtectionSpec.STREAM_CODEC));
+
+    /** Stored energy and health of a battery item. */
+    public static final Supplier<DataComponentType<BatteryCharge>> BATTERY = COMPONENTS.registerComponentType(
+            "battery", b -> b.persistent(BatteryCharge.CODEC).networkSynchronized(BatteryCharge.STREAM_CODEC));
 
     private KVDataComponents() {}
 }

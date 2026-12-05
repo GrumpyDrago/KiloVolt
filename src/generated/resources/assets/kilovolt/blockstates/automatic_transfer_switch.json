@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "backup=false,facing=east": {
+      "model": "kilovolt:block/automatic_transfer_switch",
+      "y": 90
+    },
+    "backup=false,facing=north": {
+      "model": "kilovolt:block/automatic_transfer_switch"
+    },
+    "backup=false,facing=south": {
+      "model": "kilovolt:block/automatic_transfer_switch",
+      "y": 180
+    },
+    "backup=false,facing=west": {
+      "model": "kilovolt:block/automatic_transfer_switch",
+      "y": 270
+    },
+    "backup=true,facing=east": {
+      "model": "kilovolt:block/automatic_transfer_switch_backup",
+      "y": 90
+    },
+    "backup=true,facing=north": {
+      "model": "kilovolt:block/automatic_transfer_switch_backup"
+    },
+    "backup=true,facing=south": {
+      "model": "kilovolt:block/automatic_transfer_switch_backup",
+      "y": 180
+    },
+    "backup=true,facing=west": {
+      "model": "kilovolt:block/automatic_transfer_switch_backup",
+      "y": 270
+    }
+  }
+}

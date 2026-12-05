@@ -85,6 +85,16 @@ public final class KVItems {
     public static final DeferredItem<?> LATTICE_MAST = ITEMS.registerSimpleBlockItem(KVBlocks.LATTICE_MAST);
     public static final DeferredItem<?> TOWER_CROSSARM = ITEMS.registerSimpleBlockItem(KVBlocks.TOWER_CROSSARM);
 
+    // ---- Phase 6 ----
+    public static final DeferredItem<?> LEAD_ACID_BATTERY = ITEMS.registerSimpleBlockItem(KVBlocks.LEAD_ACID_BATTERY);
+    public static final DeferredItem<?> NICKEL_IRON_BATTERY = ITEMS.registerSimpleBlockItem(KVBlocks.NICKEL_IRON_BATTERY);
+    public static final DeferredItem<?> LFP_BATTERY = ITEMS.registerSimpleBlockItem(KVBlocks.LFP_BATTERY);
+    public static final DeferredItem<?> HYBRID_INVERTER = ITEMS.registerSimpleBlockItem(KVBlocks.HYBRID_INVERTER);
+    public static final DeferredItem<?> GRID_TIE_INVERTER = ITEMS.registerSimpleBlockItem(KVBlocks.GRID_TIE_INVERTER);
+    public static final DeferredItem<?> UPS = ITEMS.registerSimpleBlockItem(KVBlocks.UPS);
+    public static final DeferredItem<?> AUTOMATIC_TRANSFER_SWITCH =
+            ITEMS.registerSimpleBlockItem(KVBlocks.AUTOMATIC_TRANSFER_SWITCH);
+
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));
 

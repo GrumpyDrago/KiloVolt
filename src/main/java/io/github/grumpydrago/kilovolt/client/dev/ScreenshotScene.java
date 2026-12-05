@@ -1,6 +1,9 @@
 package io.github.grumpydrago.kilovolt.client.dev;
 
+import io.github.grumpydrago.kilovolt.block.BackupDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
+import io.github.grumpydrago.kilovolt.block.InverterBlock;
+import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
 import io.github.grumpydrago.kilovolt.block.TransformerBlock;
@@ -34,6 +37,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * z =  6  cable trench
  * z =  9  conduit
  * z = 14+ utility poles with connectors and overhead wires
+ * z = -20 storage: battery racks with hybrid and grid-tie inverters, a UPS on battery, an ATS on backup
  * x = 30+ transmission: step-up substation, HV line over a lattice tower, step-down substation,
  *         and (z = 8) an MV overhead line to a pole-mounted transformer
  * </pre>
@@ -98,6 +102,56 @@ final class ScreenshotScene {
         devices(level, o.offset(0, 0, -14));
         board(level, o.offset(16, 0, 0));
         transmission(level, o.offset(30, 0, 0));
+        storage(level, o.offset(0, 0, -20));
+    }
+
+    /**
+     * Phase 6: an island run by a hybrid inverter from a 2×2 LiFePO₄ rack; a grid-tie inverter exporting from a
+     * lead-acid + nickel-iron rack beside a generator; a UPS carrying a lamp with its supply dead; an ATS on its
+     * backup generator because the main is dead.
+     */
+    private static void storage(ServerLevel level, BlockPos s) {
+        double[] charge = {1.0, 0.7, 0.45, 0.15};
+        int i = 0;
+        for (int x = 0; x <= 1; x++) {
+            for (int y = 0; y <= 1; y++) {
+                set(level, s.offset(x, y, 0), KVBlocks.LFP_BATTERY.get().defaultBlockState());
+                battery(level, s.offset(x, y, 0), charge[i++]);
+            }
+        }
+        set(level, s.east(2), inverter(KVBlocks.HYBRID_INVERTER.get()));
+        set(level, s.east(3), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
+        set(level, s.east(4), KVBlocks.LAMP.get().defaultBlockState());
+
+        set(level, s.east(6), KVBlocks.LEAD_ACID_BATTERY.get().defaultBlockState());
+        battery(level, s.east(6), 0.8);
+        set(level, s.offset(6, 1, 0), KVBlocks.NICKEL_IRON_BATTERY.get().defaultBlockState());
+        battery(level, s.offset(6, 1, 0), 0.5);
+        set(level, s.east(7), inverter(KVBlocks.GRID_TIE_INVERTER.get()));
+        set(level, s.east(8), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
+        set(level, s.east(9), KVBlocks.LAMP.get().defaultBlockState());
+        set(level, s.east(10), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
+        set(level, s.east(11), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+
+        set(level, s.east(13), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
+        set(level, s.east(14), KVBlocks.UPS.get().defaultBlockState().setValue(BackupDeviceBlock.FACING, Direction.EAST));
+        set(level, s.east(15), KVBlocks.LAMP.get().defaultBlockState());
+
+        set(level, s.east(17), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
+        set(level, s.east(18), KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get().defaultBlockState()
+                .setValue(BackupDeviceBlock.FACING, Direction.EAST));
+        set(level, s.offset(18, 0, 1), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        set(level, s.east(19), KVBlocks.LAMP.get().defaultBlockState());
+    }
+
+    private static void battery(ServerLevel level, BlockPos pos, double soc) {
+        if (level.getBlockEntity(pos) instanceof BatteryBlockEntity battery) {
+            battery.setCharge(battery.battery().capacityWh() * soc, 1);
+        }
+    }
+
+    private static BlockState inverter(Block block) {
+        return block.defaultBlockState().setValue(InverterBlock.FACING, Direction.EAST);
     }
 
     /**
