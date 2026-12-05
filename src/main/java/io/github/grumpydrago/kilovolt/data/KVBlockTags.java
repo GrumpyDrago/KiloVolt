@@ -19,7 +19,9 @@ final class KVBlockTags extends BlockTagsProvider {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(KVBlocks.RESISTIVE_HEATER.get(), KVBlocks.FE_OUTLET.get(),
                 KVBlocks.FE_LOAD_BANK.get(), KVBlocks.CABLE_TRAY.get(), KVBlocks.CABLE_TRENCH.get(),
                 KVBlocks.CATWALK.get(), KVBlocks.CONDUIT.get(), KVBlocks.JUNCTION_BOX.get(),
-                KVBlocks.LV_WIRE_CONNECTOR.get());
+                KVBlocks.LV_WIRE_CONNECTOR.get(), KVBlocks.CIRCUIT_BREAKER.get(), KVBlocks.FUSE.get(),
+                KVBlocks.ISOLATOR_SWITCH.get(), KVBlocks.CONTACTOR.get(), KVBlocks.ENERGY_METER.get(),
+                KVBlocks.DISTRIBUTION_BOARD.get());
         tag(BlockTags.MINEABLE_WITH_AXE).add(KVBlocks.UTILITY_POLE.get());
     }
 }

@@ -1,6 +1,12 @@
 package io.github.grumpydrago.kilovolt.data;
 
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
+import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
+import net.minecraft.world.level.storage.loot.LootPool;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.entries.LootItem;
+import net.minecraft.world.level.storage.loot.functions.CopyComponentsFunction;
+import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import java.util.Set;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.loot.BlockLootSubProvider;
@@ -15,7 +21,20 @@ final class KVBlockLoot extends BlockLootSubProvider {
 
     @Override
     protected void generate() {
-        KVBlocks.BLOCKS.getEntries().forEach(b -> dropSelf(b.get()));
+        Set<Block> keepsRating = Set.of(KVBlocks.CIRCUIT_BREAKER.get(), KVBlocks.FUSE.get());
+        for (var entry : KVBlocks.BLOCKS.getEntries()) {
+            Block block = entry.get();
+            if (keepsRating.contains(block)) {
+                // The dropped breaker / fuse keeps its rating and curve.
+                add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(LootItem.lootTableItem(block).apply(CopyComponentsFunction
+                                .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(KVDataComponents.PROTECTION.get()))))));
+            } else {
+                dropSelf(block);
+            }
+        }
     }
 
     @Override

@@ -1,0 +1,266 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        8.25,
+        3,
+        -1
+      ],
+      "to": [
+        10.75,
+        13,
+        0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lever"
+        },
+        "east": {
+          "texture": "#lever"
+        },
+        "north": {
+          "texture": "#lever"
+        },
+        "south": {
+          "texture": "#lever"
+        },
+        "up": {
+          "texture": "#lever"
+        },
+        "west": {
+          "texture": "#lever"
+        }
+      },
+      "from": [
+        8.75,
+        7,
+        -2.5
+      ],
+      "to": [
+        10.25,
+        9.5,
+        -1
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        8.25,
+        3,
+        -1
+      ],
+      "to": [
+        10.75,
+        13,
+        0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lever"
+        },
+        "east": {
+          "texture": "#lever"
+        },
+        "north": {
+          "texture": "#lever"
+        },
+        "south": {
+          "texture": "#lever"
+        },
+        "up": {
+          "texture": "#lever"
+        },
+        "west": {
+          "texture": "#lever"
+        }
+      },
+      "from": [
+        8.75,
+        7,
+        -2.5
+      ],
+      "to": [
+        10.25,
+        9.5,
+        -1
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        8.25,
+        3,
+        -1
+      ],
+      "to": [
+        10.75,
+        13,
+        0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lever"
+        },
+        "east": {
+          "texture": "#lever"
+        },
+        "north": {
+          "texture": "#lever"
+        },
+        "south": {
+          "texture": "#lever"
+        },
+        "up": {
+          "texture": "#lever"
+        },
+        "west": {
+          "texture": "#lever"
+        }
+      },
+      "from": [
+        8.75,
+        7,
+        -2.5
+      ],
+      "to": [
+        10.25,
+        9.5,
+        -1
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#body"
+        },
+        "east": {
+          "texture": "#body"
+        },
+        "north": {
+          "texture": "#body"
+        },
+        "south": {
+          "texture": "#body"
+        },
+        "up": {
+          "texture": "#body"
+        },
+        "west": {
+          "texture": "#body"
+        }
+      },
+      "from": [
+        8.25,
+        3,
+        -1
+      ],
+      "to": [
+        10.75,
+        13,
+        0
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#lever"
+        },
+        "east": {
+          "texture": "#lever"
+        },
+        "north": {
+          "texture": "#lever"
+        },
+        "south": {
+          "texture": "#lever"
+        },
+        "up": {
+          "texture": "#lever"
+        },
+        "west": {
+          "texture": "#lever"
+        }
+      },
+      "from": [
+        8.75,
+        7,
+        -2.5
+      ],
+      "to": [
+        10.25,
+        9.5,
+        -1
+      ]
+    }
+  ],
+  "textures": {
+    "body": "kilovolt:block/mcb_module",
+    "lever": "kilovolt:block/mcb_lever_tripped",
+    "particle": "kilovolt:block/mcb_module"
+  }
+}

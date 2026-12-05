@@ -25,8 +25,17 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
     public void onLoad() {
         super.onLoad();
         if (level instanceof ServerLevel server) {
-            GridManager.get(server).register(worldPosition, describe());
+            joinGrid(GridManager.get(server));
         }
+    }
+
+    /** Registers this block's node(s). Devices with several nodes override this and {@link #leaveGrid}. */
+    protected void joinGrid(GridManager grid) {
+        grid.register(worldPosition, describe());
+    }
+
+    protected void leaveGrid(GridManager grid) {
+        grid.unregister(worldPosition);
     }
 
     /**
@@ -53,20 +62,20 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
-        leaveGrid();
+        leave();
     }
 
     @Override
     public void setRemoved() {
         super.setRemoved();
-        leaveGrid();
+        leave();
     }
 
-    private void leaveGrid() {
+    private void leave() {
         if (level instanceof ServerLevel server) {
             GridManager grid = GridManager.getIfPresent(server);
             if (grid != null) {
-                grid.unregister(worldPosition);
+                leaveGrid(grid);
             }
         }
     }

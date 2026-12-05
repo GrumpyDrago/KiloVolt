@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/circuit_breaker",
+    "east": "kilovolt:block/circuit_breaker",
+    "north": "kilovolt:block/terminal_out",
+    "particle": "kilovolt:block/circuit_breaker",
+    "south": "kilovolt:block/terminal_in",
+    "up": "kilovolt:block/circuit_breaker_top_on",
+    "west": "kilovolt:block/circuit_breaker"
+  }
+}

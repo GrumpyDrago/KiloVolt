@@ -67,7 +67,7 @@ public class CableRouteBlockEntity extends BlockEntity {
         for (int slot = 0; slot < CableRouteBlock.MAX_SLOTS; slot++) {
             CableSpec spec = CableRouteBlock.cableIn(state, slot).spec();
             if (spec != null) {
-                grid.register(GridManager.NodeKey.slot(worldPosition, slot), ElectricalNode.routeSlot(spec, factor));
+                grid.register(GridManager.NodeKey.slot(worldPosition, slot), ElectricalNode.routeSlot(spec, factor, slot));
             }
         }
         joined = true;

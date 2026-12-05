@@ -63,7 +63,7 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
         BlockState state = defaultBlockState();
         for (Direction dir : Direction.values()) {
             BlockPos neighbour = context.getClickedPos().relative(dir);
-            state = state.setValue(PROPERTIES.get(dir), connectsTo(context.getLevel().getBlockState(neighbour)));
+            state = state.setValue(PROPERTIES.get(dir), connectsTo(context.getLevel().getBlockState(neighbour), dir));
         }
         return state;
     }
@@ -71,11 +71,12 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
     @Override
     protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbour, LevelAccessor level,
                                      BlockPos pos, BlockPos neighbourPos) {
-        return state.setValue(PROPERTIES.get(dir), connectsTo(neighbour));
+        return state.setValue(PROPERTIES.get(dir), connectsTo(neighbour, dir));
     }
 
-    private static boolean connectsTo(BlockState neighbour) {
-        return neighbour.getBlock() instanceof ElectricalBlock;
+    /** @param dir from this cable towards the neighbour */
+    private static boolean connectsTo(BlockState neighbour, Direction dir) {
+        return neighbour.getBlock() instanceof ElectricalBlock e && e.connectsOn(neighbour, dir.getOpposite());
     }
 
     @Override

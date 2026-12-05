@@ -58,6 +58,8 @@ public final class GridManager {
     private final Map<Link, Long> links = new HashMap<>();
     private final Map<Long, Link> linkById = new HashMap<>();
     private final Map<Long, ThermalStage> hotBranches = new HashMap<>();
+    /** Game tick at which each branch became CRITICAL (for burn-out). */
+    private final Map<Long, Long> criticalSince = new HashMap<>();
     private long nextNodeId = 1;
     private long nextBranchId = 1;
     private boolean closed;
@@ -85,10 +87,20 @@ public final class GridManager {
         }
     }
 
-    /** Unordered pair of node ids; {@code wire} distinguishes an overhead line from adjacency. */
-    private record Link(long a, long b, boolean wire) {
-        static Link of(long x, long y, boolean wire) {
-            return x < y ? new Link(x, y, wire) : new Link(y, x, wire);
+    /** How two nodes are joined. */
+    private enum LinkType {
+        /** Neighbouring blocks (half a block of each side's conductor). */
+        ADJACENT,
+        /** An overhead wire between connectors. */
+        WIRE,
+        /** A switchable branch inside one device (breaker, fuse, switch, board way). */
+        SWITCH
+    }
+
+    /** Unordered pair of node ids plus how they are joined. */
+    private record Link(long a, long b, LinkType type) {
+        static Link of(long x, long y, LinkType type) {
+            return x < y ? new Link(x, y, type) : new Link(y, x, type);
         }
 
         long other(long id) {
@@ -136,10 +148,18 @@ public final class GridManager {
                 } else if (linkById.containsKey(t.branchId())) {
                     hotBranches.put(t.branchId(), t.current());
                 }
+                if (t.current() == ThermalStage.CRITICAL && linkById.containsKey(t.branchId())) {
+                    criticalSince.putIfAbsent(t.branchId(), level.getGameTime());
+                } else {
+                    criticalSince.remove(t.branchId());
+                }
             }
         }
         if (level.getGameTime() % 10 == 0 && !hotBranches.isEmpty()) {
             showOverheating();
+        }
+        if (!criticalSince.isEmpty()) {
+            Burnout.check(this, level, criticalSince);
         }
     }
 
@@ -184,7 +204,7 @@ public final class GridManager {
             }
             for (NodeKey otherKey : neighbours) {
                 Entry other = nodes.get(otherKey);
-                if (canLink(key, node, otherKey, other.node)) {
+                if (canLink(node, dir, other.node)) {
                     linkAdjacent(entry, other);
                 }
             }
@@ -221,6 +241,7 @@ public final class GridManager {
             if (branch != null) {
                 linkById.remove(branch);
                 hotBranches.remove(branch);
+                criticalSince.remove(branch);
             }
             NodeKey otherKey = keyById.get(link.other(entry.id));
             Entry other = otherKey == null ? null : nodes.get(otherKey);
@@ -232,47 +253,135 @@ public final class GridManager {
     }
 
     /**
-     * Linking rules: ordinary blocks link to each other; route slots link only to the same slot;
-     * a junction box links to the slot it taps.
+     * Linking rules for {@code a} and its neighbour {@code b} in direction {@code toB}:
+     * both must accept that face; channel nodes (route slots, board ways) only meet the same channel
+     * or a junction box tapping it; everything else links freely.
      */
-    static boolean canLink(NodeKey a, ElectricalNode na, NodeKey b, ElectricalNode nb) {
-        boolean aSlot = a.slot() != BLOCK_SLOT;
-        boolean bSlot = b.slot() != BLOCK_SLOT;
-        if (aSlot && bSlot) {
-            return a.slot() == b.slot();
+    static boolean canLink(ElectricalNode a, Direction toB, ElectricalNode b) {
+        if (!a.connectsThrough(toB) || !b.connectsThrough(toB.getOpposite())) {
+            return false;
         }
-        if (!aSlot && !bSlot) {
-            return true;
+        boolean ac = a.isChannel();
+        boolean bc = b.isChannel();
+        if (ac && bc) {
+            return a.channel() == b.channel()
+                    && !(a.kind() == ElectricalNode.Kind.BOARD_WAY && b.kind() == ElectricalNode.Kind.BOARD_WAY);
         }
-        ElectricalNode blockNode = aSlot ? nb : na;
-        int slot = aSlot ? a.slot() : b.slot();
-        return blockNode.kind() == ElectricalNode.Kind.JUNCTION && blockNode.tapSlot() == slot;
+        if (ac) {
+            return b.kind() == ElectricalNode.Kind.JUNCTION && b.tapSlot() == a.channel();
+        }
+        if (bc) {
+            return a.kind() == ElectricalNode.Kind.JUNCTION && a.tapSlot() == b.channel();
+        }
+        return true;
     }
 
     private void linkAdjacent(Entry a, Entry b) {
         double ohmsPerMetre = 0.5 * (ohmsPerMetre(a.node) + ohmsPerMetre(b.node)); // half a block of each
         double ohms = ohmsPerMetre > 0 ? ohmsPerMetre * CIRCUIT.nodalOhmsFactor() : CONTACT_OHMS;
-        addBranch(a, b, false, ohms, minRating(a.node.ratedAmps(), b.node.ratedAmps()));
+        addBranch(a, b, LinkType.ADJACENT, BranchKind.CONDUCTOR, ohms, minRating(a.node.ratedAmps(), b.node.ratedAmps()),
+                true);
     }
 
     private void linkWire(Entry a, Entry b, OverheadWires.Wire wire) {
         CableSpec spec = wire.spec();
         double ohms = spec.ohmsPerMetre() * wire.length() * CIRCUIT.nodalOhmsFactor();
-        addBranch(a, b, true, ohms, spec.ratedAmps());
+        addBranch(a, b, LinkType.WIRE, BranchKind.CONDUCTOR, ohms, spec.ratedAmps(), true);
     }
 
-    private void addBranch(Entry a, Entry b, boolean wire, double ohms, double rated) {
-        Link link = Link.of(a.id, b.id, wire);
-        if (links.containsKey(link)) {
-            return;
+    /** @return the branch id (existing one if already linked) */
+    private long addBranch(Entry a, Entry b, LinkType type, BranchKind kind, double ohms, double rated,
+                           boolean closed) {
+        Link link = Link.of(a.id, b.id, type);
+        Long existing = links.get(link);
+        if (existing != null) {
+            return existing;
         }
         long branchId = nextBranchId++;
         links.put(link, branchId);
         linkById.put(branchId, link);
         a.links.add(link);
         b.links.add(link);
-        sim.queueEdit(new GridEdit.AddBranch(branchId, a.id, b.id, BranchKind.CONDUCTOR, CIRCUIT,
-                ohms, 1.0, rated, true));
+        sim.queueEdit(new GridEdit.AddBranch(branchId, a.id, b.id, kind, CIRCUIT, ohms, 1.0, rated, closed));
+        return branchId;
+    }
+
+    // ---- switchable devices -----------------------------------------------------------------
+
+    /**
+     * Joins two registered nodes (normally at the same block) with a switch: a breaker, fuse, isolator
+     * or board way. Re-registering either node removes it, so devices add it again after joining.
+     *
+     * @return the branch id, or -1 if either node is missing
+     */
+    public long addSwitch(NodeKey a, NodeKey b, boolean closed) {
+        Entry ea = nodes.get(a);
+        Entry eb = nodes.get(b);
+        if (closed() || ea == null || eb == null) {
+            return -1;
+        }
+        long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, closed);
+        sim.queueEdit(new GridEdit.SetBranchClosed(id, closed));
+        return id;
+    }
+
+    public void setSwitch(long branchId, boolean closed) {
+        if (!closed() && linkById.containsKey(branchId)) {
+            sim.queueEdit(new GridEdit.SetBranchClosed(branchId, closed));
+        }
+    }
+
+    /** Current through a branch at the last solve (A, magnitude), 0 if unknown. */
+    public double branchAmps(long branchId) {
+        return branchId < 0 ? 0 : Math.abs(orZero(result.branchAmps(branchId)));
+    }
+
+    /** Voltage at a node at the last solve, 0 if dead or unknown. */
+    public double nodeVolts(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null ? 0 : orZero(result.nodeVolts(entry.id));
+    }
+
+    public boolean isEnergised(NodeKey key) {
+        Entry entry = nodes.get(key);
+        IslandSummary island = entry == null ? null : result.islandOfNode(entry.id);
+        return island != null && island.energised();
+    }
+
+    private boolean closed() {
+        return closed;
+    }
+
+    // ---- burn-out ---------------------------------------------------------------------------
+
+    /** What a burning branch would destroy: the weaker conductor end, or the overhead wire. */
+    record BurnTarget(BlockPos pos, int slot, @Nullable OverheadWires.Wire wire) {}
+
+    /** Null if the branch has no conductor that can burn (e.g. two devices touching). */
+    @Nullable BurnTarget burnTarget(long branchId) {
+        Link link = linkById.get(branchId);
+        if (link == null || link.type() == LinkType.SWITCH) {
+            return null;
+        }
+        NodeKey ka = keyById.get(link.a());
+        NodeKey kb = keyById.get(link.b());
+        if (ka == null || kb == null) {
+            return null;
+        }
+        if (link.type() == LinkType.WIRE) {
+            return new BurnTarget(BlockPos.of(ka.pos()), ka.slot(), OverheadWires.get(level).at(BlockPos.of(ka.pos()))
+                    .stream().filter(w -> w.other(BlockPos.of(ka.pos())).equals(BlockPos.of(kb.pos())))
+                    .findFirst().orElse(null));
+        }
+        ElectricalNode na = nodes.get(ka).node;
+        ElectricalNode nb = nodes.get(kb).node;
+        boolean ca = na.cable() != null;
+        boolean cb = nb.cable() != null;
+        if (!ca && !cb) {
+            return null;
+        }
+        NodeKey weaker = !cb || (ca && na.ratedAmps() <= nb.ratedAmps()) ? ka : kb;
+        return new BurnTarget(BlockPos.of(weaker.pos()), weaker.slot(), null);
     }
 
     /** 0 means "no limit"; otherwise the smaller of the two limits. */
@@ -307,11 +416,12 @@ public final class GridManager {
         if (a == null || b == null) {
             return;
         }
-        Link link = Link.of(a.id, b.id, true);
+        Link link = Link.of(a.id, b.id, LinkType.WIRE);
         Long branch = links.remove(link);
         if (branch != null) {
             linkById.remove(branch);
             hotBranches.remove(branch);
+            criticalSince.remove(branch);
             a.links.remove(link);
             b.links.remove(link);
             sim.queueEdit(new GridEdit.RemoveBranch(branch));

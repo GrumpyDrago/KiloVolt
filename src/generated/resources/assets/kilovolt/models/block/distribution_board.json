@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/distribution_board_side",
+    "east": "kilovolt:block/distribution_board_side",
+    "north": "kilovolt:block/distribution_board_front",
+    "particle": "kilovolt:block/distribution_board_side",
+    "south": "kilovolt:block/distribution_board_back",
+    "up": "kilovolt:block/distribution_board_side",
+    "west": "kilovolt:block/distribution_board_side"
+  }
+}

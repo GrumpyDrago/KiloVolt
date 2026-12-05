@@ -13,6 +13,10 @@ powers machines from any tech mod.
 - **Junction Box**: connects one slot of a route to ordinary cables and machines (right-click to pick the slot)
 - **LV Wire Connector + LV Aerial Cable**: string overhead lines up to 32 blocks between connectors;
   **Utility Pole** to put them on
+- **Circuit Breaker / Fuse**: real MCB (types B, C, D) and gG fuse trip curves; set the rating in hand
+- **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit
+- **Isolator Switch, Contactor** (redstone-controlled), **Energy Meter**, **Lamp**
+- Overloaded cables without protection **burn out** (configurable realism preset)
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)
 - **Resistive Heater**: test load; right-click to change power (0.5–5 kW)
 - **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals

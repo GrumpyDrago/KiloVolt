@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/energy_meter",
+    "east": "kilovolt:block/energy_meter",
+    "north": "kilovolt:block/terminal_out",
+    "particle": "kilovolt:block/energy_meter",
+    "south": "kilovolt:block/terminal_in",
+    "up": "kilovolt:block/energy_meter_top_on",
+    "west": "kilovolt:block/energy_meter"
+  }
+}

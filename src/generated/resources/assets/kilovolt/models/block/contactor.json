@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/contactor",
+    "east": "kilovolt:block/contactor",
+    "north": "kilovolt:block/terminal_out",
+    "particle": "kilovolt:block/contactor",
+    "south": "kilovolt:block/terminal_in",
+    "up": "kilovolt:block/contactor_top_on",
+    "west": "kilovolt:block/contactor"
+  }
+}

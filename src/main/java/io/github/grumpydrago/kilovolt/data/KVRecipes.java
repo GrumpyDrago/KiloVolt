@@ -99,5 +99,45 @@ final class KVRecipes extends RecipeProvider {
                 .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
                 .define('T', KVItems.CABLE_TRAY.get())
                 .unlockedBy("has_tray", has(KVItems.CABLE_TRAY.get())).save(out);
+
+        // ---- Phase 4: distribution and protection ----
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.CIRCUIT_BREAKER.get(), 2)
+                .pattern("SLS").pattern("CRC")
+                .define('S', Items.SMOOTH_STONE_SLAB).define('L', Items.LEVER)
+                .define('C', Items.COPPER_INGOT).define('R', Items.REDSTONE)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FUSE.get(), 4)
+                .pattern("P").pattern("C").pattern("P")
+                .define('P', KVItems.PORCELAIN_INSULATOR.get()).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_porcelain", has(KVItems.PORCELAIN_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.ISOLATOR_SWITCH.get())
+                .pattern("SLS").pattern("CIC")
+                .define('S', Items.SMOOTH_STONE_SLAB).define('L', Items.LEVER)
+                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.CONTACTOR.get())
+                .pattern("IRI").pattern("CPC")
+                .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
+                .define('C', Items.COPPER_INGOT).define('P', Items.PISTON)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.ENERGY_METER.get())
+                .pattern("IGI").pattern("CKC")
+                .define('I', Items.IRON_INGOT).define('G', Items.GLASS_PANE)
+                .define('C', Items.COPPER_INGOT).define('K', Items.CLOCK)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.DISTRIBUTION_BOARD.get())
+                .pattern("III").pattern("C C").pattern("III")
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LAMP.get(), 2)
+                .pattern("GTG").pattern(" C ")
+                .define('G', Items.GLASS).define('T', Items.GLOWSTONE_DUST).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
     }
 }

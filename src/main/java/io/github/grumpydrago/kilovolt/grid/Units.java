@@ -18,6 +18,22 @@ public final class Units {
         return scaled(a, "A");
     }
 
+    /** Energy in Wh / kWh / MWh. */
+    public static String energy(double joules) {
+        return scaled(joules / 3600.0, "Wh");
+    }
+
+    /** A duration such as "0.4 s", "13 s" or "6.2 min". */
+    public static String seconds(double s) {
+        if (Double.isInfinite(s)) {
+            return "∞";
+        }
+        if (s >= 120) {
+            return String.format(Locale.ROOT, "%.1f min", s / 60);
+        }
+        return s >= 10 ? String.format(Locale.ROOT, "%.0f s", s) : String.format(Locale.ROOT, "%.1f s", s);
+    }
+
     public static String percent(double fraction) {
         return String.format(Locale.ROOT, "%.0f%%", fraction * 100);
     }

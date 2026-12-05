@@ -1,0 +1,308 @@
+package io.github.grumpydrago.kilovolt.blockentity;
+
+import io.github.grumpydrago.kilovolt.block.DistributionBoardBlock;
+import io.github.grumpydrago.kilovolt.block.ServerTicking;
+import io.github.grumpydrago.kilovolt.block.WayState;
+import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
+import io.github.grumpydrago.kilovolt.grid.GridManager;
+import io.github.grumpydrago.kilovolt.grid.GridManager.NodeKey;
+import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
+import io.github.grumpydrago.kilovolt.grid.Reading;
+import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
+import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
+import io.github.grumpydrago.kilovolt.registry.KVItems;
+import io.github.grumpydrago.kilovolt.sim.protection.ProtectionState;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * A board's supply bus (block node, back face only) plus one {@link ElectricalNode.Kind#BOARD_WAY} node per
+ * fitted MCB, each joined to the bus by a switch the MCB protects.
+ */
+public class DistributionBoardBlockEntity extends ElectricalBlockEntity implements ServerTicking {
+    private static final double TICK_SECONDS = 0.05;
+
+    private static final class Way {
+        @Nullable ProtectionSpec spec;
+        boolean closed;
+        boolean tripped;
+        final ProtectionState protection = new ProtectionState();
+        long branchId = -1;
+        double amps;
+
+        WayState state() {
+            if (spec == null) {
+                return WayState.EMPTY;
+            }
+            return closed ? WayState.ON : tripped ? WayState.TRIPPED : WayState.OFF;
+        }
+    }
+
+    private final Way[] ways = new Way[DistributionBoardBlock.WAYS];
+
+    public DistributionBoardBlockEntity(BlockPos pos, BlockState state) {
+        super(KVBlockEntities.DISTRIBUTION_BOARD.get(), pos, state);
+        for (int i = 0; i < ways.length; i++) {
+            ways[i] = new Way();
+        }
+    }
+
+    private Direction front() {
+        return getBlockState().getValue(DistributionBoardBlock.FACING);
+    }
+
+    public NodeKey busKey() {
+        return NodeKey.block(worldPosition);
+    }
+
+    public NodeKey wayKey(int way) {
+        return NodeKey.slot(worldPosition, way);
+    }
+
+    @Override
+    protected ElectricalNode describe() {
+        return ElectricalNode.terminal(ElectricalNode.face(front().getOpposite()));
+    }
+
+    @Override
+    public Reading.Kind readingKind() {
+        return Reading.Kind.DEVICE;
+    }
+
+    @Override
+    protected void joinGrid(GridManager grid) {
+        grid.register(busKey(), describe());
+        int outFaces = ElectricalNode.allExcept(front().getOpposite());
+        for (int i = 0; i < ways.length; i++) {
+            Way way = ways[i];
+            if (way.spec != null) {
+                grid.register(wayKey(i), ElectricalNode.boardWay(i, outFaces));
+                way.branchId = grid.addSwitch(busKey(), wayKey(i), way.closed);
+            }
+        }
+    }
+
+    @Override
+    protected void leaveGrid(GridManager grid) {
+        grid.unregister(busKey());
+        for (int i = 0; i < ways.length; i++) {
+            grid.unregister(wayKey(i));
+            ways[i].branchId = -1;
+        }
+    }
+
+    private void rejoin() {
+        if (level instanceof ServerLevel server) {
+            GridManager grid = GridManager.get(server);
+            leaveGrid(grid);
+            joinGrid(grid);
+        }
+    }
+
+    // ---- behaviour --------------------------------------------------------------------------
+
+    @Override
+    public void serverTick(ServerLevel level) {
+        GridManager grid = GridManager.get(level);
+        for (Way way : ways) {
+            if (way.spec == null) {
+                continue;
+            }
+            way.amps = way.closed ? grid.branchAmps(way.branchId) : 0;
+            if (way.protection.update(way.spec.curve(), way.amps, way.spec.amps(), TICK_SECONDS) && way.closed) {
+                way.closed = false;
+                way.tripped = true;
+                grid.setSwitch(way.branchId, false);
+                level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.6f);
+                syncState();
+            }
+        }
+    }
+
+    /** Fits an MCB into an empty way (switched on). @return true if it was fitted */
+    public boolean install(int way, ProtectionSpec spec, @Nullable Player player) {
+        Way w = ways[way];
+        if (w.spec != null) {
+            if (player != null) {
+                player.displayClientMessage(Component.translatable("message.kilovolt.board.occupied", way + 1), true);
+            }
+            return false;
+        }
+        w.spec = spec;
+        w.closed = true;
+        w.tripped = false;
+        w.protection.setProgress(0);
+        rejoin();
+        syncState();
+        click(true);
+        if (player != null) {
+            player.displayClientMessage(Component.translatable("message.kilovolt.board.installed",
+                    spec.label(), way + 1), true);
+        }
+        return player == null || !player.getAbilities().instabuild;
+    }
+
+    /** Toggles (or, sneaking, removes) the MCB in a way; any other face lists the ways. */
+    public void interact(int way, Player player) {
+        if (way < 0) {
+            player.displayClientMessage(Component.translatable("message.kilovolt.board.help"), true);
+            return;
+        }
+        Way w = ways[way];
+        if (w.spec == null) {
+            player.displayClientMessage(Component.translatable("message.kilovolt.board.empty", way + 1), true);
+            return;
+        }
+        if (player.isShiftKeyDown()) {
+            ItemStack item = breakerItem(w.spec);
+            w.spec = null;
+            w.closed = false;
+            w.tripped = false;
+            rejoin();
+            syncState();
+            if (!player.getInventory().add(item)) {
+                player.drop(item, false);
+            }
+            return;
+        }
+        setWay(way, !w.closed);
+        player.displayClientMessage(Component.translatable(w.closed ? "message.kilovolt.device.on"
+                : "message.kilovolt.device.off"), true);
+    }
+
+    /** Switches a way on (resetting a trip) or off. */
+    public void setWay(int way, boolean on) {
+        Way w = ways[way];
+        if (w.spec == null) {
+            return;
+        }
+        w.closed = on;
+        if (on) {
+            w.tripped = false;
+            w.protection.reset();
+        }
+        if (level instanceof ServerLevel server) {
+            GridManager.get(server).setSwitch(w.branchId, on);
+        }
+        syncState();
+        click(on);
+    }
+
+    public void dropBreakers() {
+        for (Way w : ways) {
+            if (w.spec != null) {
+                Block.popResource(level, worldPosition, breakerItem(w.spec));
+                w.spec = null;
+            }
+        }
+    }
+
+    private static ItemStack breakerItem(ProtectionSpec spec) {
+        ItemStack item = new ItemStack(KVItems.CIRCUIT_BREAKER.get());
+        item.set(KVDataComponents.PROTECTION.get(), spec);
+        return item;
+    }
+
+    private void click(boolean on) {
+        if (level != null) {
+            level.playSound(null, worldPosition, on ? SoundEvents.STONE_BUTTON_CLICK_ON
+                    : SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 0.8f, 1.2f);
+        }
+    }
+
+    /** Mirrors the ways into the block state (for the model) and marks the data dirty. */
+    private void syncState() {
+        setChanged();
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        BlockState next = state;
+        for (int i = 0; i < ways.length; i++) {
+            next = next.setValue(DistributionBoardBlock.WAY_STATES.get(i), ways[i].state());
+        }
+        if (next != state) {
+            level.setBlock(worldPosition, next, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    public WayState wayState(int way) {
+        return ways[way].state();
+    }
+
+    public @Nullable ProtectionSpec waySpec(int way) {
+        return ways[way].spec;
+    }
+
+    public double wayAmps(int way) {
+        return ways[way].amps;
+    }
+
+    // ---- persistence ------------------------------------------------------------------------
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        ListTag list = new ListTag();
+        for (Way w : ways) {
+            CompoundTag t = new CompoundTag();
+            if (w.spec != null) {
+                t.put("spec", w.spec.toTag());
+                t.putBoolean("closed", w.closed);
+                t.putBoolean("tripped", w.tripped);
+                t.putDouble("progress", w.protection.progress());
+            }
+            list.add(t);
+        }
+        tag.put("ways", list);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        ListTag list = tag.getList("ways", Tag.TAG_COMPOUND);
+        for (int i = 0; i < ways.length && i < list.size(); i++) {
+            CompoundTag t = list.getCompound(i);
+            Way w = ways[i];
+            w.spec = t.contains("spec") ? ProtectionSpec.fromTag(t.getCompound("spec"), ProtectionSpec.DEFAULT_MCB) : null;
+            w.closed = t.getBoolean("closed");
+            w.tripped = t.getBoolean("tripped");
+            w.protection.setProgress(t.getDouble("progress"));
+        }
+    }
+
+    /** Readout data (server side), see {@code Readings}. */
+    public CompoundTag snapshot(@Nullable GridManager grid) {
+        CompoundTag tag = new CompoundTag();
+        if (grid != null) {
+            tag.putDouble("bus", grid.nodeVolts(busKey()));
+            tag.putBoolean("live", grid.isEnergised(busKey()));
+        }
+        ListTag list = new ListTag();
+        for (Way w : ways) {
+            CompoundTag t = new CompoundTag();
+            t.putByte("state", (byte) w.state().ordinal());
+            if (w.spec != null) {
+                t.put("spec", w.spec.toTag());
+                t.putDouble("amps", w.amps);
+                t.putDouble("progress", w.protection.progress());
+            }
+            list.add(t);
+        }
+        tag.put("ways", list);
+        return tag;
+    }
+}

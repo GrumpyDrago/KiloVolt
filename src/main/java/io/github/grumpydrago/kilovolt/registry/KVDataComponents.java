@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.registry;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -14,6 +15,10 @@ public final class KVDataComponents {
     /** First end of a wire being strung with a coil of aerial cable. */
     public static final Supplier<DataComponentType<BlockPos>> WIRE_START = COMPONENTS.registerComponentType(
             "wire_start", b -> b.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC));
+
+    /** Rating and curve of a circuit breaker or fuse item. */
+    public static final Supplier<DataComponentType<ProtectionSpec>> PROTECTION = COMPONENTS.registerComponentType(
+            "protection", b -> b.persistent(ProtectionSpec.CODEC).networkSynchronized(ProtectionSpec.STREAM_CODEC));
 
     private KVDataComponents() {}
 }

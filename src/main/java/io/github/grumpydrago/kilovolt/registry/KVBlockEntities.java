@@ -4,6 +4,9 @@ import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.blockentity.CableBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ConnectorBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.LampBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.JunctionBoxBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.CreativeGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
@@ -60,6 +63,22 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<ConnectorBlockEntity>> CONNECTOR =
             BLOCK_ENTITIES.register("wire_connector", () -> BlockEntityType.Builder.of(
                     ConnectorBlockEntity::new, KVBlocks.LV_WIRE_CONNECTOR.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<InlineDeviceBlockEntity>> INLINE_DEVICE =
+            BLOCK_ENTITIES.register("inline_device", () -> BlockEntityType.Builder.of(InlineDeviceBlockEntity::new,
+                    KVBlocks.INLINE_DEVICES.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<DistributionBoardBlockEntity>> DISTRIBUTION_BOARD =
+            BLOCK_ENTITIES.register("distribution_board", () -> BlockEntityType.Builder.of(
+                    DistributionBoardBlockEntity::new, KVBlocks.DISTRIBUTION_BOARD.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<LampBlockEntity>> LAMP =
+            BLOCK_ENTITIES.register("lamp", () -> BlockEntityType.Builder.of(
+                    LampBlockEntity::new, KVBlocks.LAMP.get()).build(null));
 
     /** FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts. */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

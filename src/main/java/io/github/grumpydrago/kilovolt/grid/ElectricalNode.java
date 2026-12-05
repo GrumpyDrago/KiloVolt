@@ -2,52 +2,88 @@ package io.github.grumpydrago.kilovolt.grid;
 
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
+import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * What a block (or one slot of a cable route) contributes to the grid.
+ * What a block (or one part of a block) contributes to the grid.
  *
  * @param cable        conductor inside the block (null for devices, which connect with a tiny contact resistance)
  * @param ratingFactor multiplier on the cable's current rating (grouping derating in shared routes)
+ * @param channel      for route slots and distribution-board ways: which slot / way this node carries (-1 = none)
  * @param tapSlot      for junction boxes: the route slot they connect to (-1 = none)
+ * @param faces        bit mask of the block faces this node may connect through ({@link #ALL_FACES} by default)
  * @param source       non-null for generators
  * @param load         non-null for consumers
  */
 public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec cable, double ratingFactor,
-                             int tapSlot, @Nullable Source source, @Nullable Load load) {
+                             int channel, int tapSlot, int faces, @Nullable Source source, @Nullable Load load) {
 
     /** Everything runs at single-phase LV until transformers arrive (Phase 5). */
     public static final double LV_VOLTS = 230.0;
+    public static final int ALL_FACES = 0b111111;
 
-    public enum Kind { CABLE, ROUTE_SLOT, JUNCTION, CONNECTOR, GENERATOR, LOAD, FE_OUTLET }
+    public enum Kind {
+        CABLE, ROUTE_SLOT, JUNCTION, CONNECTOR, GENERATOR, LOAD, FE_OUTLET,
+        /** One side of an in-line device (breaker, fuse, switch, meter) or a board's supply bus. */
+        TERMINAL,
+        /** One outgoing way of a distribution board; feeds the same-numbered slot of an adjacent route. */
+        BOARD_WAY
+    }
 
     public record Source(SourceKind kind, double maxWatts, double setpointVolts) {}
 
     public record Load(int priority) {}
 
-    public static ElectricalNode cable(CableSpec spec) {
-        return new ElectricalNode(Kind.CABLE, LV_VOLTS, spec, 1.0, -1, null, null);
+    public static int face(Direction direction) {
+        return 1 << direction.get3DDataValue();
     }
 
-    public static ElectricalNode routeSlot(CableSpec spec, double ratingFactor) {
-        return new ElectricalNode(Kind.ROUTE_SLOT, LV_VOLTS, spec, ratingFactor, -1, null, null);
+    public static int allExcept(Direction direction) {
+        return ALL_FACES & ~face(direction);
+    }
+
+    public static ElectricalNode cable(CableSpec spec) {
+        return new ElectricalNode(Kind.CABLE, LV_VOLTS, spec, 1.0, -1, -1, ALL_FACES, null, null);
+    }
+
+    public static ElectricalNode routeSlot(CableSpec spec, double ratingFactor, int slot) {
+        return new ElectricalNode(Kind.ROUTE_SLOT, LV_VOLTS, spec, ratingFactor, slot, -1, ALL_FACES, null, null);
     }
 
     public static ElectricalNode junction(int tapSlot) {
-        return new ElectricalNode(Kind.JUNCTION, LV_VOLTS, null, 1.0, tapSlot, null, null);
+        return new ElectricalNode(Kind.JUNCTION, LV_VOLTS, null, 1.0, -1, tapSlot, ALL_FACES, null, null);
     }
 
     public static ElectricalNode connector() {
-        return new ElectricalNode(Kind.CONNECTOR, LV_VOLTS, null, 1.0, -1, null, null);
+        return new ElectricalNode(Kind.CONNECTOR, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES, null, null);
     }
 
     public static ElectricalNode generator(double maxWatts) {
-        return new ElectricalNode(Kind.GENERATOR, LV_VOLTS, null, 1.0, -1,
+        return new ElectricalNode(Kind.GENERATOR, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES,
                 new Source(SourceKind.GRID_FORMING, maxWatts, LV_VOLTS), null);
     }
 
     public static ElectricalNode load(Kind kind, int priority) {
-        return new ElectricalNode(kind, LV_VOLTS, null, 1.0, -1, null, new Load(priority));
+        return new ElectricalNode(kind, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES, null, new Load(priority));
+    }
+
+    /** A device terminal that only connects through the given faces. */
+    public static ElectricalNode terminal(int faces) {
+        return new ElectricalNode(Kind.TERMINAL, LV_VOLTS, null, 1.0, -1, -1, faces, null, null);
+    }
+
+    public static ElectricalNode boardWay(int way, int faces) {
+        return new ElectricalNode(Kind.BOARD_WAY, LV_VOLTS, null, 1.0, way, -1, faces, null, null);
+    }
+
+    /** Route slots and board ways carry a numbered circuit and only meet the same number. */
+    public boolean isChannel() {
+        return kind == Kind.ROUTE_SLOT || kind == Kind.BOARD_WAY;
+    }
+
+    public boolean connectsThrough(Direction side) {
+        return (faces & face(side)) != 0;
     }
 
     /** Continuous current rating, or 0 for "no thermal limit" (devices). */

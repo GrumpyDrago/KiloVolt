@@ -8,6 +8,12 @@
     "kilovolt:catwalk",
     "kilovolt:conduit",
     "kilovolt:junction_box",
-    "kilovolt:lv_wire_connector"
+    "kilovolt:lv_wire_connector",
+    "kilovolt:circuit_breaker",
+    "kilovolt:fuse",
+    "kilovolt:isolator_switch",
+    "kilovolt:contactor",
+    "kilovolt:energy_meter",
+    "kilovolt:distribution_board"
   ]
 }

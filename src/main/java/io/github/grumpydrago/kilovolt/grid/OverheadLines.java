@@ -58,6 +58,17 @@ public final class OverheadLines {
         return Result.OK;
     }
 
+    /** Removes one wire (e.g. burnt out). */
+    public static void disconnect(ServerLevel level, OverheadWires.Wire wire) {
+        GridManager grid = GridManager.getIfPresent(level);
+        if (grid != null) {
+            grid.wireRemoved(wire);
+        }
+        if (OverheadWires.get(level).remove(wire)) {
+            PacketDistributor.sendToPlayersInDimension(level, WiresPayload.removed(List.of(wire)));
+        }
+    }
+
     /** Removes every wire attached to {@code pos}. @return the removed wires (e.g. to refund items). */
     public static List<OverheadWires.Wire> disconnectAll(ServerLevel level, BlockPos pos) {
         OverheadWires data = OverheadWires.get(level);

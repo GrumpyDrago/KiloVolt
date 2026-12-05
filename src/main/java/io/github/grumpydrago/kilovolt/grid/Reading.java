@@ -12,7 +12,7 @@ public record Reading(Kind kind, boolean energised, double volts, double nominal
                       double demandWatts, double servedWatts, double outputWatts, double fePerTick,
                       int gridNodes, double gridDemandWatts, double gridGenerationWatts, double gridLossWatts) {
 
-    public enum Kind { CABLE, GENERATOR, HEATER, FE_OUTLET, FE_LOAD_BANK, CONNECTOR, JUNCTION, ROUTE_SLOT }
+    public enum Kind { CABLE, GENERATOR, HEATER, FE_OUTLET, FE_LOAD_BANK, CONNECTOR, JUNCTION, ROUTE_SLOT, DEVICE, LAMP }
 
     public static Reading feOnly(Kind kind, double fePerTick) {
         return new Reading(kind, false, 0, 0, 0, 0, ThermalStage.NORMAL, 0, 0, 0, fePerTick, 0, 0, 0, 0);

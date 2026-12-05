@@ -33,6 +33,52 @@ final class KVLanguage extends LanguageProvider {
         add(KVItems.LV_AERIAL_CABLE.get(), "LV Aerial Cable");
         add(KVItems.PORCELAIN_INSULATOR.get(), "Porcelain Insulator");
 
+        add(KVBlocks.CIRCUIT_BREAKER.get(), "Circuit Breaker");
+        add(KVBlocks.FUSE.get(), "Fuse");
+        add(KVBlocks.ISOLATOR_SWITCH.get(), "Isolator Switch");
+        add(KVBlocks.CONTACTOR.get(), "Contactor");
+        add(KVBlocks.ENERGY_METER.get(), "Energy Meter");
+        add(KVBlocks.DISTRIBUTION_BOARD.get(), "Distribution Board");
+        add(KVBlocks.LAMP.get(), "Lamp");
+        add("item.kilovolt.protection.named", "%s (%s)");
+
+        add("tooltip.kilovolt.protection.magnetic", "Trips instantly above %s");
+        add("tooltip.kilovolt.protection.thermal", "At %s: trips in about %s");
+        add("tooltip.kilovolt.protection.use_mcb",
+                "Right-click air: change rating. Sneak: change curve (B/C/D). Fits distribution boards");
+        add("tooltip.kilovolt.protection.use_fuse",
+                "Right-click air: change rating. Right-click a blown fuse with this to replace it");
+
+        add("message.kilovolt.device.on", "Switched on");
+        add("message.kilovolt.device.off", "Switched off");
+        add("message.kilovolt.fuse.blown", "Fuse blown: right-click it with a new fuse");
+        add("message.kilovolt.fuse.intact", "Switch the fuse off before changing it");
+        add("message.kilovolt.fuse.replaced", "Fuse replaced");
+        add("message.kilovolt.contactor", "Contactor: closed while it gets a redstone signal");
+        add("message.kilovolt.meter.reading", "Energy used: %s");
+        add("message.kilovolt.meter.reset", "Meter reset");
+        add("message.kilovolt.protection.set", "Set to %s");
+        add("message.kilovolt.board.installed", "%s fitted in way %s");
+        add("message.kilovolt.board.occupied", "Way %s already has a breaker");
+        add("message.kilovolt.board.empty", "Way %s is empty: click it with a circuit breaker");
+        add("message.kilovolt.board.help",
+                "Click a way on the front to switch it; sneak-click to take the breaker out");
+
+        add("readout.kilovolt.state.on", "On");
+        add("readout.kilovolt.state.off", "Off");
+        add("readout.kilovolt.state.tripped", "TRIPPED");
+        add("readout.kilovolt.state.blown", "Fuse blown");
+        add("readout.kilovolt.protected_current", "Current: %s on %s (%s)");
+        add("readout.kilovolt.trip_progress", "Overloaded: %s of the way to tripping");
+        add("readout.kilovolt.line_load", "Line %s, load %s");
+        add("readout.kilovolt.no_supply", "no supply");
+        add("readout.kilovolt.meter", "Energy: %s, power: %s");
+        add("readout.kilovolt.board_supply", "Supply: %s");
+        add("readout.kilovolt.board_supply_dead", "No supply");
+        add("readout.kilovolt.way", "Way %s (%s): %s");
+        add("readout.kilovolt.way_on", "On, %s (%s)");
+        add("readout.kilovolt.way_empty", "Way %s: empty");
+
         add("tooltip.kilovolt.aerial_cable", "Overhead line, %s A. Spans up to %s blocks; uses 1 per block");
         add("tooltip.kilovolt.aerial_cable.start", "Wire started at %s, %s, %s");
 

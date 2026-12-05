@@ -4,6 +4,9 @@ import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
+import io.github.grumpydrago.kilovolt.block.DistributionBoardBlock;
+import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
+import io.github.grumpydrago.kilovolt.block.WayState;
 import io.github.grumpydrago.kilovolt.block.RouteCable;
 import io.github.grumpydrago.kilovolt.block.HeaterBlock;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
@@ -95,6 +98,17 @@ final class KVBlockStates extends BlockStateProvider {
         simpleBlock(KVBlocks.UTILITY_POLE.get(), pole);
         simpleBlockItem(KVBlocks.UTILITY_POLE.get(), pole);
 
+        // ---- Phase 4 ----
+        for (var device : KVBlocks.INLINE_DEVICES) {
+            inlineDevice(device.get(), device.getId().getPath());
+        }
+        distributionBoard();
+        ModelFile lampOff = models().cubeAll("lamp", tex("lamp"));
+        ModelFile lampOn = models().cubeAll("lamp_on", tex("lamp_on"));
+        getVariantBuilder(KVBlocks.LAMP.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(HeaterBlock.LIT) ? lampOn : lampOff).build());
+        simpleBlockItem(KVBlocks.LAMP.get(), lampOff);
+
         itemModels().basicItem(KVItems.LV_AERIAL_CABLE.get());
         itemModels().basicItem(KVItems.PORCELAIN_INSULATOR.get());
     }
@@ -119,6 +133,73 @@ final class KVBlockStates extends BlockStateProvider {
                 .element().from(1, 9, 0).to(15, 10, 16).allFaces((d, f) -> f.texture("#tray")).end()
                 .element().from(0, 9, 0).to(1, 13, 16).allFaces((d, f) -> f.texture("#tray")).end()
                 .element().from(15, 9, 0).to(16, 13, 16).allFaces((d, f) -> f.texture("#tray")).end();
+    }
+
+    /** Y rotation for a model drawn facing north. */
+    private static int yRot(Direction facing) {
+        return switch (facing) {
+            case EAST -> 90;
+            case SOUTH -> 180;
+            case WEST -> 270;
+            default -> 0;
+        };
+    }
+
+    /**
+     * In-line device drawn facing north: the load terminal on the north face, the supply terminal on the
+     * south face, the device's own face on the sides and its on/off indicator on top.
+     */
+    private void inlineDevice(InlineDeviceBlock block, String name) {
+        ModelFile on = models().cube(name, tex(name), tex(name + "_top_on"), tex("terminal_out"),
+                tex("terminal_in"), tex(name), tex(name)).texture("particle", tex(name));
+        ModelFile off = models().cube(name + "_off", tex(name), tex(name + "_top_off"), tex("terminal_out"),
+                tex("terminal_in"), tex(name), tex(name)).texture("particle", tex(name));
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(InlineDeviceBlock.ON) ? on : off)
+                .rotationY(yRot(state.getValue(InlineDeviceBlock.FACING))).build());
+        simpleBlockItem(block, on);
+    }
+
+    /**
+     * Board drawn facing north: a cabinet plus one MCB module per fitted way, left to right as seen from the
+     * front (way 0 at the east end, x 11..14).
+     */
+    private void distributionBoard() {
+        ModelFile base = models().cube("distribution_board", tex("distribution_board_side"),
+                tex("distribution_board_side"), tex("distribution_board_front"), tex("distribution_board_back"),
+                tex("distribution_board_side"), tex("distribution_board_side"))
+                .texture("particle", tex("distribution_board_side"));
+        MultiPartBlockStateBuilder multipart = getMultipartBuilder(KVBlocks.DISTRIBUTION_BOARD.get());
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            multipart.part().modelFile(base).rotationY(yRot(facing)).addModel()
+                    .condition(DistributionBoardBlock.FACING, facing).end();
+            for (int way = 0; way < DistributionBoardBlock.WAYS; way++) {
+                for (WayState state : new WayState[] {WayState.ON, WayState.OFF, WayState.TRIPPED}) {
+                    multipart.part().modelFile(boardModule(way, state)).rotationY(yRot(facing)).addModel()
+                            .condition(DistributionBoardBlock.FACING, facing)
+                            .condition(DistributionBoardBlock.WAY_STATES.get(way), state).end();
+                }
+            }
+        }
+        simpleBlockItem(KVBlocks.DISTRIBUTION_BOARD.get(), base);
+    }
+
+    private ModelFile boardModule(int way, WayState state) {
+        float x1 = 14 - 3 * way;
+        float x0 = x1 - 3;
+        float leverY0 = switch (state) {
+            case ON -> 8.5f;
+            case TRIPPED -> 7f;
+            default -> 5.5f;
+        };
+        String lever = state == WayState.TRIPPED ? "mcb_lever_tripped" : "mcb_lever";
+        return models().getBuilder("distribution_board_way" + way + "_" + state.getSerializedName())
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("mcb_module")).texture("body", tex("mcb_module"))
+                .texture("lever", tex(lever))
+                .element().from(x0 + 0.25f, 3, -1).to(x1 - 0.25f, 13, 0).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(x0 + 0.75f, leverY0, -2.5f).to(x1 - 0.75f, leverY0 + 2.5f, -1)
+                .allFaces((d, f) -> f.texture("#lever")).end();
     }
 
     /** Slot centres (pixels) across the run, for visible routes. */

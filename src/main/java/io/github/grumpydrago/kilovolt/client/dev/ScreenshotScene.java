@@ -2,9 +2,15 @@ package io.github.grumpydrago.kilovolt.client.dev;
 
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
+import io.github.grumpydrago.kilovolt.block.DistributionBoardBlock;
+import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.JunctionBoxBlock;
 import io.github.grumpydrago.kilovolt.block.RouteCable;
+import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
+import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
+import io.github.grumpydrago.kilovolt.sim.protection.TripCurve;
+import net.minecraft.world.level.block.Blocks;
 import io.github.grumpydrago.kilovolt.grid.OverheadLines;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import io.github.grumpydrago.kilovolt.sim.Cables;
@@ -84,6 +90,56 @@ final class ScreenshotScene {
         OverheadLines.connect(level, p1.above(4), p2.above(4), Cables.LV_OVERHEAD);
         OverheadLines.connect(level, p2.above(4), p3.above(4), Cables.LV_OVERHEAD);
         OverheadLines.connect(level, s1, s2, Cables.LV_OVERHEAD);
+
+        devices(level, o.offset(0, 0, -14));
+        board(level, o.offset(16, 0, 0));
+    }
+
+    /** Phase 4 row: breaker, isolator, meter, fuse, contactor (held on by redstone) and a lamp. */
+    private static void devices(ServerLevel level, BlockPos start) {
+        set(level, start, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        Block[] row = {KVBlocks.HEAVY_LV_CABLE.get(), KVBlocks.CIRCUIT_BREAKER.get(), KVBlocks.HEAVY_LV_CABLE.get(),
+                KVBlocks.ISOLATOR_SWITCH.get(), KVBlocks.STANDARD_LV_CABLE.get(), KVBlocks.ENERGY_METER.get(),
+                KVBlocks.STANDARD_LV_CABLE.get(), KVBlocks.FUSE.get(), KVBlocks.LIGHT_LV_CABLE.get(),
+                KVBlocks.CONTACTOR.get(), KVBlocks.LAMP.get()};
+        for (int i = 0; i < row.length; i++) {
+            BlockState state = row[i].defaultBlockState();
+            if (state.hasProperty(InlineDeviceBlock.FACING)) {
+                state = state.setValue(InlineDeviceBlock.FACING, Direction.EAST);
+            }
+            set(level, start.east(i + 1), state);
+        }
+        set(level, start.offset(10, 1, 0), Blocks.REDSTONE_BLOCK.defaultBlockState());
+    }
+
+    /**
+     * Distribution board feeding a tray: way 1 (16 A) lights a lamp, way 2 (6 A) is switched off, way 3
+     * (6 A) is overloaded by a 5 kW heater and trips, way 4 is empty.
+     */
+    private static void board(ServerLevel level, BlockPos start) {
+        set(level, start, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        set(level, start.east(1), KVBlocks.HEAVY_LV_CABLE.get().defaultBlockState());
+        BlockPos boardPos = start.east(2);
+        set(level, boardPos, KVBlocks.DISTRIBUTION_BOARD.get().defaultBlockState()
+                .setValue(DistributionBoardBlock.FACING, Direction.EAST));
+        BlockState tray = KVBlocks.CABLE_TRAY.get().defaultBlockState().setValue(CableRouteBlock.AXIS, Direction.Axis.X)
+                .setValue(CableRouteBlock.SLOTS.get(0), RouteCable.STANDARD)
+                .setValue(CableRouteBlock.SLOTS.get(1), RouteCable.LIGHT)
+                .setValue(CableRouteBlock.SLOTS.get(2), RouteCable.LIGHT);
+        for (int x = 3; x <= 6; x++) {
+            set(level, start.east(x), tray);
+        }
+        set(level, start.east(7), KVBlocks.JUNCTION_BOX.get().defaultBlockState());
+        set(level, start.east(8), KVBlocks.LAMP.get().defaultBlockState());
+        set(level, start.offset(5, 1, 0), KVBlocks.JUNCTION_BOX.get().defaultBlockState()
+                .setValue(JunctionBoxBlock.TAP, 2));
+        heater(level, start.offset(5, 2, 0), 4);
+        if (level.getBlockEntity(boardPos) instanceof DistributionBoardBlockEntity board) {
+            board.install(0, new ProtectionSpec(16, TripCurve.B), null);
+            board.install(1, new ProtectionSpec(6, TripCurve.B), null);
+            board.install(2, new ProtectionSpec(6, TripCurve.B), null);
+            board.setWay(1, false);
+        }
     }
 
     /** Generator, junction (tap 0), seven route blocks, junction, heater. */

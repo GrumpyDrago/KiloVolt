@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "kilovolt:block/lamp"
+    },
+    "lit=true": {
+      "model": "kilovolt:block/lamp_on"
+    }
+  }
+}

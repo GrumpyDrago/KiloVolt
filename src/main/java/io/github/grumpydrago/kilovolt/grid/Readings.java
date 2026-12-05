@@ -1,7 +1,11 @@
 package io.github.grumpydrago.kilovolt.grid;
 
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
+import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.RouteCable;
+import io.github.grumpydrago.kilovolt.block.WayState;
+import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
@@ -47,6 +51,16 @@ public final class Readings {
      */
     public static @Nullable CompoundTag snapshot(ServerLevel level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof InlineDeviceBlockEntity device) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("dev", device.snapshot(GridManager.getIfPresent(level)));
+            return tag;
+        }
+        if (be instanceof DistributionBoardBlockEntity board) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("board", board.snapshot(GridManager.getIfPresent(level)));
+            return tag;
+        }
         if (be instanceof CableRouteBlockEntity route) {
             CableRouteBlock block = (CableRouteBlock) route.getBlockState().getBlock();
             GridManager grid = GridManager.getIfPresent(level);
@@ -86,6 +100,14 @@ public final class Readings {
     /** Lines for a {@link #snapshot}. */
     public static List<Component> lines(CompoundTag tag, boolean detailed) {
         List<Component> out = new ArrayList<>();
+        if (tag.contains("dev")) {
+            deviceLines(tag.getCompound("dev"), out);
+            return out;
+        }
+        if (tag.contains("board")) {
+            boardLines(tag.getCompound("board"), out);
+            return out;
+        }
         if (tag.contains("slots", Tag.TAG_LIST)) {
             ListTag slots = tag.getList("slots", Tag.TAG_COMPOUND);
             out.add(Component.translatable("readout.kilovolt.route_used", slots.size(), tag.getByte("cap"))
@@ -158,7 +180,7 @@ public final class Readings {
 
         switch (r.kind()) {
             case GENERATOR -> out.add(Component.translatable("readout.kilovolt.output", Units.watts(r.outputWatts())));
-            case HEATER, FE_OUTLET -> {
+            case HEATER, FE_OUTLET, LAMP -> {
                 double sat = r.demandWatts() > 0 ? r.servedWatts() / r.demandWatts() : 1;
                 out.add(Component.translatable("readout.kilovolt.load",
                         Units.watts(r.servedWatts()), Units.watts(r.demandWatts()))
@@ -173,6 +195,69 @@ public final class Readings {
             out.add(gridLine(r));
         }
         return out;
+    }
+
+    private static void deviceLines(CompoundTag t, List<Component> out) {
+        InlineDeviceBlock.Type type = InlineDeviceBlock.Type.values()[
+                Math.floorMod(t.getByte("type"), InlineDeviceBlock.Type.values().length)];
+        boolean closed = t.getBoolean("closed");
+        if (t.getBoolean("blown")) {
+            out.add(Component.translatable("readout.kilovolt.state.blown").withStyle(ChatFormatting.RED));
+        } else if (t.getBoolean("tripped")) {
+            out.add(Component.translatable("readout.kilovolt.state.tripped").withStyle(ChatFormatting.RED));
+        } else {
+            out.add(Component.translatable(closed ? "readout.kilovolt.state.on" : "readout.kilovolt.state.off")
+                    .withStyle(closed ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+        }
+        if (t.contains("spec")) {
+            ProtectionSpec spec = ProtectionSpec.fromTag(t.getCompound("spec"), ProtectionSpec.DEFAULT_MCB);
+            double f = t.getDouble("amps") / spec.amps();
+            out.add(Component.translatable("readout.kilovolt.protected_current", Units.amps(t.getDouble("amps")),
+                    spec.label(), coloured(Units.percent(f), loadColour(f))));
+            double progress = t.getDouble("progress");
+            if (progress > 0.01 && closed) {
+                out.add(Component.translatable("readout.kilovolt.trip_progress", Units.percent(progress))
+                        .withStyle(ChatFormatting.GOLD));
+            }
+        } else if (closed) {
+            out.add(Component.translatable("readout.kilovolt.current", Units.amps(t.getDouble("amps"))));
+        }
+        if (t.contains("vin")) {
+            Component vin = t.getBoolean("live") ? Component.literal(Units.volts(t.getDouble("vin")))
+                    : Component.translatable("readout.kilovolt.no_supply");
+            out.add(Component.translatable("readout.kilovolt.line_load", vin, Units.volts(t.getDouble("vout")))
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        if (type == InlineDeviceBlock.Type.METER) {
+            out.add(Component.translatable("readout.kilovolt.meter", Units.energy(t.getDouble("energy")),
+                    Units.watts(t.getDouble("watts"))));
+        }
+    }
+
+    private static void boardLines(CompoundTag t, List<Component> out) {
+        out.add(t.getBoolean("live")
+                ? Component.translatable("readout.kilovolt.board_supply", Units.volts(t.getDouble("bus")))
+                : Component.translatable("readout.kilovolt.board_supply_dead").withStyle(ChatFormatting.RED));
+        ListTag ways = t.getList("ways", Tag.TAG_COMPOUND);
+        for (int i = 0; i < ways.size(); i++) {
+            CompoundTag w = ways.getCompound(i);
+            WayState state = WayState.values()[Math.floorMod(w.getByte("state"), WayState.values().length)];
+            if (state == WayState.EMPTY) {
+                out.add(Component.translatable("readout.kilovolt.way_empty", i + 1).withStyle(ChatFormatting.DARK_GRAY));
+                continue;
+            }
+            ProtectionSpec spec = ProtectionSpec.fromTag(w.getCompound("spec"), ProtectionSpec.DEFAULT_MCB);
+            Component status = switch (state) {
+                case ON -> {
+                    double f = w.getDouble("amps") / spec.amps();
+                    yield Component.translatable("readout.kilovolt.way_on", Units.amps(w.getDouble("amps")),
+                            coloured(Units.percent(f), loadColour(f)));
+                }
+                case TRIPPED -> Component.translatable("readout.kilovolt.state.tripped").withStyle(ChatFormatting.RED);
+                default -> Component.translatable("readout.kilovolt.state.off").withStyle(ChatFormatting.GOLD);
+            };
+            out.add(Component.translatable("readout.kilovolt.way", i + 1, spec.label(), status));
+        }
     }
 
     private static Component stageLine(ThermalStage stage) {

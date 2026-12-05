@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/fuse",
+    "east": "kilovolt:block/fuse",
+    "north": "kilovolt:block/terminal_out",
+    "particle": "kilovolt:block/fuse",
+    "south": "kilovolt:block/terminal_in",
+    "up": "kilovolt:block/fuse_top_on",
+    "west": "kilovolt:block/fuse"
+  }
+}

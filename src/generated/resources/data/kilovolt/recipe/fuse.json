@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "kilovolt:porcelain_insulator"
+    }
+  },
+  "pattern": [
+    "P",
+    "C",
+    "P"
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:fuse"
+  }
+}

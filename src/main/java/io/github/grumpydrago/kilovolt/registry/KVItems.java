@@ -3,6 +3,7 @@ package io.github.grumpydrago.kilovolt.registry;
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.item.CableBlockItem;
 import io.github.grumpydrago.kilovolt.item.MultimeterItem;
+import io.github.grumpydrago.kilovolt.item.ProtectionItem;
 import io.github.grumpydrago.kilovolt.item.WireCoilItem;
 import io.github.grumpydrago.kilovolt.sim.Cables;
 import java.util.List;
@@ -48,6 +49,16 @@ public final class KVItems {
     public static final DeferredItem<WireCoilItem> LV_AERIAL_CABLE = ITEMS.register("lv_aerial_cable",
             () -> new WireCoilItem(Cables.LV_OVERHEAD, new Item.Properties()));
     public static final DeferredItem<Item> PORCELAIN_INSULATOR = ITEMS.registerSimpleItem("porcelain_insulator");
+
+    public static final DeferredItem<ProtectionItem> CIRCUIT_BREAKER = ITEMS.register("circuit_breaker",
+            () -> new ProtectionItem(KVBlocks.CIRCUIT_BREAKER.get(), false, new Item.Properties()));
+    public static final DeferredItem<ProtectionItem> FUSE = ITEMS.register("fuse",
+            () -> new ProtectionItem(KVBlocks.FUSE.get(), true, new Item.Properties()));
+    public static final DeferredItem<?> ISOLATOR_SWITCH = ITEMS.registerSimpleBlockItem(KVBlocks.ISOLATOR_SWITCH);
+    public static final DeferredItem<?> CONTACTOR = ITEMS.registerSimpleBlockItem(KVBlocks.CONTACTOR);
+    public static final DeferredItem<?> ENERGY_METER = ITEMS.registerSimpleBlockItem(KVBlocks.ENERGY_METER);
+    public static final DeferredItem<?> DISTRIBUTION_BOARD = ITEMS.registerSimpleBlockItem(KVBlocks.DISTRIBUTION_BOARD);
+    public static final DeferredItem<?> LAMP = ITEMS.registerSimpleBlockItem(KVBlocks.LAMP);
 
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));
