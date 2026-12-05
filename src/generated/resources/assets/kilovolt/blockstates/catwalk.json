@@ -1,0 +1,249 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk"
+      },
+      "when": {
+        "axis": "z"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_0"
+      },
+      "when": {
+        "axis": "z",
+        "slot0": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_0"
+      },
+      "when": {
+        "axis": "z",
+        "slot0": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_0"
+      },
+      "when": {
+        "axis": "z",
+        "slot0": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_1"
+      },
+      "when": {
+        "axis": "z",
+        "slot1": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_1"
+      },
+      "when": {
+        "axis": "z",
+        "slot1": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_1"
+      },
+      "when": {
+        "axis": "z",
+        "slot1": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_2"
+      },
+      "when": {
+        "axis": "z",
+        "slot2": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_2"
+      },
+      "when": {
+        "axis": "z",
+        "slot2": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_2"
+      },
+      "when": {
+        "axis": "z",
+        "slot2": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_3"
+      },
+      "when": {
+        "axis": "z",
+        "slot3": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_3"
+      },
+      "when": {
+        "axis": "z",
+        "slot3": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_3"
+      },
+      "when": {
+        "axis": "z",
+        "slot3": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk",
+        "y": 90
+      },
+      "when": {
+        "axis": "x"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot0": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot0": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_0",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot0": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot1": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot1": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_1",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot1": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot2": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot2": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_2",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot2": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot3": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot3": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_3",
+        "y": 90
+      },
+      "when": {
+        "axis": "x",
+        "slot3": "heavy"
+      }
+    }
+  ]
+}

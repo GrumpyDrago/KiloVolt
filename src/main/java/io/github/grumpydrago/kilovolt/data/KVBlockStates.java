@@ -2,6 +2,9 @@ package io.github.grumpydrago.kilovolt.data;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
+import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
+import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
+import io.github.grumpydrago.kilovolt.block.RouteCable;
 import io.github.grumpydrago.kilovolt.block.HeaterBlock;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import io.github.grumpydrago.kilovolt.registry.KVItems;
@@ -39,6 +42,124 @@ final class KVBlockStates extends BlockStateProvider {
         simpleBlockItem(KVBlocks.RESISTIVE_HEATER.get(), heaterOff);
 
         itemModels().basicItem(KVItems.MULTIMETER.get());
+
+        // ---- Phase 3 ----
+        route(KVBlocks.CABLE_TRAY.get(), "cable_tray", trayModel());
+        route(KVBlocks.CATWALK.get(), "catwalk", catwalkModel());
+        route(KVBlocks.CABLE_TRENCH.get(), "cable_trench", models().getBuilder("cable_trench")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("cable_trench_side"))
+                .texture("top", tex("cable_trench_top")).texture("side", tex("cable_trench_side"))
+                .element().from(0, 0, 0).to(16, 15, 16)
+                .allFaces((d, f) -> f.texture(d == Direction.UP ? "#top" : "#side")
+                        .cullface(d == Direction.UP ? null : d))
+                .end());
+        route(KVBlocks.CONDUIT.get(), "conduit", models().getBuilder("conduit")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("conduit")).texture("pipe", tex("conduit"))
+                .element().from(5, 5, 0).to(11, 11, 16).allFaces((d, f) -> f.texture("#pipe")).end());
+
+        ModelFile junction = models().cubeAll("junction_box", tex("junction_box"));
+        getVariantBuilder(KVBlocks.JUNCTION_BOX.get()).forAllStates(state ->
+                ConfiguredModel.builder().modelFile(junction).build());
+        simpleBlockItem(KVBlocks.JUNCTION_BOX.get(), junction);
+
+        ModelFile connector = models().getBuilder("lv_wire_connector")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("lv_wire_connector")).texture("all", tex("lv_wire_connector"))
+                .element().from(6, 0, 6).to(10, 8, 10).allFaces((d, f) -> f.texture("#all")).end()
+                .element().from(5, 5, 5).to(11, 6.5f, 11).allFaces((d, f) -> f.texture("#all")).end()
+                .element().from(5.5f, 2.5f, 5.5f).to(10.5f, 3.5f, 10.5f).allFaces((d, f) -> f.texture("#all")).end();
+        getVariantBuilder(KVBlocks.LV_WIRE_CONNECTOR.get()).forAllStates(state -> {
+            Direction facing = state.getValue(ConnectorBlock.FACING);
+            int x = facing == Direction.UP ? 0 : facing == Direction.DOWN ? 180 : 90;
+            int y = switch (facing) {
+                case SOUTH -> 180;
+                case EAST -> 90;
+                case WEST -> 270;
+                default -> 0;
+            };
+            return ConfiguredModel.builder().modelFile(connector).rotationX(x).rotationY(y).build();
+        });
+        simpleBlockItem(KVBlocks.LV_WIRE_CONNECTOR.get(), connector);
+
+        ModelFile pole = models().getBuilder("utility_pole")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", mcLoc("block/stripped_spruce_log"))
+                .texture("side", mcLoc("block/stripped_spruce_log"))
+                .texture("end", mcLoc("block/stripped_spruce_log_top"))
+                .element().from(5, 0, 5).to(11, 16, 11)
+                .allFaces((d, f) -> f.texture(d.getAxis() == Direction.Axis.Y ? "#end" : "#side")
+                        .cullface(d.getAxis() == Direction.Axis.Y ? d : null))
+                .end();
+        simpleBlock(KVBlocks.UTILITY_POLE.get(), pole);
+        simpleBlockItem(KVBlocks.UTILITY_POLE.get(), pole);
+
+        itemModels().basicItem(KVItems.LV_AERIAL_CABLE.get());
+        itemModels().basicItem(KVItems.PORCELAIN_INSULATOR.get());
+    }
+
+    private BlockModelBuilder trayModel() {
+        return models().getBuilder("cable_tray")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .renderType("cutout")
+                .texture("particle", tex("cable_tray")).texture("tray", tex("cable_tray"))
+                .element().from(0, 0, 0).to(16, 1, 16).allFaces((d, f) -> f.texture("#tray")).end()
+                .element().from(0, 1, 0).to(1, 4, 16).allFaces((d, f) -> f.texture("#tray")).end()
+                .element().from(15, 1, 0).to(16, 4, 16).allFaces((d, f) -> f.texture("#tray")).end();
+    }
+
+    private BlockModelBuilder catwalkModel() {
+        return models().getBuilder("catwalk")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .renderType("cutout")
+                .texture("particle", tex("catwalk")).texture("grate", tex("catwalk"))
+                .texture("tray", tex("cable_tray"))
+                .element().from(0, 13, 0).to(16, 16, 16).allFaces((d, f) -> f.texture("#grate")).end()
+                .element().from(1, 9, 0).to(15, 10, 16).allFaces((d, f) -> f.texture("#tray")).end()
+                .element().from(0, 9, 0).to(1, 13, 16).allFaces((d, f) -> f.texture("#tray")).end()
+                .element().from(15, 9, 0).to(16, 13, 16).allFaces((d, f) -> f.texture("#tray")).end();
+    }
+
+    /** Slot centres (pixels) across the run, for visible routes. */
+    private static final float[] SLOT_X = {3.5f, 6.5f, 9.5f, 12.5f};
+
+    /**
+     * Multipart route: the base rotated to the run's axis, plus (for open routes) a cable model for
+     * each filled slot.
+     */
+    private void route(CableRouteBlock block, String name, ModelFile base) {
+        MultiPartBlockStateBuilder multipart = getMultipartBuilder(block);
+        for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.Z, Direction.Axis.X}) {
+            int y = axis == Direction.Axis.X ? 90 : 0;
+            multipart.part().modelFile(base).rotationY(y).addModel().condition(CableRouteBlock.AXIS, axis).end();
+            if (!block.kind().showsCables) {
+                continue;
+            }
+            for (int slot = 0; slot < block.kind().capacity; slot++) {
+                for (RouteCable cable : RouteCable.values()) {
+                    if (cable == RouteCable.NONE) {
+                        continue;
+                    }
+                    String cableTex = cable.spec().id() + "_cable";
+                    float half = switch (cable) {
+                        case LIGHT -> 1f;
+                        case STANDARD -> 1.25f;
+                        default -> 1.5f;
+                    };
+                    float floor = (float) block.kind().cableFloor;
+                    ModelFile model = models().getBuilder(name + "_" + cable.getSerializedName() + "_" + slot)
+                            .parent(models().getExistingFile(mcLoc("block/block")))
+                            .texture("particle", tex(cableTex)).texture("cable", tex(cableTex))
+                            .element().from(SLOT_X[slot] - half, floor, 0).to(SLOT_X[slot] + half, floor + 2 * half, 16)
+                            .allFaces((d, f) -> f.texture("#cable")).end();
+                    multipart.part().modelFile(model).rotationY(y).addModel()
+                            .condition(CableRouteBlock.AXIS, axis)
+                            .condition(CableRouteBlock.SLOTS.get(slot), cable).end();
+                }
+            }
+        }
+        simpleBlockItem(block, base);
     }
 
     private void cubeWithItem(Block block, String name) {

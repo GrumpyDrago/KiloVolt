@@ -2,6 +2,12 @@
   "values": [
     "kilovolt:resistive_heater",
     "kilovolt:fe_outlet",
-    "kilovolt:fe_load_bank"
+    "kilovolt:fe_load_bank",
+    "kilovolt:cable_tray",
+    "kilovolt:cable_trench",
+    "kilovolt:catwalk",
+    "kilovolt:conduit",
+    "kilovolt:junction_box",
+    "kilovolt:lv_wire_connector"
   ]
 }

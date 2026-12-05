@@ -3,6 +3,7 @@ package io.github.grumpydrago.kilovolt.item;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
 import io.github.grumpydrago.kilovolt.grid.Units;
+import io.github.grumpydrago.kilovolt.registry.KVItems;
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.CircuitType;
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.neoforged.fml.loading.FMLEnvironment;
@@ -21,6 +23,20 @@ public class CableBlockItem extends BlockItem {
     public CableBlockItem(CableBlock block, Properties properties) {
         super(block, properties);
         this.spec = block.spec();
+    }
+
+    public CableSpec spec() {
+        return spec;
+    }
+
+    /** The cable item for a spec (light / standard / heavy LV). */
+    public static Item forSpec(CableSpec spec) {
+        for (var item : KVItems.CABLE_ITEMS) {
+            if (item.get().spec() == spec) {
+                return item.get();
+            }
+        }
+        throw new IllegalArgumentException("No cable item for " + spec.id());
     }
 
     @Override

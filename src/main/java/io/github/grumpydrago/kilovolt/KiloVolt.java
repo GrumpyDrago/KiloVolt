@@ -2,6 +2,7 @@ package io.github.grumpydrago.kilovolt;
 
 import com.mojang.logging.LogUtils;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
+import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import io.github.grumpydrago.kilovolt.registry.KVItems;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +25,7 @@ public final class KiloVolt {
         KVItems.ITEMS.register(modBus);
         KVItems.TABS.register(modBus);
         KVBlockEntities.BLOCK_ENTITIES.register(modBus);
+        KVDataComponents.COMPONENTS.register(modBus);
         modBus.addListener(KVBlockEntities::registerCapabilities);
     }
 

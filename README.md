@@ -8,6 +8,11 @@ powers machines from any tech mod.
 
 ## Current content (early alpha)
 - **Light / Standard / Heavy LV Cable**: 16 A / 32 A / 100 A, with real resistance and voltage drop
+- **Cable Tray / Cable Trench / Catwalk / Conduit**: run up to 4 (conduit 2) *independent* circuits through one
+  block; right-click with cable to lay it. Bundled cables are derated like the real thing.
+- **Junction Box**: connects one slot of a route to ordinary cables and machines (right-click to pick the slot)
+- **LV Wire Connector + LV Aerial Cable**: string overhead lines up to 32 blocks between connectors;
+  **Utility Pole** to put them on
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)
 - **Resistive Heater**: test load; right-click to change power (0.5–5 kW)
 - **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals

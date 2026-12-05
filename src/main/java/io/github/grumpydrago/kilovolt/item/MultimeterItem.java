@@ -1,6 +1,6 @@
 package io.github.grumpydrago.kilovolt.item;
 
-import io.github.grumpydrago.kilovolt.grid.Reading;
+import net.minecraft.nbt.CompoundTag;
 import io.github.grumpydrago.kilovolt.grid.Readings;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -20,7 +20,7 @@ public class MultimeterItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         if (context.getLevel() instanceof ServerLevel level && player != null) {
-            Reading reading = Readings.at(level, context.getClickedPos());
+            CompoundTag reading = Readings.snapshot(level, context.getClickedPos());
             if (reading == null) {
                 player.displayClientMessage(Component.translatable("message.kilovolt.multimeter.nothing")
                         .withStyle(ChatFormatting.GRAY), true);

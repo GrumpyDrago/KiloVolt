@@ -8,6 +8,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
 
 /**
@@ -52,5 +53,51 @@ final class KVRecipes extends RecipeProvider {
                 .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
                 .define('R', Items.REDSTONE).define('S', KVItems.STANDARD_LV_CABLE.get())
                 .unlockedBy("has_cable", has(KVItems.STANDARD_LV_CABLE.get())).save(out);
+
+        // ---- Phase 3: routes and overhead lines ----
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, KVItems.PORCELAIN_INSULATOR.get(), 2)
+                .requires(Items.CLAY_BALL).requires(Items.CLAY_BALL).requires(Items.BONE_MEAL).requires(Items.FLINT)
+                .unlockedBy("has_clay", has(Items.CLAY_BALL)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LV_WIRE_CONNECTOR.get(), 2)
+                .pattern("P").pattern("I")
+                .define('P', KVItems.PORCELAIN_INSULATOR.get()).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_porcelain", has(KVItems.PORCELAIN_INSULATOR.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LV_AERIAL_CABLE.get(), 16)
+                .pattern("III").pattern("KKK")
+                .define('I', Items.IRON_INGOT).define('K', Items.DRIED_KELP)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.UTILITY_POLE.get(), 3)
+                .pattern("L").pattern("L").pattern("L")
+                .define('L', Items.STRIPPED_SPRUCE_LOG)
+                .unlockedBy("has_log", has(Items.STRIPPED_SPRUCE_LOG)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.CABLE_TRAY.get(), 8)
+                .pattern("I I").pattern("III")
+                .define('I', Items.IRON_INGOT)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.CATWALK.get(), 4)
+                .pattern("BBB").pattern("TTT")
+                .define('B', Items.IRON_BARS).define('T', KVItems.CABLE_TRAY.get())
+                .unlockedBy("has_tray", has(KVItems.CABLE_TRAY.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.CABLE_TRENCH.get(), 4)
+                .pattern("S S").pattern("SSS")
+                .define('S', Items.SMOOTH_STONE)
+                .unlockedBy("has_stone", has(Items.SMOOTH_STONE)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.CONDUIT.get(), 8)
+                .pattern("III").pattern("   ").pattern("III")
+                .define('I', Items.IRON_NUGGET)
+                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.JUNCTION_BOX.get(), 2)
+                .pattern("III").pattern("CTC").pattern("III")
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .define('T', KVItems.CABLE_TRAY.get())
+                .unlockedBy("has_tray", has(KVItems.CABLE_TRAY.get())).save(out);
     }
 }

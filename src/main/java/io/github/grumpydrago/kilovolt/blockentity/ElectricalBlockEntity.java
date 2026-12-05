@@ -29,6 +29,27 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
         }
     }
 
+    /**
+     * Re-registers when the block state changes in place (e.g. a junction box switching taps),
+     * if the state affects what {@link #describe()} returns.
+     */
+    @Override
+    public void setBlockState(BlockState state) {
+        BlockState old = getBlockState();
+        super.setBlockState(state);
+        if (old != state && level instanceof ServerLevel server && rejoinOnStateChange(old, state)) {
+            GridManager grid = GridManager.get(server);
+            if (grid.isRegistered(worldPosition)) {
+                grid.register(worldPosition, describe()); // replaces the old node
+            }
+        }
+    }
+
+    /** Whether a state change needs a new grid node. Default: no. */
+    protected boolean rejoinOnStateChange(BlockState oldState, BlockState newState) {
+        return false;
+    }
+
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();

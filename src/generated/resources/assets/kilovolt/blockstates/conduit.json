@@ -1,0 +1,21 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "kilovolt:block/conduit"
+      },
+      "when": {
+        "axis": "z"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/conduit",
+        "y": 90
+      },
+      "when": {
+        "axis": "x"
+      }
+    }
+  ]
+}

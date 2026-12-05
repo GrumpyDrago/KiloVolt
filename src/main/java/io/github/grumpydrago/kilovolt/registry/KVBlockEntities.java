@@ -2,6 +2,9 @@ package io.github.grumpydrago.kilovolt.registry;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.blockentity.CableBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.ConnectorBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.JunctionBoxBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.CreativeGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
@@ -41,6 +44,22 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<FeLoadBankBlockEntity>> FE_LOAD_BANK =
             BLOCK_ENTITIES.register("fe_load_bank", () -> BlockEntityType.Builder.of(
                     FeLoadBankBlockEntity::new, KVBlocks.FE_LOAD_BANK.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<CableRouteBlockEntity>> CABLE_ROUTE =
+            BLOCK_ENTITIES.register("cable_route", () -> BlockEntityType.Builder.of(CableRouteBlockEntity::new,
+                    KVBlocks.ROUTES.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<JunctionBoxBlockEntity>> JUNCTION_BOX =
+            BLOCK_ENTITIES.register("junction_box", () -> BlockEntityType.Builder.of(
+                    JunctionBoxBlockEntity::new, KVBlocks.JUNCTION_BOX.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<ConnectorBlockEntity>> CONNECTOR =
+            BLOCK_ENTITIES.register("wire_connector", () -> BlockEntityType.Builder.of(
+                    ConnectorBlockEntity::new, KVBlocks.LV_WIRE_CONNECTOR.get()).build(null));
 
     /** FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts. */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

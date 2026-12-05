@@ -1,5 +1,8 @@
 package io.github.grumpydrago.kilovolt.grid;
 
+import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
+import io.github.grumpydrago.kilovolt.block.RouteCable;
+import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
@@ -8,6 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -36,6 +42,92 @@ public final class Readings {
     }
 
     /**
+     * Everything the readout shows for a block, as a tag so Jade can ship it to the client.
+     * Null when the block has nothing to show.
+     */
+    public static @Nullable CompoundTag snapshot(ServerLevel level, BlockPos pos) {
+        BlockEntity be = level.getBlockEntity(pos);
+        if (be instanceof CableRouteBlockEntity route) {
+            CableRouteBlock block = (CableRouteBlock) route.getBlockState().getBlock();
+            GridManager grid = GridManager.getIfPresent(level);
+            ListTag slots = new ListTag();
+            for (int i = 0; i < block.kind().capacity; i++) {
+                RouteCable cable = route.cableIn(i);
+                if (cable.spec() == null) {
+                    continue;
+                }
+                CompoundTag slot = new CompoundTag();
+                slot.putByte("i", (byte) i);
+                slot.putString("cable", cable.spec().id());
+                Reading r = grid == null ? null
+                        : grid.read(GridManager.NodeKey.slot(pos, i), Reading.Kind.ROUTE_SLOT);
+                if (r != null) {
+                    slot.put("r", r.toTag());
+                }
+                slots.add(slot);
+            }
+            CompoundTag tag = new CompoundTag();
+            tag.put("slots", slots);
+            tag.putByte("cap", (byte) block.kind().capacity);
+            return tag;
+        }
+        Reading reading = at(level, pos);
+        if (reading == null) {
+            return null;
+        }
+        CompoundTag tag = new CompoundTag();
+        tag.put("r", reading.toTag());
+        if (reading.kind() == Reading.Kind.CONNECTOR) {
+            tag.putByte("wires", (byte) OverheadWires.get(level).at(pos).size());
+        }
+        return tag;
+    }
+
+    /** Lines for a {@link #snapshot}. */
+    public static List<Component> lines(CompoundTag tag, boolean detailed) {
+        List<Component> out = new ArrayList<>();
+        if (tag.contains("slots", Tag.TAG_LIST)) {
+            ListTag slots = tag.getList("slots", Tag.TAG_COMPOUND);
+            out.add(Component.translatable("readout.kilovolt.route_used", slots.size(), tag.getByte("cap"))
+                    .withStyle(ChatFormatting.GRAY));
+            CompoundTag summary = null;
+            for (int k = 0; k < slots.size(); k++) {
+                CompoundTag slot = slots.getCompound(k);
+                Component name = Component.translatable("block.kilovolt." + slot.getString("cable") + "_cable");
+                int n = slot.getByte("i") + 1;
+                if (!slot.contains("r") || !Reading.fromTag(slot.getCompound("r")).energised()) {
+                    out.add(Component.translatable("readout.kilovolt.slot_dead", n, name)
+                            .withStyle(ChatFormatting.DARK_GRAY));
+                    continue;
+                }
+                Reading r = Reading.fromTag(slot.getCompound("r"));
+                double f = r.loadFraction();
+                out.add(Component.translatable("readout.kilovolt.slot", n, name,
+                        coloured(Units.volts(r.volts()), voltageColour(r.voltsPerUnit())),
+                        Units.amps(r.amps()), Units.amps(r.ratedAmps()),
+                        coloured(Units.percent(f), loadColour(f))));
+                if (r.stage() != ThermalStage.NORMAL) {
+                    out.add(stageLine(r.stage()));
+                }
+                summary = slot.getCompound("r");
+            }
+            if (detailed && summary != null && slots.size() == 1) {
+                out.add(gridLine(Reading.fromTag(summary)));
+            }
+            return out;
+        }
+        if (!tag.contains("r")) {
+            return out;
+        }
+        out.addAll(lines(Reading.fromTag(tag.getCompound("r")), detailed));
+        if (tag.contains("wires")) {
+            out.add(Component.translatable("readout.kilovolt.wires", tag.getByte("wires"),
+                    OverheadLines.MAX_PER_CONNECTOR).withStyle(ChatFormatting.GRAY));
+        }
+        return out;
+    }
+
+    /**
      * @param detailed include the whole-grid summary line (multimeter)
      */
     public static List<Component> lines(Reading r, boolean detailed) {
@@ -61,8 +153,7 @@ public final class Readings {
             out.add(Component.translatable("readout.kilovolt.current", Units.amps(r.amps())));
         }
         if (r.stage() != ThermalStage.NORMAL) {
-            out.add(Component.translatable("readout.kilovolt.stage." + r.stage().name().toLowerCase(java.util.Locale.ROOT))
-                    .withStyle(r.stage() == ThermalStage.WARM ? ChatFormatting.YELLOW : ChatFormatting.RED));
+            out.add(stageLine(r.stage()));
         }
 
         switch (r.kind()) {
@@ -79,11 +170,19 @@ public final class Readings {
             out.add(Component.translatable("readout.kilovolt.fe_delivered", Units.fe(r.fePerTick())));
         }
         if (detailed) {
-            out.add(Component.translatable("readout.kilovolt.grid", r.gridNodes(), Units.watts(r.gridDemandWatts()),
-                    Units.watts(r.gridGenerationWatts()), Units.watts(r.gridLossWatts()))
-                    .withStyle(ChatFormatting.GRAY));
+            out.add(gridLine(r));
         }
         return out;
+    }
+
+    private static Component stageLine(ThermalStage stage) {
+        return Component.translatable("readout.kilovolt.stage." + stage.name().toLowerCase(java.util.Locale.ROOT))
+                .withStyle(stage == ThermalStage.WARM ? ChatFormatting.YELLOW : ChatFormatting.RED);
+    }
+
+    private static Component gridLine(Reading r) {
+        return Component.translatable("readout.kilovolt.grid", r.gridNodes(), Units.watts(r.gridDemandWatts()),
+                Units.watts(r.gridGenerationWatts()), Units.watts(r.gridLossWatts())).withStyle(ChatFormatting.GRAY);
     }
 
     private static MutableComponent coloured(String text, ChatFormatting colour) {

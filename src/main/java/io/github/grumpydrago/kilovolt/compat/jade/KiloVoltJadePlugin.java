@@ -1,7 +1,9 @@
 package io.github.grumpydrago.kilovolt.compat.jade;
 
 import io.github.grumpydrago.kilovolt.block.CableBlock;
+import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.TickingEntityBlock;
+import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import snownee.jade.api.IWailaClientRegistration;
@@ -19,6 +21,7 @@ public final class KiloVoltJadePlugin implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration) {
         registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE, ElectricalBlockEntity.class);
         registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE, FeLoadBankBlockEntity.class);
+        registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE, CableRouteBlockEntity.class);
     }
 
     @Override
@@ -26,5 +29,6 @@ public final class KiloVoltJadePlugin implements IWailaPlugin {
         // DeviceBlock and HeaterBlock extend TickingEntityBlock.
         registration.registerBlockComponent(ElectricalJadeProvider.INSTANCE, CableBlock.class);
         registration.registerBlockComponent(ElectricalJadeProvider.INSTANCE, TickingEntityBlock.class);
+        registration.registerBlockComponent(ElectricalJadeProvider.INSTANCE, CableRouteBlock.class);
     }
 }

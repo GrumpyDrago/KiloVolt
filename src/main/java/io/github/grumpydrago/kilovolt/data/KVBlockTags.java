@@ -17,6 +17,9 @@ final class KVBlockTags extends BlockTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(BlockTags.MINEABLE_WITH_PICKAXE).add(KVBlocks.RESISTIVE_HEATER.get(), KVBlocks.FE_OUTLET.get(),
-                KVBlocks.FE_LOAD_BANK.get());
+                KVBlocks.FE_LOAD_BANK.get(), KVBlocks.CABLE_TRAY.get(), KVBlocks.CABLE_TRENCH.get(),
+                KVBlocks.CATWALK.get(), KVBlocks.CONDUIT.get(), KVBlocks.JUNCTION_BOX.get(),
+                KVBlocks.LV_WIRE_CONNECTOR.get());
+        tag(BlockTags.MINEABLE_WITH_AXE).add(KVBlocks.UTILITY_POLE.get());
     }
 }

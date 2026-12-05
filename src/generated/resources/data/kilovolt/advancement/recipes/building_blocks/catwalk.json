@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:catwalk"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tray": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:cable_tray"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tray"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:catwalk"
+    ]
+  }
+}

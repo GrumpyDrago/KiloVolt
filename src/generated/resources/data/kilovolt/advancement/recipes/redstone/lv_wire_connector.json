@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_porcelain": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:porcelain_insulator"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:lv_wire_connector"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_porcelain"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:lv_wire_connector"
+    ]
+  }
+}

@@ -1,7 +1,6 @@
 package io.github.grumpydrago.kilovolt.compat.jade;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
-import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Readings;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -13,7 +12,7 @@ import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
-/** Live readings on hover: the server computes a {@link Reading}, the client renders it. */
+/** Live readings on hover: the server takes a {@link Readings#snapshot}, the client renders it. */
 public enum ElectricalJadeProvider implements IBlockComponentProvider, IServerDataProvider<BlockAccessor> {
     INSTANCE;
 
@@ -23,9 +22,9 @@ public enum ElectricalJadeProvider implements IBlockComponentProvider, IServerDa
     @Override
     public void appendServerData(CompoundTag data, BlockAccessor accessor) {
         if (accessor.getLevel() instanceof ServerLevel level) {
-            Reading reading = Readings.at(level, accessor.getPosition());
-            if (reading != null) {
-                data.put(KEY, reading.toTag());
+            CompoundTag snapshot = Readings.snapshot(level, accessor.getPosition());
+            if (snapshot != null) {
+                data.put(KEY, snapshot);
             }
         }
     }
@@ -36,8 +35,7 @@ public enum ElectricalJadeProvider implements IBlockComponentProvider, IServerDa
         if (!data.contains(KEY)) {
             return;
         }
-        Reading reading = Reading.fromTag(data.getCompound(KEY));
-        for (Component line : Readings.lines(reading, accessor.getPlayer().isShiftKeyDown())) {
+        for (Component line : Readings.lines(data.getCompound(KEY), accessor.getPlayer().isShiftKeyDown())) {
             tooltip.add(line);
         }
     }

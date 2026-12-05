@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "tap=0": {
+      "model": "kilovolt:block/junction_box"
+    },
+    "tap=1": {
+      "model": "kilovolt:block/junction_box"
+    },
+    "tap=2": {
+      "model": "kilovolt:block/junction_box"
+    },
+    "tap=3": {
+      "model": "kilovolt:block/junction_box"
+    }
+  }
+}

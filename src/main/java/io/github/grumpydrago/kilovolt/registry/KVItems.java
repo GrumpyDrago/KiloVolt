@@ -3,6 +3,9 @@ package io.github.grumpydrago.kilovolt.registry;
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.item.CableBlockItem;
 import io.github.grumpydrago.kilovolt.item.MultimeterItem;
+import io.github.grumpydrago.kilovolt.item.WireCoilItem;
+import io.github.grumpydrago.kilovolt.sim.Cables;
+import java.util.List;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -25,12 +28,26 @@ public final class KVItems {
     public static final DeferredItem<CableBlockItem> HEAVY_LV_CABLE = ITEMS.register("heavy_lv_cable",
             () -> new CableBlockItem(KVBlocks.HEAVY_LV_CABLE.get(), new Item.Properties()));
 
+    public static final List<DeferredItem<CableBlockItem>> CABLE_ITEMS =
+            List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE);
+
     public static final DeferredItem<?> CREATIVE_GENERATOR = ITEMS.registerSimpleBlockItem(
             KVBlocks.CREATIVE_GENERATOR, new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<?> RESISTIVE_HEATER = ITEMS.registerSimpleBlockItem(KVBlocks.RESISTIVE_HEATER);
     public static final DeferredItem<?> FE_OUTLET = ITEMS.registerSimpleBlockItem(KVBlocks.FE_OUTLET);
     public static final DeferredItem<?> FE_LOAD_BANK = ITEMS.registerSimpleBlockItem(
             KVBlocks.FE_LOAD_BANK, new Item.Properties().rarity(Rarity.EPIC));
+
+    public static final DeferredItem<?> CABLE_TRAY = ITEMS.registerSimpleBlockItem(KVBlocks.CABLE_TRAY);
+    public static final DeferredItem<?> CABLE_TRENCH = ITEMS.registerSimpleBlockItem(KVBlocks.CABLE_TRENCH);
+    public static final DeferredItem<?> CATWALK = ITEMS.registerSimpleBlockItem(KVBlocks.CATWALK);
+    public static final DeferredItem<?> CONDUIT = ITEMS.registerSimpleBlockItem(KVBlocks.CONDUIT);
+    public static final DeferredItem<?> JUNCTION_BOX = ITEMS.registerSimpleBlockItem(KVBlocks.JUNCTION_BOX);
+    public static final DeferredItem<?> UTILITY_POLE = ITEMS.registerSimpleBlockItem(KVBlocks.UTILITY_POLE);
+    public static final DeferredItem<?> LV_WIRE_CONNECTOR = ITEMS.registerSimpleBlockItem(KVBlocks.LV_WIRE_CONNECTOR);
+    public static final DeferredItem<WireCoilItem> LV_AERIAL_CABLE = ITEMS.register("lv_aerial_cable",
+            () -> new WireCoilItem(Cables.LV_OVERHEAD, new Item.Properties()));
+    public static final DeferredItem<Item> PORCELAIN_INSULATOR = ITEMS.registerSimpleItem("porcelain_insulator");
 
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));
