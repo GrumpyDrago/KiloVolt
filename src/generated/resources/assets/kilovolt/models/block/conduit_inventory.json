@@ -1,0 +1,106 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#conduit"
+        },
+        "east": {
+          "texture": "#conduit"
+        },
+        "north": {
+          "texture": "#conduit"
+        },
+        "south": {
+          "texture": "#conduit"
+        },
+        "up": {
+          "texture": "#conduit"
+        },
+        "west": {
+          "texture": "#conduit"
+        }
+      },
+      "from": [
+        5,
+        5,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        11
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#conduit"
+        },
+        "east": {
+          "texture": "#conduit"
+        },
+        "north": {
+          "texture": "#conduit"
+        },
+        "south": {
+          "texture": "#conduit"
+        },
+        "up": {
+          "texture": "#conduit"
+        },
+        "west": {
+          "texture": "#conduit"
+        }
+      },
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        5
+      ]
+    },
+    {
+      "faces": {
+        "down": {
+          "texture": "#conduit"
+        },
+        "east": {
+          "texture": "#conduit"
+        },
+        "north": {
+          "texture": "#conduit"
+        },
+        "south": {
+          "texture": "#conduit"
+        },
+        "up": {
+          "texture": "#conduit"
+        },
+        "west": {
+          "texture": "#conduit"
+        }
+      },
+      "from": [
+        5,
+        5,
+        11
+      ],
+      "to": [
+        11,
+        11,
+        16
+      ]
+    }
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "conduit": "kilovolt:block/conduit",
+    "particle": "kilovolt:block/conduit"
+  }
+}

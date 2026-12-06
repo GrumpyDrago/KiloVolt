@@ -1,0 +1,41 @@
+{
+  "parent": "minecraft:block/block",
+  "elements": [
+    {
+      "faces": {
+        "down": {
+          "texture": "#cable"
+        },
+        "east": {
+          "texture": "#cable"
+        },
+        "north": {
+          "texture": "#cable"
+        },
+        "south": {
+          "texture": "#cable"
+        },
+        "up": {
+          "texture": "#cable"
+        },
+        "west": {
+          "texture": "#cable"
+        }
+      },
+      "from": [
+        8,
+        10.05,
+        8
+      ],
+      "to": [
+        16,
+        13.05,
+        11
+      ]
+    }
+  ],
+  "textures": {
+    "cable": "kilovolt:block/heavy_lv_cable",
+    "particle": "kilovolt:block/heavy_lv_cable"
+  }
+}

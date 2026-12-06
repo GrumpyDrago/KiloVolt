@@ -53,8 +53,7 @@ public final class RouteGameTests {
     }
 
     private static BlockState tray(RouteCable... slots) {
-        BlockState state = KVBlocks.CABLE_TRAY.get().defaultBlockState()
-                .setValue(CableRouteBlock.AXIS, Direction.Axis.X);
+        BlockState state = CableRouteBlock.straight(KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.X);
         for (int i = 0; i < slots.length; i++) {
             state = state.setValue(CableRouteBlock.SLOTS.get(i), slots[i]);
         }

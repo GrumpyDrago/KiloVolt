@@ -3,18 +3,41 @@
     {
       "apply": {
         "model": "kilovolt:block/conduit"
-      },
-      "when": {
-        "axis": "z"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/conduit",
+        "model": "kilovolt:block/conduit_arm"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/conduit_arm",
         "y": 90
       },
       "when": {
-        "axis": "x"
+        "east": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/conduit_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/conduit_arm",
+        "y": 270
+      },
+      "when": {
+        "west": "true"
       }
     }
   ]

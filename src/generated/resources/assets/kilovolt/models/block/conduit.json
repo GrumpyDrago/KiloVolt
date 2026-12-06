@@ -4,38 +4,39 @@
     {
       "faces": {
         "down": {
-          "texture": "#pipe"
+          "texture": "#conduit"
         },
         "east": {
-          "texture": "#pipe"
+          "texture": "#conduit"
         },
         "north": {
-          "texture": "#pipe"
+          "texture": "#conduit"
         },
         "south": {
-          "texture": "#pipe"
+          "texture": "#conduit"
         },
         "up": {
-          "texture": "#pipe"
+          "texture": "#conduit"
         },
         "west": {
-          "texture": "#pipe"
+          "texture": "#conduit"
         }
       },
       "from": [
         5,
         5,
-        0
+        5
       ],
       "to": [
         11,
         11,
-        16
+        11
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "kilovolt:block/conduit",
-    "pipe": "kilovolt:block/conduit"
+    "conduit": "kilovolt:block/conduit",
+    "particle": "kilovolt:block/conduit"
   }
 }

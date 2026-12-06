@@ -4,22 +4,22 @@
     {
       "faces": {
         "down": {
-          "texture": "#grate"
+          "texture": "#catwalk"
         },
         "east": {
-          "texture": "#grate"
+          "texture": "#catwalk"
         },
         "north": {
-          "texture": "#grate"
+          "texture": "#catwalk"
         },
         "south": {
-          "texture": "#grate"
+          "texture": "#catwalk"
         },
         "up": {
-          "texture": "#grate"
+          "texture": "#catwalk"
         },
         "west": {
-          "texture": "#grate"
+          "texture": "#catwalk"
         }
       },
       "from": [
@@ -36,104 +36,40 @@
     {
       "faces": {
         "down": {
-          "texture": "#tray"
+          "texture": "#cable_tray"
         },
         "east": {
-          "texture": "#tray"
+          "texture": "#cable_tray"
         },
         "north": {
-          "texture": "#tray"
+          "texture": "#cable_tray"
         },
         "south": {
-          "texture": "#tray"
+          "texture": "#cable_tray"
         },
         "up": {
-          "texture": "#tray"
+          "texture": "#cable_tray"
         },
         "west": {
-          "texture": "#tray"
+          "texture": "#cable_tray"
         }
       },
       "from": [
-        1,
+        0,
         9,
         0
       ],
       "to": [
-        15,
+        16,
         10,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#tray"
-        },
-        "east": {
-          "texture": "#tray"
-        },
-        "north": {
-          "texture": "#tray"
-        },
-        "south": {
-          "texture": "#tray"
-        },
-        "up": {
-          "texture": "#tray"
-        },
-        "west": {
-          "texture": "#tray"
-        }
-      },
-      "from": [
-        0,
-        9,
-        0
-      ],
-      "to": [
-        1,
-        13,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#tray"
-        },
-        "east": {
-          "texture": "#tray"
-        },
-        "north": {
-          "texture": "#tray"
-        },
-        "south": {
-          "texture": "#tray"
-        },
-        "up": {
-          "texture": "#tray"
-        },
-        "west": {
-          "texture": "#tray"
-        }
-      },
-      "from": [
-        15,
-        9,
-        0
-      ],
-      "to": [
-        16,
-        13,
         16
       ]
     }
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "grate": "kilovolt:block/catwalk",
-    "particle": "kilovolt:block/catwalk",
-    "tray": "kilovolt:block/cable_tray"
+    "cable_tray": "kilovolt:block/cable_tray",
+    "catwalk": "kilovolt:block/catwalk",
+    "particle": "kilovolt:block/catwalk"
   }
 }

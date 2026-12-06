@@ -89,6 +89,17 @@ final class ScreenshotScene {
         routeRow(level, o.offset(0, 0, 9), KVBlocks.CONDUIT.get(), false,
                 RouteCable.STANDARD, RouteCable.LIGHT, RouteCable.NONE, RouteCable.NONE);
 
+        // West of them: trays joining into a T and a corner.
+        BlockState joined = CableRouteBlock.straight(KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.X)
+                .setValue(CableRouteBlock.SLOTS.get(0), RouteCable.STANDARD)
+                .setValue(CableRouteBlock.SLOTS.get(1), RouteCable.LIGHT)
+                .setValue(CableRouteBlock.SLOTS.get(2), RouteCable.HEAVY);
+        for (BlockPos p : new BlockPos[] {o.offset(-7, 0, 0), o.offset(-6, 0, 0), o.offset(-5, 0, 0),
+                o.offset(-4, 0, 0), o.offset(-5, 0, 1), o.offset(-5, 0, 2), o.offset(-5, 0, 3), o.offset(-4, 0, 3),
+                o.offset(-3, 0, 3)}) {
+            set(level, p, joined);
+        }
+
         // z = 14+: poles and overhead lines (a 12-block span, a corner, and a lower side-mounted pair)
         BlockPos p1 = o.offset(0, 0, 14);
         BlockPos p2 = o.offset(12, 0, 14);
@@ -560,7 +571,7 @@ final class ScreenshotScene {
         BlockPos boardPos = start.east(2);
         set(level, boardPos, KVBlocks.DISTRIBUTION_BOARD.get().defaultBlockState()
                 .setValue(DistributionBoardBlock.FACING, Direction.EAST));
-        BlockState tray = KVBlocks.CABLE_TRAY.get().defaultBlockState().setValue(CableRouteBlock.AXIS, Direction.Axis.X)
+        BlockState tray = CableRouteBlock.straight(KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.X)
                 .setValue(CableRouteBlock.SLOTS.get(0), RouteCable.STANDARD)
                 .setValue(CableRouteBlock.SLOTS.get(1), RouteCable.LIGHT)
                 .setValue(CableRouteBlock.SLOTS.get(2), RouteCable.LIGHT);
@@ -590,7 +601,7 @@ final class ScreenshotScene {
                     .setValue(JunctionBoxBlock.TAP, 0));
             heater(level, start.east(10), 2);
         }
-        BlockState state = route.defaultBlockState().setValue(CableRouteBlock.AXIS, Direction.Axis.X);
+        BlockState state = CableRouteBlock.straight(route.defaultBlockState(), Direction.Axis.X);
         for (int i = 0; i < slots.length; i++) {
             state = state.setValue(CableRouteBlock.SLOTS.get(i), slots[i]);
         }

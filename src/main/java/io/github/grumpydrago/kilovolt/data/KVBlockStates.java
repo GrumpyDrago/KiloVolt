@@ -10,6 +10,7 @@ import io.github.grumpydrago.kilovolt.block.GridMonitorBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
 import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
+import java.util.List;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
 import io.github.grumpydrago.kilovolt.block.TransformerBlock;
@@ -72,20 +73,10 @@ final class KVBlockStates extends BlockStateProvider {
         simpleBlockItem(KVBlocks.SURGE_ARRESTER.get(), arrester);
 
         // ---- Phase 3 ----
-        route(KVBlocks.CABLE_TRAY.get(), "cable_tray", trayModel());
-        route(KVBlocks.CATWALK.get(), "catwalk", catwalkModel());
-        route(KVBlocks.CABLE_TRENCH.get(), "cable_trench", models().getBuilder("cable_trench")
-                .parent(models().getExistingFile(mcLoc("block/block")))
-                .texture("particle", tex("cable_trench_side"))
-                .texture("top", tex("cable_trench_top")).texture("side", tex("cable_trench_side"))
-                .element().from(0, 0, 0).to(16, 15, 16)
-                .allFaces((d, f) -> f.texture(d == Direction.UP ? "#top" : "#side")
-                        .cullface(d == Direction.UP ? null : d))
-                .end());
-        route(KVBlocks.CONDUIT.get(), "conduit", models().getBuilder("conduit")
-                .parent(models().getExistingFile(mcLoc("block/block")))
-                .texture("particle", tex("conduit")).texture("pipe", tex("conduit"))
-                .element().from(5, 5, 0).to(11, 11, 16).allFaces((d, f) -> f.texture("#pipe")).end());
+        route(KVBlocks.CABLE_TRAY.get(), "cable_tray");
+        route(KVBlocks.CATWALK.get(), "catwalk");
+        route(KVBlocks.CABLE_TRENCH.get(), "cable_trench");
+        route(KVBlocks.CONDUIT.get(), "conduit");
 
         ModelFile junction = models().cubeAll("junction_box", tex("junction_box"));
         getVariantBuilder(KVBlocks.JUNCTION_BOX.get()).forAllStates(state ->
@@ -437,28 +428,6 @@ final class KVBlockStates extends BlockStateProvider {
         simpleBlockItem(block, model);
     }
 
-    private BlockModelBuilder trayModel() {
-        return models().getBuilder("cable_tray")
-                .parent(models().getExistingFile(mcLoc("block/block")))
-                .renderType("cutout")
-                .texture("particle", tex("cable_tray")).texture("tray", tex("cable_tray"))
-                .element().from(0, 0, 0).to(16, 1, 16).allFaces((d, f) -> f.texture("#tray")).end()
-                .element().from(0, 1, 0).to(1, 4, 16).allFaces((d, f) -> f.texture("#tray")).end()
-                .element().from(15, 1, 0).to(16, 4, 16).allFaces((d, f) -> f.texture("#tray")).end();
-    }
-
-    private BlockModelBuilder catwalkModel() {
-        return models().getBuilder("catwalk")
-                .parent(models().getExistingFile(mcLoc("block/block")))
-                .renderType("cutout")
-                .texture("particle", tex("catwalk")).texture("grate", tex("catwalk"))
-                .texture("tray", tex("cable_tray"))
-                .element().from(0, 13, 0).to(16, 16, 16).allFaces((d, f) -> f.texture("#grate")).end()
-                .element().from(1, 9, 0).to(15, 10, 16).allFaces((d, f) -> f.texture("#tray")).end()
-                .element().from(0, 9, 0).to(1, 13, 16).allFaces((d, f) -> f.texture("#tray")).end()
-                .element().from(15, 9, 0).to(16, 13, 16).allFaces((d, f) -> f.texture("#tray")).end();
-    }
-
     /** Y rotation for a model drawn facing north. */
     private static int yRot(Direction facing) {
         return switch (facing) {
@@ -550,45 +519,99 @@ final class KVBlockStates extends BlockStateProvider {
                 .allFaces((d, f) -> f.texture("#lever")).end();
     }
 
-    /** Slot centres (pixels) across the run, for visible routes. */
-    private static final float[] SLOT_X = {3.5f, 6.5f, 9.5f, 12.5f};
-
     /**
-     * Multipart route: the base rotated to the run's axis, plus (for open routes) a cable model for
-     * each filled slot.
+     * Multipart route: the fixed parts, then an arm, wall or corner post per side as the route continues there or
+     * not, then (open routes) each filled slot's cable along each arm, to where that slot's lanes meet.
      */
-    private void route(CableRouteBlock block, String name, ModelFile base) {
+    private void route(CableRouteBlock block, String name) {
+        CableRouteBlock.Kind kind = block.kind();
         MultiPartBlockStateBuilder multipart = getMultipartBuilder(block);
-        for (Direction.Axis axis : new Direction.Axis[] {Direction.Axis.Z, Direction.Axis.X}) {
-            int y = axis == Direction.Axis.X ? 90 : 0;
-            multipart.part().modelFile(base).rotationY(y).addModel().condition(CableRouteBlock.AXIS, axis).end();
-            if (!block.kind().showsCables) {
-                continue;
+        multipart.part().modelFile(routeModel(name, kind.always)).addModel().end();
+        List<Direction> sides = CableRouteBlock.SIDES;
+        ModelFile arm = kind.arm == null ? null : routeModel(name + "_arm", List.of(kind.arm));
+        ModelFile edge = kind.edge == null ? null : routeModel(name + "_edge", List.of(kind.edge));
+        ModelFile corner = kind.corner == null ? null : routeModel(name + "_corner", List.of(kind.corner));
+        for (int i = 0; i < 4; i++) {
+            var here = CableRouteBlock.arm(sides.get(i));
+            if (arm != null) {
+                multipart.part().modelFile(arm).rotationY(90 * i).addModel().condition(here, true).end();
             }
-            for (int slot = 0; slot < block.kind().capacity; slot++) {
+            if (edge != null) {
+                multipart.part().modelFile(edge).rotationY(90 * i).addModel().condition(here, false).end();
+            }
+            if (corner != null) {
+                multipart.part().modelFile(corner).rotationY(90 * i).addModel().condition(here, true)
+                        .condition(CableRouteBlock.arm(sides.get((i + 1) & 3)), true).end();
+            }
+        }
+        if (kind.showsCables) {
+            float floor = (float) kind.cableFloor;
+            for (int slot = 0; slot < kind.capacity; slot++) {
+                float c = (float) CableRouteBlock.LANE[slot];
                 for (RouteCable cable : RouteCable.values()) {
                     if (cable == RouteCable.NONE) {
                         continue;
                     }
                     String cableTex = cable.spec().id() + "_cable";
-                    float half = switch (cable) {
+                    float h = switch (cable) {
                         case LIGHT -> 1f;
                         case STANDARD -> 1.25f;
                         default -> 1.5f;
                     };
-                    float floor = (float) block.kind().cableFloor;
-                    ModelFile model = models().getBuilder(name + "_" + cable.getSerializedName() + "_" + slot)
-                            .parent(models().getExistingFile(mcLoc("block/block")))
-                            .texture("particle", tex(cableTex)).texture("cable", tex(cableTex))
-                            .element().from(SLOT_X[slot] - half, floor, 0).to(SLOT_X[slot] + half, floor + 2 * half, 16)
-                            .allFaces((d, f) -> f.texture("#cable")).end();
-                    multipart.part().modelFile(model).rotationY(y).addModel()
-                            .condition(CableRouteBlock.AXIS, axis)
-                            .condition(CableRouteBlock.SLOTS.get(slot), cable).end();
+                    for (Direction side : sides) {
+                        // East-west lanes sit a hair higher, so lanes of different slots crossing at a corner
+                        // don't fight over the same surface.
+                        float y = side.getAxis() == Direction.Axis.X ? floor + 0.05f : floor;
+                        float[] box = switch (side) {
+                            case NORTH -> new float[] {c - h, y, 0, c + h, y + 2 * h, c + h};
+                            case SOUTH -> new float[] {c - h, y, c - h, c + h, y + 2 * h, 16};
+                            case WEST -> new float[] {0, y, c - h, c + h, y + 2 * h, c + h};
+                            default -> new float[] {c - h, y, c - h, 16, y + 2 * h, c + h};
+                        };
+                        ModelFile model = models().getBuilder(name + "_" + cable.getSerializedName() + "_" + slot
+                                        + "_" + side.getSerializedName())
+                                .parent(models().getExistingFile(mcLoc("block/block")))
+                                .texture("particle", tex(cableTex)).texture("cable", tex(cableTex))
+                                .element().from(box[0], box[1], box[2]).to(box[3], box[4], box[5])
+                                .allFaces((d, f) -> f.texture("#cable")).end();
+                        multipart.part().modelFile(model).addModel()
+                                .condition(CableRouteBlock.arm(side), true)
+                                .condition(CableRouteBlock.SLOTS.get(slot), cable).end();
+                    }
                 }
             }
         }
-        simpleBlockItem(block, base);
+        // The item: a straight north-south run.
+        simpleBlockItem(block, routeModel(name + "_inventory", kind.parts(0b0101)));
+    }
+
+    /** A model of route boxes; the trench's lid takes its top texture and the sides cull against neighbours. */
+    private BlockModelBuilder routeModel(String name, List<CableRouteBlock.Part> parts) {
+        BlockModelBuilder model = models().getBuilder(name)
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .renderType("cutout");
+        boolean trench = parts.getFirst().texture().equals("cable_trench");
+        if (trench) {
+            model.texture("particle", tex("cable_trench_side"))
+                    .texture("top", tex("cable_trench_top")).texture("side", tex("cable_trench_side"));
+        } else {
+            model.texture("particle", tex(parts.getFirst().texture()));
+        }
+        for (CableRouteBlock.Part p : parts) {
+            if (!trench) {
+                model.texture(p.texture(), tex(p.texture()));
+            }
+            var element = model.element().from((float) p.x0(), (float) p.y0(), (float) p.z0())
+                    .to((float) p.x1(), (float) p.y1(), (float) p.z1());
+            if (trench) {
+                element.allFaces((d, f) -> f.texture(d == Direction.UP ? "#top" : "#side")
+                        .cullface(d == Direction.UP ? null : d));
+            } else {
+                element.allFaces((d, f) -> f.texture("#" + p.texture()));
+            }
+            element.end();
+        }
+        return model;
     }
 
     private void cubeWithItem(Block block, String name) {

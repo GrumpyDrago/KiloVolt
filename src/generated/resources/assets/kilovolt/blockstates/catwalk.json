@@ -3,322 +3,656 @@
     {
       "apply": {
         "model": "kilovolt:block/catwalk"
-      },
-      "when": {
-        "axis": "z"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_light_0"
+        "model": "kilovolt:block/catwalk_edge"
       },
       "when": {
-        "axis": "z",
+        "north": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_corner"
+      },
+      "when": {
+        "east": "true",
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_edge",
+        "y": 90
+      },
+      "when": {
+        "east": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_corner",
+        "y": 90
+      },
+      "when": {
+        "east": "true",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_edge",
+        "y": 180
+      },
+      "when": {
+        "south": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_corner",
+        "y": 180
+      },
+      "when": {
+        "south": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_edge",
+        "y": 270
+      },
+      "when": {
+        "west": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_corner",
+        "y": 270
+      },
+      "when": {
+        "north": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_0_north"
+      },
+      "when": {
+        "north": "true",
         "slot0": "light"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_standard_0"
+        "model": "kilovolt:block/catwalk_light_0_east"
       },
       "when": {
-        "axis": "z",
-        "slot0": "standard"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_heavy_0"
-      },
-      "when": {
-        "axis": "z",
-        "slot0": "heavy"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_mv_0"
-      },
-      "when": {
-        "axis": "z",
-        "slot0": "mv"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_light_1"
-      },
-      "when": {
-        "axis": "z",
-        "slot1": "light"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_standard_1"
-      },
-      "when": {
-        "axis": "z",
-        "slot1": "standard"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_heavy_1"
-      },
-      "when": {
-        "axis": "z",
-        "slot1": "heavy"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_mv_1"
-      },
-      "when": {
-        "axis": "z",
-        "slot1": "mv"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_light_2"
-      },
-      "when": {
-        "axis": "z",
-        "slot2": "light"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_standard_2"
-      },
-      "when": {
-        "axis": "z",
-        "slot2": "standard"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_heavy_2"
-      },
-      "when": {
-        "axis": "z",
-        "slot2": "heavy"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_mv_2"
-      },
-      "when": {
-        "axis": "z",
-        "slot2": "mv"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_light_3"
-      },
-      "when": {
-        "axis": "z",
-        "slot3": "light"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_standard_3"
-      },
-      "when": {
-        "axis": "z",
-        "slot3": "standard"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_heavy_3"
-      },
-      "when": {
-        "axis": "z",
-        "slot3": "heavy"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_mv_3"
-      },
-      "when": {
-        "axis": "z",
-        "slot3": "mv"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk",
-        "y": 90
-      },
-      "when": {
-        "axis": "x"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/catwalk_light_0",
-        "y": 90
-      },
-      "when": {
-        "axis": "x",
+        "east": "true",
         "slot0": "light"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_standard_0",
-        "y": 90
+        "model": "kilovolt:block/catwalk_light_0_south"
       },
       "when": {
-        "axis": "x",
+        "slot0": "light",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_0_west"
+      },
+      "when": {
+        "slot0": "light",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_0_north"
+      },
+      "when": {
+        "north": "true",
         "slot0": "standard"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_heavy_0",
-        "y": 90
+        "model": "kilovolt:block/catwalk_standard_0_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot0": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_0_south"
+      },
+      "when": {
+        "slot0": "standard",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_0_west"
+      },
+      "when": {
+        "slot0": "standard",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_0_north"
+      },
+      "when": {
+        "north": "true",
         "slot0": "heavy"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_mv_0",
-        "y": 90
+        "model": "kilovolt:block/catwalk_heavy_0_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot0": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_0_south"
+      },
+      "when": {
+        "slot0": "heavy",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_0_west"
+      },
+      "when": {
+        "slot0": "heavy",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_0_north"
+      },
+      "when": {
+        "north": "true",
         "slot0": "mv"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_light_1",
-        "y": 90
+        "model": "kilovolt:block/catwalk_mv_0_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot0": "mv"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_0_south"
+      },
+      "when": {
+        "slot0": "mv",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_0_west"
+      },
+      "when": {
+        "slot0": "mv",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_1_north"
+      },
+      "when": {
+        "north": "true",
         "slot1": "light"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_standard_1",
-        "y": 90
+        "model": "kilovolt:block/catwalk_light_1_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot1": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_1_south"
+      },
+      "when": {
+        "slot1": "light",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_1_west"
+      },
+      "when": {
+        "slot1": "light",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_1_north"
+      },
+      "when": {
+        "north": "true",
         "slot1": "standard"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_heavy_1",
-        "y": 90
+        "model": "kilovolt:block/catwalk_standard_1_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot1": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_1_south"
+      },
+      "when": {
+        "slot1": "standard",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_1_west"
+      },
+      "when": {
+        "slot1": "standard",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_1_north"
+      },
+      "when": {
+        "north": "true",
         "slot1": "heavy"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_mv_1",
-        "y": 90
+        "model": "kilovolt:block/catwalk_heavy_1_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot1": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_1_south"
+      },
+      "when": {
+        "slot1": "heavy",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_1_west"
+      },
+      "when": {
+        "slot1": "heavy",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_1_north"
+      },
+      "when": {
+        "north": "true",
         "slot1": "mv"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_light_2",
-        "y": 90
+        "model": "kilovolt:block/catwalk_mv_1_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot1": "mv"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_1_south"
+      },
+      "when": {
+        "slot1": "mv",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_1_west"
+      },
+      "when": {
+        "slot1": "mv",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_2_north"
+      },
+      "when": {
+        "north": "true",
         "slot2": "light"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_standard_2",
-        "y": 90
+        "model": "kilovolt:block/catwalk_light_2_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot2": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_2_south"
+      },
+      "when": {
+        "slot2": "light",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_2_west"
+      },
+      "when": {
+        "slot2": "light",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_2_north"
+      },
+      "when": {
+        "north": "true",
         "slot2": "standard"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_heavy_2",
-        "y": 90
+        "model": "kilovolt:block/catwalk_standard_2_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot2": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_2_south"
+      },
+      "when": {
+        "slot2": "standard",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_2_west"
+      },
+      "when": {
+        "slot2": "standard",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_2_north"
+      },
+      "when": {
+        "north": "true",
         "slot2": "heavy"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_mv_2",
-        "y": 90
+        "model": "kilovolt:block/catwalk_heavy_2_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot2": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_2_south"
+      },
+      "when": {
+        "slot2": "heavy",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_2_west"
+      },
+      "when": {
+        "slot2": "heavy",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_2_north"
+      },
+      "when": {
+        "north": "true",
         "slot2": "mv"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_light_3",
-        "y": 90
+        "model": "kilovolt:block/catwalk_mv_2_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot2": "mv"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_2_south"
+      },
+      "when": {
+        "slot2": "mv",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_2_west"
+      },
+      "when": {
+        "slot2": "mv",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_3_north"
+      },
+      "when": {
+        "north": "true",
         "slot3": "light"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_standard_3",
-        "y": 90
+        "model": "kilovolt:block/catwalk_light_3_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot3": "light"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_3_south"
+      },
+      "when": {
+        "slot3": "light",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_light_3_west"
+      },
+      "when": {
+        "slot3": "light",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_3_north"
+      },
+      "when": {
+        "north": "true",
         "slot3": "standard"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_heavy_3",
-        "y": 90
+        "model": "kilovolt:block/catwalk_standard_3_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot3": "standard"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_3_south"
+      },
+      "when": {
+        "slot3": "standard",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_standard_3_west"
+      },
+      "when": {
+        "slot3": "standard",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_3_north"
+      },
+      "when": {
+        "north": "true",
         "slot3": "heavy"
       }
     },
     {
       "apply": {
-        "model": "kilovolt:block/catwalk_mv_3",
-        "y": 90
+        "model": "kilovolt:block/catwalk_heavy_3_east"
       },
       "when": {
-        "axis": "x",
+        "east": "true",
+        "slot3": "heavy"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_3_south"
+      },
+      "when": {
+        "slot3": "heavy",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_heavy_3_west"
+      },
+      "when": {
+        "slot3": "heavy",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_3_north"
+      },
+      "when": {
+        "north": "true",
         "slot3": "mv"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_3_east"
+      },
+      "when": {
+        "east": "true",
+        "slot3": "mv"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_3_south"
+      },
+      "when": {
+        "slot3": "mv",
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_mv_3_west"
+      },
+      "when": {
+        "slot3": "mv",
+        "west": "true"
       }
     }
   ]

@@ -256,4 +256,57 @@ public final class QolGameTests {
         h.assertTrue(now.stream().anyMatch(g -> g.pos().equals(second.pos()) && g.blocked()), "stone flagged");
         h.succeed();
     }
+
+    /** Neighbouring trays join into a corner, and an end piece lines up with the run it ends. */
+    @GameTest(template = WIDE)
+    public static void routesJoinAtCorners(GameTestHelper h) {
+        var tray = io.github.grumpydrago.kilovolt.block.CableRouteBlock.straight(
+                KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.Z);
+        h.setBlock(new BlockPos(1, 1, 1), tray);
+        h.setBlock(new BlockPos(2, 1, 1), tray);
+        h.setBlock(new BlockPos(2, 1, 2), tray);
+        var corner = h.getBlockState(new BlockPos(2, 1, 1));
+        var end = h.getBlockState(new BlockPos(1, 1, 1));
+        int west = 1 << 3;
+        int south = 1 << 2;
+        int east = 1 << 1;
+        h.assertTrue(io.github.grumpydrago.kilovolt.block.CableRouteBlock.arms(corner) == (west | south),
+                "corner joins west and south, got " + io.github.grumpydrago.kilovolt.block.CableRouteBlock.arms(corner));
+        h.assertTrue(io.github.grumpydrago.kilovolt.block.CableRouteBlock.arms(end) == (west | east),
+                "end piece runs east-west, got " + io.github.grumpydrago.kilovolt.block.CableRouteBlock.arms(end));
+        h.succeed();
+    }
+
+    /** Sneak-clicking a tray takes out the cable clicked on, not the last one laid; laying fills the lane clicked. */
+    @GameTest(template = WIDE)
+    public static void routeCableIsPickedByLane(GameTestHelper h) {
+        var light = io.github.grumpydrago.kilovolt.block.RouteCable.LIGHT;
+        var none = io.github.grumpydrago.kilovolt.block.RouteCable.NONE;
+        var slots = io.github.grumpydrago.kilovolt.block.CableRouteBlock.SLOTS;
+        BlockPos rel = new BlockPos(5, 1, 1);
+        h.setBlock(rel, io.github.grumpydrago.kilovolt.block.CableRouteBlock.straight(
+                        KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.X)
+                .setValue(slots.get(0), light).setValue(slots.get(1), light).setValue(slots.get(2), light));
+        BlockPos pos = h.absolutePos(rel);
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        player.setShiftKeyDown(true);
+        // East-west run: slot lanes lie at z = 3.5, 6.5, 9.5, 12.5 px; click over the second.
+        Vec3 click = new Vec3(pos.getX() + 0.5, pos.getY() + 1 / 16.0, pos.getZ() + 6.5 / 16);
+        h.getBlockState(rel).useWithoutItem(h.getLevel(), player, new BlockHitResult(click, Direction.UP, pos, false));
+        var after = h.getBlockState(rel);
+        h.assertTrue(after.getValue(slots.get(1)) == none, "slot 2 taken out");
+        h.assertTrue(after.getValue(slots.get(0)) == light && after.getValue(slots.get(2)) == light,
+                "slots 1 and 3 kept");
+        h.assertTrue(count(player, KVItems.LIGHT_LV_CABLE.get()) == 1, "cable returned");
+        // Lay a cable aimed at the empty fourth lane: it goes there, not into the first free slot (2).
+        player.setShiftKeyDown(false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(KVItems.LIGHT_LV_CABLE.get(), 4));
+        Vec3 fourth = new Vec3(pos.getX() + 0.5, pos.getY() + 1 / 16.0, pos.getZ() + 12.5 / 16);
+        after.useItemOn(player.getMainHandItem(), h.getLevel(), player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(fourth, Direction.UP, pos, false));
+        var laid = h.getBlockState(rel);
+        h.assertTrue(laid.getValue(slots.get(3)) == light && laid.getValue(slots.get(1)) == none,
+                "laid in the lane clicked");
+        h.succeed();
+    }
 }

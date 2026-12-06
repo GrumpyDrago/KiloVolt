@@ -3,18 +3,6 @@
     {
       "apply": {
         "model": "kilovolt:block/cable_trench"
-      },
-      "when": {
-        "axis": "z"
-      }
-    },
-    {
-      "apply": {
-        "model": "kilovolt:block/cable_trench",
-        "y": 90
-      },
-      "when": {
-        "axis": "x"
       }
     }
   ]

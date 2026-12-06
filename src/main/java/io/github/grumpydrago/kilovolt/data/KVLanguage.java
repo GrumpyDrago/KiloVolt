@@ -105,6 +105,7 @@ final class KVLanguage extends LanguageProvider {
         add("message.kilovolt.junction_tap", "Junction box taps slot %s");
         add("message.kilovolt.route_added", "Cable laid in slot %s of %s");
         add("message.kilovolt.route_full", "No free slots here");
+        add("message.kilovolt.route_removed", "Cable taken out of slot %s");
         add("message.kilovolt.route_contents",
                 "%s of %s slots in use. Sneak-right-click with an empty hand to take a cable out");
         add("message.kilovolt.wire.start", "Wire started: right-click another connector to finish");

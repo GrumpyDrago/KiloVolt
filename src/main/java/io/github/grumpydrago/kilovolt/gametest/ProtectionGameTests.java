@@ -221,8 +221,7 @@ public final class ProtectionGameTests {
         place(h, 1, KVBlocks.HEAVY_LV_CABLE.get());
         h.setBlock(at(2), KVBlocks.DISTRIBUTION_BOARD.get().defaultBlockState()
                 .setValue(DistributionBoardBlock.FACING, Direction.EAST));
-        BlockState tray = KVBlocks.CABLE_TRAY.get().defaultBlockState()
-                .setValue(CableRouteBlock.AXIS, Direction.Axis.X)
+        BlockState tray = CableRouteBlock.straight(KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.X)
                 .setValue(CableRouteBlock.SLOTS.get(0), RouteCable.STANDARD)
                 .setValue(CableRouteBlock.SLOTS.get(1), RouteCable.STANDARD);
         for (int x = 3; x <= 6; x++) {

@@ -39,6 +39,7 @@
       ]
     }
   ],
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "kilovolt:block/cable_trench_side",
     "side": "kilovolt:block/cable_trench_side",

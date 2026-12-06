@@ -94,6 +94,7 @@ public final class AutoShot {
     private static final List<Shot> SHOTS = List.of(
             new Shot("overview", new Vec3(-8, 9, -14), new Vec3(6, 0, 6), false),
             new Shot("tray_catwalk", new Vec3(5.5, 3.2, -2.5), new Vec3(5.5, 0, 2.5), false),
+            new Shot("route_corners", new Vec3(-4.5, 3.6, -2.2), new Vec3(-4.5, 0, 1.8), false),
             new Shot("trench_conduit", new Vec3(11.5, 2.6, 12), new Vec3(5, 0, 6.5), false),
             new Shot("cables", new Vec3(5, 3.5, -13), new Vec3(3, 0, -6), false),
             new Shot("overhead", new Vec3(6, 2.5, 6), new Vec3(6, 4.5, 16), false),

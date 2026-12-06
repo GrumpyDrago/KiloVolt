@@ -427,6 +427,7 @@
   "message.kilovolt.route_added": "Cable laid in slot %s of %s",
   "message.kilovolt.route_contents": "%s of %s slots in use. Sneak-right-click with an empty hand to take a cable out",
   "message.kilovolt.route_full": "No free slots here",
+  "message.kilovolt.route_removed": "Cable taken out of slot %s",
   "message.kilovolt.transformer.auto": "Automatic tap changer: tap %s, holding %s",
   "message.kilovolt.transformer.limit": "The tap changer is at its limit",
   "message.kilovolt.transformer.live": "Off-circuit tap changer: isolate the transformer before changing taps",
