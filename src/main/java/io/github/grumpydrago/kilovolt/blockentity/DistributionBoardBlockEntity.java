@@ -171,12 +171,7 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             return;
         }
         if (player.isShiftKeyDown()) {
-            ItemStack item = breakerItem(w.spec);
-            w.spec = null;
-            w.closed = false;
-            w.tripped = false;
-            rejoin();
-            syncState();
+            ItemStack item = remove(way);
             if (!player.getInventory().add(item)) {
                 player.drop(item, false);
             }
@@ -185,6 +180,81 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
         setWay(way, !w.closed);
         player.displayClientMessage(Component.translatable(w.closed ? "message.kilovolt.device.on"
                 : "message.kilovolt.device.off"), true);
+    }
+
+    /** Takes the MCB out of a way. @return it as an item (empty if there was none) */
+    public ItemStack remove(int way) {
+        Way w = ways[way];
+        if (w.spec == null) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack item = breakerItem(w.spec);
+        w.spec = null;
+        w.closed = false;
+        w.tripped = false;
+        rejoin();
+        syncState();
+        return item;
+    }
+
+    /** Whether {@code stack} is an MCB a board way takes (not a fuse or an MV relay). */
+    public static boolean fits(ItemStack stack) {
+        return stack.getItem() instanceof io.github.grumpydrago.kilovolt.item.ProtectionItem item
+                && !item.isFuse() && !item.isRelay();
+    }
+
+    /** The ways as item slots holding their MCBs, for the board's screen. */
+    public net.neoforged.neoforge.items.IItemHandlerModifiable wayItems() {
+        return new net.neoforged.neoforge.items.IItemHandlerModifiable() {
+            @Override
+            public int getSlots() {
+                return ways.length;
+            }
+
+            @Override
+            public ItemStack getStackInSlot(int slot) {
+                ProtectionSpec spec = ways[slot].spec;
+                return spec == null ? ItemStack.EMPTY : breakerItem(spec);
+            }
+
+            @Override
+            public void setStackInSlot(int slot, ItemStack stack) {
+                if (stack.isEmpty()) {
+                    remove(slot);
+                } else if (fits(stack) && ways[slot].spec == null) {
+                    install(slot, io.github.grumpydrago.kilovolt.item.ProtectionItem.spec(stack), null);
+                }
+            }
+
+            @Override
+            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+                if (stack.isEmpty() || !fits(stack) || ways[slot].spec != null) {
+                    return stack;
+                }
+                if (!simulate) {
+                    install(slot, io.github.grumpydrago.kilovolt.item.ProtectionItem.spec(stack), null);
+                }
+                return stack.copyWithCount(stack.getCount() - 1);
+            }
+
+            @Override
+            public ItemStack extractItem(int slot, int amount, boolean simulate) {
+                if (amount <= 0 || ways[slot].spec == null) {
+                    return ItemStack.EMPTY;
+                }
+                return simulate ? breakerItem(ways[slot].spec) : remove(slot);
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return 1;
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return fits(stack);
+            }
+        };
     }
 
     /** Switches a way on (resetting a trip) or off. */

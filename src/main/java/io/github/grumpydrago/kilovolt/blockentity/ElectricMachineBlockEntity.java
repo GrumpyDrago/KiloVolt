@@ -1,5 +1,6 @@
 package io.github.grumpydrago.kilovolt.blockentity;
 
+import io.github.grumpydrago.kilovolt.menu.MachineMenu;
 import io.github.grumpydrago.kilovolt.block.MachineBlock;
 import io.github.grumpydrago.kilovolt.block.ServerTicking;
 import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
@@ -165,6 +166,18 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     @Override
     public int comparatorSignal() {
         return ComparatorSource.fraction(progress());
+    }
+
+    /** What the machine is doing, for its screen. */
+    public MachineMenu.Status status() {
+        if (recipe == null) {
+            return MachineMenu.Status.IDLE;
+        }
+        if (!outputFits(recipe.value())) {
+            return MachineMenu.Status.OUTPUT_FULL;
+        }
+        return drawn > 0.1 * machine().ratedWatts ? MachineMenu.Status.WORKING
+                : MachineMenu.Status.NO_POWER;
     }
 
     /** 0–1 through the current item. */

@@ -101,7 +101,15 @@ public class DistributionBoardBlock extends TickingEntityBlock implements Electr
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof DistributionBoardBlockEntity board) {
-            board.interact(wayAt(state, pos, hit), player);
+            int way = wayAt(state, pos, hit);
+            if (way < 0) {
+                player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                        (id, inv, p) -> new io.github.grumpydrago.kilovolt.menu.BoardMenu(id, inv, board),
+                        state.getBlock().getName()),
+                        buf -> io.github.grumpydrago.kilovolt.menu.BoardMenu.writeOpening(buf, pos));
+                return InteractionResult.CONSUME;
+            }
+            board.interact(way, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

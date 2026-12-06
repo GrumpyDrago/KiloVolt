@@ -2,7 +2,13 @@ package io.github.grumpydrago.kilovolt.gametest;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
+import io.github.grumpydrago.kilovolt.block.WayState;
 import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity;
+import io.github.grumpydrago.kilovolt.menu.BoardMenu;
+import io.github.grumpydrago.kilovolt.menu.MachineMenu;
+import net.minecraft.world.item.Items;
 import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.ProtectionCheck;
@@ -165,5 +171,57 @@ public final class QolGameTests {
                     && GridManager.get(h.getLevel()).fedConductorAmps(breaker.loadKey()) == 16, "fed cable rating");
             h.succeed();
         });
+    }
+
+    /** The board screen's slots fit and remove MCBs, and its buttons switch the ways. */
+    @GameTest(template = WIDE)
+    public static void boardMenuFitsAndSwitchesBreakers(GameTestHelper h) {
+        h.setBlock(at(2), KVBlocks.DISTRIBUTION_BOARD.get());
+        DistributionBoardBlockEntity board = h.getBlockEntity(at(2));
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        ItemStack mcb = new ItemStack(KVItems.CIRCUIT_BREAKER.get());
+        mcb.set(KVDataComponents.PROTECTION.get(), new ProtectionSpec(20, TripCurve.C));
+        player.getInventory().setItem(0, mcb);
+        BoardMenu menu = new BoardMenu(1, player.getInventory(), board);
+        int hotbar0 = BoardMenu.WAYS + 27; // after the ways and the 27 main inventory slots
+        h.assertTrue(menu.slots.get(hotbar0).getItem().is(KVItems.CIRCUIT_BREAKER.get()), "breaker in hotbar slot");
+
+        menu.quickMoveStack(player, hotbar0);
+        h.assertTrue(board.waySpec(0) != null && board.waySpec(0).amps() == 20, "fitted into way 1");
+        h.assertTrue(player.getInventory().getItem(0).isEmpty(), "taken from the player");
+        h.assertTrue(board.wayState(0) == WayState.ON, "fitted on");
+
+        menu.clickMenuButton(player, 0);
+        h.assertTrue(board.wayState(0) == WayState.OFF, "button switches it off");
+        menu.clickMenuButton(player, 0);
+        h.assertTrue(board.wayState(0) == WayState.ON, "and on again");
+
+        menu.quickMoveStack(player, 0);
+        h.assertTrue(board.waySpec(0) == null, "taken out");
+        h.assertTrue(count(player, KVItems.CIRCUIT_BREAKER.get()) == 1, "back to the player");
+        ItemStack fuse = new ItemStack(KVItems.FUSE.get());
+        h.assertTrue(!menu.slots.get(0).mayPlace(fuse), "fuses don't fit a board way");
+        h.succeed();
+    }
+
+    /** The machine screen takes recipe inputs (not other items) and never lets anything into the output. */
+    @GameTest(template = WIDE)
+    public static void machineMenuTakesRecipeInputs(GameTestHelper h) {
+        h.setBlock(at(2), KVBlocks.ARC_FURNACE.get());
+        ElectricMachineBlockEntity furnace = h.getBlockEntity(at(2));
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        player.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 4));
+        player.getInventory().setItem(1, new ItemStack(Items.DIRT, 4));
+        MachineMenu menu = new MachineMenu(1, player.getInventory(), furnace);
+        int hotbar0 = MachineMenu.OWN_SLOTS + 27;
+        menu.quickMoveStack(player, hotbar0);
+        menu.quickMoveStack(player, hotbar0 + 1);
+        h.assertTrue(furnace.items().getStackInSlot(0).is(Items.IRON_INGOT)
+                || furnace.items().getStackInSlot(1).is(Items.IRON_INGOT), "iron went in");
+        h.assertTrue(player.getInventory().getItem(1).getCount() == 4, "dirt stayed out");
+        h.assertTrue(!menu.slots.get(ElectricMachineBlockEntity.OUTPUT).mayPlace(new ItemStack(Items.IRON_INGOT)),
+                "output is take-only");
+        h.assertTrue(menu.ratedWatts() > 0, "data synced: " + menu.ratedWatts());
+        h.succeed();
     }
 }

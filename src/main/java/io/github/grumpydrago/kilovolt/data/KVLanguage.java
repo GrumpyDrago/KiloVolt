@@ -24,6 +24,17 @@ final class KVLanguage extends LanguageProvider {
         add(KVBlocks.FE_LOAD_BANK.get(), "FE Load Bank");
         add(KVItems.MULTIMETER.get(), "Multimeter");
         add(KVItems.WIRE_CUTTERS.get(), "Wire Cutters");
+        add("gui.kilovolt.machine.power", "Power: %s / %s");
+        add("gui.kilovolt.machine.status.idle", "Idle: load a recipe");
+        add("gui.kilovolt.machine.status.working", "Working");
+        add("gui.kilovolt.machine.status.no_power", "Waiting for power");
+        add("gui.kilovolt.machine.status.output_full", "Output full");
+        add("gui.kilovolt.board.way", "Way %s: %s");
+        add("gui.kilovolt.board.way_empty", "Way %s: no breaker");
+        add("gui.kilovolt.board.on", "%s (%s)");
+        add("gui.kilovolt.board.switch_on", "On");
+        add("gui.kilovolt.board.switch_off", "Off");
+        add("gui.kilovolt.board.reset", "Reset");
         add("readout.kilovolt.oversized", "⚠ %s is larger than the %s cable it feeds: the cable can overheat before it trips");
         add("message.kilovolt.board.way_warning", "Way %s: %s");
         add("hud.kilovolt.wire.aim", "Aim at a connector to finish the wire");
@@ -71,7 +82,7 @@ final class KVLanguage extends LanguageProvider {
         add("message.kilovolt.board.occupied", "Way %s already has a breaker");
         add("message.kilovolt.board.empty", "Way %s is empty: click it with a circuit breaker");
         add("message.kilovolt.board.help",
-                "Click a way on the front to switch it; sneak-click to take the breaker out");
+                "Click a way on the front to switch it; sneak-click to take the breaker out; click elsewhere for the panel");
 
         add("readout.kilovolt.state.on", "On");
         add("readout.kilovolt.state.off", "Off");
@@ -463,7 +474,7 @@ final class KVLanguage extends LanguageProvider {
         add(KVItems.CIRCUIT_BOARD.get(), "Circuit Board");
         add("tooltip.kilovolt.arc_furnace.0", "Draws %s at 230 V: needs heavy cable");
         add("tooltip.kilovolt.electrolytic_cell.0", "Draws %s at 230 V: needs heavy cable");
-        add("tooltip.kilovolt.machine.use", "Right-click to load · sneak + empty hand to take · hoppers work");
+        add("tooltip.kilovolt.machine.use", "Right-click with an item to load it, with an empty hand to open · sneak + empty hand to take · hoppers work");
         add("message.kilovolt.machine.idle", "Idle");
         add("message.kilovolt.machine.no_recipe", "Nothing it can make from that");
         add("message.kilovolt.machine.output_full", "Output full");

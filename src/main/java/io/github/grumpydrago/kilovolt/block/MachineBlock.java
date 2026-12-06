@@ -85,15 +85,21 @@ public class MachineBlock extends DeviceBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity machine) {
-            if (player.isShiftKeyDown()) {
-                var items = machine.items();
-                ItemStack out = items.extractItem(ElectricMachineBlockEntity.OUTPUT, 64, false);
-                for (int slot = 0; out.isEmpty() && slot < ElectricMachineBlockEntity.INPUTS; slot++) {
-                    out = items.extractItem(slot, 64, false);
-                }
-                if (!out.isEmpty() && !player.getInventory().add(out)) {
-                    player.drop(out, false);
-                }
+            if (!player.isShiftKeyDown()) {
+                player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                        (id, inv, p) -> new io.github.grumpydrago.kilovolt.menu.MachineMenu(id, inv, machine),
+                        state.getBlock().getName()),
+                        buf -> io.github.grumpydrago.kilovolt.menu.MachineMenu.writeOpening(buf, pos));
+                return InteractionResult.CONSUME;
+            }
+            // Sneak: take the output (or the inputs) straight out.
+            var items = machine.items();
+            ItemStack out = items.extractItem(ElectricMachineBlockEntity.OUTPUT, 64, false);
+            for (int slot = 0; out.isEmpty() && slot < ElectricMachineBlockEntity.INPUTS; slot++) {
+                out = items.extractItem(slot, 64, false);
+            }
+            if (!out.isEmpty() && !player.getInventory().add(out)) {
+                player.drop(out, false);
             }
             player.displayClientMessage(machine.statusMessage(), true);
         }

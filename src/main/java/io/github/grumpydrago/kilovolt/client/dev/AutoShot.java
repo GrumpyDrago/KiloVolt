@@ -72,6 +72,20 @@ public final class AutoShot {
         }
     }
 
+    /** Opens the screen of the block at {@code block} (relative to the scene), as a right-click would. */
+    static Shot menu(String name, Vec3 eye, Vec3 target, BlockPos block) {
+        return new Shot(name, eye, target, true, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.getSingleplayerServer().execute(() -> {
+                ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
+                BlockPos pos = origin.offset(block);
+                player.serverLevel().getBlockState(pos).useWithoutItem(player.serverLevel(), player,
+                        new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP,
+                                pos, false));
+            });
+        }, null);
+    }
+
     private static void hold(ServerPlayer player, ItemStack stack) {
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
     }
@@ -139,6 +153,9 @@ public final class AutoShot {
             }),
             Shot.with("cutters_target", new Vec3(6, 3.5, 11.5), new Vec3(6, 2.25, 14.5),
                     (p, o) -> hold(p, new ItemStack(KVItems.WIRE_CUTTERS.get()))),
+            menu("gui_board", new Vec3(20.4, 1.0, 0.5), new Vec3(19.0, 0.55, 0.5), new BlockPos(18, 0, 0)),
+            menu("gui_arc_furnace", new Vec3(62.5, 1.1, -32.2), new Vec3(62.5, 0.5, -29.5),
+                    new BlockPos(62, 0, -30)),
             Shot.screen("jei_arc_furnace", () -> DevScreens.jei("arc_furnace")),
             Shot.screen("jei_electrolysis", () -> DevScreens.jei("electrolysis")),
             Shot.screen("guide_tech_tree", () -> DevScreens.guide("materials/tech_tree")),
