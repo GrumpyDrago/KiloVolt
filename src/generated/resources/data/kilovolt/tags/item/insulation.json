@@ -1,0 +1,29 @@
+{
+  "values": [
+    "minecraft:dried_kelp",
+    {
+      "id": "#c:rubbers",
+      "required": false
+    },
+    {
+      "id": "#c:rubber",
+      "required": false
+    },
+    {
+      "id": "#c:plastics",
+      "required": false
+    },
+    {
+      "id": "#c:plastic",
+      "required": false
+    },
+    {
+      "id": "#c:plates/plastic",
+      "required": false
+    },
+    {
+      "id": "#c:sheets/plastic",
+      "required": false
+    }
+  ]
+}

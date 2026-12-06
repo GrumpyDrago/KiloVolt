@@ -6,7 +6,7 @@
       "item": "minecraft:comparator"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "K": {
       "item": "kilovolt:contactor"

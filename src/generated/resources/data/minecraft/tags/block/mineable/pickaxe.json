@@ -40,6 +40,7 @@
     "kilovolt:micro_hydro_turbine",
     "kilovolt:geothermal_generator",
     "kilovolt:biomass_generator",
+    "kilovolt:diesel_generator",
     "kilovolt:boiler_casing",
     "kilovolt:turbine_casing",
     "kilovolt:hydro_casing",

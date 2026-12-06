@@ -25,5 +25,10 @@ public final class KVDataComponents {
     public static final Supplier<DataComponentType<BatteryCharge>> BATTERY = COMPONENTS.registerComponentType(
             "battery", b -> b.persistent(BatteryCharge.CODEC).networkSynchronized(BatteryCharge.STREAM_CODEC));
 
+    /** Fuel in a diesel generator's tank, kept when it is broken. */
+    public static final Supplier<DataComponentType<net.neoforged.neoforge.fluids.SimpleFluidContent>> FUEL =
+            COMPONENTS.registerComponentType("fuel", b -> b.persistent(net.neoforged.neoforge.fluids.SimpleFluidContent.CODEC)
+                    .networkSynchronized(net.neoforged.neoforge.fluids.SimpleFluidContent.STREAM_CODEC));
+
     private KVDataComponents() {}
 }

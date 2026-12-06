@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.block;
 
 import io.github.grumpydrago.kilovolt.blockentity.BiomassGeneratorBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.DieselGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.GeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.grid.Units;
 import java.util.List;
@@ -29,8 +30,8 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * A small generator: solar inverter, wind turbine, micro-hydro, geothermal or biomass set. Placed facing away
- * from you. All but the biomass set are grid-following: they need something on the island (a hybrid inverter,
+ * A small generator: solar inverter, wind turbine, micro-hydro, geothermal, biomass or diesel set. Placed facing
+ * away from you. All but the biomass and diesel sets are grid-following: they need something on the island (a hybrid inverter,
  * a generator, the utility) to hold the voltage, and stop the moment it goes (anti-islanding).
  */
 public class GeneratorBlock extends TickingEntityBlock implements ElectricalBlock {
@@ -48,7 +49,9 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
         /** About 800 W per lava source touching it. */
         GEOTHERMAL(4_800, false),
         /** Burns furnace fuel; grid-forming, so it can run an island on its own. */
-        BIOMASS(5_000, false);
+        BIOMASS(5_000, false),
+        /** Burns liquid fuel from any mod (see {@code kilovolt:liquid_fuels}); grid-forming. */
+        DIESEL(20_000, false);
 
         public final double ratedWatts;
         /** AC only on the front face (else on every face). */
@@ -61,6 +64,11 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
 
         public String key() {
             return name().toLowerCase(Locale.ROOT);
+        }
+
+        /** Holds its own island up (a fuelled engine set) rather than following one. */
+        public boolean forming() {
+            return this == BIOMASS || this == DIESEL;
         }
     }
 
@@ -113,6 +121,21 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (kind == Kind.DIESEL && level.getBlockEntity(pos) instanceof DieselGeneratorBlockEntity gen
+                && stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM) != null) {
+            // Buckets and cans: fill the tank, or take the fuel back out with an empty one.
+            if (net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, gen.tank())) {
+                if (!level.isClientSide) {
+                    player.displayClientMessage(gen.statusMessage(), true);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable("message.kilovolt.diesel.not_fuel")
+                        .withStyle(ChatFormatting.RED), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
@@ -146,7 +169,7 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
         tooltip.add(Component.translatable("tooltip.kilovolt.generator.rating", Units.watts(kind.ratedWatts))
                 .withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.kilovolt.generator." + kind.key()).withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.translatable(kind == Kind.BIOMASS ? "tooltip.kilovolt.generator.forming"
+        tooltip.add(Component.translatable(kind.forming() ? "tooltip.kilovolt.generator.forming"
                 : "tooltip.kilovolt.generator.following").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

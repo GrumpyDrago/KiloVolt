@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "tag": "c:buckets/empty"
+    },
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "G": {
+      "item": "kilovolt:copper_coil"
+    },
+    "K": {
+      "tag": "kilovolt:circuits"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "CGK",
+    "SBS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:diesel_generator"
+  }
+}

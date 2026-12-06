@@ -38,10 +38,11 @@ powers machines from any tech mod.
   rack); output follows the sun and the weather
 - **Small Wind Turbine** (more wind up high and in storms), **Micro-Hydro Turbine** (power from the water
   column above it), **Geothermal Generator** (lava), **Biomass Generator** (burns furnace fuel, runs an
-  island on its own)
+  island on its own), **Diesel Generator** (20 kW from any mod's liquid fuel: diesel, biodiesel, gasoline,
+  ethanol...)
 - Off-grid: a hybrid inverter forming the grid soaks up surplus solar and wind into its batteries
-- **Power stations** (multiblocks, 11 kV output): a 1 MW coal / biomass **Steam Plant** (raises steam, needs
-  feed water), **Hydro Plant** (head from the water above it), **Pumped Storage**, a 2 MW **Wind Turbine** on
+- **Power stations** (multiblocks, 11 kV output): a 1 MW coal / biomass / oil **Steam Plant** (raises steam, needs
+  feed water; its firebox also burns liquid fuel, crude oil and creosote included), **Hydro Plant** (head from the water above it), **Pumped Storage**, a 2 MW **Wind Turbine** on
   a tower, and a **Battery Energy Storage System** (2 MW, 100 kWh per rack). Right-click an unbuilt
   controller to see ghost blocks of what's missing and where it goes (red where something is in the way)
 - **Grid frequency**: generators have inertia and governors, so a big load step dips the frequency and an
@@ -65,7 +66,11 @@ powers machines from any tech mod.
   an empty hand for their screen
 - **Tech tree**: LV gear is vanilla copper and iron; electronics need silicon circuit boards, transformers and
   generators need copper coils and electrical steel, towers and casings need steel, MV/HV conductors need
-  aluminium, and batteries need lead, nickel or lithium. Metals use `c:` tags, so other mods' ingots work
+  aluminium, and batteries need lead, nickel or lithium. Recipes take common `c:` tags (ingots, nuggets, dusts, gems,
+  glass, dyes...), so other mods' materials work: any mod's rubber or plastic insulates cables, coke and coal
+  dust work as carbon, and other mods' lead / nickel / aluminium / steel dusts smelt into ingots
+- **Liquid fuels** come from the `kilovolt:liquid_fuels` data map, keyed by fluid tags (`c:diesel`, `c:ethanol`,
+  `c:crude_oil`...), so any mod's fuels burn; pack makers can change heat values or add fluids with a datapack
 - **Advancements** from your first cable to black-starting a power station
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)
 - **Resistive Heater**: test load; right-click to change power (0.5–5 kW)

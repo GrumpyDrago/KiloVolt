@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/diesel_generator_bottom",
+    "front": "kilovolt:block/diesel_generator_front",
+    "side": "kilovolt:block/diesel_generator_side",
+    "top": "kilovolt:block/diesel_generator_top"
+  }
+}

@@ -6,13 +6,13 @@
       "item": "kilovolt:hv_insulator"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "L": {
       "item": "minecraft:lever"
     },
     "R": {
-      "item": "minecraft:redstone"
+      "tag": "c:dusts/redstone"
     }
   },
   "pattern": [

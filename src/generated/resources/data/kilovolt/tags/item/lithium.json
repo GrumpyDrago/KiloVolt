@@ -1,0 +1,13 @@
+{
+  "values": [
+    "#c:dusts/lithium_carbonate",
+    {
+      "id": "#c:dusts/lithium",
+      "required": false
+    },
+    {
+      "id": "#c:ingots/lithium",
+      "required": false
+    }
+  ]
+}

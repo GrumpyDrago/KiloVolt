@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "P": {
       "item": "kilovolt:porcelain_insulator"

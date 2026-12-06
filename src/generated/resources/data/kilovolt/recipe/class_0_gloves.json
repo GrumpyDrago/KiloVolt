@@ -3,7 +3,7 @@
   "category": "equipment",
   "key": {
     "K": {
-      "item": "minecraft:dried_kelp"
+      "tag": "kilovolt:insulation"
     }
   },
   "pattern": [

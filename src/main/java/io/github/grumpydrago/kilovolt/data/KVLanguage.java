@@ -307,6 +307,7 @@ final class KVLanguage extends LanguageProvider {
         add(KVBlocks.MICRO_HYDRO_TURBINE.get(), "Micro-Hydro Turbine");
         add(KVBlocks.GEOTHERMAL_GENERATOR.get(), "Geothermal Generator");
         add(KVBlocks.BIOMASS_GENERATOR.get(), "Biomass Generator");
+        add(KVBlocks.DIESEL_GENERATOR.get(), "Diesel Generator");
 
         add("tooltip.kilovolt.solar_panel.rating", "%s peak in full sun");
         add("tooltip.kilovolt.solar_panel.array",
@@ -320,6 +321,8 @@ final class KVLanguage extends LanguageProvider {
         add("tooltip.kilovolt.generator.geothermal", "800 W for each lava source block touching it");
         add("tooltip.kilovolt.generator.biomass",
                 "Burns furnace fuel (insert by hand or hopper; sneak-use to take it out). Redstone stops it");
+        add("tooltip.kilovolt.generator.diesel",
+                "Burns liquid fuel from any mod (diesel, biodiesel, gasoline, ethanol...); 10 B tank, keeps its fuel");
         add("tooltip.kilovolt.generator.following",
                 "Grid-following: needs a live grid (or hybrid inverter) to sync to; stops if it fails");
         add("tooltip.kilovolt.generator.forming", "Grid-forming: can start and run an island by itself");
@@ -347,6 +350,8 @@ final class KVLanguage extends LanguageProvider {
         add("readout.kilovolt.gen.no_fuel", "Out of fuel");
         add("readout.kilovolt.gen.stopped", "Stopped by redstone");
         add("readout.kilovolt.gen.fuel", "Fuel: %s in stock, about %s at this load");
+        add("readout.kilovolt.gen.liquid_fuel", "Fuel: %s B in the tank, about %s at this load");
+        add("message.kilovolt.diesel.not_fuel", "That isn't an engine fuel");
         add("readout.kilovolt.mppt.charging", "Charging batteries at %s");
         add("readout.kilovolt.mppt.idle", "Idle");
         add("readout.kilovolt.mppt.array", "Panels %s/%s in sun, irradiance %s (%s)");
@@ -367,11 +372,12 @@ final class KVLanguage extends LanguageProvider {
         add(KVBlocks.WIND_NACELLE.get(), "Wind Turbine Nacelle (2 MW)");
         add(KVBlocks.BESS_CONTROLLER.get(), "BESS Power Conversion System");
 
-        add("tooltip.kilovolt.firebox_hatch", "Steam plant fuel: any furnace fuel, by hand, hopper or pipe");
+        add("tooltip.kilovolt.firebox_hatch",
+                "Steam plant fuel: any furnace fuel, or liquid fuel (oil, diesel, creosote...) by bucket or pipe");
         add("tooltip.kilovolt.water_intake",
-                "Steam plant feed water: fill by pipe, or place it touching water source blocks");
+                "Steam plant feed water: fill by pipe or bucket, or place it touching water source blocks");
         add("tooltip.kilovolt.generator_terminal", "A power station's 11 kV output: connect MV cable here");
-        add("tooltip.kilovolt.steam_plant_controller.0", "1 MW coal / biomass steam station, 11 kV, grid-forming");
+        add("tooltip.kilovolt.steam_plant_controller.0", "1 MW coal / biomass / oil steam station, 11 kV, grid-forming");
         add("tooltip.kilovolt.steam_plant_controller.1",
                 "3×3×3 boiler (firebox hatch bottom front, water intake bottom left of the third row) "
                         + "behind the controller, then a 3×3×2 turbine hall with the generator terminal at the back");

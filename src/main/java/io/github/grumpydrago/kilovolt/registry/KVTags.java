@@ -34,9 +34,33 @@ public final class KVTags {
         public static final TagKey<Item> STORAGE_LEAD = c("storage_blocks/lead");
         public static final TagKey<Item> STORAGE_NICKEL = c("storage_blocks/nickel");
         public static final TagKey<Item> STORAGE_STEEL = c("storage_blocks/steel");
+        public static final TagKey<Item> INGOTS_ELECTRICAL_STEEL = c("ingots/electrical_steel");
+        // Other mods' dusts (from ore-doubling machines), smelted into our ingots.
+        public static final TagKey<Item> DUSTS_IRON = c("dusts/iron");
+        public static final TagKey<Item> DUSTS_LEAD = c("dusts/lead");
+        public static final TagKey<Item> DUSTS_NICKEL = c("dusts/nickel");
+        public static final TagKey<Item> DUSTS_ALUMINUM = c("dusts/aluminum");
+        public static final TagKey<Item> DUSTS_STEEL = c("dusts/steel");
+        public static final TagKey<Item> DUSTS_LITHIUM_CARBONATE = c("dusts/lithium_carbonate");
+
+        // What KiloVolt recipes accept, so other mods' materials work too (each lists ours or vanilla's first).
+        /** Cable insulation: dried kelp, or any mod's rubber or plastic. */
+        public static final TagKey<Item> INSULATION = kv("insulation");
+        /** Carbon for smelting reductions and steelmaking: coal, charcoal, coke, coal dust. */
+        public static final TagKey<Item> REDUCTANTS = kv("reductants");
+        /** Quartz (gems or dust) for silicon. */
+        public static final TagKey<Item> SILICA = kv("silica");
+        /** Lithium for LFP cells: our lithium carbonate, or other mods' lithium. */
+        public static final TagKey<Item> LITHIUM = kv("lithium");
+        /** Control electronics: our circuit board, or another mod's basic circuit. */
+        public static final TagKey<Item> CIRCUITS = kv("circuits");
 
         private static TagKey<Item> c(String path) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
+        }
+
+        private static TagKey<Item> kv(String path) {
+            return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("kilovolt", path));
         }
     }
 

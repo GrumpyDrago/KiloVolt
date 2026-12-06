@@ -3,13 +3,13 @@
   "category": "redstone",
   "key": {
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "P": {
       "item": "kilovolt:porcelain_insulator"
     },
     "Z": {
-      "item": "minecraft:quartz"
+      "tag": "kilovolt:silica"
     }
   },
   "pattern": [

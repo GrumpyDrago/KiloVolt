@@ -6,13 +6,13 @@
       "item": "minecraft:iron_bars"
     },
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "G": {
       "item": "kilovolt:copper_coil"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     }
   },
   "pattern": [

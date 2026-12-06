@@ -9,7 +9,7 @@
       "item": "minecraft:iron_bars"
     },
     "W": {
-      "item": "minecraft:white_wool"
+      "tag": "minecraft:wool"
     }
   },
   "pattern": [

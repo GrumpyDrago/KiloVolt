@@ -6,13 +6,13 @@
       "item": "kilovolt:lead_acid_battery"
     },
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "Q": {
-      "item": "kilovolt:circuit_board"
+      "tag": "kilovolt:circuits"
     }
   },
   "pattern": [

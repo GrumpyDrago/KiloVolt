@@ -32,6 +32,13 @@ final class KVBlockLoot extends BlockLootSubProvider {
                         .add(LootItem.lootTableItem(block).apply(CopyComponentsFunction
                                 .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                 .include(KVDataComponents.BATTERY.get()))))));
+            } else if (block == KVBlocks.DIESEL_GENERATOR.get()) {
+                // A diesel set keeps the fuel in its tank.
+                add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()
+                        .setRolls(ConstantValue.exactly(1))
+                        .add(LootItem.lootTableItem(block).apply(CopyComponentsFunction
+                                .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
+                                .include(KVDataComponents.FUEL.get()))))));
             } else if (keepsRating.contains(block)) {
                 // The dropped breaker / fuse keeps its rating and curve.
                 add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()

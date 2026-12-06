@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "A": {
-      "item": "minecraft:coal_block"
+      "tag": "c:storage_blocks/coal"
     },
     "C": {
       "item": "minecraft:cauldron"

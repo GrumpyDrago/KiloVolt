@@ -17,14 +17,14 @@ import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
- * Boiler feed-water intake: a 16 B tank that pipes can fill, and that draws {@link #MB_PER_SOURCE_TICK} per tick
+ * Boiler feed-water intake: a 16 B tank that pipes and buckets can fill with any water ({@code c:water}), and that draws {@link #MB_PER_SOURCE_TICK} per tick
  * from every water source block touching it (a river or lake intake).
  */
 public class WaterIntakeBlockEntity extends BlockEntity implements ServerTicking {
     public static final int CAPACITY_MB = 16_000;
     public static final int MB_PER_SOURCE_TICK = 100;
 
-    private final FluidTank tank = new FluidTank(CAPACITY_MB, stack -> stack.getFluid().isSame(Fluids.WATER)) {
+    private final FluidTank tank = new FluidTank(CAPACITY_MB, stack -> stack.is(net.neoforged.neoforge.common.Tags.Fluids.WATER)) {
         @Override
         protected void onContentsChanged() {
             setChanged();

@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.block;
 
 import io.github.grumpydrago.kilovolt.multiblock.FireboxHatchBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.WaterIntakeBlockEntity;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
@@ -36,6 +37,14 @@ public class PortBlock extends TickingEntityBlock {
                     stack.setCount(rest.getCount());
                 }
             }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        // Buckets and cans of liquid fuel (firebox) or water (feed-water intake).
+        net.neoforged.neoforge.fluids.capability.IFluidHandler tank =
+                level.getBlockEntity(pos) instanceof FireboxHatchBlockEntity hatch ? hatch.tank()
+                : level.getBlockEntity(pos) instanceof WaterIntakeBlockEntity intake ? intake.tank() : null;
+        if (tank != null && stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM) != null
+                && net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, tank)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

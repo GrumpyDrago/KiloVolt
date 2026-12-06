@@ -6,16 +6,16 @@
       "tag": "c:ingots/aluminum"
     },
     "B": {
-      "item": "kilovolt:circuit_board"
+      "tag": "kilovolt:circuits"
     },
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "L": {
-      "item": "kilovolt:lithium_carbonate"
+      "tag": "kilovolt:lithium"
     },
     "P": {
       "item": "minecraft:bone_meal"

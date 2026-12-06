@@ -22,6 +22,16 @@
       "type": "patchouli:spotlight",
       "item": "kilovolt:biomass_generator",
       "text": "book.kilovolt.guide.renewables.small_generators.3.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:diesel_generator",
+      "text": "book.kilovolt.guide.renewables.small_generators.4.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.renewables.small_generators.5.text",
+      "title": "book.kilovolt.guide.renewables.small_generators.5.title"
     }
   ],
   "sortnum": 2

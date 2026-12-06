@@ -6,10 +6,10 @@
       "tag": "c:ingots/aluminum"
     },
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "G": {
-      "item": "minecraft:glass_pane"
+      "tag": "c:glass_panes/colorless"
     },
     "S": {
       "tag": "c:silicon"

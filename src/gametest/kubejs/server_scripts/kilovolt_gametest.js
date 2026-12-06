@@ -18,3 +18,9 @@ KiloVoltEvents.protectionOperated(e => {
     e.level.getBlock(e.pos.above()).set('minecraft:redstone_block')
   }
 })
+
+// Test fixture for FuelGameTests: no dev-runtime mod adds a diesel fluid, so lava stands in for one. This is the
+// same path another mod's diesel takes: its fluid in c:diesel, which the kilovolt:liquid_fuels data map burns.
+ServerEvents.tags('fluid', e => {
+  e.add('c:diesel', ['minecraft:lava', 'minecraft:flowing_lava'])
+})

@@ -131,6 +131,7 @@ public final class KVItems {
     public static final DeferredItem<?> MICRO_HYDRO_TURBINE = ITEMS.registerSimpleBlockItem(KVBlocks.MICRO_HYDRO_TURBINE);
     public static final DeferredItem<?> GEOTHERMAL_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.GEOTHERMAL_GENERATOR);
     public static final DeferredItem<?> BIOMASS_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.BIOMASS_GENERATOR);
+    public static final DeferredItem<?> DIESEL_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.DIESEL_GENERATOR);
 
     // ---- Phase 8 ----
     public static final DeferredItem<?> BOILER_CASING = ITEMS.registerSimpleBlockItem(KVBlocks.BOILER_CASING);

@@ -3,10 +3,10 @@
   "category": "redstone",
   "key": {
     "B": {
-      "item": "minecraft:bucket"
+      "tag": "c:buckets/empty"
     },
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "G": {
       "item": "kilovolt:copper_coil"
@@ -15,7 +15,7 @@
       "item": "minecraft:nether_bricks"
     },
     "O": {
-      "item": "minecraft:obsidian"
+      "tag": "c:obsidians"
     }
   },
   "pattern": [

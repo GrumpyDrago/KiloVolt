@@ -9,7 +9,7 @@
       "item": "minecraft:iron_bars"
     },
     "W": {
-      "item": "minecraft:bucket"
+      "tag": "c:buckets/empty"
     }
   },
   "pattern": [

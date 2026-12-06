@@ -6,13 +6,13 @@
       "item": "kilovolt:circuit_breaker"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "K": {
       "item": "minecraft:clock"
     },
     "P": {
-      "item": "kilovolt:circuit_board"
+      "tag": "kilovolt:circuits"
     }
   },
   "pattern": [

@@ -4,11 +4,11 @@
   "ingredients": [
     {
       "count": 1,
-      "item": "minecraft:quartz"
+      "tag": "kilovolt:silica"
     },
     {
       "count": 1,
-      "tag": "minecraft:coals"
+      "tag": "kilovolt:reductants"
     }
   ],
   "result": {

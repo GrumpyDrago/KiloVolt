@@ -1,5 +1,29 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- **Diesel Generator**: a 20 kW grid-forming gen set that burns liquid fuel from any mod (diesel, biodiesel,
+  gasoline, kerosene, ethanol, plant oil...). 10 B tank, filled by bucket or pipe (pipes can't drain it); keeps
+  its fuel when picked up.
+- **Liquid fuels data map** `kilovolt:liquid_fuels`: heat per bucket and whether an engine can run on it, keyed
+  by common fluid tags (`c:diesel`, `c:ethanol`, `c:crude_oil`, `c:creosote`...). Datapacks can change or add
+  entries.
+- The steam plant's **Firebox Hatch** has a 16 B liquid-fuel tank: oil, diesel, creosote and other boiler fuels
+  by bucket or pipe. Solid fuel is burnt first.
+- Recipes for other mods' **lead, nickel, aluminium and steel dusts** (smelting and blasting), and steel from
+  iron dust in the arc furnace. They only load when some mod adds those dusts.
+
+### Changed
+- Recipes take common `c:` tags instead of vanilla items (copper and iron ingots, nuggets, redstone, glass,
+  dyes, quartz, leather, obsidian, buckets, any wool, any stripped log), so other mods' materials work.
+- New item tags accepted in recipes: `kilovolt:insulation` (dried kelp, or any mod's rubber / plastic),
+  `kilovolt:reductants` (coal, charcoal, coke, coal dust), `kilovolt:silica` (quartz, quartz dust),
+  `kilovolt:lithium` (lithium carbonate, other mods' lithium), `kilovolt:circuits` (our circuit board, or a
+  `c:circuits/basic`). Electrical steel is tagged `c:ingots/electrical_steel` and lithium carbonate
+  `c:dusts/lithium_carbonate`.
+- The water intake takes any water (`c:water`) and can be filled with a bucket.
+
 ## [0.1.0] - first alpha
 
 KiloVolt is realistic electricity for NeoForge 1.21.1: power flows from generators through cables,

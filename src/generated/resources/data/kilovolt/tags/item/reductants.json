@@ -1,0 +1,25 @@
+{
+  "values": [
+    "#minecraft:coals",
+    {
+      "id": "#c:coal_coke",
+      "required": false
+    },
+    {
+      "id": "#c:gems/coal_coke",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/coal_coke",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/coal",
+      "required": false
+    },
+    {
+      "id": "#c:dusts/charcoal",
+      "required": false
+    }
+  ]
+}

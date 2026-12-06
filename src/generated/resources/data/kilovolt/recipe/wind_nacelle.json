@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "C": {
-      "item": "kilovolt:circuit_board"
+      "tag": "kilovolt:circuits"
     },
     "G": {
       "item": "kilovolt:copper_coil"
@@ -12,7 +12,7 @@
       "item": "kilovolt:turbine_casing"
     },
     "W": {
-      "item": "minecraft:white_wool"
+      "tag": "minecraft:wool"
     }
   },
   "pattern": [

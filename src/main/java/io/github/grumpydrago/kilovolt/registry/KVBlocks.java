@@ -199,8 +199,10 @@ public final class KVBlocks {
     public static final DeferredBlock<GeneratorBlock> BIOMASS_GENERATOR = generator("biomass_generator",
             GeneratorBlock.Kind.BIOMASS, device().mapColor(MapColor.COLOR_GREEN)
                     .lightLevel(s -> s.getValue(GeneratorBlock.ACTIVE) ? 11 : 0), KVBlockEntities.BIOMASS_GENERATOR);
+    public static final DeferredBlock<GeneratorBlock> DIESEL_GENERATOR = generator("diesel_generator",
+            GeneratorBlock.Kind.DIESEL, device().mapColor(MapColor.COLOR_YELLOW), KVBlockEntities.DIESEL_GENERATOR);
     public static final List<DeferredBlock<GeneratorBlock>> GENERATORS = List.of(SOLAR_INVERTER, WIND_TURBINE,
-            MICRO_HYDRO_TURBINE, GEOTHERMAL_GENERATOR, BIOMASS_GENERATOR);
+            MICRO_HYDRO_TURBINE, GEOTHERMAL_GENERATOR, BIOMASS_GENERATOR, DIESEL_GENERATOR);
 
     // ---- Phase 8: multiblock power stations ----
     public static final DeferredBlock<Block> BOILER_CASING = casing("boiler_casing", MapColor.COLOR_GRAY);

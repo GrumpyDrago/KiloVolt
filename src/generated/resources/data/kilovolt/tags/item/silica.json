@@ -1,0 +1,9 @@
+{
+  "values": [
+    "#c:gems/quartz",
+    {
+      "id": "#c:dusts/quartz",
+      "required": false
+    }
+  ]
+}

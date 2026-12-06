@@ -3,16 +3,16 @@
   "category": "redstone",
   "key": {
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "H": {
       "item": "minecraft:hopper"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "Q": {
-      "item": "kilovolt:circuit_board"
+      "tag": "kilovolt:circuits"
     },
     "R": {
       "item": "minecraft:repeater"

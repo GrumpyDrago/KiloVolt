@@ -6,10 +6,10 @@
       "item": "kilovolt:copper_coil"
     },
     "E": {
-      "item": "kilovolt:electrical_steel"
+      "tag": "c:ingots/electrical_steel"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "M": {
       "item": "kilovolt:mv_insulator"

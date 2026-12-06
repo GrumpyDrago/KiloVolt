@@ -249,7 +249,15 @@ public final class KVGuideBook implements DataProvider {
                                 + "per metre of head, up to 16 m."),
                         spotlight("geothermal_generator", "800 W for each lava source block touching it."),
                         spotlight("biomass_generator", "Burns furnace fuel and forms an island on its own: "
-                                + "a good black-start source."))));
+                                + "a good black-start source."),
+                        spotlight("diesel_generator", "20 kW from liquid fuel: diesel, biodiesel, gasoline, "
+                                + "ethanol... from any mod. Fill it with a bucket or a pipe; it forms an island "
+                                + "on its own and keeps its fuel when picked up."),
+                        text("Liquid fuels", "Any mod's fuel works if it is in a common tag such as "
+                                + "$(thing)c:diesel$() or $(thing)c:ethanol$(). A bucket of diesel runs the diesel "
+                                + "generator flat out for nearly two hours.$(br2)Crude oil, heavy oil and creosote "
+                                + "are too dirty for an engine, but burn under a steam plant's boiler. Pack makers "
+                                + "can change or add fuels with the $(thing)kilovolt:liquid_fuels$() data map."))));
         // -- power stations
         e.add(new Entry("power_stations", "about", "About Power Stations", "kilovolt:generator_terminal",
                 List.of(
@@ -260,8 +268,9 @@ public final class KVGuideBook implements DataProvider {
                                 + "MV breaker."),
                         spotlight("generator_terminal", "Every station's 11 kV connection."))));
         e.add(new Entry("power_stations", "steam_plant", "Steam Plant", "kilovolt:steam_plant_controller", List.of(
-                text("Coal and biomass", "A 1 MW steam station. Fuel goes in the $(item)Firebox Hatch$(), "
-                        + "feed water in the $(item)Water Intake$().$(br2)It takes about a minute to raise "
+                text("Coal, biomass and oil", "A 1 MW steam station. Fuel goes in the $(item)Firebox Hatch$(): "
+                        + "any furnace fuel, or liquid fuel (oil, diesel, creosote...) by bucket or pipe. Feed "
+                        + "water goes in the $(item)Water Intake$().$(br2)It takes about a minute to raise "
                         + "steam, and its feed pumps and fans need $(l)station supply$(): a cold plant can "
                         + "only light up while its terminal is live from something else. See "
                         + "$(l:kilovolt:grid/black_start)Black Start$()."),

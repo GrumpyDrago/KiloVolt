@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:not",
+      "value": {
+        "type": "neoforge:tag_empty",
+        "tag": "c:dusts/iron"
+      }
+    }
+  ],
+  "type": "kilovolt:arc_furnace",
+  "energy": 70000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:dusts/iron"
+    },
+    {
+      "count": 1,
+      "tag": "kilovolt:reductants"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:steel_ingot"
+  }
+}

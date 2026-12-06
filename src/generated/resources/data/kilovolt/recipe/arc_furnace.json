@@ -9,7 +9,7 @@
       "item": "minecraft:blast_furnace"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/iron"
     },
     "K": {
       "item": "kilovolt:heavy_lv_cable"

@@ -1,0 +1,9 @@
+{
+  "values": [
+    "kilovolt:circuit_board",
+    {
+      "id": "#c:circuits/basic",
+      "required": false
+    }
+  ]
+}

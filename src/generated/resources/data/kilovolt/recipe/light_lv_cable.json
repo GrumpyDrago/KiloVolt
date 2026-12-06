@@ -3,10 +3,10 @@
   "category": "redstone",
   "key": {
     "C": {
-      "item": "minecraft:copper_ingot"
+      "tag": "c:ingots/copper"
     },
     "K": {
-      "item": "minecraft:dried_kelp"
+      "tag": "kilovolt:insulation"
     }
   },
   "pattern": [

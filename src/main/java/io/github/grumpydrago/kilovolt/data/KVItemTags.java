@@ -19,6 +19,10 @@ final class KVItemTags extends ItemTagsProvider {
         super(output, lookup, blockTags, KiloVolt.MOD_ID, files);
     }
 
+    private static net.minecraft.resources.ResourceLocation c(String path) {
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("c", path);
+    }
+
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         copy(Tags.Blocks.ORES, Tags.Items.ORES);
@@ -47,6 +51,21 @@ final class KVItemTags extends ItemTagsProvider {
         tag(KVTags.Items.GEMS_SPODUMENE).add(KVItems.SPODUMENE.get());
         tag(KVTags.Items.DUSTS_ALUMINA).add(KVItems.ALUMINA.get());
         tag(KVTags.Items.SILICON).add(KVItems.SILICON.get());
+        tag(KVTags.Items.INGOTS_ELECTRICAL_STEEL).add(KVItems.ELECTRICAL_STEEL.get());
+        tag(KVTags.Items.DUSTS_LITHIUM_CARBONATE).add(KVItems.LITHIUM_CARBONATE.get());
+
+        // Accepted in recipes: ours or vanilla's, plus other mods' equivalents (optional: fine if absent).
+        tag(KVTags.Items.INSULATION).add(net.minecraft.world.item.Items.DRIED_KELP)
+                .addOptionalTag(c("rubbers")).addOptionalTag(c("rubber")).addOptionalTag(c("plastics"))
+                .addOptionalTag(c("plastic")).addOptionalTag(c("plates/plastic")).addOptionalTag(c("sheets/plastic"));
+        tag(KVTags.Items.REDUCTANTS).addTag(ItemTags.COALS)
+                .addOptionalTag(c("coal_coke")).addOptionalTag(c("gems/coal_coke")).addOptionalTag(c("dusts/coal_coke"))
+                .addOptionalTag(c("dusts/coal")).addOptionalTag(c("dusts/charcoal"));
+        tag(KVTags.Items.SILICA).addTag(Tags.Items.GEMS_QUARTZ).addOptionalTag(c("dusts/quartz"));
+        tag(KVTags.Items.LITHIUM).addTag(KVTags.Items.DUSTS_LITHIUM_CARBONATE)
+                .addOptionalTag(c("dusts/lithium")).addOptionalTag(c("ingots/lithium"));
+        tag(KVTags.Items.CIRCUITS).add(KVItems.CIRCUIT_BOARD.get()).addOptionalTag(c("circuits/basic"));
+
         tag(ItemTags.BEACON_PAYMENT_ITEMS).add(KVItems.ALUMINIUM_INGOT.get(), KVItems.LEAD_INGOT.get(),
                 KVItems.NICKEL_INGOT.get(), KVItems.STEEL_INGOT.get());
     }

@@ -155,6 +155,10 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<BiomassGeneratorBlockEntity>> BIOMASS_GENERATOR =
             BLOCK_ENTITIES.register("biomass_generator", () -> BlockEntityType.Builder.of(
                     BiomassGeneratorBlockEntity::new, KVBlocks.BIOMASS_GENERATOR.get()).build(null));
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.DieselGeneratorBlockEntity>>
+            DIESEL_GENERATOR = BLOCK_ENTITIES.register("diesel_generator", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.DieselGeneratorBlockEntity::new,
+                    KVBlocks.DIESEL_GENERATOR.get()).build(null));
 
     // ---- Phase 8 ----
     @SuppressWarnings("DataFlowIssue")
@@ -198,11 +202,58 @@ public final class KVBlockEntities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FIREBOX_HATCH.get(),
                 (be, side) -> insertOnly(be.fuel()));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_INTAKE.get(), (be, side) -> be.tank());
+        // Liquid fuel: pipes fill it but can't drain it.
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, DIESEL_GENERATOR.get(),
+                (be, side) -> fillOnly(be.tank()));
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FIREBOX_HATCH.get(),
+                (be, side) -> fillOnly(be.tank()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ELECTRIC_MACHINE.get(), (be, side) -> be.io());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
                 (be, side) -> be.energyPort());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),
                 (be, side) -> be.energySink());
+    }
+
+    /** A view of {@code tank} that takes fluid in but never gives it out. */
+    public static net.neoforged.neoforge.fluids.capability.IFluidHandler fillOnly(
+            net.neoforged.neoforge.fluids.capability.IFluidHandler tank) {
+        return new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
+            @Override
+            public int getTanks() {
+                return tank.getTanks();
+            }
+
+            @Override
+            public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int i) {
+                return tank.getFluidInTank(i);
+            }
+
+            @Override
+            public int getTankCapacity(int i) {
+                return tank.getTankCapacity(i);
+            }
+
+            @Override
+            public boolean isFluidValid(int i, net.neoforged.neoforge.fluids.FluidStack stack) {
+                return tank.isFluidValid(i, stack);
+            }
+
+            @Override
+            public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+                return tank.fill(resource, action);
+            }
+
+            @Override
+            public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource,
+                                                                  FluidAction action) {
+                return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            }
+
+            @Override
+            public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+                return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            }
+        };
     }
 
     /** A view of {@code items} that takes items in but never gives them out. */

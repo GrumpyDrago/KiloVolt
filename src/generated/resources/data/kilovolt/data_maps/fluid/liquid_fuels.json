@@ -1,0 +1,57 @@
+{
+  "values": {
+    "#c:biodiesel": {
+      "energy": 3.3E8
+    },
+    "#c:biofuel": {
+      "energy": 2.4E8
+    },
+    "#c:creosote": {
+      "energy": 3.0E8,
+      "engine": false
+    },
+    "#c:crude_oil": {
+      "energy": 3.8E8,
+      "engine": false
+    },
+    "#c:diesel": {
+      "energy": 3.6E8
+    },
+    "#c:ethanol": {
+      "energy": 2.4E8
+    },
+    "#c:fuel": {
+      "energy": 3.4E8
+    },
+    "#c:gasoline": {
+      "energy": 3.4E8
+    },
+    "#c:heavy_oil": {
+      "energy": 3.9E8,
+      "engine": false
+    },
+    "#c:kerosene": {
+      "energy": 3.5E8
+    },
+    "#c:lpg": {
+      "energy": 2.5E8
+    },
+    "#c:oil": {
+      "energy": 3.8E8,
+      "engine": false
+    },
+    "#c:plant_oil": {
+      "energy": 3.4E8
+    },
+    "#c:plantoil": {
+      "energy": 3.4E8
+    },
+    "#c:refined_fuel": {
+      "energy": 3.6E8
+    },
+    "#c:tree_oil": {
+      "energy": 3.0E8,
+      "engine": false
+    }
+  }
+}

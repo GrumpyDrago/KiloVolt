@@ -1,9 +1,10 @@
 package io.github.grumpydrago.kilovolt.sim.renewables;
 
 /**
- * Heat engine burning solid fuel (a biomass generator set). Furnace fuel is converted at
+ * Heat engine set burning fuel (a biomass or diesel generator). Furnace fuel is converted at
  * {@link #JOULES_PER_BURN_TICK} of heat per tick of furnace burn time, so a piece of coal (1600 ticks) is
- * 24 MJ, about a kilogram of real coal. Electrical output is {@link #EFFICIENCY} of the heat. Running costs a
+ * 24 MJ, about a kilogram of real coal; liquid fuels add their heat directly ({@link #addHeat}). Electrical
+ * output is the set's efficiency times the heat ({@link #EFFICIENCY} for a solid-fuel set). Running costs a
  * little fuel even unloaded ({@link #IDLE_FRACTION} of full load).
  */
 public final class FuelBurner {
@@ -12,10 +13,20 @@ public final class FuelBurner {
     public static final double IDLE_FRACTION = 0.05;
 
     private final double ratedWatts;
+    private final double efficiency;
     private double heatJoules; // left in the current piece of fuel
 
     public FuelBurner(double ratedWatts) {
+        this(ratedWatts, EFFICIENCY);
+    }
+
+    public FuelBurner(double ratedWatts, double efficiency) {
         this.ratedWatts = ratedWatts;
+        this.efficiency = efficiency;
+    }
+
+    public double efficiency() {
+        return efficiency;
     }
 
     /** Heat from one item with the given furnace burn time, J. */
@@ -44,10 +55,15 @@ public final class FuelBurner {
         heatJoules += heatOf(burnTicks);
     }
 
+    /** Adds {@code joules} of fuel heat (a measure of liquid fuel). */
+    public void addHeat(double joules) {
+        heatJoules += Math.max(0, joules);
+    }
+
     /** Heat drawn per second to deliver {@code electricWatts}. */
     public double heatRate(double electricWatts) {
         double out = Math.max(0, Math.min(ratedWatts, electricWatts));
-        return out / EFFICIENCY + IDLE_FRACTION * ratedWatts / EFFICIENCY;
+        return out / efficiency + IDLE_FRACTION * ratedWatts / efficiency;
     }
 
     /**

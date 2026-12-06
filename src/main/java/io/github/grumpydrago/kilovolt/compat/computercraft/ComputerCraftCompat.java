@@ -19,7 +19,8 @@ public final class ComputerCraftCompat {
             KVBlockEntities.CONNECTOR, KVBlockEntities.DISTRIBUTION_BOARD, KVBlockEntities.TRANSFORMER,
             KVBlockEntities.INVERTER, KVBlockEntities.UPS, KVBlockEntities.ATS, KVBlockEntities.SOLAR_INVERTER,
             KVBlockEntities.CHARGE_CONTROLLER, KVBlockEntities.WIND_TURBINE, KVBlockEntities.MICRO_HYDRO,
-            KVBlockEntities.GEOTHERMAL, KVBlockEntities.BIOMASS_GENERATOR, KVBlockEntities.RESISTIVE_HEATER,
+            KVBlockEntities.GEOTHERMAL, KVBlockEntities.BIOMASS_GENERATOR, KVBlockEntities.DIESEL_GENERATOR,
+            KVBlockEntities.RESISTIVE_HEATER,
             KVBlockEntities.LAMP);
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {

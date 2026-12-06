@@ -207,6 +207,12 @@ final class KVBlockStates extends BlockStateProvider {
                 tex("biomass_generator_front_active"), tex("biomass_generator_bottom"), tex("biomass_generator_top"));
         facingWithActive(KVBlocks.BIOMASS_GENERATOR.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE,
                 biomass, biomassOn);
+        ModelFile diesel = models().orientableWithBottom("diesel_generator", tex("diesel_generator_side"),
+                tex("diesel_generator_front"), tex("diesel_generator_bottom"), tex("diesel_generator_top"));
+        ModelFile dieselOn = models().orientableWithBottom("diesel_generator_active", tex("diesel_generator_side"),
+                tex("diesel_generator_front_active"), tex("diesel_generator_bottom"), tex("diesel_generator_top"));
+        facingWithActive(KVBlocks.DIESEL_GENERATOR.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE,
+                diesel, dieselOn);
 
         powerStations();
         materials();

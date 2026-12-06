@@ -3,7 +3,7 @@
   "category": "building",
   "key": {
     "L": {
-      "item": "minecraft:stripped_spruce_log"
+      "tag": "c:stripped_logs"
     }
   },
   "pattern": [
