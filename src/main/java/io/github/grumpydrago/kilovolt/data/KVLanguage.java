@@ -489,11 +489,23 @@ final class KVLanguage extends LanguageProvider {
         advancement("plant_tripped", "Tripped Out", "Have a power station trip on under-frequency");
         advancement("lightning_clamped", "Ground Strike", "Have a surge arrester clamp a lightning surge");
 
-        add("command.kilovolt.stats.level", "KiloVolt grid in %s");
-        add("command.kilovolt.stats.nodes", "%s nodes (%s dormant in unloaded chunks), %s islands (%s live)");
-        add("command.kilovolt.stats.time", "Solve %s ms (%s); server thread %s ms/tick");
-        add("command.kilovolt.stats.threaded", "background thread");
-        add("command.kilovolt.stats.inline", "inline");
+        add("command.kilovolt.stats.header", "KiloVolt load over the last 5 seconds");
+        add("command.kilovolt.stats.main", "Server thread: %s ms per tick on average, %s ms in the worst tick, %s "
+                + "of the 50 ms tick budget. This is the part that affects TPS.");
+        add("command.kilovolt.stats.background", "Solver threads (%s): together they use %s of one CPU core. "
+                + "They run beside the server and don't affect TPS.");
+        add("command.kilovolt.stats.background.off", "Solver: threadedSolver is off, so solving runs on the server "
+                + "thread and is included in the figure above.");
+        add("command.kilovolt.stats.level", "%s");
+        add("command.kilovolt.stats.nodes", "  %s nodes (%s dormant in unloaded chunks), %s islands (%s live)");
+        add("command.kilovolt.stats.level.main", "  Server thread: %s ms grid upkeep + %s ms in %s KiloVolt "
+                + "machines per tick, worst tick %s ms");
+        add("command.kilovolt.stats.level.solver", "  Solver thread: %s ms per solve (worst %s ms), %s solves/s, "
+                + "busy %s of the time");
+        add("command.kilovolt.stats.level.inline", "  Solver (on the server thread, included in grid upkeep): %s ms "
+                + "per solve (worst %s ms), %s solves/s, %s of the time");
+        add("command.kilovolt.stats.level.behind", "  The solver is nearly always busy: power readings may update "
+                + "late, but TPS is not affected.");
         add("command.kilovolt.stats.error", "Last solver error: %s");
         add("command.kilovolt.stats.none", "No KiloVolt grid is running.");
         add("kilovolt.configuration.chunkLoadPowerStations", "Chunk-Load Power Stations");

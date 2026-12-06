@@ -4,8 +4,7 @@ Realistic electricity for Minecraft **NeoForge 1.21.1** — power stations, tran
 distribution panels, breakers and batteries, with real voltage drop and losses. Delivers standard **FE**, so it
 powers machines from any tech mod.
 
-> Alpha (0.1.0). See [CHANGELOG.md](CHANGELOG.md) for what's in it and [PLAN.md](PLAN.md) for the roadmap
-> and design decisions.
+> Alpha (0.1.0). See [CHANGELOG.md](CHANGELOG.md) for what's in it.
 
 ## Current content
 - **Light / Standard / Heavy LV Cable**: 16 A / 32 A / 100 A, with real resistance and voltage drop
@@ -72,8 +71,14 @@ powers machines from any tech mod.
   Generators and machines only run while their chunk is loaded.
 - Formed power stations keep their chunks loaded so they keep generating (`chunkLoadPowerStations` in
   `serverconfig/kilovolt-server.toml`).
-- The solver runs on a background thread; `/kilovolt stats` (operators) shows each dimension's grid size,
-  solve time and server-thread cost.
+- The solver runs on a background thread (one per dimension). `/kilovolt stats` (operators) shows
+  KiloVolt's load over the last 5 seconds in two parts:
+  - **Server thread**: grid upkeep plus KiloVolt's block entities, as ms per tick (average and worst) and
+    as a share of the 50 ms tick budget. This is the only part that costs TPS.
+  - **Solver threads**: time per solve, solves per second and how busy each thread is. These run beside
+    the server. If one is nearly always busy, power readings update late, but TPS doesn't drop.
+
+  It also shows each dimension's grid size.
 - Other options in the same file: `fePerJoule` (FE value of power), `solverIntervalTicks`, `threadedSolver`
   and `realism` (casual / standard / hardcore).
 
@@ -88,7 +93,9 @@ gradlew runScreenshots       # build a test scene, screenshot it, quit (run-scre
 ```
 
 No GPU? Point `mesaDir` in `~/.gradle/gradle.properties` at Mesa's x64 folder
-([mesa-dist-win](https://github.com/pal1000/mesa-dist-win)) to render on the CPU. See PLAN.md, "Testing".
+([mesa-dist-win](https://github.com/pal1000/mesa-dist-win)) to render on the CPU: `runClient` and
+`runScreenshots` then preload Mesa's `opengl32.dll` through a dev-only Java agent (`src/softgl`). Expect
+15-40 FPS, enough for checking things.
 
 ## Optional integrations
 - **Jade**: live readings on hover

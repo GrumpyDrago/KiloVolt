@@ -6,15 +6,20 @@ import io.github.grumpydrago.kilovolt.block.TransformerBlock;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
+import io.github.grumpydrago.kilovolt.grid.GridEvents;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.GridManager.NodeKey;
 import io.github.grumpydrago.kilovolt.grid.GridTopology;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Readings;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import net.minecraft.commands.CommandSource;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestAssertException;
@@ -232,7 +237,28 @@ public final class PersistenceGameTests {
         line(h);
         h.runAfterDelay(20, () -> {
             var server = h.getLevel().getServer();
-            var source = server.createCommandSourceStack().withPermission(4).withSuppressedOutput();
+            List<String> lines = new ArrayList<>();
+            var source = server.createCommandSourceStack().withPermission(4).withSource(new CommandSource() {
+                @Override
+                public void sendSystemMessage(Component message) {
+                    lines.add(message.getString());
+                }
+
+                @Override
+                public boolean acceptsSuccess() {
+                    return true;
+                }
+
+                @Override
+                public boolean acceptsFailure() {
+                    return true;
+                }
+
+                @Override
+                public boolean shouldInformAdmins() {
+                    return false;
+                }
+            });
             int levels;
             try {
                 levels = server.getCommands().getDispatcher().execute("kilovolt stats", source);
@@ -241,6 +267,14 @@ public final class PersistenceGameTests {
             }
             GridManager.Stats stats = GridManager.get(h.getLevel()).stats();
             h.assertTrue(levels >= 1 && stats.nodes() >= 6 && stats.islands() >= 1, "stats " + stats);
+            h.assertTrue(stats.solvesPerSecond() > 0 && stats.solveMillis() > 0, "solver timing " + stats);
+            h.assertTrue(stats.machines() >= 2 && stats.machineMillis() > 0 && stats.gridMillis() > 0,
+                    "server-thread timing " + stats);
+            KiloVolt.LOGGER.info("/kilovolt stats:\n{}", String.join("\n", lines));
+            h.assertTrue(lines.stream().anyMatch(l -> l.startsWith("Server thread:"))
+                    && lines.stream().anyMatch(l -> l.contains("Solver thread:")), "both threads reported");
+            h.assertTrue(GridEvents.serverLoad().averageMillis() >= stats.mainMillis() * 0.5,
+                    "server-wide load covers this level");
             var player = source.withPermission(0);
             h.assertTrue(server.getCommands().getDispatcher().getRoot().getChild("kilovolt")
                     .canUse(player) == false, "operators only");

@@ -1,5 +1,6 @@
 package io.github.grumpydrago.kilovolt.block;
 
+import io.github.grumpydrago.kilovolt.grid.GridEvents;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +35,9 @@ public class TickingEntityBlock extends Block implements EntityBlock {
         }
         return (l, pos, s, be) -> {
             if (be instanceof ServerTicking ticking) {
+                long t0 = System.nanoTime();
                 ticking.serverTick((ServerLevel) l);
+                GridEvents.timeMachine(System.nanoTime() - t0);
             }
         };
     }

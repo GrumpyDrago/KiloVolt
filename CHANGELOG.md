@@ -43,8 +43,9 @@ Jade, JEI, EMI, Patchouli, CC: Tweaked (SCADA peripherals) and KubeJS (events an
   restart too.
 - Formed power stations keep their own chunks loaded, so they keep generating with nobody nearby. Turn this
   off with `chunkLoadPowerStations = false` in `kilovolt-server.toml`.
-- The electrical solver runs on its own thread. `/kilovolt stats` (operators) shows the size of each
-  dimension's grid and how long it takes to solve.
+- The electrical solver runs on its own thread. `/kilovolt stats` (operators) shows each dimension's grid
+  size and KiloVolt's load. The load is split into server-thread time, which is what affects TPS, and
+  solver-thread time, which runs beside the server.
 - Small generators (solar, wind, biomass...) and machines only run while their chunk is loaded.
 
 ### Known limitations

@@ -9,6 +9,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Runs a {@link GridEngine} on its own thread, tied to server ticks.
@@ -39,6 +40,10 @@ public final class GridSimulator implements AutoCloseable {
     /** Duration of the last solve that did work, and a smoothed average (ns). Written by the solver thread. */
     private volatile long lastSolveNanos;
     private volatile double avgSolveNanos;
+    /** Running totals (solver thread writes, server thread reads), for load statistics. */
+    private final AtomicLong totalSolveNanos = new AtomicLong();
+    private final AtomicLong totalSolves = new AtomicLong();
+    private final AtomicLong peakSolveNanos = new AtomicLong();
     private SimResult latest = SimResult.EMPTY;
     private Throwable lastError;
     private boolean closed;
@@ -145,6 +150,9 @@ public final class GridSimulator implements AutoCloseable {
             long ns = System.nanoTime() - t0;
             lastSolveNanos = ns;
             avgSolveNanos = avgSolveNanos == 0 ? ns : avgSolveNanos * 0.9 + ns * 0.1;
+            totalSolveNanos.addAndGet(ns);
+            totalSolves.incrementAndGet();
+            peakSolveNanos.accumulateAndGet(ns, Math::max);
         }
         return r;
     }
@@ -157,6 +165,21 @@ public final class GridSimulator implements AutoCloseable {
     /** Smoothed solve time in milliseconds. */
     public double averageSolveMillis() {
         return avgSolveNanos / 1e6;
+    }
+
+    /** Total time spent solving since start (ns): on the solver thread when threaded, else the server thread. */
+    public long totalSolveNanos() {
+        return totalSolveNanos.get();
+    }
+
+    /** Number of solves that did work since start. */
+    public long totalSolves() {
+        return totalSolves.get();
+    }
+
+    /** Longest solve since the last call (ns), and resets it. */
+    public long takePeakSolveNanos() {
+        return peakSolveNanos.getAndSet(0);
     }
 
     private void take() {

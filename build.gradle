@@ -78,7 +78,7 @@ neoForge {
     }
 
     runs {
-        // Needs a GPU, or Mesa's software OpenGL via -PmesaDir (see below and PLAN.md "Testing").
+        // Needs a GPU, or Mesa's software OpenGL via -PmesaDir (see below and README "Building").
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id

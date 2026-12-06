@@ -87,9 +87,22 @@ public final class GridManager {
     /** Ticks a reloaded chunk gets for its block entities to take their nodes back before leftovers go. */
     static final int DORMANT_GRACE_TICKS = 40;
     private boolean topologyChanged;
-    /** Server-thread time spent in {@link #beginTick} + {@link #endTick}, smoothed (ns). */
-    private double avgTickNanos;
-    private long tickStart;
+    // ---- load statistics (/kilovolt stats) ----
+    /** Server-thread time per tick: grid upkeep (incl. hazards, and the solve itself when inline). */
+    private final TickWindow gridTime = new TickWindow();
+    /** Server-thread time per tick in KiloVolt block entities (generators, machines, outlets...). */
+    private final TickWindow machineTime = new TickWindow();
+    /** Both of the above together, for the peak. */
+    private final TickWindow mainTime = new TickWindow();
+    /** Longest solve seen each tick. */
+    private final TickWindow solvePeaks = new TickWindow();
+    /** One sample per tick of the simulator's running totals and the clock, over the window. */
+    private final long[] solveNanosAt = new long[TickWindow.SIZE + 1];
+    private final long[] solvesAt = new long[TickWindow.SIZE + 1];
+    private final long[] wallAt = new long[TickWindow.SIZE + 1];
+    private int sampleHead;
+    private int samples;
+    private int machinesTicked;
 
     /** A node: block position + slot. */
     public record NodeKey(long pos, int slot) {
@@ -171,7 +184,6 @@ public final class GridManager {
 
     /** Start of the level tick: pick up the newest solve and react to its events. */
     void beginTick() {
-        tickStart = System.nanoTime();
         result = sim.collect();
         for (SimEvent event : result.events()) {
             if (event instanceof SimEvent.SourceTripped t) {
@@ -204,12 +216,26 @@ public final class GridManager {
         if (!dormant.isEmpty() && level.getGameTime() % 20 == 0) {
             purgeStaleDormant();
         }
-        tickStart = System.nanoTime() - tickStart; // resumed in endTick
     }
 
-    /** Statistics for {@code /kilovolt stats}. */
-    public record Stats(int nodes, int dormant, int islands, int energisedIslands, double solveMillis,
-                        double serverMillis, boolean threaded, @Nullable Throwable lastError) {}
+    /**
+     * Statistics for {@code /kilovolt stats}, over the last {@link TickWindow#SIZE} ticks.
+     *
+     * @param gridMillis      server thread, per tick: grid upkeep (and the solve itself when not threaded)
+     * @param machineMillis   server thread, per tick: KiloVolt block entities
+     * @param mainPeakMillis  server thread, the worst tick (grid + machines)
+     * @param solveMillis     average solve; on the solver thread when {@code threaded}
+     * @param solverBusy      fraction of wall time spent solving (0..1)
+     */
+    public record Stats(int nodes, int dormant, int islands, int energisedIslands, int machines,
+                        double gridMillis, double machineMillis, double mainPeakMillis, boolean threaded,
+                        double solveMillis, double solvePeakMillis, double solvesPerSecond, double solverBusy,
+                        @Nullable Throwable lastError) {
+        /** Server-thread time per tick, the part that costs TPS. */
+        public double mainMillis() {
+            return gridMillis + machineMillis;
+        }
+    }
 
     public Stats stats() {
         int energised = 0;
@@ -218,8 +244,38 @@ public final class GridManager {
                 energised++;
             }
         }
-        return new Stats(nodes.size(), dormant.size(), result.islands().size(), energised,
-                sim.averageSolveMillis(), avgTickNanos / 1e6, sim.isThreaded(), sim.lastError());
+        double solveMillis = 0;
+        double perSecond = 0;
+        double busy = 0;
+        if (samples > 1) {
+            int newest = Math.floorMod(sampleHead - 1, wallAt.length);
+            int oldest = Math.floorMod(sampleHead - samples, wallAt.length);
+            long dNanos = solveNanosAt[newest] - solveNanosAt[oldest];
+            long dSolves = solvesAt[newest] - solvesAt[oldest];
+            long dWall = Math.max(1, wallAt[newest] - wallAt[oldest]);
+            solveMillis = dSolves > 0 ? dNanos / (double) dSolves / 1e6 : 0;
+            perSecond = dSolves * 1e9 / dWall;
+            busy = Math.min(1, dNanos / (double) dWall);
+        }
+        return new Stats(nodes.size(), dormant.size(), result.islands().size(), energised, machinesTicked,
+                gridTime.averageMillis(), machineTime.averageMillis(), mainTime.peakMillis(), sim.isThreaded(),
+                solveMillis, solvePeaks.peakMillis(), perSecond, busy, sim.lastError());
+    }
+
+    /** Records one tick's server-thread cost (from {@link GridEvents}) and samples the solver. */
+    void recordLoad(long gridNanos, long machineNanos, int machines) {
+        gridTime.add(gridNanos);
+        machineTime.add(machineNanos);
+        mainTime.add(gridNanos + machineNanos);
+        machinesTicked = machines;
+        solvePeaks.add(sim.takePeakSolveNanos());
+        solveNanosAt[sampleHead] = sim.totalSolveNanos();
+        solvesAt[sampleHead] = sim.totalSolves();
+        wallAt[sampleHead] = System.nanoTime();
+        sampleHead = (sampleHead + 1) % wallAt.length;
+        if (samples < wallAt.length) {
+            samples++;
+        }
     }
 
     // ---- dormancy ---------------------------------------------------------------------------
@@ -391,13 +447,10 @@ public final class GridManager {
 
     /** End of the level tick: hand this tick's changes to the solver. */
     void endTick() {
-        long t0 = System.nanoTime();
         if (takeTopologyChanged()) {
             GridTopology.get(level).setDirty();
         }
         sim.endTick(level.getGameTime());
-        long spent = tickStart + System.nanoTime() - t0;
-        avgTickNanos = avgTickNanos * 0.95 + spent * 0.05;
     }
 
     // ---- topology ---------------------------------------------------------------------------

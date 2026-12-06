@@ -42,3 +42,6 @@ repo/
 
 ### Claude Code local settings ###
 .claude/settings.local.json
+
+### Local planning notes (not published) ###
+PLAN.md
