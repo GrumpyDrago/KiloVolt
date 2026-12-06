@@ -120,6 +120,41 @@ final class ScreenshotScene {
         powerStations(level, o.offset(0, 0, -50));
         gridDynamics(level, o.offset(40, 0, -30));
         hazards(level, o.offset(40, 0, -38));
+        materials(level, o.offset(60, 0, -30));
+    }
+
+    /**
+     * Phase 12: an arc furnace making silicon and an electrolytic cell making aluminium on heavy cable, with the
+     * eight ores and four metal blocks behind them.
+     */
+    private static void materials(ServerLevel level, BlockPos r) {
+        BlockState heavy = KVBlocks.HEAVY_LV_CABLE.get().defaultBlockState();
+        set(level, r, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        set(level, r.east(1), heavy);
+        machine(level, r.east(2), KVBlocks.ARC_FURNACE.get(), new ItemStack(net.minecraft.world.item.Items.QUARTZ, 16),
+                new ItemStack(net.minecraft.world.item.Items.COAL, 16));
+        set(level, r.east(3), heavy);
+        set(level, r.east(4), heavy);
+        machine(level, r.east(5), KVBlocks.ELECTROLYTIC_CELL.get(),
+                new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.ALUMINA.get(), 64),
+                new ItemStack(net.minecraft.world.item.Items.COAL, 16));
+        int x = -1;
+        for (var ore : KVBlocks.ORES) {
+            set(level, r.offset(x++, 0, 2), ore.get().defaultBlockState());
+        }
+        x++;
+        for (var metal : KVBlocks.METAL_BLOCKS) {
+            set(level, r.offset(x++, 0, 2), metal.get().defaultBlockState());
+        }
+    }
+
+    private static void machine(ServerLevel level, BlockPos pos, Block block, ItemStack a, ItemStack b) {
+        set(level, pos, block.defaultBlockState().setValue(io.github.grumpydrago.kilovolt.block.MachineBlock.FACING,
+                Direction.NORTH));
+        if (level.getBlockEntity(pos) instanceof io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity m) {
+            m.insert(a);
+            m.insert(b);
+        }
     }
 
     /**

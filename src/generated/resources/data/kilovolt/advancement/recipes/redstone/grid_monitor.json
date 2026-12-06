@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_comparator": {
+    "has_circuit_board": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:comparator"
+            "items": "kilovolt:circuit_board"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_comparator"
+      "has_circuit_board"
     ]
   ],
   "rewards": {

@@ -2,14 +2,14 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "B": {
-      "item": "minecraft:iron_block"
-    },
     "C": {
-      "item": "minecraft:copper_block"
+      "item": "kilovolt:copper_coil"
+    },
+    "E": {
+      "item": "kilovolt:electrical_steel"
     },
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/steel"
     },
     "M": {
       "item": "kilovolt:mv_insulator"
@@ -17,8 +17,8 @@
   },
   "pattern": [
     "IMI",
-    "CBC",
-    "III"
+    "CEC",
+    "CEC"
   ],
   "result": {
     "count": 1,

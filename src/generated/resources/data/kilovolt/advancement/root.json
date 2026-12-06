@@ -1,0 +1,57 @@
+{
+  "criteria": {
+    "heavy": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:heavy_lv_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "light": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:light_lv_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "standard": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:standard_lv_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "background": "minecraft:textures/block/smooth_stone.png",
+    "description": {
+      "translate": "advancements.kilovolt.root.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:standard_lv_cable"
+    },
+    "show_toast": false,
+    "title": {
+      "translate": "advancements.kilovolt.root.title"
+    }
+  },
+  "requirements": [
+    [
+      "light",
+      "standard",
+      "heavy"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

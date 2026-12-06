@@ -1,0 +1,56 @@
+{
+  "parent": "kilovolt:electrical_steel",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:pole_transformer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "c1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:pad_transformer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "c2": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:power_transformer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.transformer.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:pole_transformer"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.transformer.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0",
+      "c1",
+      "c2"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

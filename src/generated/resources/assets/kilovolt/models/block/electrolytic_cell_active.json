@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/electrolytic_cell_bottom",
+    "front": "kilovolt:block/electrolytic_cell_front_active",
+    "side": "kilovolt:block/electrolytic_cell_side",
+    "top": "kilovolt:block/electrolytic_cell_top_active"
+  }
+}

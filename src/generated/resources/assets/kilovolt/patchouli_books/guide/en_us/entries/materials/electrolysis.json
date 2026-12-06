@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:electrolytic_cell",
+  "name": "book.kilovolt.guide.materials.electrolysis",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:electrolytic_cell",
+      "text": "book.kilovolt.guide.materials.electrolysis.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.electrolysis.1.text",
+      "title": "book.kilovolt.guide.materials.electrolysis.1.title"
+    }
+  ],
+  "sortnum": 3
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/arc_furnace_bottom",
+    "front": "kilovolt:block/arc_furnace_front",
+    "side": "kilovolt:block/arc_furnace_side",
+    "top": "kilovolt:block/arc_furnace_top"
+  }
+}

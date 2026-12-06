@@ -10,10 +10,25 @@ import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.data.recipes.ShapelessRecipeBuilder;
 import net.minecraft.world.item.Items;
+import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
+import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine;
+import io.github.grumpydrago.kilovolt.registry.KVTags;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.common.Tags;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 /**
- * Placeholder recipes using vanilla items. Phase 12 replaces dried kelp "insulation" with rubber/PVC
- * and adds wire drawing.
+ * Crafting, smelting and machine recipes, laid out as a tech tree. LV gear needs only vanilla metals (dried kelp
+ * stands in for insulation). Refining in the electric arc furnace and electrolytic cell then opens the rest:
+ * silicon for electronics and solar, steel for masts and casings, electrical steel and copper coils for
+ * transformers and generators, aluminium for MV/HV conductors, and lead, nickel and lithium for batteries.
+ * Metals are matched by {@code c:} tag, so other mods' ingots work too.
  */
 final class KVRecipes extends RecipeProvider {
     KVRecipes(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
@@ -142,20 +157,19 @@ final class KVRecipes extends RecipeProvider {
 
         // ---- Phase 5: transformers and transmission ----
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_CABLE.get(), 4)
-                .pattern("KDK").pattern("CIC").pattern("KDK")
-                .define('K', Items.DRIED_KELP).define('D', Items.RED_DYE)
-                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
-                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+                .pattern("KDK").pattern("AAA").pattern("KDK")
+                .define('K', Items.DRIED_KELP).define('D', Items.RED_DYE).define('A', KVTags.Items.INGOTS_ALUMINUM)
+                .unlockedBy("has_aluminium", has(KVTags.Items.INGOTS_ALUMINUM)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_OVERHEAD_LINE.get(), 16)
-                .pattern("III").pattern("CCC")
-                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
-                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+                .pattern("AAA").pattern(" S ")
+                .define('A', KVTags.Items.INGOTS_ALUMINUM).define('S', KVTags.Items.INGOTS_STEEL)
+                .unlockedBy("has_aluminium", has(KVTags.Items.INGOTS_ALUMINUM)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HV_OVERHEAD_LINE.get(), 16)
-                .pattern("III").pattern("III").pattern("CCC")
-                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
-                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+                .pattern("AAA").pattern("ASA").pattern("AAA")
+                .define('A', KVTags.Items.INGOTS_ALUMINUM).define('S', KVTags.Items.INGOTS_STEEL)
+                .unlockedBy("has_aluminium", has(KVTags.Items.INGOTS_ALUMINUM)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_INSULATOR.get(), 2)
                 .pattern("P").pattern("P").pattern("I")
@@ -168,21 +182,21 @@ final class KVRecipes extends RecipeProvider {
                 .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.POLE_TRANSFORMER.get())
-                .pattern(" M ").pattern("CBC").pattern("III")
-                .define('M', KVItems.MV_INSULATOR.get()).define('C', Items.COPPER_INGOT)
-                .define('B', Items.IRON_BLOCK).define('I', Items.IRON_INGOT)
+                .pattern(" M ").pattern("CEC").pattern("III")
+                .define('M', KVItems.MV_INSULATOR.get()).define('C', KVItems.COPPER_COIL.get())
+                .define('E', KVItems.ELECTRICAL_STEEL.get()).define('I', Items.IRON_INGOT)
                 .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.PAD_TRANSFORMER.get())
-                .pattern("IMI").pattern("CBC").pattern("III")
-                .define('M', KVItems.MV_INSULATOR.get()).define('C', Items.COPPER_BLOCK)
-                .define('B', Items.IRON_BLOCK).define('I', Items.IRON_INGOT)
+                .pattern("IMI").pattern("CEC").pattern("CEC")
+                .define('M', KVItems.MV_INSULATOR.get()).define('C', KVItems.COPPER_COIL.get())
+                .define('E', KVItems.ELECTRICAL_STEEL.get()).define('I', KVTags.Items.INGOTS_STEEL)
                 .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.POWER_TRANSFORMER.get())
                 .pattern("HHH").pattern("CPC").pattern("BBB")
-                .define('H', KVItems.HV_INSULATOR.get()).define('C', Items.COPPER_BLOCK)
-                .define('P', KVItems.PAD_TRANSFORMER.get()).define('B', Items.IRON_BLOCK)
+                .define('H', KVItems.HV_INSULATOR.get()).define('C', KVItems.COPPER_COIL.get())
+                .define('P', KVItems.PAD_TRANSFORMER.get()).define('B', KVTags.Items.STORAGE_STEEL)
                 .unlockedBy("has_hv_insulator", has(KVItems.HV_INSULATOR.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_CIRCUIT_BREAKER.get())
@@ -192,9 +206,9 @@ final class KVRecipes extends RecipeProvider {
                 .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FREQUENCY_RELAY.get())
-                .pattern("IKI").pattern("CBC")
+                .pattern("IKI").pattern("PBP")
                 .define('I', Items.IRON_INGOT).define('K', Items.CLOCK)
-                .define('C', Items.COPPER_INGOT).define('B', KVItems.CIRCUIT_BREAKER.get())
+                .define('P', KVItems.CIRCUIT_BOARD.get()).define('B', KVItems.CIRCUIT_BREAKER.get())
                 .unlockedBy("has_breaker", has(KVItems.CIRCUIT_BREAKER.get())).save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_FREQUENCY_RELAY.get())
                 .pattern("K").pattern("B")
@@ -242,8 +256,8 @@ final class KVRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GRID_MONITOR.get())
                 .pattern("IGI").pattern("RKR").pattern("ICI")
                 .define('I', Items.IRON_INGOT).define('G', Items.GLASS_PANE).define('R', Items.REDSTONE)
-                .define('K', Items.COMPARATOR).define('C', Items.COPPER_INGOT)
-                .unlockedBy("has_comparator", has(Items.COMPARATOR)).save(out);
+                .define('K', KVItems.CIRCUIT_BOARD.get()).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_circuit_board", has(KVItems.CIRCUIT_BOARD.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_DISCONNECTOR.get())
                 .pattern("MLM").pattern("ICI")
@@ -264,49 +278,50 @@ final class KVRecipes extends RecipeProvider {
                 .unlockedBy("has_hv_insulator", has(KVItems.HV_INSULATOR.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.LATTICE_MAST.get(), 8)
-                .pattern("B B").pattern("BIB").pattern("B B")
-                .define('B', Items.IRON_BARS).define('I', Items.IRON_INGOT)
-                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
+                .pattern("S S").pattern("SBS").pattern("S S")
+                .define('B', Items.IRON_BARS).define('S', KVTags.Items.INGOTS_STEEL)
+                .unlockedBy("has_steel", has(KVTags.Items.INGOTS_STEEL)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.TOWER_CROSSARM.get(), 4)
-                .pattern("BBB").pattern("I I")
-                .define('B', Items.IRON_BARS).define('I', Items.IRON_INGOT)
-                .unlockedBy("has_iron", has(Items.IRON_INGOT)).save(out);
+                .pattern("SSS").pattern("B B")
+                .define('B', Items.IRON_BARS).define('S', KVTags.Items.INGOTS_STEEL)
+                .unlockedBy("has_steel", has(KVTags.Items.INGOTS_STEEL)).save(out);
 
         // ---- Phase 6: storage and power electronics ----
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LEAD_ACID_BATTERY.get())
                 .pattern("CIC").pattern("LWL").pattern("LWL")
                 .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
-                .define('L', Items.RAW_IRON).define('W', Items.WATER_BUCKET)
-                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+                .define('L', KVTags.Items.INGOTS_LEAD).define('W', Items.WATER_BUCKET)
+                .unlockedBy("has_lead", has(KVTags.Items.INGOTS_LEAD)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.NICKEL_IRON_BATTERY.get())
-                .pattern("CIC").pattern("IWI").pattern("IRI")
+                .pattern("CIC").pattern("NWN").pattern("INI")
                 .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
-                .define('W', Items.WATER_BUCKET).define('R', Items.REDSTONE)
-                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+                .define('W', Items.WATER_BUCKET).define('N', KVTags.Items.INGOTS_NICKEL)
+                .unlockedBy("has_nickel", has(KVTags.Items.INGOTS_NICKEL)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LFP_BATTERY.get())
-                .pattern("CIC").pattern("RLR").pattern("CIC")
+                .pattern("CIC").pattern("LBL").pattern("APA")
                 .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
-                .define('R', Items.REDSTONE_BLOCK).define('L', Items.LAPIS_BLOCK)
-                .unlockedBy("has_redstone", has(Items.REDSTONE)).save(out);
+                .define('L', KVItems.LITHIUM_CARBONATE.get()).define('B', KVItems.CIRCUIT_BOARD.get())
+                .define('A', KVTags.Items.INGOTS_ALUMINUM).define('P', Items.BONE_MEAL)
+                .unlockedBy("has_lithium", has(KVItems.LITHIUM_CARBONATE.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HYBRID_INVERTER.get())
                 .pattern("IQI").pattern("CRC").pattern("IHI")
-                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('I', Items.IRON_INGOT).define('Q', KVItems.CIRCUIT_BOARD.get()).define('C', Items.COPPER_INGOT)
                 .define('R', Items.REPEATER).define('H', Items.HOPPER)
-                .unlockedBy("has_quartz", has(Items.QUARTZ)).save(out);
+                .unlockedBy("has_circuit_board", has(KVItems.CIRCUIT_BOARD.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GRID_TIE_INVERTER.get())
                 .pattern("IQI").pattern("CRC").pattern("IKI")
-                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('I', Items.IRON_INGOT).define('Q', KVItems.CIRCUIT_BOARD.get()).define('C', Items.COPPER_INGOT)
                 .define('R', Items.REPEATER).define('K', Items.COMPARATOR)
-                .unlockedBy("has_quartz", has(Items.QUARTZ)).save(out);
+                .unlockedBy("has_circuit_board", has(KVItems.CIRCUIT_BOARD.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.UPS.get())
                 .pattern("IQI").pattern("CBC").pattern("III")
-                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('I', Items.IRON_INGOT).define('Q', KVItems.CIRCUIT_BOARD.get()).define('C', Items.COPPER_INGOT)
                 .define('B', KVItems.LEAD_ACID_BATTERY.get())
                 .unlockedBy("has_battery", has(KVItems.LEAD_ACID_BATTERY.get())).save(out);
 
@@ -318,51 +333,51 @@ final class KVRecipes extends RecipeProvider {
 
         // ---- Phase 7 ----
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.SOLAR_PANEL.get(), 2)
-                .pattern("GGG").pattern("QLQ").pattern("ICI")
-                .define('G', Items.GLASS_PANE).define('Q', Items.QUARTZ).define('L', Items.LAPIS_LAZULI)
-                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
-                .unlockedBy("has_quartz", has(Items.QUARTZ)).save(out);
+                .pattern("GGG").pattern("SSS").pattern("ACA")
+                .define('G', Items.GLASS_PANE).define('S', KVTags.Items.SILICON)
+                .define('A', KVTags.Items.INGOTS_ALUMINUM).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_silicon", has(KVTags.Items.SILICON)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.SOLAR_INVERTER.get())
                 .pattern("IQI").pattern("CRC").pattern("IPI")
-                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('I', Items.IRON_INGOT).define('Q', KVItems.CIRCUIT_BOARD.get()).define('C', Items.COPPER_INGOT)
                 .define('R', Items.REPEATER).define('P', KVItems.SOLAR_PANEL.get())
                 .unlockedBy("has_solar_panel", has(KVItems.SOLAR_PANEL.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.CHARGE_CONTROLLER.get())
                 .pattern("IQI").pattern("CKC").pattern("IPI")
-                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('I', Items.IRON_INGOT).define('Q', KVItems.CIRCUIT_BOARD.get()).define('C', Items.COPPER_INGOT)
                 .define('K', Items.COMPARATOR).define('P', KVItems.SOLAR_PANEL.get())
                 .unlockedBy("has_solar_panel", has(KVItems.SOLAR_PANEL.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.WIND_TURBINE.get())
                 .pattern(" W ").pattern("WGW").pattern(" I ")
-                .define('W', Items.WHITE_WOOL).define('G', Items.COPPER_BLOCK).define('I', Items.IRON_BARS)
-                .unlockedBy("has_copper_block", has(Items.COPPER_BLOCK)).save(out);
+                .define('W', Items.WHITE_WOOL).define('G', KVItems.COPPER_COIL.get()).define('I', Items.IRON_BARS)
+                .unlockedBy("has_copper_coil", has(KVItems.COPPER_COIL.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MICRO_HYDRO_TURBINE.get())
                 .pattern("IBI").pattern("CGC").pattern("III")
                 .define('I', Items.IRON_INGOT).define('B', Items.IRON_BARS).define('C', Items.COPPER_INGOT)
-                .define('G', Items.COPPER_BLOCK)
-                .unlockedBy("has_copper_block", has(Items.COPPER_BLOCK)).save(out);
+                .define('G', KVItems.COPPER_COIL.get())
+                .unlockedBy("has_copper_coil", has(KVItems.COPPER_COIL.get())).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GEOTHERMAL_GENERATOR.get())
                 .pattern("NBN").pattern("CGC").pattern("NON")
                 .define('N', Items.NETHER_BRICKS).define('B', Items.BUCKET).define('C', Items.COPPER_INGOT)
-                .define('G', Items.COPPER_BLOCK).define('O', Items.OBSIDIAN)
+                .define('G', KVItems.COPPER_COIL.get()).define('O', Items.OBSIDIAN)
                 .unlockedBy("has_obsidian", has(Items.OBSIDIAN)).save(out);
 
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.BIOMASS_GENERATOR.get())
                 .pattern("IPI").pattern("CFC").pattern("IGI")
                 .define('I', Items.IRON_INGOT).define('P', Items.PISTON).define('C', Items.COPPER_INGOT)
-                .define('F', Items.BLAST_FURNACE).define('G', Items.COPPER_BLOCK)
+                .define('F', Items.BLAST_FURNACE).define('G', KVItems.COPPER_COIL.get())
                 .unlockedBy("has_blast_furnace", has(Items.BLAST_FURNACE)).save(out);
 
         // ---- Phase 8 ----
-        casing(out, KVItems.BOILER_CASING.get(), Items.IRON_INGOT, Items.BRICKS);
-        casing(out, KVItems.TURBINE_CASING.get(), Items.IRON_INGOT, Items.COPPER_INGOT);
-        casing(out, KVItems.HYDRO_CASING.get(), Items.IRON_INGOT, Items.SMOOTH_STONE);
-        casing(out, KVItems.WIND_TOWER.get(), Items.IRON_INGOT, Items.WHITE_CONCRETE);
+        casing(out, KVItems.BOILER_CASING.get(), Ingredient.of(KVTags.Items.INGOTS_STEEL), Items.BRICKS);
+        casing(out, KVItems.TURBINE_CASING.get(), Ingredient.of(KVTags.Items.INGOTS_STEEL), KVItems.COPPER_COIL.get());
+        casing(out, KVItems.HYDRO_CASING.get(), Ingredient.of(KVTags.Items.INGOTS_STEEL), Items.SMOOTH_STONE);
+        casing(out, KVItems.WIND_TOWER.get(), Ingredient.of(KVTags.Items.INGOTS_STEEL), Items.WHITE_CONCRETE);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.BESS_RACK.get())
                 .pattern("ILI").pattern("LIL").pattern("ILI")
                 .define('I', Items.IRON_INGOT).define('L', KVItems.LFP_BATTERY.get())
@@ -394,24 +409,123 @@ final class KVRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.WIND_NACELLE.get())
                 .pattern("WWW").pattern("TGT").pattern(" C ")
                 .define('W', Items.WHITE_WOOL).define('T', KVItems.TURBINE_CASING.get())
-                .define('G', Items.COPPER_BLOCK).define('C', Items.COMPARATOR)
+                .define('G', KVItems.COPPER_COIL.get()).define('C', KVItems.CIRCUIT_BOARD.get())
                 .unlockedBy("has_turbine_casing", has(KVItems.TURBINE_CASING.get())).save(out);
+
+        materials(out);
+    }
+
+    // ---- Phase 12: refining ----
+    private static void materials(RecipeOutput out) {
+        cook(out, Ingredient.of(KVTags.Items.GEMS_BAUXITE), KVItems.ALUMINA.get(), 0.3f, "bauxite",
+                KVItems.BAUXITE.get());
+        cook(out, Ingredient.of(KVTags.Items.ORES_BAUXITE), KVItems.ALUMINA.get(), 0.3f, "bauxite_ore",
+                KVItems.BAUXITE_ORE.get());
+        cook(out, Ingredient.of(KVTags.Items.RAW_LEAD), KVItems.LEAD_INGOT.get(), 0.7f, "raw_lead",
+                KVItems.RAW_LEAD.get());
+        cook(out, Ingredient.of(KVTags.Items.ORES_LEAD), KVItems.LEAD_INGOT.get(), 0.7f, "galena_ore",
+                KVItems.GALENA_ORE.get());
+        cook(out, Ingredient.of(KVTags.Items.RAW_NICKEL), KVItems.NICKEL_INGOT.get(), 0.7f, "raw_nickel",
+                KVItems.RAW_NICKEL.get());
+        cook(out, Ingredient.of(KVTags.Items.ORES_NICKEL), KVItems.NICKEL_INGOT.get(), 0.7f, "nickel_ore",
+                KVItems.NICKEL_ORE.get());
+        cook(out, Ingredient.of(KVTags.Items.GEMS_SPODUMENE), KVItems.LITHIUM_CARBONATE.get(), 0.5f, "spodumene",
+                KVItems.SPODUMENE.get());
+        cook(out, Ingredient.of(KVTags.Items.ORES_LITHIUM), KVItems.LITHIUM_CARBONATE.get(), 0.5f, "spodumene_ore",
+                KVItems.SPODUMENE_ORE.get());
+
+        storage(out, KVItems.ALUMINIUM_INGOT.get(), KVItems.ALUMINIUM_BLOCK.get());
+        storage(out, KVItems.LEAD_INGOT.get(), KVItems.LEAD_BLOCK.get());
+        storage(out, KVItems.NICKEL_INGOT.get(), KVItems.NICKEL_BLOCK.get());
+        storage(out, KVItems.STEEL_INGOT.get(), KVItems.STEEL_BLOCK.get());
+
+        // Bootstrapped from vanilla: an arc furnace needs only iron, bricks, a blast furnace and heavy cable.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.ARC_FURNACE.get())
+                .pattern("IKI").pattern("BFB").pattern("III")
+                .define('I', Items.IRON_INGOT).define('K', KVItems.HEAVY_LV_CABLE.get())
+                .define('B', Items.BRICKS).define('F', Items.BLAST_FURNACE)
+                .unlockedBy("has_heavy_cable", has(KVItems.HEAVY_LV_CABLE.get())).save(out);
+        // Steel shell, carbon anodes.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.ELECTROLYTIC_CELL.get())
+                .pattern("SKS").pattern("ACA").pattern("SSS")
+                .define('S', KVTags.Items.INGOTS_STEEL).define('K', KVItems.HEAVY_LV_CABLE.get())
+                .define('A', Items.COAL_BLOCK).define('C', Items.CAULDRON)
+                .unlockedBy("has_steel", has(KVTags.Items.INGOTS_STEEL)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, KVItems.COPPER_COIL.get(), 2)
+                .pattern("CCC").pattern("CIC").pattern("CCC")
+                .define('C', Items.COPPER_INGOT).define('I', Items.IRON_INGOT)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, KVItems.CIRCUIT_BOARD.get(), 2)
+                .pattern("RGR").pattern("SPS").pattern("CCC")
+                .define('R', Items.REDSTONE).define('G', Items.GOLD_NUGGET).define('S', KVTags.Items.SILICON)
+                .define('P', Items.GREEN_DYE).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_silicon", has(KVTags.Items.SILICON)).save(out);
+
+        // Arc furnace (10 kW): carbothermic reduction and steelmaking.
+        machine(out, "silicon", Machine.ARC_FURNACE, 120_000, new ItemStack(KVItems.SILICON.get()),
+                sized(Ingredient.of(Items.QUARTZ), 1), sized(Ingredient.of(ItemTags.COALS), 1));
+        machine(out, "steel_ingot", Machine.ARC_FURNACE, 80_000, new ItemStack(KVItems.STEEL_INGOT.get()),
+                sized(Ingredient.of(Tags.Items.INGOTS_IRON), 1), sized(Ingredient.of(ItemTags.COALS), 1));
+        machine(out, "steel_ingot_from_scrap", Machine.ARC_FURNACE, 60_000, new ItemStack(KVItems.STEEL_INGOT.get()),
+                sized(Ingredient.of(Tags.Items.NUGGETS_IRON), 9), sized(Ingredient.of(ItemTags.COALS), 1));
+        machine(out, "electrical_steel", Machine.ARC_FURNACE, 60_000, new ItemStack(KVItems.ELECTRICAL_STEEL.get(), 2),
+                sized(Ingredient.of(KVTags.Items.INGOTS_STEEL), 2), sized(Ingredient.of(KVTags.Items.SILICON), 1));
+        // Electrolysis (20 kW): Hall–Héroult aluminium, and copper electrowinning (a better yield than smelting).
+        machine(out, "aluminium_ingot", Machine.ELECTROLYTIC_CELL, 200_000,
+                new ItemStack(KVItems.ALUMINIUM_INGOT.get()),
+                sized(Ingredient.of(KVTags.Items.DUSTS_ALUMINA), 2), sized(Ingredient.of(ItemTags.COALS), 1));
+        machine(out, "copper_ingot", Machine.ELECTROLYTIC_CELL, 100_000, new ItemStack(Items.COPPER_INGOT, 4),
+                sized(Ingredient.of(Tags.Items.RAW_MATERIALS_COPPER), 3));
+        machine(out, "nickel_ingot", Machine.ELECTROLYTIC_CELL, 100_000,
+                new ItemStack(KVItems.NICKEL_INGOT.get(), 4), sized(Ingredient.of(KVTags.Items.RAW_NICKEL), 3));
+    }
+
+    private static SizedIngredient sized(Ingredient ingredient, int count) {
+        return new SizedIngredient(ingredient, count);
+    }
+
+    private static void machine(RecipeOutput out, String name, Machine machine, double joules, ItemStack result,
+                                SizedIngredient... inputs) {
+        out.accept(KiloVolt.id(machine.id() + "/" + name),
+                new ElectricRecipe(machine, java.util.List.of(inputs), result, joules), null);
+    }
+
+    /** Smelting and (twice as fast) blasting. */
+    private static void cook(RecipeOutput out, Ingredient input, ItemLike result, float xp, String from,
+                             ItemLike unlock) {
+        String name = BuiltInRegistries.ITEM.getKey(result.asItem()).getPath() + "_from_" + from;
+        SimpleCookingRecipeBuilder.smelting(input, RecipeCategory.MISC, result, xp, 200)
+                .unlockedBy("has_input", has(unlock))
+                .save(out, KiloVolt.id("smelting/" + name));
+        SimpleCookingRecipeBuilder.blasting(input, RecipeCategory.MISC, result, xp, 100)
+                .unlockedBy("has_input", has(unlock))
+                .save(out, KiloVolt.id("blasting/" + name));
+    }
+
+    private static void storage(RecipeOutput out, ItemLike ingot, ItemLike block) {
+        String ingotName = BuiltInRegistries.ITEM.getKey(ingot.asItem()).getPath();
+        String blockName = BuiltInRegistries.ITEM.getKey(block.asItem()).getPath();
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, block)
+                .pattern("###").pattern("###").pattern("###").define('#', ingot)
+                .unlockedBy("has_ingot", has(ingot)).save(out, KiloVolt.id(blockName));
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ingot, 9).requires(block)
+                .unlockedBy("has_block", has(block)).save(out, KiloVolt.id(ingotName + "_from_" + blockName));
     }
 
     /** Four casings from a frame of {@code frame} around {@code core}. */
-    private static void casing(RecipeOutput out, net.minecraft.world.level.ItemLike result,
-                               net.minecraft.world.level.ItemLike frame, net.minecraft.world.level.ItemLike core) {
+    private static void casing(RecipeOutput out, net.minecraft.world.level.ItemLike result, Ingredient frame,
+                               net.minecraft.world.level.ItemLike core) {
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, result, 4)
                 .pattern("FCF").pattern("C C").pattern("FCF")
                 .define('F', frame).define('C', core)
-                .unlockedBy("has_frame", has(frame)).save(out);
+                .unlockedBy("has_steel", has(KVTags.Items.INGOTS_STEEL)).save(out);
     }
 
     private static void controller(RecipeOutput out, net.minecraft.world.level.ItemLike result,
                                    net.minecraft.world.level.ItemLike casing) {
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, result)
                 .pattern("QRQ").pattern("CKC").pattern("QRQ")
-                .define('Q', Items.QUARTZ).define('R', Items.REDSTONE).define('C', casing)
+                .define('Q', KVItems.CIRCUIT_BOARD.get()).define('R', Items.REDSTONE).define('C', casing)
                 .define('K', Items.COMPARATOR)
                 .unlockedBy("has_casing", has(casing)).save(out);
     }

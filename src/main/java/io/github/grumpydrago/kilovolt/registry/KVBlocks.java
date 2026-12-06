@@ -31,6 +31,7 @@ import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.Cables;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.sim.storage.BatteryChemistry;
+import io.github.grumpydrago.kilovolt.block.MachineBlock;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.world.level.block.SoundType;
@@ -227,6 +228,33 @@ public final class KVBlocks {
     public static final DeferredBlock<PlantControllerBlock> BESS_CONTROLLER = controller(
             "bess_controller", 3, MapColor.SNOW, KVBlockEntities.BESS);
 
+    // ---- Phase 12: ores, metals and machines ----
+    public static final DeferredBlock<Block> BAUXITE_ORE = ore("bauxite_ore", false, 0, 0);
+    public static final DeferredBlock<Block> DEEPSLATE_BAUXITE_ORE = ore("deepslate_bauxite_ore", true, 0, 0);
+    public static final DeferredBlock<Block> GALENA_ORE = ore("galena_ore", false, 0, 0);
+    public static final DeferredBlock<Block> DEEPSLATE_GALENA_ORE = ore("deepslate_galena_ore", true, 0, 0);
+    public static final DeferredBlock<Block> NICKEL_ORE = ore("nickel_ore", false, 0, 0);
+    public static final DeferredBlock<Block> DEEPSLATE_NICKEL_ORE = ore("deepslate_nickel_ore", true, 0, 0);
+    public static final DeferredBlock<Block> SPODUMENE_ORE = ore("spodumene_ore", false, 2, 5);
+    public static final DeferredBlock<Block> DEEPSLATE_SPODUMENE_ORE = ore("deepslate_spodumene_ore", true, 2, 5);
+    public static final List<DeferredBlock<Block>> ORES = List.of(BAUXITE_ORE, DEEPSLATE_BAUXITE_ORE, GALENA_ORE,
+            DEEPSLATE_GALENA_ORE, NICKEL_ORE, DEEPSLATE_NICKEL_ORE, SPODUMENE_ORE, DEEPSLATE_SPODUMENE_ORE);
+
+    public static final DeferredBlock<Block> ALUMINIUM_BLOCK = metal("aluminium_block", MapColor.SNOW);
+    public static final DeferredBlock<Block> LEAD_BLOCK = metal("lead_block", MapColor.COLOR_BLUE);
+    public static final DeferredBlock<Block> NICKEL_BLOCK = metal("nickel_block", MapColor.SAND);
+    public static final DeferredBlock<Block> STEEL_BLOCK = metal("steel_block", MapColor.METAL);
+    public static final List<DeferredBlock<Block>> METAL_BLOCKS =
+            List.of(ALUMINIUM_BLOCK, LEAD_BLOCK, NICKEL_BLOCK, STEEL_BLOCK);
+
+    public static final DeferredBlock<MachineBlock> ARC_FURNACE = BLOCKS.register("arc_furnace",
+            () -> new MachineBlock(io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine.ARC_FURNACE,
+                    heavy(MapColor.COLOR_GRAY).lightLevel(s -> s.getValue(MachineBlock.ACTIVE) ? 9 : 0),
+                    KVBlockEntities.ELECTRIC_MACHINE));
+    public static final DeferredBlock<MachineBlock> ELECTROLYTIC_CELL = BLOCKS.register("electrolytic_cell",
+            () -> new MachineBlock(io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine.ELECTROLYTIC_CELL,
+                    heavy(MapColor.COLOR_LIGHT_GRAY), KVBlockEntities.ELECTRIC_MACHINE));
+
     public static final List<DeferredBlock<CableBlock>> CABLES =
             List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
 
@@ -238,6 +266,21 @@ public final class KVBlocks {
                                                            VoltageClass voltageClass, MapColor color) {
         return BLOCKS.register(name, () -> new InlineDeviceBlock(type, voltageClass, device().mapColor(color),
                 KVBlockEntities.INLINE_DEVICE));
+    }
+
+    /** An ore: stone or deepslate hardness; experience dropped when mined without Silk Touch. */
+    private static DeferredBlock<Block> ore(String name, boolean deepslate, int minXp, int maxXp) {
+        return BLOCKS.register(name, () -> new net.minecraft.world.level.block.DropExperienceBlock(
+                net.minecraft.util.valueproviders.UniformInt.of(minXp, maxXp), BlockBehaviour.Properties.of()
+                .mapColor(deepslate ? MapColor.DEEPSLATE : MapColor.STONE)
+                .instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BASEDRUM)
+                .requiresCorrectToolForDrops().strength(deepslate ? 4.5f : 3f, 3f)
+                .sound(deepslate ? SoundType.DEEPSLATE : SoundType.STONE)));
+    }
+
+    private static DeferredBlock<Block> metal(String name, MapColor color) {
+        return BLOCKS.register(name, () -> new Block(BlockBehaviour.Properties.of().mapColor(color)
+                .strength(5f, 6f).sound(SoundType.METAL).requiresCorrectToolForDrops()));
     }
 
     private static DeferredBlock<Block> casing(String name, MapColor color) {

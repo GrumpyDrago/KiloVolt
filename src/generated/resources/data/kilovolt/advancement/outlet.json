@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:root",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:fe_outlet"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.outlet.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:fe_outlet"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.outlet.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

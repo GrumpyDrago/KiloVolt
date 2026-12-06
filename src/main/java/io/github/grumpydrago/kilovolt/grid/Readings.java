@@ -146,6 +146,9 @@ public final class Readings {
         }
         CompoundTag tag = new CompoundTag();
         tag.put("r", reading.toTag());
+        if (be instanceof io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity machine) {
+            tag.put("mach", machine.snapshot());
+        }
         if (reading.kind() == Reading.Kind.CONNECTOR) {
             tag.putByte("wires", (byte) OverheadWires.get(level).at(pos).size());
         }
@@ -276,6 +279,15 @@ public final class Readings {
             return out;
         }
         out.addAll(lines(Reading.fromTag(tag.getCompound("r")), detailed));
+        if (tag.contains("mach")) {
+            CompoundTag m = tag.getCompound("mach");
+            out.add(!m.contains("item") ? Component.translatable("message.kilovolt.machine.idle")
+                    .withStyle(ChatFormatting.GRAY)
+                    : m.getBoolean("full") ? Component.translatable("message.kilovolt.machine.output_full")
+                    .withStyle(ChatFormatting.GOLD)
+                    : Component.translatable("readout.kilovolt.machine.making",
+                    Component.translatable(m.getString("item")), Units.percent(m.getDouble("progress"))));
+        }
         if (tag.contains("wires")) {
             out.add(Component.translatable("readout.kilovolt.wires", tag.getByte("wires"),
                     OverheadLines.MAX_PER_CONNECTOR).withStyle(ChatFormatting.GRAY));

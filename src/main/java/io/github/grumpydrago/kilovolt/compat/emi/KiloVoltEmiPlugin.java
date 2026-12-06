@@ -11,6 +11,8 @@ import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.compat.info.ConductorGuide;
 import io.github.grumpydrago.kilovolt.compat.info.StructureGuide;
 import io.github.grumpydrago.kilovolt.compat.info.StructureRenderer;
+import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
+import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import io.github.grumpydrago.kilovolt.registry.KVItems;
 import java.util.List;
@@ -30,8 +32,23 @@ public final class KiloVoltEmiPlugin implements EmiPlugin {
     static final EmiRecipeCategory CONDUCTORS = new EmiRecipeCategory(KiloVolt.id("conductors"),
             EmiStack.of(KVItems.STANDARD_LV_CABLE.get()));
 
+    static final EmiRecipeCategory ARC_FURNACE = new EmiRecipeCategory(KiloVolt.id("arc_furnace"),
+            EmiStack.of(KVItems.ARC_FURNACE.get()));
+    static final EmiRecipeCategory ELECTROLYSIS = new EmiRecipeCategory(KiloVolt.id("electrolysis"),
+            EmiStack.of(KVItems.ELECTROLYTIC_CELL.get()));
+
     @Override
     public void register(EmiRegistry registry) {
+        registry.addCategory(ARC_FURNACE);
+        registry.addCategory(ELECTROLYSIS);
+        registry.addWorkstation(ARC_FURNACE, EmiStack.of(KVItems.ARC_FURNACE.get()));
+        registry.addWorkstation(ELECTROLYSIS, EmiStack.of(KVItems.ELECTROLYTIC_CELL.get()));
+        for (Machine m : Machine.values()) {
+            for (var holder : registry.getRecipeManager().getAllRecipesFor(m.type())) {
+                registry.addRecipe(new MachineRecipe(m == Machine.ARC_FURNACE ? ARC_FURNACE : ELECTROLYSIS,
+                        holder.id(), holder.value()));
+            }
+        }
         registry.addCategory(STRUCTURES);
         registry.addCategory(CONDUCTORS);
         for (StructureGuide s : StructureGuide.all()) {
@@ -71,6 +88,29 @@ public final class KiloVoltEmiPlugin implements EmiPlugin {
             widgets.addDrawable(vx, 2, vw, vh, (g, mx, my, delta) -> StructureRenderer.render(g, s, 0, 0, vw, vh));
             widgets.addTooltipText(StructureRenderer.description(s), vx, 2, vw, vh);
             widgets.addText(StructureRenderer.summary(s), vx, H - 10, 0xFF404040, false);
+        }
+    }
+
+    private static final class MachineRecipe extends BasicEmiRecipe {
+        private final ElectricRecipe recipe;
+
+        MachineRecipe(EmiRecipeCategory category, net.minecraft.resources.ResourceLocation id, ElectricRecipe recipe) {
+            super(category, id, 140, 32);
+            this.recipe = recipe;
+            for (var in : recipe.ingredients()) {
+                inputs.add(dev.emi.emi.api.neoforge.NeoForgeEmiIngredient.of(in));
+            }
+            outputs.add(EmiStack.of(recipe.result()));
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            for (int i = 0; i < inputs.size(); i++) {
+                widgets.addSlot(inputs.get(i), 18 * i, 0);
+            }
+            widgets.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, 42, 1);
+            widgets.addSlot(outputs.getFirst(), 70, 0).large(false).recipeContext(this);
+            widgets.addText(recipe.info(), 0, 22, 0xFF404040, false);
         }
     }
 

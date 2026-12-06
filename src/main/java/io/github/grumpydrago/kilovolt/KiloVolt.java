@@ -27,6 +27,9 @@ public final class KiloVolt {
         io.github.grumpydrago.kilovolt.registry.KVArmorMaterials.MATERIALS.register(modBus);
         KVItems.TABS.register(modBus);
         KVBlockEntities.BLOCK_ENTITIES.register(modBus);
+        io.github.grumpydrago.kilovolt.registry.KVRecipeTypes.TYPES.register(modBus);
+        io.github.grumpydrago.kilovolt.registry.KVRecipeTypes.SERIALIZERS.register(modBus);
+        io.github.grumpydrago.kilovolt.progression.KVTriggers.TRIGGERS.register(modBus);
         KVDataComponents.COMPONENTS.register(modBus);
         modBus.addListener(KVBlockEntities::registerCapabilities);
         if (ModList.get().isLoaded("computercraft")) {

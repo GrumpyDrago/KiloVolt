@@ -12,7 +12,7 @@
       "item": "minecraft:iron_ingot"
     },
     "Q": {
-      "item": "minecraft:quartz"
+      "item": "kilovolt:circuit_board"
     },
     "R": {
       "item": "minecraft:repeater"

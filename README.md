@@ -52,6 +52,13 @@ powers machines from any tech mod.
   frequency, loading, reserve or alarm
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
+- **Ores and refining**: bauxite, galena (lead), nickel and spodumene (lithium) ores. An **Electric Arc
+  Furnace** (10 kW) makes silicon, steel and electrical steel; an **Electrolytic Cell** (20 kW) makes aluminium
+  and electrowins copper and nickel. Both run on grid power and slow down on a weak supply
+- **Tech tree**: LV gear is vanilla copper and iron; electronics need silicon circuit boards, transformers and
+  generators need copper coils and electrical steel, towers and casings need steel, MV/HV conductors need
+  aluminium, and batteries need lead, nickel or lithium. Metals use `c:` tags, so other mods' ingots work
+- **Advancements** from your first cable to black-starting a power station
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)
 - **Resistive Heater**: test load; right-click to change power (0.5–5 kW)
 - **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals
@@ -73,7 +80,8 @@ No GPU? Point `mesaDir` in `~/.gradle/gradle.properties` at Mesa's x64 folder
 
 ## Optional integrations
 - **Jade**: live readings on hover
-- **JEI / EMI**: a 3D page for each power station (blocks needed, what it does) and the cable chart
+- **JEI / EMI**: a 3D page for each power station (blocks needed, what it does), the cable chart, and the arc
+  furnace and electrolysis recipes
 - **Patchouli**: the *KiloVolt Field Guide* (book + copper ingot), with in-world previews of every power station
 - **CC: Tweaked**: KiloVolt blocks are peripherals, for SCADA:
   ```lua

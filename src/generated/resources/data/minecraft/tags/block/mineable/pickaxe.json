@@ -58,6 +58,20 @@
     "kilovolt:mv_frequency_relay",
     "kilovolt:grid_monitor",
     "kilovolt:rcd",
-    "kilovolt:surge_arrester"
+    "kilovolt:surge_arrester",
+    "kilovolt:bauxite_ore",
+    "kilovolt:deepslate_bauxite_ore",
+    "kilovolt:galena_ore",
+    "kilovolt:deepslate_galena_ore",
+    "kilovolt:nickel_ore",
+    "kilovolt:deepslate_nickel_ore",
+    "kilovolt:spodumene_ore",
+    "kilovolt:deepslate_spodumene_ore",
+    "kilovolt:aluminium_block",
+    "kilovolt:lead_block",
+    "kilovolt:nickel_block",
+    "kilovolt:steel_block",
+    "kilovolt:arc_furnace",
+    "kilovolt:electrolytic_cell"
   ]
 }

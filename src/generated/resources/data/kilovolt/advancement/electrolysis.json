@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:arc_furnace",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:electrolytic_cell"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.electrolysis.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:electrolytic_cell"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.electrolysis.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

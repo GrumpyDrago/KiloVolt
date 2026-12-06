@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "kilovolt:lead_block"
+    }
+  ],
+  "result": {
+    "count": 9,
+    "id": "kilovolt:lead_ingot"
+  }
+}

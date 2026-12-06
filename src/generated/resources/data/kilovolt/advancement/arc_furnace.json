@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:root",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:arc_furnace"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.arc_furnace.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:arc_furnace"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.arc_furnace.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

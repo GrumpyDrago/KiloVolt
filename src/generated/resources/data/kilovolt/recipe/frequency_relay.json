@@ -5,19 +5,19 @@
     "B": {
       "item": "kilovolt:circuit_breaker"
     },
-    "C": {
-      "item": "minecraft:copper_ingot"
-    },
     "I": {
       "item": "minecraft:iron_ingot"
     },
     "K": {
       "item": "minecraft:clock"
+    },
+    "P": {
+      "item": "kilovolt:circuit_board"
     }
   },
   "pattern": [
     "IKI",
-    "CBC"
+    "PBP"
   ],
   "result": {
     "count": 1,

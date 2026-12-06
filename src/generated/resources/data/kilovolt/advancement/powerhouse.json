@@ -1,0 +1,30 @@
+{
+  "parent": "kilovolt:root",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "milestone": "plant_formed"
+      },
+      "trigger": "kilovolt:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kilovolt.powerhouse.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:steam_plant_controller"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.powerhouse.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

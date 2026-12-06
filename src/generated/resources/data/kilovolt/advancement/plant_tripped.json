@@ -1,0 +1,30 @@
+{
+  "parent": "kilovolt:powerhouse",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "milestone": "plant_tripped"
+      },
+      "trigger": "kilovolt:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.plant_tripped.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:generator_terminal"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.plant_tripped.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

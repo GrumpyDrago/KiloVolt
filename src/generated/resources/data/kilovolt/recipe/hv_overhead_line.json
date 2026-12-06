@@ -2,17 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "C": {
-      "item": "minecraft:copper_ingot"
+    "A": {
+      "tag": "c:ingots/aluminum"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "S": {
+      "tag": "c:ingots/steel"
     }
   },
   "pattern": [
-    "III",
-    "III",
-    "CCC"
+    "AAA",
+    "ASA",
+    "AAA"
   ],
   "result": {
     "count": 16,

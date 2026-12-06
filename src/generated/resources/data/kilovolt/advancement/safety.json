@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:root",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:circuit_breaker"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.safety.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:circuit_breaker"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.safety.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

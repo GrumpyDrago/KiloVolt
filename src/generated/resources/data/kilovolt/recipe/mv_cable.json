@@ -2,14 +2,11 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "C": {
-      "item": "minecraft:copper_ingot"
+    "A": {
+      "tag": "c:ingots/aluminum"
     },
     "D": {
       "item": "minecraft:red_dye"
-    },
-    "I": {
-      "item": "minecraft:iron_ingot"
     },
     "K": {
       "item": "minecraft:dried_kelp"
@@ -17,7 +14,7 @@
   },
   "pattern": [
     "KDK",
-    "CIC",
+    "AAA",
     "KDK"
   ],
   "result": {

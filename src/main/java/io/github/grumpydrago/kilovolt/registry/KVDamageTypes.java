@@ -14,6 +14,10 @@ public final class KVDamageTypes {
     public static final ResourceKey<DamageType> ARC_FLASH =
             ResourceKey.create(Registries.DAMAGE_TYPE, KiloVolt.id("arc_flash"));
 
+    /** Both electrical damage types ({@code data/kilovolt/tags/damage_type/electrical.json}). */
+    public static final net.minecraft.tags.TagKey<DamageType> ELECTRICAL =
+            net.minecraft.tags.TagKey.create(Registries.DAMAGE_TYPE, KiloVolt.id("electrical"));
+
     private KVDamageTypes() {}
 
     public static DamageSource source(ServerLevel level, ResourceKey<DamageType> type) {

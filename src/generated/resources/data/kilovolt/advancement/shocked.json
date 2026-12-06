@@ -1,0 +1,40 @@
+{
+  "parent": "kilovolt:safety",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "damage": {
+          "type": {
+            "tags": [
+              {
+                "expected": true,
+                "id": "kilovolt:electrical"
+              }
+            ]
+          }
+        }
+      },
+      "trigger": "minecraft:entity_hurt_player"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.shocked.description"
+    },
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:class_0_gloves"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.shocked.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

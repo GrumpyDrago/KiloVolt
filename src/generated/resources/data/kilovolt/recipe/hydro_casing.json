@@ -6,7 +6,7 @@
       "item": "minecraft:smooth_stone"
     },
     "F": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/steel"
     }
   },
   "pattern": [

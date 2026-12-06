@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:electrolysis",
+  "energy": 100000.0,
+  "ingredients": [
+    {
+      "count": 3,
+      "tag": "c:raw_materials/copper"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "minecraft:copper_ingot"
+  }
+}

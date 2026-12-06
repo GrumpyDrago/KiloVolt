@@ -1,0 +1,56 @@
+{
+  "parent": "kilovolt:root",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:lead_acid_battery"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "c1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:nickel_iron_battery"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "c2": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:lfp_battery"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.batteries.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:lead_acid_battery"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.batteries.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0",
+      "c1",
+      "c2"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

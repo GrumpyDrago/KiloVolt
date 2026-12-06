@@ -5,14 +5,14 @@
     "B": {
       "item": "minecraft:iron_bars"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
+    "S": {
+      "tag": "c:ingots/steel"
     }
   },
   "pattern": [
-    "B B",
-    "BIB",
-    "B B"
+    "S S",
+    "SBS",
+    "S S"
   ],
   "result": {
     "count": 8,

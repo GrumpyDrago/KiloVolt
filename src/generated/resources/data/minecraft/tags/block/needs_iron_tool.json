@@ -13,6 +13,12 @@
     "kilovolt:hydro_plant_controller",
     "kilovolt:pumped_storage_controller",
     "kilovolt:wind_nacelle",
-    "kilovolt:bess_controller"
+    "kilovolt:bess_controller",
+    "kilovolt:nickel_ore",
+    "kilovolt:deepslate_nickel_ore",
+    "kilovolt:spodumene_ore",
+    "kilovolt:deepslate_spodumene_ore",
+    "kilovolt:nickel_block",
+    "kilovolt:steel_block"
   ]
 }

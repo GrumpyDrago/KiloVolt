@@ -1,0 +1,30 @@
+{
+  "parent": "kilovolt:safety",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "milestone": "lockout"
+      },
+      "trigger": "kilovolt:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.lockout.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:lockout_padlock"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.lockout.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

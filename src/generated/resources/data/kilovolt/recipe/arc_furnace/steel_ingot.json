@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:arc_furnace",
+  "energy": 80000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ingots/iron"
+    },
+    {
+      "count": 1,
+      "tag": "minecraft:coals"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:steel_ingot"
+  }
+}

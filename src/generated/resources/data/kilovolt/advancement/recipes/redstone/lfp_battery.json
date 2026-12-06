@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_redstone": {
+    "has_lithium": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:redstone"
+            "items": "kilovolt:lithium_carbonate"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_redstone"
+      "has_lithium"
     ]
   ],
   "rewards": {

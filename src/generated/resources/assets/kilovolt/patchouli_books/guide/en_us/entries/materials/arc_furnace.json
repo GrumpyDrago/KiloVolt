@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:arc_furnace",
+  "name": "book.kilovolt.guide.materials.arc_furnace",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:arc_furnace",
+      "text": "book.kilovolt.guide.materials.arc_furnace.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.arc_furnace.1.text",
+      "title": "book.kilovolt.guide.materials.arc_furnace.1.title"
+    }
+  ],
+  "sortnum": 2
+}

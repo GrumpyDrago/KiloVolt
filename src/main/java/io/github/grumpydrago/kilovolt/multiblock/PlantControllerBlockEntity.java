@@ -176,6 +176,7 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
                 level.playSound(null, worldPosition, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.5f, 0.6f);
                 level.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2,
                         worldPosition.getZ() + 0.5, 12, 0.4, 0.2, 0.4, 0.05);
+                io.github.grumpydrago.kilovolt.progression.Milestone.PLANT_TRIPPED.awardNear(level, worldPosition);
                 net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(
                         new io.github.grumpydrago.kilovolt.api.event.PlantTrippedEvent(level, worldPosition,
                                 grid.frequency(registered)));
@@ -206,6 +207,9 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
             }
         }
         if (wasFormed != next.ok()) {
+            if (next.ok()) {
+                io.github.grumpydrago.kilovolt.progression.Milestone.PLANT_FORMED.awardNear(level, worldPosition);
+            }
             onFormedChanged(level, next.ok());
             BlockState state = getBlockState();
             if (state.getValue(PlantControllerBlock.FORMED) != next.ok()) {

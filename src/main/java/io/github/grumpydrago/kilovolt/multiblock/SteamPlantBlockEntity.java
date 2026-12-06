@@ -118,7 +118,11 @@ public class SteamPlantBlockEntity extends PlantControllerBlockEntity {
             burnt = Math.min(want, heatJoules);
             heatJoules -= burnt;
         }
+        boolean cold = boiler.availableWatts() <= 0;
         boiler.step(TICK_SECONDS, burnt, outWatts);
+        if (cold && boiler.availableWatts() > 0 && burnt > 0) {
+            io.github.grumpydrago.kilovolt.progression.Milestone.BLACK_START.awardNear(level, worldPosition); // fired up on someone else's supply
+        }
         grid.setAvailable(key, availableWatts());
         setChanged();
     }

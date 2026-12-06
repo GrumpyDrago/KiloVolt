@@ -1,0 +1,30 @@
+{
+  "parent": "kilovolt:powerhouse",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "milestone": "synchronised"
+      },
+      "trigger": "kilovolt:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kilovolt.synchronised.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:mv_circuit_breaker"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.synchronised.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

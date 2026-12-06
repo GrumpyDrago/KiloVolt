@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:electrolysis",
+  "energy": 100000.0,
+  "ingredients": [
+    {
+      "count": 3,
+      "tag": "c:raw_materials/nickel"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:nickel_ingot"
+  }
+}

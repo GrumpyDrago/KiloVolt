@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "item": "minecraft:coal_block"
+    },
+    "C": {
+      "item": "minecraft:cauldron"
+    },
+    "K": {
+      "item": "kilovolt:heavy_lv_cable"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "SKS",
+    "ACA",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:electrolytic_cell"
+  }
+}

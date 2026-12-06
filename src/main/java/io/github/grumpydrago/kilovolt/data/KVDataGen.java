@@ -33,6 +33,10 @@ public final class KVDataGen {
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(KVBlockLoot::new, LootContextParamSets.BLOCK)), lookup));
         gen.addProvider(event.includeServer(), new KVRecipes(output, lookup));
-        gen.addProvider(event.includeServer(), new KVBlockTags(output, lookup, files));
+        KVBlockTags blockTags = gen.addProvider(event.includeServer(), new KVBlockTags(output, lookup, files));
+        gen.addProvider(event.includeServer(), new KVItemTags(output, lookup, blockTags.contentsGetter(), files));
+        gen.addProvider(event.includeServer(), new KVWorldGen(output, lookup));
+        gen.addProvider(event.includeServer(), new net.neoforged.neoforge.common.data.AdvancementProvider(output,
+                lookup, files, java.util.List.of(new KVAdvancements())));
     }
 }

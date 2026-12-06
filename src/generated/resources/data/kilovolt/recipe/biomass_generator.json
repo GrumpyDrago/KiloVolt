@@ -9,7 +9,7 @@
       "item": "minecraft:blast_furnace"
     },
     "G": {
-      "item": "minecraft:copper_block"
+      "item": "kilovolt:copper_coil"
     },
     "I": {
       "item": "minecraft:iron_ingot"

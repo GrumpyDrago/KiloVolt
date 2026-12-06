@@ -8,8 +8,8 @@
     "I": {
       "item": "minecraft:iron_ingot"
     },
-    "R": {
-      "item": "minecraft:redstone"
+    "N": {
+      "tag": "c:ingots/nickel"
     },
     "W": {
       "item": "minecraft:water_bucket"
@@ -17,8 +17,8 @@
   },
   "pattern": [
     "CIC",
-    "IWI",
-    "IRI"
+    "NWN",
+    "INI"
   ],
   "result": {
     "count": 1,

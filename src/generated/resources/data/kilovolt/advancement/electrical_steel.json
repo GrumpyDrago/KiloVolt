@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:steel",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:electrical_steel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.electrical_steel.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:electrical_steel"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.electrical_steel.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

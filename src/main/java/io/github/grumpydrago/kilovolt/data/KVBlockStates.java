@@ -217,6 +217,43 @@ final class KVBlockStates extends BlockStateProvider {
                 biomass, biomassOn);
 
         powerStations();
+        materials();
+    }
+
+    /**
+     * Phase 12. Ores are two layers: the vanilla stone or deepslate texture (referenced, not copied) under a
+     * cutout overlay of our mineral, so they match whatever resource pack is in use.
+     */
+    private void materials() {
+        for (var ore : KVBlocks.ORES) {
+            String name = ore.getId().getPath();
+            boolean deep = name.startsWith("deepslate_");
+            String mineral = name.replace("deepslate_", "").replace("_ore", "");
+            ResourceLocation base = mcLoc(deep ? "block/deepslate" : "block/stone");
+            BlockModelBuilder model = models().getBuilder(name)
+                    .parent(models().getExistingFile(mcLoc("block/block")))
+                    .renderType("cutout")
+                    .texture("particle", base).texture("base", base).texture("overlay", tex(mineral + "_ore_overlay"))
+                    .element().allFaces((d, f) -> f.texture("#base").cullface(d)).end()
+                    .element().allFaces((d, f) -> f.texture("#overlay").cullface(d)).end();
+            simpleBlock(ore.get(), model);
+            simpleBlockItem(ore.get(), model);
+        }
+        for (var metal : KVBlocks.METAL_BLOCKS) {
+            cubeWithItem(metal.get(), metal.getId().getPath());
+        }
+        for (var machine : java.util.List.of(KVBlocks.ARC_FURNACE, KVBlocks.ELECTROLYTIC_CELL)) {
+            String name = machine.getId().getPath();
+            ModelFile idle = models().orientableWithBottom(name, tex(name + "_side"), tex(name + "_front"),
+                    tex(name + "_bottom"), tex(name + "_top"));
+            ModelFile active = models().orientableWithBottom(name + "_active", tex(name + "_side"),
+                    tex(name + "_front_active"), tex(name + "_bottom"), tex(name + "_top_active"));
+            facingWithActive(machine.get(), io.github.grumpydrago.kilovolt.block.MachineBlock.FACING,
+                    io.github.grumpydrago.kilovolt.block.MachineBlock.ACTIVE, idle, active);
+        }
+        for (var item : KVItems.MATERIALS) {
+            itemModels().basicItem(item.get());
+        }
     }
 
     /** Phase 8: casings, ports, and controllers (front faces the player, i.e. away from FACING). */

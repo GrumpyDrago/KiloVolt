@@ -3,10 +3,10 @@
   "category": "building",
   "key": {
     "C": {
-      "item": "minecraft:copper_ingot"
+      "item": "kilovolt:copper_coil"
     },
     "F": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/steel"
     }
   },
   "pattern": [

@@ -422,6 +422,73 @@ final class KVLanguage extends LanguageProvider {
         add("info.kilovolt.conductor.size", "%s, %s mΩ/m");
         KVGuideBook.addTranslations(this::add);
 
+        // Phase 12: ores, materials, machines and advancements
+        add(KVBlocks.BAUXITE_ORE.get(), "Bauxite Ore");
+        add(KVBlocks.DEEPSLATE_BAUXITE_ORE.get(), "Deepslate Bauxite Ore");
+        add(KVBlocks.GALENA_ORE.get(), "Galena Ore");
+        add(KVBlocks.DEEPSLATE_GALENA_ORE.get(), "Deepslate Galena Ore");
+        add(KVBlocks.NICKEL_ORE.get(), "Nickel Ore");
+        add(KVBlocks.DEEPSLATE_NICKEL_ORE.get(), "Deepslate Nickel Ore");
+        add(KVBlocks.SPODUMENE_ORE.get(), "Spodumene Ore");
+        add(KVBlocks.DEEPSLATE_SPODUMENE_ORE.get(), "Deepslate Spodumene Ore");
+        add(KVBlocks.ALUMINIUM_BLOCK.get(), "Block of Aluminium");
+        add(KVBlocks.LEAD_BLOCK.get(), "Block of Lead");
+        add(KVBlocks.NICKEL_BLOCK.get(), "Block of Nickel");
+        add(KVBlocks.STEEL_BLOCK.get(), "Block of Steel");
+        add(KVBlocks.ARC_FURNACE.get(), "Electric Arc Furnace");
+        add(KVBlocks.ELECTROLYTIC_CELL.get(), "Electrolytic Cell");
+        add(KVItems.BAUXITE.get(), "Bauxite");
+        add(KVItems.RAW_LEAD.get(), "Raw Lead");
+        add(KVItems.RAW_NICKEL.get(), "Raw Nickel");
+        add(KVItems.SPODUMENE.get(), "Spodumene");
+        add(KVItems.ALUMINA.get(), "Alumina");
+        add(KVItems.ALUMINIUM_INGOT.get(), "Aluminium Ingot");
+        add(KVItems.LEAD_INGOT.get(), "Lead Ingot");
+        add(KVItems.NICKEL_INGOT.get(), "Nickel Ingot");
+        add(KVItems.STEEL_INGOT.get(), "Steel Ingot");
+        add(KVItems.LITHIUM_CARBONATE.get(), "Lithium Carbonate");
+        add(KVItems.SILICON.get(), "Silicon");
+        add(KVItems.ELECTRICAL_STEEL.get(), "Electrical Steel");
+        add(KVItems.COPPER_COIL.get(), "Copper Coil");
+        add(KVItems.CIRCUIT_BOARD.get(), "Circuit Board");
+        add("tooltip.kilovolt.arc_furnace.0", "Draws %s at 230 V: needs heavy cable");
+        add("tooltip.kilovolt.electrolytic_cell.0", "Draws %s at 230 V: needs heavy cable");
+        add("tooltip.kilovolt.machine.use", "Right-click to load · sneak + empty hand to take · hoppers work");
+        add("message.kilovolt.machine.idle", "Idle");
+        add("message.kilovolt.machine.no_recipe", "Nothing it can make from that");
+        add("message.kilovolt.machine.output_full", "Output full");
+        add("message.kilovolt.machine.making", "Making %s: %s (drawing %s of %s)");
+        add("readout.kilovolt.machine.making", "Making %s: %s");
+        add("category.kilovolt.arc_furnace", "Electric Arc Furnace");
+        add("category.kilovolt.electrolysis", "Electrolysis");
+        add("emi.category.kilovolt.arc_furnace", "Electric Arc Furnace");
+        add("emi.category.kilovolt.electrolysis", "Electrolysis");
+        add("info.kilovolt.machine.energy", "%s at %s · %s");
+        advancement("root", "KiloVolt", "Get some LV cable: electricity, done properly");
+        advancement("safety", "Protection First", "Get a circuit breaker");
+        advancement("shocked", "Learning the Hard Way", "Get hurt by electricity");
+        advancement("lockout", "Lock Out, Tag Out", "Padlock a device open before working on it");
+        advancement("dressed", "Dressed for the Arc", "Carry a full set of arc-rated clothing");
+        advancement("outlet", "Plugged In", "Get an FE outlet to power other mods' machines");
+        advancement("arc_furnace", "Three Thousand Degrees", "Build an electric arc furnace");
+        advancement("silicon", "Sand to Semiconductor", "Reduce quartz to silicon in the arc furnace");
+        advancement("solar", "Here Comes the Sun", "Make a solar panel");
+        advancement("steel", "Man of Steel", "Make steel in the arc furnace");
+        advancement("electrical_steel", "Low Loss", "Make electrical steel for transformer cores");
+        advancement("transformer", "More Than Meets the Eye", "Build a transformer");
+        advancement("electrolysis", "Hall–Héroult", "Build an electrolytic cell");
+        advancement("aluminium", "Once Worth More Than Gold", "Smelt aluminium out of alumina");
+        advancement("mv_cable", "Medium Voltage", "Make aluminium MV cable");
+        advancement("hv_line", "High Tension", "Make a coil of HV overhead line");
+        advancement("batteries", "Stored Energy", "Make a battery module");
+        advancement("powerhouse", "Powerhouse", "Form a power station");
+        advancement("black_start", "Black Start", "Fire a boiler and bring a power station up from cold");
+        advancement("megawatt", "Megawatt", "Have a grid monitor read a megawatt of generation");
+        advancement("synchronised", "In Phase", "Close a breaker between two live islands in sync");
+        advancement("load_shed", "Shedding Load", "Have a frequency relay drop load to save the grid");
+        advancement("plant_tripped", "Tripped Out", "Have a power station trip on under-frequency");
+        advancement("lightning_clamped", "Ground Strike", "Have a surge arrester clamp a lightning surge");
+
         add("kilovolt.configuration.title", "KiloVolt Configs");
         add("kilovolt.configuration.section.kilovolt.server.toml", "KiloVolt Server Configs");
         add("kilovolt.configuration.section.kilovolt.server.toml.title", "KiloVolt Server Configs");
@@ -429,5 +496,10 @@ final class KVLanguage extends LanguageProvider {
         add("kilovolt.configuration.solverIntervalTicks", "Solver Interval (ticks)");
         add("kilovolt.configuration.threadedSolver", "Threaded Solver");
         add("kilovolt.configuration.realism", "Realism Preset");
+    }
+
+    private void advancement(String id, String title, String description) {
+        add("advancements.kilovolt." + id + ".title", title);
+        add("advancements.kilovolt." + id + ".description", description);
     }
 }

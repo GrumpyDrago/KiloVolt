@@ -1,0 +1,12 @@
+{
+  "values": [
+    "kilovolt:bauxite_ore",
+    "kilovolt:deepslate_bauxite_ore",
+    "kilovolt:galena_ore",
+    "kilovolt:deepslate_galena_ore",
+    "kilovolt:lead_block",
+    "kilovolt:aluminium_block",
+    "kilovolt:arc_furnace",
+    "kilovolt:electrolytic_cell"
+  ]
+}

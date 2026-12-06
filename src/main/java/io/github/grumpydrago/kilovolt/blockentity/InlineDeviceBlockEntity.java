@@ -160,6 +160,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 setClosed(false);
                 level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.8f);
                 operated(level, ProtectionOperatedEvent.Cause.UNDER_FREQUENCY, amps);
+                io.github.grumpydrago.kilovolt.progression.Milestone.LOAD_SHED.awardNear(level, worldPosition);
             }
         } else if (shed) {
             relayTicks = hz >= UFLS_RESTORE_HZ ? relayTicks + 1 : 0;
@@ -242,6 +243,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             level.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1f, 1.2f);
         }
         message(player, "message.kilovolt.lockout.on");
+        if (player instanceof net.minecraft.server.level.ServerPlayer sp) {
+            io.github.grumpydrago.kilovolt.progression.Milestone.LOCKOUT.award(sp);
+        }
         return true;
     }
 
@@ -311,6 +315,16 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 Units.percent(dv)).withStyle(ChatFormatting.RED);
     }
 
+    /** Both sides live and on different islands: closing would synchronise them. */
+    private boolean tiesLiveIslands() {
+        if (!(level instanceof ServerLevel server)) {
+            return false;
+        }
+        GridManager grid = GridManager.get(server);
+        return grid.frequency(lineKey()) > 0 && grid.frequency(loadKey()) > 0
+                && !grid.sameIsland(lineKey(), loadKey());
+    }
+
     public double setpointHz() {
         return setpointHz;
     }
@@ -367,10 +381,14 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                         level.playSound(null, worldPosition, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.4f, 1.5f);
                         return;
                     }
+                    boolean tying = tiesLiveIslands();
                     tripped = false;
                     protection.reset();
                     setClosed(true);
                     message(player, "message.kilovolt.device.on");
+                    if (tying && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                        io.github.grumpydrago.kilovolt.progression.Milestone.SYNCHRONISED.award(sp);
+                    }
                 }
                 click();
             }

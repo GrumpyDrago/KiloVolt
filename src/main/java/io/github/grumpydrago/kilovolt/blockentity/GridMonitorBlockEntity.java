@@ -98,6 +98,9 @@ public class GridMonitorBlockEntity extends BlockEntity implements ServerTicking
         }
         island = found;
         watching = any;
+        if (found != null && found.generationWatts() >= 1e6 && level.getGameTime() % 100 == 0) {
+            io.github.grumpydrago.kilovolt.progression.Milestone.MEGAWATT.awardNear(level, worldPosition);
+        }
         int next = signalFor(mode, found);
         if (next != signal) {
             signal = next;

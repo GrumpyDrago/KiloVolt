@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "F": {
+      "item": "minecraft:blast_furnace"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "kilovolt:heavy_lv_cable"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "BFB",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:arc_furnace"
+  }
+}

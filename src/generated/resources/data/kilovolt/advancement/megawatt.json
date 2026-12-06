@@ -1,0 +1,30 @@
+{
+  "parent": "kilovolt:powerhouse",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "milestone": "megawatt"
+      },
+      "trigger": "kilovolt:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kilovolt.megawatt.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:grid_monitor"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.megawatt.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

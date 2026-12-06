@@ -9,7 +9,7 @@
       "item": "minecraft:copper_ingot"
     },
     "G": {
-      "item": "minecraft:copper_block"
+      "item": "kilovolt:copper_coil"
     },
     "N": {
       "item": "minecraft:nether_bricks"

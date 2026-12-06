@@ -39,10 +39,36 @@ final class KVBlockLoot extends BlockLootSubProvider {
                         .add(LootItem.lootTableItem(block).apply(CopyComponentsFunction
                                 .copyComponents(CopyComponentsFunction.Source.BLOCK_ENTITY)
                                 .include(KVDataComponents.PROTECTION.get()))))));
+            } else if (ORE_DROPS.containsKey(entry.getId().getPath())) {
+                var drop = ORE_DROPS.get(entry.getId().getPath());
+                add(block, ore(block, drop.item().get(), drop.min(), drop.max()));
             } else {
                 dropSelf(block);
             }
         }
+    }
+
+    private record OreDrop(java.util.function.Supplier<? extends net.minecraft.world.item.Item> item, float min,
+                           float max) {}
+
+    /** What each ore drops (Silk Touch gives the ore; Fortune adds more). */
+    private static final java.util.Map<String, OreDrop> ORE_DROPS = java.util.Map.of(
+            "bauxite_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.BAUXITE, 1, 3),
+            "deepslate_bauxite_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.BAUXITE, 1, 3),
+            "galena_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.RAW_LEAD, 1, 1),
+            "deepslate_galena_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.RAW_LEAD, 1, 1),
+            "nickel_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.RAW_NICKEL, 1, 1),
+            "deepslate_nickel_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.RAW_NICKEL, 1, 1),
+            "spodumene_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.SPODUMENE, 1, 2),
+            "deepslate_spodumene_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.SPODUMENE, 1, 2));
+
+    private LootTable.Builder ore(Block block, net.minecraft.world.item.Item item, float min, float max) {
+        var enchantments = registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);
+        return createSilkTouchDispatchTable(block, applyExplosionDecay(block, LootItem.lootTableItem(item)
+                .apply(net.minecraft.world.level.storage.loot.functions.SetItemCountFunction.setCount(
+                        net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(min, max)))
+                .apply(net.minecraft.world.level.storage.loot.functions.ApplyBonusCount.addOreBonusCount(
+                        enchantments.getOrThrow(net.minecraft.world.item.enchantment.Enchantments.FORTUNE)))));
     }
 
     @Override

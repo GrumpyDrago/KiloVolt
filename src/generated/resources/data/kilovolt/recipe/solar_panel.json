@@ -2,26 +2,23 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
+    "A": {
+      "tag": "c:ingots/aluminum"
+    },
     "C": {
       "item": "minecraft:copper_ingot"
     },
     "G": {
       "item": "minecraft:glass_pane"
     },
-    "I": {
-      "item": "minecraft:iron_ingot"
-    },
-    "L": {
-      "item": "minecraft:lapis_lazuli"
-    },
-    "Q": {
-      "item": "minecraft:quartz"
+    "S": {
+      "tag": "c:silicon"
     }
   },
   "pattern": [
     "GGG",
-    "QLQ",
-    "ICI"
+    "SSS",
+    "ACA"
   ],
   "result": {
     "count": 2,

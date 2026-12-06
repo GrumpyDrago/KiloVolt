@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:circuit_board",
+  "name": "book.kilovolt.guide.materials.tech_tree",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.tech_tree.0.text",
+      "title": "book.kilovolt.guide.materials.tech_tree.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.tech_tree.1.text",
+      "title": "book.kilovolt.guide.materials.tech_tree.1.title"
+    }
+  ],
+  "sortnum": 4
+}

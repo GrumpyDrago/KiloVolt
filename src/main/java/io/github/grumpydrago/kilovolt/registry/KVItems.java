@@ -148,6 +148,42 @@ public final class KVItems {
     public static final DeferredItem<?> BESS_RACK = ITEMS.registerSimpleBlockItem(KVBlocks.BESS_RACK);
     public static final DeferredItem<?> BESS_CONTROLLER = ITEMS.registerSimpleBlockItem(KVBlocks.BESS_CONTROLLER);
 
+    // ---- Phase 12: materials ----
+    public static final DeferredItem<Item> BAUXITE = ITEMS.registerSimpleItem("bauxite");
+    public static final DeferredItem<Item> RAW_LEAD = ITEMS.registerSimpleItem("raw_lead");
+    public static final DeferredItem<Item> RAW_NICKEL = ITEMS.registerSimpleItem("raw_nickel");
+    public static final DeferredItem<Item> SPODUMENE = ITEMS.registerSimpleItem("spodumene");
+    public static final DeferredItem<Item> ALUMINA = ITEMS.registerSimpleItem("alumina");
+    public static final DeferredItem<Item> ALUMINIUM_INGOT = ITEMS.registerSimpleItem("aluminium_ingot");
+    public static final DeferredItem<Item> LEAD_INGOT = ITEMS.registerSimpleItem("lead_ingot");
+    public static final DeferredItem<Item> NICKEL_INGOT = ITEMS.registerSimpleItem("nickel_ingot");
+    public static final DeferredItem<Item> STEEL_INGOT = ITEMS.registerSimpleItem("steel_ingot");
+    public static final DeferredItem<Item> LITHIUM_CARBONATE = ITEMS.registerSimpleItem("lithium_carbonate");
+    public static final DeferredItem<Item> SILICON = ITEMS.registerSimpleItem("silicon");
+    public static final DeferredItem<Item> ELECTRICAL_STEEL = ITEMS.registerSimpleItem("electrical_steel");
+    public static final DeferredItem<Item> COPPER_COIL = ITEMS.registerSimpleItem("copper_coil");
+    public static final DeferredItem<Item> CIRCUIT_BOARD = ITEMS.registerSimpleItem("circuit_board");
+    public static final List<DeferredItem<Item>> MATERIALS = List.of(BAUXITE, RAW_LEAD, RAW_NICKEL, SPODUMENE,
+            ALUMINA, ALUMINIUM_INGOT, LEAD_INGOT, NICKEL_INGOT, STEEL_INGOT, LITHIUM_CARBONATE, SILICON,
+            ELECTRICAL_STEEL, COPPER_COIL, CIRCUIT_BOARD);
+
+    public static final DeferredItem<?> BAUXITE_ORE = ITEMS.registerSimpleBlockItem(KVBlocks.BAUXITE_ORE);
+    public static final DeferredItem<?> DEEPSLATE_BAUXITE_ORE =
+            ITEMS.registerSimpleBlockItem(KVBlocks.DEEPSLATE_BAUXITE_ORE);
+    public static final DeferredItem<?> GALENA_ORE = ITEMS.registerSimpleBlockItem(KVBlocks.GALENA_ORE);
+    public static final DeferredItem<?> DEEPSLATE_GALENA_ORE = ITEMS.registerSimpleBlockItem(KVBlocks.DEEPSLATE_GALENA_ORE);
+    public static final DeferredItem<?> NICKEL_ORE = ITEMS.registerSimpleBlockItem(KVBlocks.NICKEL_ORE);
+    public static final DeferredItem<?> DEEPSLATE_NICKEL_ORE = ITEMS.registerSimpleBlockItem(KVBlocks.DEEPSLATE_NICKEL_ORE);
+    public static final DeferredItem<?> SPODUMENE_ORE = ITEMS.registerSimpleBlockItem(KVBlocks.SPODUMENE_ORE);
+    public static final DeferredItem<?> DEEPSLATE_SPODUMENE_ORE =
+            ITEMS.registerSimpleBlockItem(KVBlocks.DEEPSLATE_SPODUMENE_ORE);
+    public static final DeferredItem<?> ALUMINIUM_BLOCK = ITEMS.registerSimpleBlockItem(KVBlocks.ALUMINIUM_BLOCK);
+    public static final DeferredItem<?> LEAD_BLOCK = ITEMS.registerSimpleBlockItem(KVBlocks.LEAD_BLOCK);
+    public static final DeferredItem<?> NICKEL_BLOCK = ITEMS.registerSimpleBlockItem(KVBlocks.NICKEL_BLOCK);
+    public static final DeferredItem<?> STEEL_BLOCK = ITEMS.registerSimpleBlockItem(KVBlocks.STEEL_BLOCK);
+    public static final DeferredItem<?> ARC_FURNACE = ITEMS.registerSimpleBlockItem(KVBlocks.ARC_FURNACE);
+    public static final DeferredItem<?> ELECTROLYTIC_CELL = ITEMS.registerSimpleBlockItem(KVBlocks.ELECTROLYTIC_CELL);
+
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));
 

@@ -6,7 +6,7 @@
       "item": "minecraft:white_concrete"
     },
     "F": {
-      "item": "minecraft:iron_ingot"
+      "tag": "c:ingots/steel"
     }
   },
   "pattern": [

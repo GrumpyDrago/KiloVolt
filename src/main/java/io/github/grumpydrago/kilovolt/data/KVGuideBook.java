@@ -68,6 +68,8 @@ public final class KVGuideBook implements DataProvider {
     private static final List<Category> CATEGORIES = List.of(
             new Category("basics", "Getting Started", "Volts, amps and watts, your first circuit, and how to "
                     + "see what's going on.", "kilovolt:multimeter"),
+            new Category("materials", "Materials and Machines", "New ores, and the electric furnaces that refine "
+                    + "them into the metals and parts higher-voltage gear is made from.", "kilovolt:arc_furnace"),
             new Category("wiring", "Cables and Lines", "Choosing a cable, running many circuits through one block, "
                     + "and stringing overhead lines.", "kilovolt:standard_lv_cable"),
             new Category("protection", "Protection and Switching", "Breakers, fuses, RCDs, isolators and the rest "
@@ -119,6 +121,38 @@ public final class KVGuideBook implements DataProvider {
                         + "the totals for its whole grid."),
                 text("Jade", "With Jade installed, looking at a block shows the same readings live. Sneak for "
                         + "the whole-grid summary: demand, generation, losses and frequency."))));
+        // -- materials
+        e.add(new Entry("materials", "ores", "Ores", "kilovolt:bauxite_ore", List.of(
+                text("Where to dig", "$(l)Bauxite$() (aluminium ore) is a weathered clay: common, and high up, "
+                        + "from Y 16 to 112.$(br)$(l)Galena$() (lead) runs in veins around Y -24 to 56."
+                        + "$(br)$(l)Nickel$() ore lies deep, below Y 24.$(br)$(l)Spodumene$() (lithium) forms "
+                        + "small, scarce crystals between Y -48 and 32.$(br2)Bauxite and galena need a stone "
+                        + "pickaxe; nickel and spodumene need iron."),
+                text("Smelting", "Raw lead and raw nickel smelt into ingots; bauxite roasts to $(item)alumina$(); "
+                        + "spodumene roasts to $(item)lithium carbonate$().$(br2)Alumina won't smelt into "
+                        + "aluminium. That takes an electrolytic cell."))));
+        e.add(new Entry("materials", "arc_furnace", "Electric Arc Furnace", "kilovolt:arc_furnace", List.of(
+                spotlight("arc_furnace", "Draws 10 kW at 230 V (about 43 A), so feed it with heavy LV cable. "
+                        + "Right-click to load, sneak with an empty hand to take the product; hoppers work."),
+                text("What it makes", "$(l)Silicon$(): quartz and coal (carbothermic reduction).$(br)"
+                        + "$(l)Steel$(): iron and coal, or nine iron nuggets of scrap and coal.$(br)"
+                        + "$(l)Electrical steel$(): steel and silicon, for low-loss transformer cores.$(br2)"
+                        + "It works at whatever power it gets: on a weak supply it is slow, not stopped."))));
+        e.add(new Entry("materials", "electrolysis", "Electrolytic Cell", "kilovolt:electrolytic_cell", List.of(
+                spotlight("electrolytic_cell", "Draws 20 kW. Needs steel to build, so make the arc furnace "
+                        + "first."),
+                text("What it makes", "$(l)Aluminium$(): two alumina and a coal anode, the Hall–Héroult "
+                        + "process.$(br)$(l)Copper$() and $(l)nickel$(): three raw ore electrowon into four "
+                        + "ingots, a better yield than smelting."))));
+        e.add(new Entry("materials", "tech_tree", "What Needs What", "kilovolt:circuit_board", List.of(
+                text("Tiers", "$(l)LV$(): copper, iron and dried kelp. Cables, breakers, outlets.$(br)"
+                        + "$(l)Electronics$(): silicon circuit boards for inverters, UPSs, relays, monitors "
+                        + "and controllers. Solar panels need silicon.$(br)$(l)Machines$(): copper coils "
+                        + "and electrical steel for transformers and generators."),
+                text("More tiers", "$(l)MV and HV$(): aluminium conductors with a steel core.$(br)"
+                        + "$(l)Structures$(): steel for masts, towers and power-station casings.$(br)"
+                        + "$(l)Batteries$(): lead for lead-acid, nickel for nickel-iron, lithium carbonate "
+                        + "for LiFePO₄.$(br2)Metals match by c: tag, so another mod's lead or steel works."))));
         // -- wiring
         e.add(new Entry("wiring", "cables", "Cables", "kilovolt:standard_lv_cable", List.of(
                 text("The cable chart", "$(l)Light LV$(): 16 A, about 3.7 kW at 230 V. Lighting and small "

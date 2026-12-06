@@ -434,6 +434,7 @@ public final class Hazards {
                 continue;
             }
             if (arrested(level, key)) {
+                io.github.grumpydrago.kilovolt.progression.Milestone.LIGHTNING_CLAMPED.awardNear(level, pos);
                 level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + 0.5,
                         pos.getZ() + 0.5, 20, 0.3, 0.3, 0.3, 0.4);
                 continue;

@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_copper_block": {
+    "has_copper_coil": {
       "conditions": {
         "items": [
           {
-            "items": "minecraft:copper_block"
+            "items": "kilovolt:copper_coil"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_copper_block"
+      "has_copper_coil"
     ]
   ],
   "rewards": {

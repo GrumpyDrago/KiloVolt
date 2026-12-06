@@ -181,6 +181,12 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<BessBlockEntity>> BESS = BLOCK_ENTITIES.register(
             "bess", () -> BlockEntityType.Builder.of(BessBlockEntity::new, KVBlocks.BESS_CONTROLLER.get()).build(null));
 
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity>>
+            ELECTRIC_MACHINE = BLOCK_ENTITIES.register("electric_machine", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity::new,
+                    KVBlocks.ARC_FURNACE.get(), KVBlocks.ELECTROLYTIC_CELL.get()).build(null));
+
     /**
      * FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts.
      * Items: the biomass generator's fuel slot (hoppers, pipes).
@@ -189,6 +195,7 @@ public final class KVBlockEntities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BIOMASS_GENERATOR.get(), (be, side) -> be.fuel());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FIREBOX_HATCH.get(), (be, side) -> be.fuel());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_INTAKE.get(), (be, side) -> be.tank());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ELECTRIC_MACHINE.get(), (be, side) -> be.io());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
                 (be, side) -> be.energyPort());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),

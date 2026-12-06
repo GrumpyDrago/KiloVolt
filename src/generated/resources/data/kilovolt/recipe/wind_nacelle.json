@@ -3,10 +3,10 @@
   "category": "redstone",
   "key": {
     "C": {
-      "item": "minecraft:comparator"
+      "item": "kilovolt:circuit_board"
     },
     "G": {
-      "item": "minecraft:copper_block"
+      "item": "kilovolt:copper_coil"
     },
     "T": {
       "item": "kilovolt:turbine_casing"

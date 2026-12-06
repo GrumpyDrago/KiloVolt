@@ -1,0 +1,30 @@
+{
+  "parent": "kilovolt:powerhouse",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "milestone": "load_shed"
+      },
+      "trigger": "kilovolt:milestone"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.load_shed.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:frequency_relay"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.load_shed.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

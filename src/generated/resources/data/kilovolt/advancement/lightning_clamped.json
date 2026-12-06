@@ -1,0 +1,30 @@
+{
+  "parent": "kilovolt:root",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "milestone": "lightning_clamped"
+      },
+      "trigger": "kilovolt:milestone"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kilovolt.lightning_clamped.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:surge_arrester"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.lightning_clamped.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

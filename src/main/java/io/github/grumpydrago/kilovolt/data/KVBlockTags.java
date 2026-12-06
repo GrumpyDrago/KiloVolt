@@ -1,5 +1,8 @@
 package io.github.grumpydrago.kilovolt.data;
 
+import io.github.grumpydrago.kilovolt.registry.KVTags;
+import net.neoforged.neoforge.common.Tags;
+
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import java.util.concurrent.CompletableFuture;
@@ -43,5 +46,36 @@ final class KVBlockTags extends BlockTagsProvider {
                 KVBlocks.WIND_TOWER.get(), KVBlocks.STEAM_PLANT_CONTROLLER.get(), KVBlocks.HYDRO_PLANT_CONTROLLER.get(),
                 KVBlocks.PUMPED_STORAGE_CONTROLLER.get(), KVBlocks.WIND_NACELLE.get(), KVBlocks.BESS_CONTROLLER.get());
         tag(BlockTags.MINEABLE_WITH_AXE).add(KVBlocks.UTILITY_POLE.get());
+
+        // Phase 12: ores, metal blocks, machines
+        var pickaxe = tag(BlockTags.MINEABLE_WITH_PICKAXE);
+        KVBlocks.ORES.forEach(b -> pickaxe.add(b.get()));
+        KVBlocks.METAL_BLOCKS.forEach(b -> pickaxe.add(b.get()));
+        pickaxe.add(KVBlocks.ARC_FURNACE.get(), KVBlocks.ELECTROLYTIC_CELL.get());
+        tag(BlockTags.NEEDS_STONE_TOOL).add(KVBlocks.BAUXITE_ORE.get(), KVBlocks.DEEPSLATE_BAUXITE_ORE.get(),
+                KVBlocks.GALENA_ORE.get(), KVBlocks.DEEPSLATE_GALENA_ORE.get(), KVBlocks.LEAD_BLOCK.get(),
+                KVBlocks.ALUMINIUM_BLOCK.get(), KVBlocks.ARC_FURNACE.get(), KVBlocks.ELECTROLYTIC_CELL.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(KVBlocks.NICKEL_ORE.get(), KVBlocks.DEEPSLATE_NICKEL_ORE.get(),
+                KVBlocks.SPODUMENE_ORE.get(), KVBlocks.DEEPSLATE_SPODUMENE_ORE.get(), KVBlocks.NICKEL_BLOCK.get(),
+                KVBlocks.STEEL_BLOCK.get());
+        tag(KVTags.Blocks.ORES_BAUXITE).add(KVBlocks.BAUXITE_ORE.get(), KVBlocks.DEEPSLATE_BAUXITE_ORE.get());
+        tag(KVTags.Blocks.ORES_LEAD).add(KVBlocks.GALENA_ORE.get(), KVBlocks.DEEPSLATE_GALENA_ORE.get());
+        tag(KVTags.Blocks.ORES_NICKEL).add(KVBlocks.NICKEL_ORE.get(), KVBlocks.DEEPSLATE_NICKEL_ORE.get());
+        tag(KVTags.Blocks.ORES_LITHIUM).add(KVBlocks.SPODUMENE_ORE.get(), KVBlocks.DEEPSLATE_SPODUMENE_ORE.get());
+        tag(Tags.Blocks.ORES).addTags(KVTags.Blocks.ORES_BAUXITE, KVTags.Blocks.ORES_LEAD, KVTags.Blocks.ORES_NICKEL,
+                KVTags.Blocks.ORES_LITHIUM);
+        tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(KVBlocks.BAUXITE_ORE.get(), KVBlocks.GALENA_ORE.get(),
+                KVBlocks.NICKEL_ORE.get(), KVBlocks.SPODUMENE_ORE.get());
+        tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE).add(KVBlocks.DEEPSLATE_BAUXITE_ORE.get(),
+                KVBlocks.DEEPSLATE_GALENA_ORE.get(), KVBlocks.DEEPSLATE_NICKEL_ORE.get(),
+                KVBlocks.DEEPSLATE_SPODUMENE_ORE.get());
+        tag(KVTags.Blocks.STORAGE_ALUMINUM).add(KVBlocks.ALUMINIUM_BLOCK.get());
+        tag(KVTags.Blocks.STORAGE_LEAD).add(KVBlocks.LEAD_BLOCK.get());
+        tag(KVTags.Blocks.STORAGE_NICKEL).add(KVBlocks.NICKEL_BLOCK.get());
+        tag(KVTags.Blocks.STORAGE_STEEL).add(KVBlocks.STEEL_BLOCK.get());
+        tag(Tags.Blocks.STORAGE_BLOCKS).addTags(KVTags.Blocks.STORAGE_ALUMINUM, KVTags.Blocks.STORAGE_LEAD,
+                KVTags.Blocks.STORAGE_NICKEL, KVTags.Blocks.STORAGE_STEEL);
+        tag(BlockTags.BEACON_BASE_BLOCKS).add(KVBlocks.ALUMINIUM_BLOCK.get(), KVBlocks.LEAD_BLOCK.get(),
+                KVBlocks.NICKEL_BLOCK.get(), KVBlocks.STEEL_BLOCK.get());
     }
 }

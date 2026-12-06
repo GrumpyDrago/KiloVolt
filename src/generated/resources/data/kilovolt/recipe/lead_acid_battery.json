@@ -9,7 +9,7 @@
       "item": "minecraft:iron_ingot"
     },
     "L": {
-      "item": "minecraft:raw_iron"
+      "tag": "c:ingots/lead"
     },
     "W": {
       "item": "minecraft:water_bucket"

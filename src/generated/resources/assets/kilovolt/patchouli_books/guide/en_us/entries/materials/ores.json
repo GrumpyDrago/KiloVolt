@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:bauxite_ore",
+  "name": "book.kilovolt.guide.materials.ores",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.ores.0.text",
+      "title": "book.kilovolt.guide.materials.ores.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.ores.1.text",
+      "title": "book.kilovolt.guide.materials.ores.1.title"
+    }
+  ],
+  "sortnum": 1
+}

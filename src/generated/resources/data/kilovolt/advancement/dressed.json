@@ -1,0 +1,43 @@
+{
+  "parent": "kilovolt:lockout",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:arc_flash_hood"
+          },
+          {
+            "items": "kilovolt:arc_flash_jacket"
+          },
+          {
+            "items": "kilovolt:arc_flash_trousers"
+          },
+          {
+            "items": "kilovolt:arc_flash_boots"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kilovolt.dressed.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:arc_flash_hood"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.dressed.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

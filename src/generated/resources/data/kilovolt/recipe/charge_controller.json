@@ -15,7 +15,7 @@
       "item": "kilovolt:solar_panel"
     },
     "Q": {
-      "item": "minecraft:quartz"
+      "item": "kilovolt:circuit_board"
     }
   },
   "pattern": [
