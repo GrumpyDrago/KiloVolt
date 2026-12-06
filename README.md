@@ -9,12 +9,18 @@ powers machines from any tech mod.
 ## Current content
 - **Light / Standard / Heavy LV Cable**: 16 A / 32 A / 100 A, with real resistance and voltage drop
 - **Cable Tray / Cable Trench / Catwalk / Conduit**: run up to 4 (conduit 2) *independent* circuits through one
-  block; right-click with cable to lay it. Bundled cables are derated like the real thing.
+  block; right-click with cable to lay it in the lane you click, sneak-right-click with an empty hand to take
+  out the cable you click. Neighbouring routes join into corners, T-junctions and crossings. Bundled cables are
+  derated like the real thing.
 - **Junction Box**: connects one slot of a route to ordinary cables and machines (right-click to pick the slot)
 - **LV Wire Connector + LV Aerial Cable**: string overhead lines up to 32 blocks between connectors;
-  **Utility Pole** to put them on
+  **Utility Pole** to put them on. While stringing, a preview shows where the wire will hang and whether it
+  fits (green) or not (red, with the reason). **Wire Cutters** take down the span you aim at and give the
+  cable back
 - **Circuit Breaker / Fuse**: real MCB (types B, C, D) and gG fuse trip curves; set the rating in hand
-- **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit
+- **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit. Click a
+  way to switch it, or the board's frame to open its screen (fit, remove and switch breakers, live currents).
+  A breaker rated above the cable it feeds is flagged
 - **Isolator Switch, Contactor** (redstone-controlled), **Energy Meter**, **Lamp**
 - **Transformers**: Pole-Mount and Pad-Mount (11 kV / 230 V, 50 kVA and 500 kVA, off-circuit taps ±5 %) and the
   substation **Power Transformer** (132 kV / 11 kV, 30 MVA, automatic on-load tap changer). They work both
@@ -35,8 +41,8 @@ powers machines from any tech mod.
 - Off-grid: a hybrid inverter forming the grid soaks up surplus solar and wind into its batteries
 - **Power stations** (multiblocks, 11 kV output): a 1 MW coal / biomass **Steam Plant** (raises steam, needs
   feed water), **Hydro Plant** (head from the water above it), **Pumped Storage**, a 2 MW **Wind Turbine** on
-  a tower, and a **Battery Energy Storage System** (2 MW, 100 kWh per rack). Right-click a controller to see
-  what's missing
+  a tower, and a **Battery Energy Storage System** (2 MW, 100 kWh per rack). Right-click an unbuilt
+  controller to see ghost blocks of what's missing and where it goes (red where something is in the way)
 - **Grid frequency**: generators have inertia and governors, so a big load step dips the frequency and an
   overloaded island sags until something gives. **Under-Frequency Relays** (LV / MV) shed feeders in stages
   and restore them once the frequency recovers; steam and hydro plants trip below 47.5 Hz and need a reset.
@@ -54,21 +60,29 @@ powers machines from any tech mod.
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
 - **Ores and refining**: bauxite, galena (lead), nickel and spodumene (lithium) ores. An **Electric Arc
   Furnace** (10 kW) makes silicon, steel and electrical steel; an **Electrolytic Cell** (20 kW) makes aluminium
-  and electrowins copper and nickel. Both run on grid power and slow down on a weak supply
+  and electrowins copper and nickel. Both run on grid power and slow down on a weak supply; right-click with
+  an empty hand for their screen
 - **Tech tree**: LV gear is vanilla copper and iron; electronics need silicon circuit boards, transformers and
   generators need copper coils and electrical steel, towers and casings need steel, MV/HV conductors need
   aluminium, and batteries need lead, nickel or lithium. Metals use `c:` tags, so other mods' ingots work
 - **Advancements** from your first cable to black-starting a power station
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)
 - **Resistive Heater**: test load; right-click to change power (0.5–5 kW)
-- **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals
+- **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals; while held, it
+  shows a live readout of whatever you look at
+- **Comparators** read generators and power stations (output), batteries, UPSs and storage (charge), machines
+  (progress) and transfer switches (on backup)
 - Creative: **Creative Generator** (230 V, 1 MW), **FE Load Bank** (FE sink that shows what it receives)
 - Jade shows live readings; sneak for the whole-grid summary
+- Client options (Mods → KiloVolt → Config): wire render distance, the multimeter readout and the wire preview
 
 ## Servers and multiplayer
 - Cables, lines, switchgear and transformers stay in the grid when their chunks unload, and the network is
   saved with the world: a line through chunks nobody is near still carries power, also after a restart.
-  Generators and machines only run while their chunk is loaded.
+  Generators and machines only run while their chunk is loaded. Breakers, fuses and board ways in unloaded
+  chunks still trip (the grid watches them in their place), and overloaded equipment there still burns out:
+  it drops out of the grid at once and is destroyed when its chunk next loads.
+- Overhead wires are only sent to players near them.
 - Formed power stations keep their chunks loaded so they keep generating (`chunkLoadPowerStations` in
   `serverconfig/kilovolt-server.toml`).
 - The solver runs on a background thread (one per dimension). `/kilovolt stats` (operators) shows

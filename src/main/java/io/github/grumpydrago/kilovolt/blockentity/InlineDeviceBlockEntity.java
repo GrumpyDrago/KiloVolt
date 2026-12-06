@@ -111,11 +111,33 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         double volts = voltageClass().systemVolts();
         grid.register(lineKey(), ElectricalNode.terminal(ElectricalNode.face(facing.getOpposite()), volts));
         grid.register(loadKey(), ElectricalNode.terminal(ElectricalNode.face(facing), volts));
+        // Back from an unloaded chunk: take over what the grid's guard saw meanwhile.
+        io.github.grumpydrago.kilovolt.grid.DormantGuards.Outcome away = grid.guards().take(loadKey());
+        if (away != null) {
+            protection.setProgress(away.progress());
+            if (away.tripped() && closed) {
+                closed = false;
+                if (type() == InlineDeviceBlock.Type.FUSE) {
+                    blown = true;
+                } else {
+                    tripped = true;
+                }
+                syncAfterLoad = true;
+            }
+        }
         branchId = grid.addSwitch(lineKey(), loadKey(), closed);
     }
 
+    /** Tripped while unloaded: the block's ON property is put right on the first tick (not during loading). */
+    private boolean syncAfterLoad;
+
     @Override
     protected void leaveGrid(GridManager grid) {
+        if (grid.isSuspending() && type().protective && closed && branchId >= 0) {
+            // The chunk is unloading but the switch stays in the grid: the grid watches it in our place.
+            grid.guards().watch(lineKey(), loadKey(), spec, protection.progress(),
+                    type().name().toLowerCase(java.util.Locale.ROOT));
+        }
         grid.unregister(lineKey());
         grid.unregister(loadKey());
         branchId = -1;
@@ -126,6 +148,10 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     @Override
     public void serverTick(ServerLevel level) {
         GridManager grid = GridManager.get(level);
+        if (syncAfterLoad) {
+            syncAfterLoad = false;
+            setClosed(false);
+        }
         lastAmps = closed ? grid.branchAmps(branchId) : 0;
         InlineDeviceBlock.Type type = type();
         if (type.protective) {

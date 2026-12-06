@@ -34,6 +34,18 @@ versioned), but balance and recipes will change.
 - **FE Outlet** to power other mods' machines; the multimeter, Jade readouts and a grid monitor to see
   what's going on.
 
+### Tools and quality of life
+- **Wire Cutters** take down the overhead span you aim at and give the cable back (careful with live ones).
+- Stringing a wire shows where it will hang and whether it fits, with the reason when it doesn't.
+- Holding a multimeter shows a live readout of what you're looking at.
+- Screens for the arc furnace, electrolytic cell and distribution board.
+- Right-clicking an unbuilt power station's controller shows ghost blocks of the missing parts.
+- Comparators read generators, power stations, batteries, storage, machines and transfer switches.
+- Breakers and board ways rated above the cable they feed are flagged when placed and in their readouts.
+- Cable trays, catwalks and conduit join into corners, T-junctions and crossings; you pick which cable to
+  take out by clicking it.
+- Client options: wire render distance, the multimeter readout and the wire preview.
+
 ### Integrations (all optional)
 Jade, JEI, EMI, Patchouli, CC: Tweaked (SCADA peripherals) and KubeJS (events and a SCADA binding).
 
@@ -46,10 +58,12 @@ Jade, JEI, EMI, Patchouli, CC: Tweaked (SCADA peripherals) and KubeJS (events an
 - The electrical solver runs on its own thread. `/kilovolt stats` (operators) shows each dimension's grid
   size and KiloVolt's load. The load is split into server-thread time, which is what affects TPS, and
   solver-thread time, which runs beside the server.
+- Breakers, fuses and board ways in unloaded chunks still trip, and overloaded equipment there still burns
+  out (it drops out of the grid at once and is destroyed when its chunk next loads).
+- Overhead wires are only sent to players near them.
 - Small generators (solar, wind, biomass...) and machines only run while their chunk is loaded.
 
 ### Known limitations
 - No Create integration yet.
 - No liquid fuels yet, so no gas turbine or diesel generator.
-- Equipment in unloaded chunks doesn't burn out, and its breakers and fuses don't trip.
 - Placeholder art.

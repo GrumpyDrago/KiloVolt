@@ -118,7 +118,8 @@ public final class KVGuideBook implements DataProvider {
                         + "machines will take."))));
         e.add(new Entry("basics", "readings", "Seeing the Grid", "kilovolt:multimeter", List.of(
                 spotlight("multimeter", "Right-click any KiloVolt block for its voltage, current, load and "
-                        + "the totals for its whole grid."),
+                        + "the totals for its whole grid. While you hold it, a live readout of whatever you "
+                        + "look at shows on screen."),
                 text("Jade", "With Jade installed, looking at a block shows the same readings live. Sneak for "
                         + "the whole-grid summary: demand, generation, losses and frequency."))));
         // -- materials
@@ -133,7 +134,8 @@ public final class KVGuideBook implements DataProvider {
                         + "aluminium. That takes an electrolytic cell."))));
         e.add(new Entry("materials", "arc_furnace", "Electric Arc Furnace", "kilovolt:arc_furnace", List.of(
                 spotlight("arc_furnace", "Draws 10 kW at 230 V (about 43 A), so feed it with heavy LV cable. "
-                        + "Right-click to load, sneak with an empty hand to take the product; hoppers work."),
+                        + "Right-click with an item to load it, with an empty hand for its screen; sneak with an "
+                        + "empty hand to take the product. Hoppers work."),
                 text("What it makes", "$(l)Silicon$(): quartz and coal (carbothermic reduction).$(br)"
                         + "$(l)Steel$(): iron and coal, or nine iron nuggets of scrap and coal.$(br)"
                         + "$(l)Electrical steel$(): steel and silicon, for low-loss transformer cores.$(br2)"
@@ -167,19 +169,21 @@ public final class KVGuideBook implements DataProvider {
         e.add(new Entry("wiring", "routes", "Trays, Trenches and Conduit", "kilovolt:cable_tray", List.of(
                 text("Many circuits, one block", "A $(item)Cable Tray$(), $(item)Cable Trench$(), "
                         + "$(item)Catwalk$() or $(item)Conduit$() carries up to four (conduit: two) "
-                        + "independent circuits. Right-click with a cable to lay it in the next free slot."
-                        + "$(br2)Bundled cables can't shed heat as well, so they are derated like the real "
+                        + "independent circuits. Right-click with a cable to lay it in the lane you click "
+                        + "(or the next free one); sneak-right-click with an empty hand to take out the cable "
+                        + "you click. Neighbouring routes join into corners and junctions.$(br2)Bundled cables can't shed heat as well, so they are derated like the real "
                         + "thing."),
                 spotlight("junction_box", "Connects one slot of a route to ordinary cables and machines. "
                         + "Right-click to choose the slot."),
                 spotlight("distribution_board", "Four breaker ways, each feeding one circuit of a tray, "
-                        + "trench or conduit."))));
+                        + "trench or conduit. Click a way to switch it, the frame for its screen."))));
         e.add(new Entry("wiring", "overhead", "Overhead Lines", "kilovolt:lv_aerial_cable", List.of(
                 text("Poles and wires", "Put $(item)LV Wire Connectors$() on $(item)Utility Poles$() and "
                         + "string $(item)LV Aerial Cable$() between them: use it on one connector, then the "
                         + "next. Spans run up to 32 blocks, using one cable per block.$(br2)MV and HV lines "
                         + "use $(item)MV Pin Insulators$() and $(item)HV Insulator Strings$(), with spans up to "
-                        + "48 and 64 blocks."),
+                        + "48 and 64 blocks.$(br2)While stringing, a preview shows the wire green if it "
+                        + "fits and red if not. $(item)Wire Cutters$() take a span down again."),
                 text("Clearance", "MV and HV conductors are bare. Keep trees, buildings and players clear "
                         + "of them: the tooltip says how far. Anything that gets too close can be "
                         + "$(l:kilovolt:safety/shock)electrocuted$().$(br2)Build tall towers from "
@@ -250,7 +254,7 @@ public final class KVGuideBook implements DataProvider {
                 List.of(
                         text("Building one", "Place the controller first, facing into where the structure "
                                 + "will be, then build the rest around it. Right-click the controller to see "
-                                + "what is missing.$(br2)Power leaves through the $(item)Generator "
+                                + "ghost blocks of what is missing.$(br2)Power leaves through the $(item)Generator "
                                 + "Terminal$() at 11 kV. Connect it with MV cable or an MV line, through an "
                                 + "MV breaker."),
                         spotlight("generator_terminal", "Every station's 11 kV connection."))));

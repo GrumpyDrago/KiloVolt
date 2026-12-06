@@ -12,6 +12,7 @@ import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
 import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
+import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Readings;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
@@ -281,5 +282,63 @@ public final class ProtectionGameTests {
             h.assertTrue(burnt, "a cable should have burnt out");
             h.assertTrue(!read(h, at(4)).energised(), "loads cut off by the burnt cable");
         });
+    }
+
+    /** A breaker whose chunk is unloaded still trips: the grid watches it, and it shows tripped once it's back. */
+    @GameTest(template = WIDE, timeoutTicks = 200)
+    public static void breakerTripsWhileUnloaded(GameTestHelper h) {
+        place(h, 0, KVBlocks.CREATIVE_GENERATOR.get());
+        place(h, 1, KVBlocks.HEAVY_LV_CABLE.get());
+        inline(h, 2, KVBlocks.CIRCUIT_BREAKER.get());
+        place(h, 3, KVBlocks.HEAVY_LV_CABLE.get());
+        for (int x = 4; x <= 7; x++) {
+            heater(h, at(x), 0);
+        }
+        InlineDeviceBlockEntity breaker = h.getBlockEntity(at(2));
+        GridManager grid = GridManager.get(h.getLevel());
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(read(h, at(4)).energised(), "light load on"))
+                .thenExecute(() -> {
+                    breaker.onChunkUnloaded(); // as if its chunk unloaded: its switch stays in the grid, dormant
+                    for (int x = 4; x <= 7; x++) {
+                        ResistiveHeaterBlockEntity heater = h.getBlockEntity(at(x));
+                        heater.setSetting(4); // then a heavy overload behind it
+                    }
+                })
+                .thenWaitUntil(() -> {
+                    h.assertTrue(grid.guards().tripped(breaker.loadKey()), "the grid's guard should trip it");
+                    h.assertTrue(!read(h, at(4)).energised(), "load dead after the trip");
+                })
+                .thenExecute(() -> {
+                    h.assertTrue(!breaker.isTripped(), "the block entity hasn't been told yet");
+                    breaker.clearRemoved(); // ... and the chunk loads again
+                    breaker.onLoad();
+                })
+                .thenWaitUntil(() -> {
+                    h.assertTrue(breaker.isTripped(), "tripped once back");
+                    h.assertBlockProperty(at(2), InlineDeviceBlock.ON, false);
+                    h.assertTrue(!grid.guards().watching(breaker.loadKey()), "guard handed back");
+                    h.assertTrue(!read(h, at(4)).energised(), "load still dead");
+                })
+                .thenSucceed();
+    }
+
+    /** Equipment that failed in an unloaded chunk drops out of the grid at once and is destroyed once loaded. */
+    @GameTest(template = WIDE, timeoutTicks = 100)
+    public static void failedWhileUnloadedIsDestroyedOnLoad(GameTestHelper h) {
+        place(h, 0, KVBlocks.CREATIVE_GENERATOR.get());
+        place(h, 1, KVBlocks.HEAVY_LV_CABLE.get());
+        heater(h, at(2), 2);
+        GridManager grid = GridManager.get(h.getLevel());
+        GridManager.NodeKey cable = GridManager.NodeKey.block(h.absolutePos(at(1)));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(read(h, at(2)).energised(), "heater on"))
+                .thenExecute(() -> grid.destroyWhenLoaded(cable, false))
+                .thenWaitUntil(() -> {
+                    h.assertBlockNotPresent(KVBlocks.HEAVY_LV_CABLE.get(), at(1));
+                    h.assertTrue(!grid.destroyPending(cable), "done");
+                    h.assertTrue(!read(h, at(2)).energised(), "heater dead");
+                })
+                .thenSucceed();
     }
 }

@@ -90,13 +90,35 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             Way way = ways[i];
             if (way.spec != null) {
                 grid.register(wayKey(i), ElectricalNode.boardWay(i, outFaces));
+                // Back from an unloaded chunk: take over what the grid's guard saw meanwhile.
+                io.github.grumpydrago.kilovolt.grid.DormantGuards.Outcome away = grid.guards().take(wayKey(i));
+                if (away != null) {
+                    way.protection.setProgress(away.progress());
+                    if (away.tripped() && way.closed) {
+                        way.closed = false;
+                        way.tripped = true;
+                        syncAfterLoad = true;
+                    }
+                }
                 way.branchId = grid.addSwitch(busKey(), wayKey(i), way.closed);
             }
         }
     }
 
+    /** A way tripped while unloaded: the block state is put right on the first tick (not during loading). */
+    private boolean syncAfterLoad;
+
     @Override
     protected void leaveGrid(GridManager grid) {
+        if (grid.isSuspending()) {
+            // The chunk is unloading but the ways stay in the grid: the grid watches them in our place.
+            for (int i = 0; i < ways.length; i++) {
+                Way way = ways[i];
+                if (way.spec != null && way.closed && way.branchId >= 0) {
+                    grid.guards().watch(busKey(), wayKey(i), way.spec, way.protection.progress(), null);
+                }
+            }
+        }
         grid.unregister(busKey());
         for (int i = 0; i < ways.length; i++) {
             grid.unregister(wayKey(i));
@@ -117,6 +139,11 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
     @Override
     public void serverTick(ServerLevel level) {
         GridManager grid = GridManager.get(level);
+        if (syncAfterLoad) {
+            syncAfterLoad = false;
+            setChanged();
+            syncState();
+        }
         for (Way way : ways) {
             if (way.spec == null) {
                 continue;

@@ -87,6 +87,13 @@ public final class GridManager {
     /** Ticks a reloaded chunk gets for its block entities to take their nodes back before leftovers go. */
     static final int DORMANT_GRACE_TICKS = 40;
     private boolean topologyChanged;
+    /** Protective devices in unloaded chunks, still watching their switch. */
+    private final DormantGuards guards = new DormantGuards();
+    /**
+     * Equipment that burnt out or flashed over while its chunk was unloaded: already out of the grid, destroyed
+     * once the chunk loads (true: flashover, false: burnout).
+     */
+    private final Map<NodeKey, Boolean> destroyLater = new HashMap<>();
     // ---- load statistics (/kilovolt stats) ----
     /** Server-thread time per tick: grid upkeep (incl. hazards, and the solve itself when inline). */
     private final TickWindow gridTime = new TickWindow();
@@ -216,6 +223,12 @@ public final class GridManager {
         if (!dormant.isEmpty() && level.getGameTime() % 20 == 0) {
             purgeStaleDormant();
         }
+        if (!guards.isEmpty()) {
+            guards.tick(this, level);
+        }
+        if (!destroyLater.isEmpty()) {
+            destroyArrived();
+        }
     }
 
     /**
@@ -293,6 +306,74 @@ public final class GridManager {
         } finally {
             suspending = false;
         }
+    }
+
+    /** Whether a block entity is leaving because its chunk is unloading (it may hand over its protection). */
+    public boolean isSuspending() {
+        return suspending;
+    }
+
+    public DormantGuards guards() {
+        return guards;
+    }
+
+    void markTopologyChanged() {
+        topologyChanged = true;
+    }
+
+    /**
+     * Equipment that failed in an unloaded chunk: cut it out of the grid now (every node at the block, or just
+     * the one route slot), and destroy it once the chunk loads.
+     */
+    public void destroyWhenLoaded(NodeKey key, boolean flashover) {
+        if (key.slot() == BLOCK_SLOT) {
+            List<NodeKey> atPos = keysAtPos.get(key.pos());
+            if (atPos != null) {
+                List.copyOf(atPos).forEach(this::unregister);
+            }
+        } else {
+            unregister(key);
+        }
+        destroyLater.put(key, flashover);
+        topologyChanged = true;
+    }
+
+    /** Pending destruction (for tests). */
+    public boolean destroyPending(NodeKey key) {
+        return destroyLater.containsKey(key);
+    }
+
+    private void destroyArrived() {
+        List<Map.Entry<NodeKey, Boolean>> ready = new ArrayList<>();
+        for (Map.Entry<NodeKey, Boolean> e : destroyLater.entrySet()) {
+            if (level.isLoaded(BlockPos.of(e.getKey().pos()))) {
+                ready.add(e);
+            }
+        }
+        for (Map.Entry<NodeKey, Boolean> e : ready) {
+            destroyLater.remove(e.getKey());
+            topologyChanged = true;
+            Burnout.destroyArrived(level, e.getKey(), e.getValue());
+        }
+    }
+
+    /** The switch branch between two nodes, or -1. */
+    long switchBetween(NodeKey a, NodeKey b) {
+        Entry ea = nodes.get(a);
+        Entry eb = nodes.get(b);
+        if (ea == null || eb == null) {
+            return -1;
+        }
+        Long id = links.get(Link.of(ea.id, eb.id, LinkType.SWITCH));
+        return id == null ? -1 : id;
+    }
+
+    boolean hasBranch(long branchId) {
+        return branchId >= 0 && linkById.containsKey(branchId);
+    }
+
+    public boolean isSwitchClosed(long branchId) {
+        return hasBranch(branchId) && !openSwitches.contains(branchId);
     }
 
     static boolean passive(ElectricalNode node) {
@@ -380,7 +461,7 @@ public final class GridManager {
                 }
             }
         }
-        return new GridTopology.Snapshot(out, branches);
+        return new GridTopology.Snapshot(out, branches, guards.export(), Map.copyOf(destroyLater));
     }
 
     /**
@@ -405,6 +486,8 @@ public final class GridManager {
                 addSwitch(b.a(), b.b(), b.closed());
             }
         }
+        guards.restore(snapshot.guards());
+        destroyLater.putAll(snapshot.destroyLater());
         topologyChanged = false;
     }
 
@@ -437,7 +520,7 @@ public final class GridManager {
                 }
             }
         }
-        Burnout.checkFlashover(level, overstressedSince);
+        Burnout.checkFlashover(this, level, overstressedSince);
     }
 
     /** Whether a node is energised above its insulation class (for readouts and tests). */

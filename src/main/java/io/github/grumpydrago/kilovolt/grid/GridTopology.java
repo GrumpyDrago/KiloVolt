@@ -48,8 +48,17 @@ public final class GridTopology extends SavedData {
         }
     }
 
-    public record Snapshot(List<SavedNode> nodes, List<SavedBranch> branches) {
+    /**
+     * @param guards       protective devices in unloaded chunks (see {@link DormantGuards})
+     * @param destroyLater equipment that failed while unloaded, to destroy when its chunk loads (true: flashover)
+     */
+    public record Snapshot(List<SavedNode> nodes, List<SavedBranch> branches, List<DormantGuards.Saved> guards,
+                           Map<GridManager.NodeKey, Boolean> destroyLater) {
         static final Snapshot EMPTY = new Snapshot(List.of(), List.of());
+
+        public Snapshot(List<SavedNode> nodes, List<SavedBranch> branches) {
+            this(nodes, branches, List.of(), Map.of());
+        }
     }
 
     private final ServerLevel level;
@@ -146,6 +155,36 @@ public final class GridTopology extends SavedData {
             branches.add(t);
         }
         tag.put("branches", branches);
+
+        ListTag guards = new ListTag();
+        for (DormantGuards.Saved g : s.guards()) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("linePos", g.line().pos());
+            t.putInt("lineSlot", g.line().slot());
+            t.putLong("loadPos", g.load().pos());
+            t.putInt("loadSlot", g.load().slot());
+            t.put("spec", g.spec().toTag());
+            if (g.device() != null) {
+                t.putString("device", g.device());
+            }
+            t.putDouble("progress", g.progress());
+            t.putBoolean("tripped", g.tripped());
+            guards.add(t);
+        }
+        tag.put("guards", guards);
+        long[] destroyPos = new long[s.destroyLater().size()];
+        int[] destroySlot = new int[destroyPos.length];
+        byte[] destroyFlash = new byte[destroyPos.length];
+        int i = 0;
+        for (Map.Entry<GridManager.NodeKey, Boolean> e : s.destroyLater().entrySet()) {
+            destroyPos[i] = e.getKey().pos();
+            destroySlot[i] = e.getKey().slot();
+            destroyFlash[i] = (byte) (e.getValue() ? 1 : 0);
+            i++;
+        }
+        tag.putLongArray("destroyPos", destroyPos);
+        tag.putIntArray("destroySlot", destroySlot);
+        tag.putByteArray("destroyFlash", destroyFlash);
     }
 
     /**
@@ -204,7 +243,27 @@ public final class GridTopology extends SavedData {
                         ? SavedBranch.ofTransformer(a, b, c.getDouble("ratio"), c.getDouble("ohms"), c.getDouble("rated"))
                         : SavedBranch.ofSwitch(a, b, c.getBoolean("closed")));
             }
-            return new Snapshot(nodes, branches);
+            // Added within format 1 (absent in older saves: nothing to restore).
+            List<DormantGuards.Saved> guards = new ArrayList<>();
+            for (Tag t : tag.getList("guards", Tag.TAG_COMPOUND)) {
+                CompoundTag c = (CompoundTag) t;
+                ProtectionSpec spec = ProtectionSpec.fromTag(c.getCompound("spec"), null);
+                if (spec == null) {
+                    continue;
+                }
+                guards.add(new DormantGuards.Saved(new GridManager.NodeKey(c.getLong("linePos"), c.getInt("lineSlot")),
+                        new GridManager.NodeKey(c.getLong("loadPos"), c.getInt("loadSlot")), spec,
+                        c.contains("device") ? c.getString("device") : null, c.getDouble("progress"),
+                        c.getBoolean("tripped")));
+            }
+            long[] destroyPos = tag.getLongArray("destroyPos");
+            int[] destroySlot = tag.getIntArray("destroySlot");
+            byte[] destroyFlash = tag.getByteArray("destroyFlash");
+            Map<GridManager.NodeKey, Boolean> destroyLater = new HashMap<>();
+            for (int i = 0; i < destroyPos.length && i < destroySlot.length && i < destroyFlash.length; i++) {
+                destroyLater.put(new GridManager.NodeKey(destroyPos[i], destroySlot[i]), destroyFlash[i] != 0);
+            }
+            return new Snapshot(nodes, branches, guards, destroyLater);
         } catch (RuntimeException e) {
             LOG.error("KiloVolt grid data is unreadable; rebuilding it from the blocks instead", e);
             return null;

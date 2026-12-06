@@ -52,15 +52,16 @@ final class Burnout {
         }
         // Act after collecting: destroying blocks unregisters nodes and changes the grid's maps.
         for (GridManager.BurnTarget target : targets) {
-            burn(level, target, hardcore);
+            burn(grid, level, target, hardcore);
         }
     }
 
-    private static void burn(ServerLevel level, GridManager.BurnTarget target, boolean hardcore) {
+    private static void burn(GridManager grid, ServerLevel level, GridManager.BurnTarget target, boolean hardcore) {
         BlockPos pos = target.pos();
-        // Dormant equipment in unloaded chunks doesn't burn (touching it would load the chunk).
-        if (!level.isLoaded(pos) || target.wire() != null
-                && (!level.isLoaded(target.wire().a()) || !level.isLoaded(target.wire().b()))) {
+        // A block in an unloaded chunk can't be touched without loading it: it drops out of the grid now and
+        // is destroyed when the chunk loads. (A wire is only save data: it falls either way.)
+        if (target.wire() == null && !level.isLoaded(pos)) {
+            grid.destroyWhenLoaded(new GridManager.NodeKey(pos.asLong(), target.slot()), false);
             return;
         }
         Vec3 at = Vec3.atCenterOf(pos);
@@ -96,7 +97,7 @@ final class Burnout {
      * Insulation breakdown: equipment energised well above its voltage class flashes over and is destroyed
      * (a cable burns, a route loses that cable, a device or insulator shatters). CASUAL: sparks only.
      */
-    static void checkFlashover(ServerLevel level, Map<GridManager.NodeKey, Long> overstressedSince) {
+    static void checkFlashover(GridManager grid, ServerLevel level, Map<GridManager.NodeKey, Long> overstressedSince) {
         RealismPreset preset = KiloVoltConfig.REALISM.get();
         if (preset == RealismPreset.CASUAL) {
             return;
@@ -112,27 +113,46 @@ final class Burnout {
         }
         failed.forEach(overstressedSince::remove);
         for (GridManager.NodeKey key : failed) {
-            BlockPos pos = BlockPos.of(key.pos());
-            if (!level.isLoaded(pos)) {
+            if (!level.isLoaded(BlockPos.of(key.pos()))) {
+                grid.destroyWhenLoaded(key, true); // as for burnout: cut out now, destroyed on load
                 continue;
             }
-            BlockState state = level.getBlockState(pos);
-            if (key.slot() >= 0 && key.slot() < CableRouteBlock.MAX_SLOTS && state.getBlock() instanceof CableRouteBlock) {
-                level.setBlock(pos, state.setValue(CableRouteBlock.SLOTS.get(key.slot()), RouteCable.NONE),
-                        Block.UPDATE_ALL);
-            } else if (!state.isAir()) {
-                level.destroyBlock(pos, false);
-            } else {
-                continue;
-            }
-            Vec3 at = Vec3.atCenterOf(pos);
-            level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.4, 0.4, 0.5);
-            level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 10, 0.2, 0.3, 0.2, 0.02);
-            level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.7f, 1.6f);
-            if (hardcore) {
-                igniteNear(level, pos);
-            }
+            flashover(level, key, hardcore);
+        }
+    }
+
+    /** Equipment that failed while its chunk was unloaded, now that it has loaded. */
+    static void destroyArrived(ServerLevel level, GridManager.NodeKey key, boolean flashover) {
+        RealismPreset preset = KiloVoltConfig.REALISM.get();
+        boolean hardcore = preset == RealismPreset.HARDCORE;
+        if (flashover) {
+            flashover(level, key, hardcore);
+        } else {
+            BlockState state = level.getBlockState(BlockPos.of(key.pos()));
+            int slot = key.slot() >= 0 && key.slot() < CableRouteBlock.MAX_SLOTS
+                    && state.getBlock() instanceof CableRouteBlock ? key.slot() : GridManager.BLOCK_SLOT;
+            burn(null, level, new GridManager.BurnTarget(BlockPos.of(key.pos()), slot, null), hardcore);
+        }
+    }
+
+    private static void flashover(ServerLevel level, GridManager.NodeKey key, boolean hardcore) {
+        BlockPos pos = BlockPos.of(key.pos());
+        BlockState state = level.getBlockState(pos);
+        if (key.slot() >= 0 && key.slot() < CableRouteBlock.MAX_SLOTS && state.getBlock() instanceof CableRouteBlock) {
+            level.setBlock(pos, state.setValue(CableRouteBlock.SLOTS.get(key.slot()), RouteCable.NONE),
+                    Block.UPDATE_ALL);
+        } else if (!state.isAir()) {
+            level.destroyBlock(pos, false);
+        } else {
+            return;
+        }
+        Vec3 at = Vec3.atCenterOf(pos);
+        level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 30, 0.4, 0.4, 0.4, 0.5);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 10, 0.2, 0.3, 0.2, 0.02);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.7f, 1.6f);
+        if (hardcore) {
+            igniteNear(level, pos);
         }
     }
 

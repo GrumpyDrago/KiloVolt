@@ -15,6 +15,7 @@ import io.github.grumpydrago.kilovolt.grid.Readings;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.commands.CommandSource;
@@ -190,6 +191,20 @@ public final class PersistenceGameTests {
             h.assertTrue(!saved.contains(h.absolutePos(at(6)).asLong()), "heater not saved");
             h.assertTrue(back.branches().stream().anyMatch(b -> !b.transformer() && !b.closed()), "breaker open");
             h.assertTrue(back.branches().stream().anyMatch(b -> b.transformer() && b.ratio() > 0), "transformer");
+            // Protection watched in unloaded chunks, and equipment waiting to be destroyed, survive a restart.
+            GridManager.NodeKey line = new GridManager.NodeKey(123L, 10);
+            GridManager.NodeKey load = new GridManager.NodeKey(123L, 11);
+            var guard = new io.github.grumpydrago.kilovolt.grid.DormantGuards.Saved(line, load,
+                    io.github.grumpydrago.kilovolt.grid.ProtectionSpec.DEFAULT_MCB, "breaker", 0.4, true);
+            var way = new io.github.grumpydrago.kilovolt.grid.DormantGuards.Saved(line, new GridManager.NodeKey(456L, 2),
+                    io.github.grumpydrago.kilovolt.grid.ProtectionSpec.DEFAULT_MCB, null, 0.1, false);
+            GridTopology.Snapshot pending = new GridTopology.Snapshot(List.of(), List.of(), List.of(guard, way),
+                    Map.of(new GridManager.NodeKey(789L, -1), false, new GridManager.NodeKey(789L, 2), true));
+            CompoundTag pendingTag = new CompoundTag();
+            GridTopology.write(pending, pendingTag);
+            GridTopology.Snapshot pendingBack = GridTopology.read(pendingTag);
+            h.assertTrue(pendingBack != null && pendingBack.guards().equals(pending.guards()), "guards round-trip");
+            h.assertTrue(pendingBack.destroyLater().equals(pending.destroyLater()), "pending destruction round-trips");
             CompoundTag future = tag.copy();
             future.putInt("version", GridTopology.VERSION + 1);
             h.assertTrue(GridTopology.read(future) == null, "a newer format is ignored, not misread");
