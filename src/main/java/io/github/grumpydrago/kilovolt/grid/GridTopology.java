@@ -1,0 +1,225 @@
+package io.github.grumpydrago.kilovolt.grid;
+
+import com.mojang.logging.LogUtils;
+import io.github.grumpydrago.kilovolt.sim.CableSpec;
+import io.github.grumpydrago.kilovolt.sim.Cables;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+import org.jetbrains.annotations.Nullable;
+import org.slf4j.Logger;
+
+/**
+ * The level's passive grid (cables, connectors, switchgear, transformer windings and the switch / transformer
+ * branches between them), saved with the world. On load it is restored as dormant nodes, so lines through
+ * chunks nobody has visited since the restart still carry power. Generators and loads aren't saved: they only
+ * take part while their chunk is loaded.
+ *
+ * <p>Stored as parallel arrays (one entry per node) to stay small for big networks. {@code version} is the
+ * format; see {@link #load} for migrations.
+ */
+public final class GridTopology extends SavedData {
+    public static final String NAME = "kilovolt_grid";
+    /** Current format. 1: first release. */
+    public static final int VERSION = 1;
+    private static final Logger LOG = LogUtils.getLogger();
+
+    /** A passive node to restore. */
+    public record SavedNode(GridManager.NodeKey key, ElectricalNode node) {}
+
+    /** A switch (closed or open) or a transformer (a = primary, b = secondary) between two saved nodes. */
+    public record SavedBranch(GridManager.NodeKey a, GridManager.NodeKey b, boolean transformer, boolean closed,
+                              double ratio, double ohms, double ratedAmps) {
+        static SavedBranch ofSwitch(GridManager.NodeKey a, GridManager.NodeKey b, boolean closed) {
+            return new SavedBranch(a, b, false, closed, 1, 0, 0);
+        }
+
+        static SavedBranch ofTransformer(GridManager.NodeKey primary, GridManager.NodeKey secondary, double ratio,
+                                         double ohms, double ratedAmps) {
+            return new SavedBranch(primary, secondary, true, true, ratio, ohms, ratedAmps);
+        }
+    }
+
+    public record Snapshot(List<SavedNode> nodes, List<SavedBranch> branches) {
+        static final Snapshot EMPTY = new Snapshot(List.of(), List.of());
+    }
+
+    private final ServerLevel level;
+    /** What was read from disk, until it has been handed to the grid. */
+    private @Nullable Snapshot loaded;
+
+    private GridTopology(ServerLevel level, @Nullable Snapshot loaded) {
+        this.level = level;
+        this.loaded = loaded;
+    }
+
+    public static GridTopology get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(new Factory<>(() -> new GridTopology(level, null),
+                (tag, registries) -> new GridTopology(level, read(tag)), null), NAME);
+    }
+
+    /** The saved topology, once (null after the first call, or for a new world). */
+    @Nullable Snapshot takeLoaded() {
+        Snapshot s = loaded;
+        loaded = null;
+        return s;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        GridManager grid = GridManager.getIfPresent(level);
+        Snapshot snapshot = grid != null ? grid.exportPassive() : loaded != null ? loaded : Snapshot.EMPTY;
+        write(snapshot, tag);
+        return tag;
+    }
+
+    // ---- format -----------------------------------------------------------------------------
+
+    public static void write(Snapshot s, CompoundTag tag) {
+        tag.putInt("version", VERSION);
+        ElectricalNode.Kind[] kinds = ElectricalNode.Kind.values();
+        ListTag kindNames = new ListTag();
+        for (ElectricalNode.Kind k : kinds) {
+            kindNames.add(StringTag.valueOf(k.name()));
+        }
+        tag.put("kinds", kindNames);
+        ListTag cableNames = new ListTag();
+        Map<String, Integer> cableIndex = new HashMap<>();
+
+        int n = s.nodes().size();
+        long[] pos = new long[n];
+        int[] slot = new int[n];
+        int[] packed = new int[n]; // kind (8 bits) | faces (6 bits) << 8 | cable index + 1 (16 bits) << 16
+        int[] channel = new int[n];
+        int[] tap = new int[n];
+        long[] volts = new long[n];
+        long[] rating = new long[n];
+        for (int i = 0; i < n; i++) {
+            SavedNode sn = s.nodes().get(i);
+            ElectricalNode node = sn.node();
+            pos[i] = sn.key().pos();
+            slot[i] = sn.key().slot();
+            int cable = 0;
+            if (node.cable() != null) {
+                cable = 1 + cableIndex.computeIfAbsent(node.cable().id(), id -> {
+                    cableNames.add(StringTag.valueOf(id));
+                    return cableNames.size() - 1;
+                });
+            }
+            packed[i] = node.kind().ordinal() | (node.faces() & 0x3F) << 8 | cable << 16;
+            channel[i] = node.channel();
+            tap[i] = node.tapSlot();
+            volts[i] = Double.doubleToRawLongBits(node.nominalVolts());
+            rating[i] = Double.doubleToRawLongBits(node.ratingFactor());
+        }
+        tag.put("cables", cableNames);
+        tag.putLongArray("pos", pos);
+        tag.putIntArray("slot", slot);
+        tag.putIntArray("packed", packed);
+        tag.putIntArray("channel", channel);
+        tag.putIntArray("tap", tap);
+        tag.putLongArray("volts", volts);
+        tag.putLongArray("rating", rating);
+
+        ListTag branches = new ListTag();
+        for (SavedBranch b : s.branches()) {
+            CompoundTag t = new CompoundTag();
+            t.putLong("aPos", b.a().pos());
+            t.putInt("aSlot", b.a().slot());
+            t.putLong("bPos", b.b().pos());
+            t.putInt("bSlot", b.b().slot());
+            if (b.transformer()) {
+                t.putDouble("ratio", b.ratio());
+                t.putDouble("ohms", b.ohms());
+                t.putDouble("rated", b.ratedAmps());
+            } else {
+                t.putBoolean("closed", b.closed());
+            }
+            branches.add(t);
+        }
+        tag.put("branches", branches);
+    }
+
+    /**
+     * Reads any format up to {@link #VERSION}. A newer format (a world opened in an older KiloVolt) is ignored
+     * rather than misread: the grid then rebuilds from the blocks as chunks load, as it did before saving.
+     */
+    public static @Nullable Snapshot read(CompoundTag tag) {
+        int version = tag.getInt("version");
+        if (version > VERSION) {
+            LOG.warn("KiloVolt grid data is format {} (this version reads up to {}); rebuilding it from the "
+                    + "blocks instead", version, VERSION);
+            return null;
+        }
+        try {
+            ListTag kindNames = tag.getList("kinds", Tag.TAG_STRING);
+            ListTag cableNames = tag.getList("cables", Tag.TAG_STRING);
+            long[] pos = tag.getLongArray("pos");
+            int[] slot = tag.getIntArray("slot");
+            int[] packed = tag.getIntArray("packed");
+            int[] channel = tag.getIntArray("channel");
+            int[] tap = tag.getIntArray("tap");
+            long[] volts = tag.getLongArray("volts");
+            long[] rating = tag.getLongArray("rating");
+            int n = pos.length;
+            if (slot.length != n || packed.length != n || channel.length != n || tap.length != n
+                    || volts.length != n || rating.length != n) {
+                throw new IllegalArgumentException("array lengths differ");
+            }
+            List<SavedNode> nodes = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                int kindIndex = packed[i] & 0xFF;
+                int faces = packed[i] >>> 8 & 0x3F;
+                int cable = packed[i] >>> 16;
+                ElectricalNode.Kind kind = kindByName(kindIndex < kindNames.size() ? kindNames.getString(kindIndex)
+                        : null);
+                if (kind == null) {
+                    continue; // a kind this version doesn't have
+                }
+                CableSpec spec = null;
+                if (cable > 0) {
+                    spec = Cables.byId(cableNames.getString(cable - 1)).orElse(null);
+                    if (spec == null) {
+                        continue; // unknown cable: let the block re-register it
+                    }
+                }
+                ElectricalNode node = new ElectricalNode(kind, Double.longBitsToDouble(volts[i]), spec,
+                        Double.longBitsToDouble(rating[i]), channel[i], tap[i], faces, null, null);
+                nodes.add(new SavedNode(new GridManager.NodeKey(pos[i], slot[i]), node));
+            }
+            List<SavedBranch> branches = new ArrayList<>();
+            for (Tag t : tag.getList("branches", Tag.TAG_COMPOUND)) {
+                CompoundTag c = (CompoundTag) t;
+                GridManager.NodeKey a = new GridManager.NodeKey(c.getLong("aPos"), c.getInt("aSlot"));
+                GridManager.NodeKey b = new GridManager.NodeKey(c.getLong("bPos"), c.getInt("bSlot"));
+                branches.add(c.contains("ratio")
+                        ? SavedBranch.ofTransformer(a, b, c.getDouble("ratio"), c.getDouble("ohms"), c.getDouble("rated"))
+                        : SavedBranch.ofSwitch(a, b, c.getBoolean("closed")));
+            }
+            return new Snapshot(nodes, branches);
+        } catch (RuntimeException e) {
+            LOG.error("KiloVolt grid data is unreadable; rebuilding it from the blocks instead", e);
+            return null;
+        }
+    }
+
+    private static @Nullable ElectricalNode.Kind kindByName(@Nullable String name) {
+        if (name == null) {
+            return null;
+        }
+        for (ElectricalNode.Kind k : ElectricalNode.Kind.values()) {
+            if (k.name().equals(name)) {
+                return k;
+            }
+        }
+        return null;
+    }
+}

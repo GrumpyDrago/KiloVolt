@@ -9,6 +9,7 @@ import io.github.grumpydrago.kilovolt.grid.Units;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -83,6 +84,9 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
     private @Nullable ElectricalNode registeredNode;
     protected double outWatts; // + delivered, - absorbed / drawn (last tick)
     private boolean tripped;
+    /** Chunks this plant holds loaded (see {@link PlantChunkLoading}). */
+    private Set<Long> forcedChunks = Set.of();
+    private boolean unloaded;
 
     protected PlantControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -196,6 +200,12 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
         Structure next = checkStructure(level);
         boolean wasFormed = structure.ok();
         structure = next;
+        Set<Long> held = PlantChunkLoading.update(level, worldPosition, forcedChunks,
+                next.ok() ? PlantChunkLoading.chunksOf(worldPosition, next) : Set.of());
+        if (!held.equals(forcedChunks)) {
+            forcedChunks = held;
+            setChanged();
+        }
         GridManager grid = GridManager.get(level);
         NodeKey key = next.ok() ? NodeKey.block(Objects.requireNonNull(next.terminal())) : null;
         if (!Objects.equals(key, registered)) {
@@ -243,12 +253,22 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
     public void setRemoved() {
         super.setRemoved();
         leaveLevel();
+        if (!unloaded && level instanceof ServerLevel server && !forcedChunks.isEmpty()) {
+            forcedChunks = PlantChunkLoading.update(server, worldPosition, forcedChunks, Set.of()); // broken
+        }
     }
 
+    /** Unloading (the server stopping, or chunk loading turned off): the tickets stay for next time. */
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
+        unloaded = true;
         leaveLevel();
+    }
+
+    /** Chunks held loaded (for tests and readouts). */
+    public Set<Long> forcedChunks() {
+        return forcedChunks;
     }
 
     private void leaveLevel() {
@@ -317,12 +337,18 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("tripped", tripped);
+        tag.putLongArray("forcedChunks", forcedChunks.stream().mapToLong(Long::longValue).toArray());
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         tripped = tag.getBoolean("tripped");
+        Set<Long> chunks = new java.util.HashSet<>();
+        for (long c : tag.getLongArray("forcedChunks")) {
+            chunks.add(c);
+        }
+        forcedChunks = Set.copyOf(chunks);
     }
 
     /** "Missing <block> at x y z". */

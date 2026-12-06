@@ -36,6 +36,9 @@ public final class GridSimulator implements AutoCloseable {
     private final Map<Long, Double> pendingSinks = new LinkedHashMap<>();
 
     private CompletableFuture<SimResult> inFlight;
+    /** Duration of the last solve that did work, and a smoothed average (ns). Written by the solver thread. */
+    private volatile long lastSolveNanos;
+    private volatile double avgSolveNanos;
     private SimResult latest = SimResult.EMPTY;
     private Throwable lastError;
     private boolean closed;
@@ -88,12 +91,12 @@ public final class GridSimulator implements AutoCloseable {
         SimInputs inputs = drain(gameTick);
         if (executor == null) {
             try {
-                latest = engine.step(inputs);
+                latest = timedStep(inputs);
             } catch (RuntimeException e) {
                 recordError(e);
             }
         } else {
-            inFlight = CompletableFuture.supplyAsync(() -> engine.step(inputs), executor);
+            inFlight = CompletableFuture.supplyAsync(() -> timedStep(inputs), executor);
         }
     }
 
@@ -132,6 +135,28 @@ public final class GridSimulator implements AutoCloseable {
                 Thread.currentThread().interrupt();
             }
         }
+    }
+
+    private SimResult timedStep(SimInputs inputs) {
+        int before = engine.solveCount();
+        long t0 = System.nanoTime();
+        SimResult r = engine.step(inputs);
+        if (engine.solveCount() != before) {
+            long ns = System.nanoTime() - t0;
+            lastSolveNanos = ns;
+            avgSolveNanos = avgSolveNanos == 0 ? ns : avgSolveNanos * 0.9 + ns * 0.1;
+        }
+        return r;
+    }
+
+    /** Milliseconds the last solve took (on the solver thread when threaded). */
+    public double lastSolveMillis() {
+        return lastSolveNanos / 1e6;
+    }
+
+    /** Smoothed solve time in milliseconds. */
+    public double averageSolveMillis() {
+        return avgSolveNanos / 1e6;
     }
 
     private void take() {

@@ -58,6 +58,11 @@ final class Burnout {
 
     private static void burn(ServerLevel level, GridManager.BurnTarget target, boolean hardcore) {
         BlockPos pos = target.pos();
+        // Dormant equipment in unloaded chunks doesn't burn (touching it would load the chunk).
+        if (!level.isLoaded(pos) || target.wire() != null
+                && (!level.isLoaded(target.wire().a()) || !level.isLoaded(target.wire().b()))) {
+            return;
+        }
         Vec3 at = Vec3.atCenterOf(pos);
         if (target.wire() != null) {
             OverheadWires.Wire wire = target.wire();
@@ -108,6 +113,9 @@ final class Burnout {
         failed.forEach(overstressedSince::remove);
         for (GridManager.NodeKey key : failed) {
             BlockPos pos = BlockPos.of(key.pos());
+            if (!level.isLoaded(pos)) {
+                continue;
+            }
             BlockState state = level.getBlockState(pos);
             if (key.slot() >= 0 && key.slot() < CableRouteBlock.MAX_SLOTS && state.getBlock() instanceof CableRouteBlock) {
                 level.setBlock(pos, state.setValue(CableRouteBlock.SLOTS.get(key.slot()), RouteCable.NONE),

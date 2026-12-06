@@ -37,6 +37,39 @@ class GridEngineTest {
         }
     }
 
+    /** An edit to one island reuses the other island's factorisation, and the answers are unchanged. */
+    @Test
+    void recompileReusesUntouchedIslands() {
+        List<GridEdit> setup = List.of(
+                new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230), resistor(1, 1, 2, 0.5),
+                new GridEdit.AddSource(1, 1, FORMING, 1e5, 230), new GridEdit.AddLoad(1, 2, 0),
+                new GridEdit.AddNode(10, 230), new GridEdit.AddNode(11, 230), new GridEdit.AddNode(12, 230),
+                resistor(10, 10, 11, 0.3), resistor(11, 11, 12, 0.4),
+                new GridEdit.AddSource(2, 10, FORMING, 1e5, 230), new GridEdit.AddLoad(2, 12, 0));
+        engine.step(SimInputs.builder(++tick).edits(setup).loadDemand(1, 2000).loadDemand(2, 3000).build());
+        SimResult before = demand(2, 3000);
+
+        SimResult after = step(new GridEdit.AddNode(3, 230), resistor(2, 2, 3, 0.2), new GridEdit.AddLoad(3, 3, 0));
+        assertEquals(1, engine.lastReusedIslands(), "island B reused");
+        assertEquals(before.nodeVolts(12), after.nodeVolts(12), 1e-9, "island B unchanged");
+
+        // A fresh engine given the same model from scratch agrees exactly.
+        GridEngine fresh = new GridEngine(SimSettings.defaults().withSolveIntervalTicks(1));
+        List<GridEdit> all = new java.util.ArrayList<>(setup);
+        all.addAll(List.of(new GridEdit.AddNode(3, 230), resistor(2, 2, 3, 0.2), new GridEdit.AddLoad(3, 3, 0)));
+        SimResult ref = fresh.step(SimInputs.builder(1).edits(all).loadDemand(1, 2000).loadDemand(2, 3000).build());
+        for (long node : new long[] {1, 2, 3, 10, 11, 12}) {
+            assertEquals(ref.nodeVolts(node), after.nodeVolts(node), 1e-9, "node " + node);
+        }
+
+        // Changing a branch in B (a thicker cable) must not reuse B's old factorisation.
+        step(new GridEdit.RemoveBranch(11), resistor(11, 11, 12, 0.1));
+        assertEquals(1, engine.lastReusedIslands(), "only A reused");
+        SimResult thicker = demand(2, 3000);
+        assertTrue(thicker.nodeVolts(12) > after.nodeVolts(12) + 1, "less drop on the thicker cable");
+        assertBalanced(thicker);
+    }
+
     @Test
     void singleLoadOnResistorMatchesQuadratic() {
         step(new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230), resistor(1, 1, 2, 1.0),

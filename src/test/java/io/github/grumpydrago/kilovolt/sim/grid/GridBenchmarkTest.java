@@ -50,6 +50,53 @@ class GridBenchmarkTest {
         run("mesh 100x100", b, rnd);
     }
 
+    /**
+     * The common in-game case: a big world (100 islands × 100 nodes) while a player lays cable, so every
+     * tick brings a topology edit to one island.
+     */
+    @Test
+    void editsInAManyIslandWorld() {
+        int islands = 100;
+        int per = 100;
+        SimInputs.Builder b = SimInputs.builder(0);
+        long branchId = 0;
+        for (int k = 0; k < islands; k++) {
+            long base = (long) k * 1_000_000;
+            for (int i = 0; i < per; i++) {
+                b.edit(new GridEdit.AddNode(base + i, 230));
+                if (i > 0) {
+                    b.edit(branch(branchId++, base + i - 1, base + i, 0.01));
+                }
+            }
+            b.edit(new GridEdit.AddSource(k, base, SourceKind.GRID_FORMING, 1e6, 230));
+            b.edit(new GridEdit.AddLoad(k, base + per - 1, 0));
+            b.loadDemand(k, 2000);
+        }
+        GridEngine engine = new GridEngine(SimSettings.defaults().withSolveIntervalTicks(1));
+        long t0 = System.nanoTime();
+        engine.step(b.build());
+        double firstMs = (System.nanoTime() - t0) / 1e6;
+
+        int ticks = 200;
+        long total = 0;
+        long nextNode = 900_000_000L;
+        for (int tick = 1; tick <= ticks; tick++) {
+            SimInputs.Builder in = SimInputs.builder(tick);
+            long island = (long) (tick % islands) * 1_000_000;
+            long node = nextNode++;
+            in.edit(new GridEdit.AddNode(node, 230));
+            in.edit(branch(branchId++, island + per - 1, node, 0.01));
+            long s = System.nanoTime();
+            SimResult r = engine.step(in.build());
+            total += System.nanoTime() - s;
+            assertTrue(r.islands().size() == islands, "islands stay separate");
+        }
+        double avgMs = total / 1e6 / ticks;
+        System.out.printf("[benchmark] edits, 100 islands x 100 nodes: first %.1f ms, per edit tick avg %.3f ms%n",
+                firstMs, avgMs);
+        assertTrue(avgMs < 50, "edit ticks too slow: " + avgMs + " ms");
+    }
+
     private static GridEdit branch(long id, long a, long c, double ohms) {
         return new GridEdit.AddBranch(id, a, c, BranchKind.CONDUCTOR, CircuitType.THREE_PHASE, ohms, 1, 0, true);
     }

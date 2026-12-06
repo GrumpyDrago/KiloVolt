@@ -41,7 +41,9 @@ public final class KVNetwork {
 
     private static void sendAll(net.minecraft.world.entity.player.Player player) {
         if (player instanceof ServerPlayer sp && sp.level() instanceof ServerLevel level) {
-            PacketDistributor.sendToPlayer(sp, WiresPayload.full(OverheadWires.get(level).all()));
+            for (WiresPayload part : WiresPayload.full(OverheadWires.get(level).all())) {
+                PacketDistributor.sendToPlayer(sp, part);
+            }
         }
     }
 }

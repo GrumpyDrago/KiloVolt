@@ -4,9 +4,10 @@ Realistic electricity for Minecraft **NeoForge 1.21.1** — power stations, tran
 distribution panels, breakers and batteries, with real voltage drop and losses. Delivers standard **FE**, so it
 powers machines from any tech mod.
 
-> Early development. See [PLAN.md](PLAN.md) for the roadmap and design decisions.
+> Alpha (0.1.0). See [CHANGELOG.md](CHANGELOG.md) for what's in it and [PLAN.md](PLAN.md) for the roadmap
+> and design decisions.
 
-## Current content (early alpha)
+## Current content
 - **Light / Standard / Heavy LV Cable**: 16 A / 32 A / 100 A, with real resistance and voltage drop
 - **Cable Tray / Cable Trench / Catwalk / Conduit**: run up to 4 (conduit 2) *independent* circuits through one
   block; right-click with cable to lay it. Bundled cables are derated like the real thing.
@@ -64,6 +65,17 @@ powers machines from any tech mod.
 - **Multimeter**: right-click any KiloVolt block for voltage, current, load and grid totals
 - Creative: **Creative Generator** (230 V, 1 MW), **FE Load Bank** (FE sink that shows what it receives)
 - Jade shows live readings; sneak for the whole-grid summary
+
+## Servers and multiplayer
+- Cables, lines, switchgear and transformers stay in the grid when their chunks unload, and the network is
+  saved with the world: a line through chunks nobody is near still carries power, also after a restart.
+  Generators and machines only run while their chunk is loaded.
+- Formed power stations keep their chunks loaded so they keep generating (`chunkLoadPowerStations` in
+  `serverconfig/kilovolt-server.toml`).
+- The solver runs on a background thread; `/kilovolt stats` (operators) shows each dimension's grid size,
+  solve time and server-thread cost.
+- Other options in the same file: `fePerJoule` (FE value of power), `solverIntervalTicks`, `threadedSolver`
+  and `realism` (casual / standard / hardcore).
 
 ## Building
 Requires JDK 21.

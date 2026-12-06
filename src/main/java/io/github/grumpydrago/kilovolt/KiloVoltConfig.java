@@ -24,6 +24,11 @@ public final class KiloVoltConfig {
             .comment("How punishing faults and hazards are: CASUAL, STANDARD or HARDCORE.")
             .defineEnum("realism", RealismPreset.STANDARD);
 
+    public static final ModConfigSpec.BooleanValue CHUNK_LOAD_POWER_STATIONS = BUILDER
+            .comment("Keep formed power stations' chunks loaded, so they keep generating with nobody nearby.",
+                    "Cables, lines, switchgear and transformers stay in the grid when their chunks unload either way.")
+            .define("chunkLoadPowerStations", true);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     public enum RealismPreset { CASUAL, STANDARD, HARDCORE }

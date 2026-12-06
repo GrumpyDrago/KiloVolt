@@ -77,6 +77,20 @@ public final class GridManager {
     private long nextBranchId = 1;
     private boolean closed;
 
+    // ---- dormancy: passive equipment in unloaded chunks stays in the grid ----
+    /** Set while a block entity in an unloading chunk leaves the grid (see {@link #suspend}). */
+    private boolean suspending;
+    /** Passive nodes whose chunk is unloaded (or that were restored from the save), and since when. */
+    private final Map<NodeKey, Long> dormant = new HashMap<>();
+    /** When each chunk holding dormant nodes was first seen loaded again. */
+    private final Map<Long, Long> chunkSeenLoaded = new HashMap<>();
+    /** Ticks a reloaded chunk gets for its block entities to take their nodes back before leftovers go. */
+    static final int DORMANT_GRACE_TICKS = 40;
+    private boolean topologyChanged;
+    /** Server-thread time spent in {@link #beginTick} + {@link #endTick}, smoothed (ns). */
+    private double avgTickNanos;
+    private long tickStart;
+
     /** A node: block position + slot. */
     public record NodeKey(long pos, int slot) {
         public static NodeKey block(BlockPos pos) {
@@ -157,6 +171,7 @@ public final class GridManager {
 
     /** Start of the level tick: pick up the newest solve and react to its events. */
     void beginTick() {
+        tickStart = System.nanoTime();
         result = sim.collect();
         for (SimEvent event : result.events()) {
             if (event instanceof SimEvent.SourceTripped t) {
@@ -186,6 +201,155 @@ public final class GridManager {
         if (level.getGameTime() % 10 == 0) {
             checkInsulation();
         }
+        if (!dormant.isEmpty() && level.getGameTime() % 20 == 0) {
+            purgeStaleDormant();
+        }
+        tickStart = System.nanoTime() - tickStart; // resumed in endTick
+    }
+
+    /** Statistics for {@code /kilovolt stats}. */
+    public record Stats(int nodes, int dormant, int islands, int energisedIslands, double solveMillis,
+                        double serverMillis, boolean threaded, @Nullable Throwable lastError) {}
+
+    public Stats stats() {
+        int energised = 0;
+        for (IslandSummary s : result.islands()) {
+            if (s.energised()) {
+                energised++;
+            }
+        }
+        return new Stats(nodes.size(), dormant.size(), result.islands().size(), energised,
+                sim.averageSolveMillis(), avgTickNanos / 1e6, sim.isThreaded(), sim.lastError());
+    }
+
+    // ---- dormancy ---------------------------------------------------------------------------
+
+    /**
+     * Runs {@code leave} (a block entity leaving the grid because its chunk is unloading) so that passive
+     * nodes (cables, connectors, switchgear and transformer terminals: no source, no load) stay in the grid as
+     * dormant nodes instead of being removed. A line through chunks nobody is near keeps carrying power.
+     * Generators and loads still leave: they can't run while unloaded.
+     */
+    public void suspend(Runnable leave) {
+        suspending = true;
+        try {
+            leave.run();
+        } finally {
+            suspending = false;
+        }
+    }
+
+    static boolean passive(ElectricalNode node) {
+        return node.source() == null && node.load() == null;
+    }
+
+    public boolean isDormant(NodeKey key) {
+        return dormant.containsKey(key);
+    }
+
+    public int dormantCount() {
+        return dormant.size();
+    }
+
+    public int nodeCount() {
+        return nodes.size();
+    }
+
+    /**
+     * Dormant nodes in a chunk that has been loaded for a while but whose block entity never took them back:
+     * the block is gone (edited outside the game, or the save was rolled back). Remove them.
+     */
+    private void purgeStaleDormant() {
+        long now = level.getGameTime();
+        Set<Long> loadedChunks = new HashSet<>();
+        List<NodeKey> stale = new ArrayList<>();
+        for (NodeKey key : dormant.keySet()) {
+            int cx = BlockPos.getX(key.pos()) >> 4;
+            int cz = BlockPos.getZ(key.pos()) >> 4;
+            long chunk = net.minecraft.world.level.ChunkPos.asLong(cx, cz);
+            if (!level.hasChunk(cx, cz)) {
+                chunkSeenLoaded.remove(chunk);
+                continue;
+            }
+            loadedChunks.add(chunk);
+            long since = chunkSeenLoaded.computeIfAbsent(chunk, c -> now);
+            if (now - since >= DORMANT_GRACE_TICKS) {
+                stale.add(key);
+            }
+        }
+        chunkSeenLoaded.keySet().retainAll(loadedChunks);
+        stale.forEach(this::unregister);
+    }
+
+    // ---- persistence ------------------------------------------------------------------------
+
+    /** Whether the topology changed since the last call (so the saved copy needs rewriting). */
+    boolean takeTopologyChanged() {
+        boolean c = topologyChanged;
+        topologyChanged = false;
+        return c;
+    }
+
+    /** Passive nodes and the switches / transformers between them, for {@link GridTopology}. */
+    public GridTopology.Snapshot exportPassive() {
+        List<GridTopology.SavedNode> out = new ArrayList<>();
+        Map<Long, NodeKey> passiveIds = new HashMap<>();
+        for (Map.Entry<NodeKey, Entry> e : nodes.entrySet()) {
+            if (passive(e.getValue().node)) {
+                out.add(new GridTopology.SavedNode(e.getKey(), e.getValue().node));
+                passiveIds.put(e.getValue().id, e.getKey());
+            }
+        }
+        List<GridTopology.SavedBranch> branches = new ArrayList<>();
+        for (Map.Entry<Link, Long> e : links.entrySet()) {
+            Link link = e.getKey();
+            if (link.type() != LinkType.SWITCH && link.type() != LinkType.TRANSFORMER) {
+                continue; // adjacency and wires are rebuilt from the blocks and OverheadWires
+            }
+            NodeKey a = passiveIds.get(link.a());
+            NodeKey b = passiveIds.get(link.b());
+            if (a == null || b == null) {
+                continue;
+            }
+            long id = e.getValue();
+            if (link.type() == LinkType.SWITCH) {
+                branches.add(GridTopology.SavedBranch.ofSwitch(a, b, !openSwitches.contains(id)));
+            } else {
+                GridEdit.AddBranch t = transformers.get(id);
+                if (t != null) {
+                    NodeKey primary = passiveIds.get(t.from());
+                    NodeKey secondary = passiveIds.get(t.to());
+                    branches.add(GridTopology.SavedBranch.ofTransformer(primary, secondary, t.ratio(), t.ohms(),
+                            t.ratedAmps()));
+                }
+            }
+        }
+        return new GridTopology.Snapshot(out, branches);
+    }
+
+    /**
+     * Restores a saved passive topology as dormant nodes. Blocks in chunks that load replace theirs with
+     * live ones; anything left over in a loaded chunk is purged after {@link #DORMANT_GRACE_TICKS}.
+     */
+    public void restore(GridTopology.Snapshot snapshot) {
+        long now = level.getGameTime();
+        for (GridTopology.SavedNode n : snapshot.nodes()) {
+            if (!nodes.containsKey(n.key())) {
+                register(n.key(), n.node());
+                dormant.put(n.key(), now);
+            }
+        }
+        for (GridTopology.SavedBranch b : snapshot.branches()) {
+            if (!dormant.containsKey(b.a()) || !dormant.containsKey(b.b())) {
+                continue; // a live block entity already owns one end and adds its own
+            }
+            if (b.transformer()) {
+                addTransformer(b.a(), b.b(), b.ratio(), b.ohms(), b.ratedAmps());
+            } else {
+                addSwitch(b.a(), b.b(), b.closed());
+            }
+        }
+        topologyChanged = false;
     }
 
     /**
@@ -227,7 +391,13 @@ public final class GridManager {
 
     /** End of the level tick: hand this tick's changes to the solver. */
     void endTick() {
+        long t0 = System.nanoTime();
+        if (takeTopologyChanged()) {
+            GridTopology.get(level).setDirty();
+        }
         sim.endTick(level.getGameTime());
+        long spent = tickStart + System.nanoTime() - t0;
+        avgTickNanos = avgTickNanos * 0.95 + spent * 0.05;
     }
 
     // ---- topology ---------------------------------------------------------------------------
@@ -244,6 +414,7 @@ public final class GridManager {
         if (nodes.containsKey(key)) {
             unregister(key);
         }
+        topologyChanged = true;
         Entry entry = new Entry(nextNodeId++, node);
         nodes.put(key, entry);
         keyById.put(entry.id, key);
@@ -292,10 +463,19 @@ public final class GridManager {
     }
 
     public void unregister(NodeKey key) {
+        if (suspending && !closed) {
+            Entry e = nodes.get(key);
+            if (e != null && passive(e.node)) {
+                dormant.put(key, level.getGameTime()); // stays in the grid until its chunk is back
+                return;
+            }
+        }
         Entry entry = nodes.remove(key);
         if (closed || entry == null) {
             return;
         }
+        dormant.remove(key);
+        topologyChanged = true;
         keyById.remove(entry.id);
         overstressedSince.remove(key);
         formers.remove(entry);
@@ -394,6 +574,7 @@ public final class GridManager {
         }
         long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, closed);
         sim.queueEdit(new GridEdit.SetBranchClosed(id, closed));
+        topologyChanged = true;
         if (closed) {
             openSwitches.remove(id);
         } else {
@@ -429,6 +610,7 @@ public final class GridManager {
                 ohms, ratio, ratedAmps, true);
         transformers.put(id, edit);
         sim.queueEdit(edit);
+        topologyChanged = true;
         return id;
     }
 
@@ -442,6 +624,7 @@ public final class GridManager {
                 old.ohms(), ratio, old.ratedAmps(), old.closed());
         transformers.put(branchId, edit);
         sim.queueEdit(edit);
+        topologyChanged = true;
     }
 
     /** Thermal stage of a branch at the last solve. */
@@ -453,6 +636,7 @@ public final class GridManager {
     public void setSwitch(long branchId, boolean closed) {
         if (!closed() && linkById.containsKey(branchId)) {
             sim.queueEdit(new GridEdit.SetBranchClosed(branchId, closed));
+            topologyChanged = true;
             if (closed) {
                 openSwitches.remove(branchId);
             } else {

@@ -45,16 +45,27 @@ public class CableRouteBlockEntity extends BlockEntity {
         }
     }
 
+    private boolean unloaded;
+
+    /** Chunk unloading: route slots are passive, so they stay in the grid, dormant. */
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
-        leave();
+        unloaded = true;
+        if (level instanceof ServerLevel server) {
+            GridManager grid = GridManager.getIfPresent(server);
+            if (grid != null) {
+                grid.suspend(this::leave);
+            }
+        }
     }
 
     @Override
     public void setRemoved() {
         super.setRemoved();
-        leave();
+        if (!unloaded) {
+            leave();
+        }
     }
 
     private void join() {

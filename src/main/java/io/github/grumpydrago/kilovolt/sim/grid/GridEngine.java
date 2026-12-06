@@ -129,6 +129,11 @@ public final class GridEngine {
         return model.rejectedEdits();
     }
 
+    /** Islands whose factorisation the last recompile reused (for diagnostics and tests). */
+    int lastReusedIslands() {
+        return grid == null ? 0 : grid.reusedIslands;
+    }
+
     /** Number of solves performed (for diagnostics and tests). */
     public int solveCount() {
         return solveCount;
@@ -138,7 +143,7 @@ public final class GridEngine {
 
     private void recompile() {
         CompiledGrid old = grid;
-        CompiledGrid fresh = CompiledGrid.compile(model, settings);
+        CompiledGrid fresh = CompiledGrid.compile(model, settings, old);
 
         double[] newVolts = new double[fresh.nodeIds.length];
         for (int i = 0; i < newVolts.length; i++) {

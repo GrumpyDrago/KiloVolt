@@ -34,6 +34,17 @@ public final class GridEvents {
         }
     }
 
+    /** Brings back the saved passive grid (as dormant nodes) before any chunk loads. */
+    @SubscribeEvent
+    public static void onLevelLoad(LevelEvent.Load event) {
+        if (event.getLevel() instanceof ServerLevel level) {
+            GridTopology.Snapshot saved = GridTopology.get(level).takeLoaded();
+            if (saved != null && !saved.nodes().isEmpty()) {
+                GridManager.get(level).restore(saved);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void onLevelUnload(LevelEvent.Unload event) {
         if (event.getLevel() instanceof ServerLevel level) {

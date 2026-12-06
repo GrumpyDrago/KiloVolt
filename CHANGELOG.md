@@ -1,0 +1,54 @@
+# Changelog
+
+## [0.1.0] - first alpha
+
+KiloVolt is realistic electricity for NeoForge 1.21.1: power flows from generators through cables,
+transformers and switchgear to whatever uses it, with real voltage drop, losses, grid frequency and
+protection, and comes out as standard FE for any mod's machines.
+
+This is an alpha. Worlds made with 0.1.0 are meant to keep working in later versions (saved grid data is
+versioned), but balance and recipes will change.
+
+### Content
+- **Cables**: light, standard and heavy LV, and MV, with real resistance, current ratings and voltage drop.
+  Cable trays, trenches, catwalks and conduit carry several independent circuits in one block.
+- **Overhead lines**: LV aerial cable, MV and HV lines on poles, pin insulators, insulator strings and
+  lattice towers, with span and clearance rules.
+- **Protection and switching**: circuit breakers (B, C, D curves), fuses, RCDs, isolators, contactors,
+  energy meters, distribution boards, MV/HV breakers and disconnectors, and under-frequency relays.
+- **Transformers**: pole-mount and pad-mount (11 kV / 230 V) and a 132 kV / 11 kV power transformer with an
+  automatic tap changer.
+- **Storage and backup**: lead-acid, nickel-iron and LiFePO₄ batteries, hybrid and grid-tie inverters, UPS
+  and automatic transfer switch.
+- **Small generation**: solar panels with inverters or MPPT controllers, wind, micro-hydro, geothermal and
+  biomass generators.
+- **Power stations** (multiblocks at 11 kV): steam, hydro, pumped storage, a 2 MW wind turbine and a
+  battery energy storage system.
+- **Grid behaviour**: frequency and inertia, governors, load shedding, black starts and sync checks.
+- **Hazards**: electrocution, arc flash, lightning surges and flashover, with insulating gloves, arc-rated
+  clothing, surge arresters and lockout padlocks. A realism preset (casual / standard / hardcore) sets how
+  harsh this is.
+- **Ores and refining**: bauxite, galena, nickel and spodumene; an electric arc furnace and an electrolytic
+  cell; a tech tree from vanilla copper to aluminium HV lines. Metals use `c:` tags.
+- **Advancements**, and the *KiloVolt Field Guide* (with Patchouli).
+- **FE Outlet** to power other mods' machines; the multimeter, Jade readouts and a grid monitor to see
+  what's going on.
+
+### Integrations (all optional)
+Jade, JEI, EMI, Patchouli, CC: Tweaked (SCADA peripherals) and KubeJS (events and a SCADA binding).
+
+### Multiplayer and servers
+- Cables, lines, switchgear and transformers keep working when nobody is near them: their chunks can
+  unload and the network still carries power. The network is saved with the world, so this holds after a
+  restart too.
+- Formed power stations keep their own chunks loaded, so they keep generating with nobody nearby. Turn this
+  off with `chunkLoadPowerStations = false` in `kilovolt-server.toml`.
+- The electrical solver runs on its own thread. `/kilovolt stats` (operators) shows the size of each
+  dimension's grid and how long it takes to solve.
+- Small generators (solar, wind, biomass...) and machines only run while their chunk is loaded.
+
+### Known limitations
+- No Create integration yet.
+- No liquid fuels yet, so no gas turbine or diesel generator.
+- Equipment in unloaded chunks doesn't burn out, and its breakers and fuses don't trip.
+- Placeholder art.

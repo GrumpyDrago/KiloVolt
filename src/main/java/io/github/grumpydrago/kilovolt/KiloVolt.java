@@ -32,6 +32,7 @@ public final class KiloVolt {
         io.github.grumpydrago.kilovolt.progression.KVTriggers.TRIGGERS.register(modBus);
         KVDataComponents.COMPONENTS.register(modBus);
         modBus.addListener(KVBlockEntities::registerCapabilities);
+        modBus.addListener(io.github.grumpydrago.kilovolt.multiblock.PlantChunkLoading::register);
         if (ModList.get().isLoaded("computercraft")) {
             modBus.addListener(io.github.grumpydrago.kilovolt.compat.computercraft.ComputerCraftCompat
                     ::registerCapabilities);

@@ -41,8 +41,18 @@ public record WiresPayload(boolean replace, List<WireView> added, List<WireView>
             LIST, WiresPayload::removed,
             WiresPayload::new);
 
-    public static WiresPayload full(Collection<OverheadWires.Wire> wires) {
-        return new WiresPayload(true, wires.stream().map(WireView::of).toList(), List.of());
+    /** Wires per packet: keeps every packet far below the client's 1 MiB limit however big the network. */
+    public static final int BATCH = 2048;
+
+    /** The full list as one or more packets: the first replaces the client's list, the rest add to it. */
+    public static List<WiresPayload> full(Collection<OverheadWires.Wire> wires) {
+        List<WireView> views = wires.stream().map(WireView::of).toList();
+        List<WiresPayload> out = new java.util.ArrayList<>();
+        for (int from = 0; from == 0 || from < views.size(); from += BATCH) {
+            List<WireView> part = views.subList(from, Math.min(views.size(), from + BATCH));
+            out.add(new WiresPayload(from == 0, List.copyOf(part), List.of()));
+        }
+        return out;
     }
 
     public static WiresPayload added(OverheadWires.Wire wire) {

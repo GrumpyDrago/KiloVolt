@@ -48,6 +48,24 @@ final class CompiledGrid {
     final LongIntMap sourceIndex;
 
     final Island[] islands;
+    /** Islands whose factorisation was reused from the previous compile (diagnostics and tests). */
+    int reusedIslands;
+
+    /**
+     * What an island's conductance matrix was built from, by id: if the next compile finds an island with
+     * exactly the same, it reuses the factorisation. Compared in full, so a match is never a false one.
+     */
+    private record MatrixKey(long slackNode, long[] reducedNodeIds, long[] branchData, double[] branchValues) {
+        boolean sameAs(MatrixKey o) {
+            return slackNode == o.slackNode && Arrays.equals(reducedNodeIds, o.reducedNodeIds)
+                    && Arrays.equals(branchData, o.branchData) && Arrays.equals(branchValues, o.branchValues);
+        }
+    }
+
+    private record Factored(MatrixKey key, double[] slackCoupling, SparseLdl ldl) {}
+
+    /** Factorisations by slack node id, for the next compile. */
+    private final java.util.Map<Long, Factored> factored = new java.util.HashMap<>();
 
     /** One electrically connected part of the grid. */
     static final class Island {
@@ -86,7 +104,7 @@ final class CompiledGrid {
         }
     }
 
-    private CompiledGrid(GridModel m, SimSettings settings) {
+    private CompiledGrid(GridModel m, SimSettings settings, CompiledGrid previous) {
         // ---- nodes
         int nN = m.nodes.size();
         nodeIds = new long[nN];
@@ -209,15 +227,21 @@ final class CompiledGrid {
         islands = new Island[islandCount];
         for (int k = 0; k < islandCount; k++) {
             islands[k] = buildIsland(k, islandNodes.get(k).toArray(), islandBranches.get(k).toArray(),
-                    islandLoads.get(k).toArray(), islandSources.get(k).toArray());
+                    islandLoads.get(k).toArray(), islandSources.get(k).toArray(), previous);
         }
     }
 
     static CompiledGrid compile(GridModel model, SimSettings settings) {
-        return new CompiledGrid(model, settings);
+        return new CompiledGrid(model, settings, null);
     }
 
-    private Island buildIsland(int id, int[] nodes, int[] branches, int[] loads, int[] sources) {
+    /** Like {@link #compile}, reusing {@code previous}'s factorisation of every island that hasn't changed. */
+    static CompiledGrid compile(GridModel model, SimSettings settings, CompiledGrid previous) {
+        return new CompiledGrid(model, settings, previous);
+    }
+
+    private Island buildIsland(int id, int[] nodes, int[] branches, int[] loads, int[] sources,
+                               CompiledGrid previous) {
         // Shedding order: priority desc, then id asc (loads[] is already in id order).
         Integer[] boxed = new Integer[loads.length];
         for (int t = 0; t < loads.length; t++) {
@@ -253,10 +277,39 @@ final class CompiledGrid {
             }
         }
 
-        double[] slackCoupling = new double[reducedNodes.length];
-        SparseLdl ldl = assemble(branches, reducedNodes.length, slackCoupling, null).factor();
+        MatrixKey key = matrixKey(slackNode, reducedNodes, branches);
+        Factored old = previous == null ? null : previous.factored.get(key.slackNode());
+        double[] slackCoupling;
+        SparseLdl ldl;
+        if (old != null && old.key().sameAs(key)) {
+            slackCoupling = old.slackCoupling();
+            ldl = old.ldl();
+            reusedIslands++;
+        } else {
+            slackCoupling = new double[reducedNodes.length];
+            ldl = assemble(branches, reducedNodes.length, slackCoupling, null).factor();
+        }
+        factored.put(key.slackNode(), new Factored(key, slackCoupling, ldl));
         return new Island(id, nodes, branches, loads, byPriority, sources, slack, slackNode,
                 reducedNodes, slackCoupling, ldl);
+    }
+
+    private MatrixKey matrixKey(int slackNode, int[] reducedNodes, int[] branches) {
+        long[] nodes = new long[reducedNodes.length];
+        for (int t = 0; t < nodes.length; t++) {
+            nodes[t] = nodeIds[reducedNodes[t]];
+        }
+        long[] data = new long[branches.length * 3];
+        double[] values = new double[branches.length * 2];
+        for (int t = 0; t < branches.length; t++) {
+            int b = branches[t];
+            data[3 * t] = branchIds[b];
+            data[3 * t + 1] = nodeIds[branchFrom[b]];
+            data[3 * t + 2] = nodeIds[branchTo[b]];
+            values[2 * t] = branchOhms[b];
+            values[2 * t + 1] = branchRatio[b];
+        }
+        return new MatrixKey(nodeIds[slackNode], nodes, data, values);
     }
 
     /**

@@ -59,16 +59,34 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
         return false;
     }
 
+    /** Set when the chunk unloads (setRemoved follows, and must not take the dormant nodes out). */
+    private boolean unloaded;
+
+    /** Chunk unloading: passive nodes stay in the grid, dormant (see {@link GridManager#suspend}). */
     @Override
     public void onChunkUnloaded() {
         super.onChunkUnloaded();
-        leave();
+        unloaded = true;
+        if (level instanceof ServerLevel server) {
+            GridManager grid = GridManager.getIfPresent(server);
+            if (grid != null) {
+                grid.suspend(() -> leaveGrid(grid));
+            }
+        }
     }
 
     @Override
     public void setRemoved() {
         super.setRemoved();
-        leave();
+        if (!unloaded) {
+            leave();
+        }
+    }
+
+    @Override
+    public void clearRemoved() {
+        super.clearRemoved();
+        unloaded = false;
     }
 
     private void leave() {

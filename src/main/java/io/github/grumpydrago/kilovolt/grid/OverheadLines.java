@@ -80,16 +80,19 @@ public final class OverheadLines {
         if (a.equals(b)) {
             return Check.of(Result.SAME_POINT);
         }
-        if (!(level.getBlockState(a).getBlock() instanceof ConnectorBlock ca)
+        // Span first: the stored first end may be far away (or from another dimension), and looking at its
+        // block would load its chunk.
+        double span = maxSpan(spec.voltageClass());
+        if (a.distSqr(b) > span * span) {
+            return Check.of(Result.TOO_LONG);
+        }
+        if (!level.isLoaded(a) || !level.isLoaded(b)
+                || !(level.getBlockState(a).getBlock() instanceof ConnectorBlock ca)
                 || !(level.getBlockState(b).getBlock() instanceof ConnectorBlock cb)) {
             return Check.of(Result.NOT_A_CONNECTOR);
         }
         if (ca.voltageClass() != spec.voltageClass() || cb.voltageClass() != spec.voltageClass()) {
             return Check.of(Result.WRONG_INSULATOR);
-        }
-        double span = maxSpan(spec.voltageClass());
-        if (a.distSqr(b) > span * span) {
-            return Check.of(Result.TOO_LONG);
         }
         OverheadWires data = OverheadWires.get(level);
         OverheadWires.Wire wire = OverheadWires.Wire.of(a, b, spec);

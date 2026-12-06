@@ -464,6 +464,9 @@ public final class Hazards {
     /** Whether a surge arrester touches the block of {@code key}. */
     public static boolean arrested(ServerLevel level, NodeKey key) {
         BlockPos pos = BlockPos.of(key.pos());
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
         for (Direction dir : Direction.values()) {
             BlockState state = level.getBlockState(pos.relative(dir));
             if (state.getBlock() instanceof SurgeArresterBlock) {

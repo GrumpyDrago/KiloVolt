@@ -8,10 +8,12 @@ modId="${mod_id}"
 version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://github.com/GrumpyDrago/KiloVolt"
+logoFile="kilovolt_logo.png"
 authors="${mod_authors}"
 description='''
-Realistic electricity for Minecraft: generation, transmission, distribution and protection,
-with voltage tiers, voltage drop and breakers - delivering standard FE to any mod's machines.
+Realistic electricity for Minecraft: power stations, transmission lines, transformers, switchgear and
+batteries, with real voltage drop, losses, grid frequency and protection - delivering standard FE to any
+mod's machines.
 '''
 
 [[dependencies.${mod_id}]]

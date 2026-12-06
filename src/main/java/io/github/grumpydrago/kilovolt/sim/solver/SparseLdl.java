@@ -1,11 +1,6 @@
 package io.github.grumpydrago.kilovolt.sim.solver;
 
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.PriorityQueue;
 
 /**
  * Sparse {@code L·D·Lᵀ} factorisation of a symmetric positive-definite matrix, with
@@ -76,14 +71,14 @@ public final class SparseLdl {
     public static final class Builder {
         private final int n;
         private final double[] diag;
-        private final List<Map<Integer, Double>> off;
+        private final Row[] off;
 
         private Builder(int n) {
             this.n = n;
             this.diag = new double[n];
-            this.off = new ArrayList<>(n);
+            this.off = new Row[n];
             for (int i = 0; i < n; i++) {
-                off.add(new HashMap<>());
+                off[i] = new Row();
             }
         }
 
@@ -97,8 +92,8 @@ public final class SparseLdl {
             if (i == j) {
                 diag[i] += value;
             } else {
-                off.get(i).merge(j, value, Double::sum);
-                off.get(j).merge(i, value, Double::sum);
+                off[i].add(j, value);
+                off[j].add(i, value);
             }
             return this;
         }
@@ -117,9 +112,9 @@ public final class SparseLdl {
             DoubleArray vals = new DoubleArray(n * 2);
             boolean[] done = new boolean[n];
 
-            PriorityQueue<Long> queue = new PriorityQueue<>(Math.max(1, n));
+            LongHeap queue = new LongHeap(Math.max(4, n * 2));
             for (int i = 0; i < n; i++) {
-                queue.add(key(off.get(i).size(), i));
+                queue.add(key(off[i].size, i));
             }
 
             int k = 0;
@@ -127,8 +122,8 @@ public final class SparseLdl {
                 long top = queue.remove();
                 int p = (int) (top & 0xFFFFFFFFL);
                 int degree = (int) (top >>> 32);
-                Map<Integer, Double> rowP = off.get(p);
-                if (done[p] || rowP.size() != degree) {
+                Row rowP = off[p];
+                if (done[p] || rowP.size != degree) {
                     continue; // stale queue entry
                 }
                 double d = diag[p];
@@ -136,42 +131,35 @@ public final class SparseLdl {
                     throw new IllegalStateException("Matrix is not positive definite at index " + p + " (pivot " + d + ")");
                 }
 
-                int[] nb = new int[rowP.size()];
-                int t = 0;
-                for (int j : rowP.keySet()) {
-                    nb[t++] = j;
-                }
-                Arrays.sort(nb); // deterministic regardless of hash order
-                double[] a = new double[nb.length];
-                for (t = 0; t < nb.length; t++) {
-                    a[t] = rowP.get(nb[t]);
-                }
+                // Rows are kept sorted by column, so this is already deterministic.
+                int[] nb = Arrays.copyOf(rowP.idx, rowP.size);
+                double[] a = Arrays.copyOf(rowP.val, rowP.size);
 
                 order[k] = p;
                 pivots[k] = d;
                 colStart[k] = rows.size;
-                for (t = 0; t < nb.length; t++) {
+                for (int t = 0; t < nb.length; t++) {
                     rows.add(nb[t]);
                     vals.add(a[t] / d);
                 }
 
                 // Schur complement update on the neighbours of p.
-                for (t = 0; t < nb.length; t++) {
+                for (int t = 0; t < nb.length; t++) {
                     int i = nb[t];
-                    Map<Integer, Double> rowI = off.get(i);
+                    Row rowI = off[i];
                     rowI.remove(p);
                     diag[i] -= a[t] * a[t] / d;
                     for (int u = t + 1; u < nb.length; u++) {
                         int j = nb[u];
                         double delta = -a[t] * a[u] / d;
-                        rowI.merge(j, delta, Double::sum);
-                        off.get(j).merge(i, delta, Double::sum);
+                        rowI.add(j, delta);
+                        off[j].add(i, delta);
                     }
                 }
-                rowP.clear();
+                rowP.size = 0;
                 done[p] = true;
                 for (int i : nb) {
-                    queue.add(key(off.get(i).size(), i));
+                    queue.add(key(off[i].size, i));
                 }
                 k++;
             }
@@ -181,6 +169,88 @@ public final class SparseLdl {
 
         private static long key(int degree, int index) {
             return ((long) degree << 32) | (index & 0xFFFFFFFFL);
+        }
+    }
+
+    /** One sparse row: column indices kept sorted, with their values. Rows of network matrices are short. */
+    private static final class Row {
+        int[] idx = new int[4];
+        double[] val = new double[4];
+        int size;
+
+        void add(int j, double v) {
+            int at = Arrays.binarySearch(idx, 0, size, j);
+            if (at >= 0) {
+                val[at] += v;
+                return;
+            }
+            at = -at - 1;
+            if (size == idx.length) {
+                idx = Arrays.copyOf(idx, size * 2);
+                val = Arrays.copyOf(val, size * 2);
+            }
+            System.arraycopy(idx, at, idx, at + 1, size - at);
+            System.arraycopy(val, at, val, at + 1, size - at);
+            idx[at] = j;
+            val[at] = v;
+            size++;
+        }
+
+        void remove(int j) {
+            int at = Arrays.binarySearch(idx, 0, size, j);
+            if (at >= 0) {
+                System.arraycopy(idx, at + 1, idx, at, size - at - 1);
+                System.arraycopy(val, at + 1, val, at, size - at - 1);
+                size--;
+            }
+        }
+    }
+
+    /** Binary min-heap of primitive longs. */
+    private static final class LongHeap {
+        long[] data;
+        int size;
+
+        LongHeap(int capacity) {
+            data = new long[capacity];
+        }
+
+        void add(long v) {
+            if (size == data.length) {
+                data = Arrays.copyOf(data, size * 2);
+            }
+            int i = size++;
+            while (i > 0) {
+                int parent = (i - 1) >>> 1;
+                if (data[parent] <= v) {
+                    break;
+                }
+                data[i] = data[parent];
+                i = parent;
+            }
+            data[i] = v;
+        }
+
+        long remove() {
+            long top = data[0];
+            long last = data[--size];
+            int i = 0;
+            int half = size >>> 1;
+            while (i < half) {
+                int c = 2 * i + 1;
+                if (c + 1 < size && data[c + 1] < data[c]) {
+                    c++;
+                }
+                if (last <= data[c]) {
+                    break;
+                }
+                data[i] = data[c];
+                i = c;
+            }
+            if (size > 0) {
+                data[i] = last;
+            }
+            return top;
         }
     }
 

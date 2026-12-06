@@ -163,6 +163,26 @@ public final class PowerStationGameTests {
         });
     }
 
+    /** A formed plant holds its chunks loaded (all the chunks its parts are in) and lets go when broken. */
+    @GameTest(template = BIG, timeoutTicks = 200)
+    public static void formedPlantHoldsItsChunks(GameTestHelper h) {
+        build(h, HydroPlantBlockEntity.PATTERN, p(1, 2), KVBlocks.HYDRO_PLANT_CONTROLLER.get(), HYDRO_PARTS);
+        waterColumn(h, 2, 4, 9, 5);
+        HydroPlantBlockEntity plant = h.getBlockEntity(p(1, 2));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(plant.isFormed(), "formed"))
+                .thenExecute(() -> {
+                    long own = net.minecraft.world.level.ChunkPos.asLong(h.absolutePos(p(1, 2)));
+                    h.assertTrue(plant.forcedChunks().contains(own), "its own chunk is held: " + plant.forcedChunks());
+                    h.getLevel().setBlockAndUpdate(java.util.Objects.requireNonNull(plant.structure().terminal()),
+                            net.minecraft.world.level.block.Blocks.AIR.defaultBlockState()); // break the terminal
+                    plant.recheck();
+                })
+                .thenWaitUntil(() -> h.assertTrue(!plant.isFormed() && plant.forcedChunks().isEmpty(),
+                        "broken: tickets released"))
+                .thenSucceed();
+    }
+
     /**
      * Pumped storage: with redstone it pumps from the grid until the basin is full, then (grid gone) generates
      * for the heater from what it pumped.

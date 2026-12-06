@@ -489,6 +489,14 @@ final class KVLanguage extends LanguageProvider {
         advancement("plant_tripped", "Tripped Out", "Have a power station trip on under-frequency");
         advancement("lightning_clamped", "Ground Strike", "Have a surge arrester clamp a lightning surge");
 
+        add("command.kilovolt.stats.level", "KiloVolt grid in %s");
+        add("command.kilovolt.stats.nodes", "%s nodes (%s dormant in unloaded chunks), %s islands (%s live)");
+        add("command.kilovolt.stats.time", "Solve %s ms (%s); server thread %s ms/tick");
+        add("command.kilovolt.stats.threaded", "background thread");
+        add("command.kilovolt.stats.inline", "inline");
+        add("command.kilovolt.stats.error", "Last solver error: %s");
+        add("command.kilovolt.stats.none", "No KiloVolt grid is running.");
+        add("kilovolt.configuration.chunkLoadPowerStations", "Chunk-Load Power Stations");
         add("kilovolt.configuration.title", "KiloVolt Configs");
         add("kilovolt.configuration.section.kilovolt.server.toml", "KiloVolt Server Configs");
         add("kilovolt.configuration.section.kilovolt.server.toml.title", "KiloVolt Server Configs");
