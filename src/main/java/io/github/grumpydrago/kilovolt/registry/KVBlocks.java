@@ -6,6 +6,11 @@ import io.github.grumpydrago.kilovolt.block.BatteryBlock;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
+import io.github.grumpydrago.kilovolt.block.GeneratorTerminalBlock;
+import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
+import io.github.grumpydrago.kilovolt.block.PortBlock;
+import io.github.grumpydrago.kilovolt.block.ShapedBlock;
+import net.minecraft.world.level.block.Block;
 import io.github.grumpydrago.kilovolt.block.SolarPanelBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
@@ -183,6 +188,32 @@ public final class KVBlocks {
     public static final List<DeferredBlock<GeneratorBlock>> GENERATORS = List.of(SOLAR_INVERTER, WIND_TURBINE,
             MICRO_HYDRO_TURBINE, GEOTHERMAL_GENERATOR, BIOMASS_GENERATOR);
 
+    // ---- Phase 8: multiblock power stations ----
+    public static final DeferredBlock<Block> BOILER_CASING = casing("boiler_casing", MapColor.COLOR_GRAY);
+    public static final DeferredBlock<Block> TURBINE_CASING = casing("turbine_casing", MapColor.METAL);
+    public static final DeferredBlock<Block> HYDRO_CASING = casing("hydro_casing", MapColor.STONE);
+    public static final DeferredBlock<Block> BESS_RACK = casing("bess_rack", MapColor.SNOW);
+    public static final DeferredBlock<Block> PENSTOCK_INTAKE = casing("penstock_intake", MapColor.COLOR_CYAN);
+    public static final DeferredBlock<PortBlock> FIREBOX_HATCH = BLOCKS.register("firebox_hatch",
+            () -> new PortBlock("firebox_hatch", heavy(MapColor.COLOR_BLACK), KVBlockEntities.FIREBOX_HATCH));
+    public static final DeferredBlock<PortBlock> WATER_INTAKE = BLOCKS.register("water_intake",
+            () -> new PortBlock("water_intake", heavy(MapColor.WATER), KVBlockEntities.WATER_INTAKE));
+    public static final DeferredBlock<GeneratorTerminalBlock> GENERATOR_TERMINAL = BLOCKS.register(
+            "generator_terminal", () -> new GeneratorTerminalBlock(heavy(MapColor.COLOR_RED)));
+    public static final DeferredBlock<ShapedBlock> WIND_TOWER = BLOCKS.register("wind_tower",
+            () -> new ShapedBlock(Block.box(3, 0, 3, 13, 16, 13), heavy(MapColor.SNOW).noOcclusion()));
+    public static final DeferredBlock<PlantControllerBlock> STEAM_PLANT_CONTROLLER = controller(
+            "steam_plant_controller", 3, MapColor.COLOR_GRAY, KVBlockEntities.STEAM_PLANT);
+    public static final DeferredBlock<PlantControllerBlock> HYDRO_PLANT_CONTROLLER = controller(
+            "hydro_plant_controller", 3, MapColor.STONE, KVBlockEntities.HYDRO_PLANT);
+    public static final DeferredBlock<PlantControllerBlock> PUMPED_STORAGE_CONTROLLER = controller(
+            "pumped_storage_controller", 3, MapColor.STONE, KVBlockEntities.HYDRO_PLANT);
+    public static final DeferredBlock<PlantControllerBlock> WIND_NACELLE = BLOCKS.register("wind_nacelle",
+            () -> new PlantControllerBlock("wind_nacelle", 3, heavy(MapColor.SNOW).noOcclusion(),
+                    KVBlockEntities.LARGE_WIND));
+    public static final DeferredBlock<PlantControllerBlock> BESS_CONTROLLER = controller(
+            "bess_controller", 3, MapColor.SNOW, KVBlockEntities.BESS);
+
     public static final List<DeferredBlock<CableBlock>> CABLES =
             List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
 
@@ -194,6 +225,20 @@ public final class KVBlocks {
                                                            VoltageClass voltageClass, MapColor color) {
         return BLOCKS.register(name, () -> new InlineDeviceBlock(type, voltageClass, device().mapColor(color),
                 KVBlockEntities.INLINE_DEVICE));
+    }
+
+    private static DeferredBlock<Block> casing(String name, MapColor color) {
+        return BLOCKS.register(name, () -> new Block(heavy(color)));
+    }
+
+    private static DeferredBlock<PlantControllerBlock> controller(String name, int lines, MapColor color,
+                                                                  Supplier<? extends BlockEntityType<?>> type) {
+        return BLOCKS.register(name, () -> new PlantControllerBlock(name, lines, heavy(color), type));
+    }
+
+    private static BlockBehaviour.Properties heavy(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(4f, 8f).sound(SoundType.METAL)
+                .requiresCorrectToolForDrops();
     }
 
     private static DeferredBlock<GeneratorBlock> generator(String name, GeneratorBlock.Kind kind,

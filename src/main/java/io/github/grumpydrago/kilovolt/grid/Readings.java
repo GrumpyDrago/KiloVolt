@@ -14,6 +14,7 @@ import io.github.grumpydrago.kilovolt.blockentity.AtsBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ChargeControllerBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.GeneratorBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.PlantControllerBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InverterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.TransformerBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.UpsBlockEntity;
@@ -88,6 +89,11 @@ public final class Readings {
         if (be instanceof GeneratorBlockEntity generator) {
             CompoundTag tag = new CompoundTag();
             tag.put("gen", generator.snapshot(present));
+            return tag;
+        }
+        if (be instanceof PlantControllerBlockEntity plant) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("plant", plant.snapshot(present));
             return tag;
         }
         if (be instanceof ChargeControllerBlockEntity controller) {
@@ -190,6 +196,10 @@ public final class Readings {
         }
         if (tag.contains("gen")) {
             generatorLines(tag.getCompound("gen"), out);
+            return out;
+        }
+        if (tag.contains("plant")) {
+            plantLines(tag.getCompound("plant"), out);
             return out;
         }
         if (tag.contains("mppt")) {
@@ -314,6 +324,38 @@ public final class Readings {
             out.add(gridLine(r));
         }
         return out;
+    }
+
+    private static void plantLines(CompoundTag t, List<Component> out) {
+        if (!t.getBoolean("formed")) {
+            out.add(Component.translatable("readout.kilovolt.plant.incomplete").withStyle(ChatFormatting.RED));
+        } else {
+            double outW = t.getDouble("out");
+            if (outW < -1) {
+                out.add(Component.translatable("readout.kilovolt.plant.absorbing", Units.watts(-outW),
+                        Units.watts(t.getDouble("rated"))).withStyle(ChatFormatting.AQUA));
+            } else {
+                out.add(Component.translatable("readout.kilovolt.plant.output", Units.watts(outW),
+                        Units.watts(t.getDouble("avail")), Units.watts(t.getDouble("rated")))
+                        .withStyle(outW > 1 ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            }
+            if (t.contains("volts")) {
+                out.add(t.getBoolean("live")
+                        ? Component.translatable("readout.kilovolt.plant.terminal", Units.volts(t.getDouble("volts")))
+                        .withStyle(ChatFormatting.GRAY)
+                        : Component.translatable("readout.kilovolt.plant.dead").withStyle(ChatFormatting.GOLD));
+            }
+        }
+        ListTag lines = t.getList("lines", Tag.TAG_COMPOUND);
+        for (int i = 0; i < lines.size(); i++) {
+            CompoundTag l = lines.getCompound(i);
+            ListTag args = l.getList("a", Tag.TAG_STRING);
+            List<String> a = new ArrayList<>();
+            for (int j = 0; j < args.size(); j++) {
+                a.add(args.getString(j));
+            }
+            out.add(PlantControllerBlockEntity.Line.component(l.getString("k"), a).withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private static void generatorLines(CompoundTag t, List<Component> out) {

@@ -104,6 +104,22 @@ public final class KVItems {
     public static final DeferredItem<?> GEOTHERMAL_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.GEOTHERMAL_GENERATOR);
     public static final DeferredItem<?> BIOMASS_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.BIOMASS_GENERATOR);
 
+    // ---- Phase 8 ----
+    public static final DeferredItem<?> BOILER_CASING = ITEMS.registerSimpleBlockItem(KVBlocks.BOILER_CASING);
+    public static final DeferredItem<?> TURBINE_CASING = ITEMS.registerSimpleBlockItem(KVBlocks.TURBINE_CASING);
+    public static final DeferredItem<?> FIREBOX_HATCH = ITEMS.registerSimpleBlockItem(KVBlocks.FIREBOX_HATCH);
+    public static final DeferredItem<?> WATER_INTAKE = ITEMS.registerSimpleBlockItem(KVBlocks.WATER_INTAKE);
+    public static final DeferredItem<?> GENERATOR_TERMINAL = ITEMS.registerSimpleBlockItem(KVBlocks.GENERATOR_TERMINAL);
+    public static final DeferredItem<?> STEAM_PLANT_CONTROLLER = ITEMS.registerSimpleBlockItem(KVBlocks.STEAM_PLANT_CONTROLLER);
+    public static final DeferredItem<?> HYDRO_CASING = ITEMS.registerSimpleBlockItem(KVBlocks.HYDRO_CASING);
+    public static final DeferredItem<?> PENSTOCK_INTAKE = ITEMS.registerSimpleBlockItem(KVBlocks.PENSTOCK_INTAKE);
+    public static final DeferredItem<?> HYDRO_PLANT_CONTROLLER = ITEMS.registerSimpleBlockItem(KVBlocks.HYDRO_PLANT_CONTROLLER);
+    public static final DeferredItem<?> PUMPED_STORAGE_CONTROLLER = ITEMS.registerSimpleBlockItem(KVBlocks.PUMPED_STORAGE_CONTROLLER);
+    public static final DeferredItem<?> WIND_TOWER = ITEMS.registerSimpleBlockItem(KVBlocks.WIND_TOWER);
+    public static final DeferredItem<?> WIND_NACELLE = ITEMS.registerSimpleBlockItem(KVBlocks.WIND_NACELLE);
+    public static final DeferredItem<?> BESS_RACK = ITEMS.registerSimpleBlockItem(KVBlocks.BESS_RACK);
+    public static final DeferredItem<?> BESS_CONTROLLER = ITEMS.registerSimpleBlockItem(KVBlocks.BESS_CONTROLLER);
+
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));
 

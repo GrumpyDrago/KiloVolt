@@ -5,6 +5,12 @@ import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
+import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
+import io.github.grumpydrago.kilovolt.multiblock.BessBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.FireboxHatchBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.HydroPlantBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.MultiblockPattern;
+import io.github.grumpydrago.kilovolt.multiblock.SteamPlantBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.BiomassGeneratorBlockEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -109,6 +115,88 @@ final class ScreenshotScene {
         transmission(level, o.offset(30, 0, 0));
         storage(level, o.offset(0, 0, -20));
         renewables(level, o.offset(0, 0, -30));
+        powerStations(level, o.offset(0, 0, -50));
+    }
+
+    /**
+     * Phase 8: a steam plant and a hydro plant each lighting a lamp through a pad transformer; an (empty)
+     * pumped-storage plant; a 2 MW wind turbine on an MV line into a BESS that forms the grid and soaks up the
+     * wind's surplus, with a lamp off the line.
+     */
+    private static void powerStations(ServerLevel level, BlockPos r) {
+        BlockState mv = KVBlocks.MV_CABLE.get().defaultBlockState();
+        BlockState glass = Blocks.GLASS.defaultBlockState();
+
+        // Steam plant, facing south (controller front towards the camera).
+        BlockPos steam = r.above();
+        place(level, SteamPlantBlockEntity.PATTERN, steam, Direction.SOUTH, java.util.Map.of(
+                'B', KVBlocks.BOILER_CASING.get(), 'T', KVBlocks.TURBINE_CASING.get(),
+                'F', KVBlocks.FIREBOX_HATCH.get(), 'W', KVBlocks.WATER_INTAKE.get(),
+                'G', KVBlocks.GENERATOR_TERMINAL.get()));
+        set(level, steam, controller(KVBlocks.STEAM_PLANT_CONTROLLER.get(), Direction.SOUTH));
+        if (level.getBlockEntity(r) instanceof FireboxHatchBlockEntity hatch) {
+            hatch.fuel().insertItem(0, new ItemStack(Items.COAL, 64), false);
+        }
+        set(level, r.offset(2, 0, 2), Blocks.WATER.defaultBlockState());
+        set(level, r.offset(3, 0, 2), glass);
+        set(level, r.offset(2, 0, 1), glass);
+        set(level, r.offset(2, 0, 3), glass);
+        set(level, r.offset(0, 1, 5), mv);
+        set(level, r.offset(0, 1, 6), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.SOUTH));
+        set(level, r.offset(0, 1, 7), KVBlocks.LAMP.get().defaultBlockState());
+
+        // Hydro and pumped storage, each under a 10 m water column.
+        for (int i = 0; i < 2; i++) {
+            BlockPos c = r.offset(8 + i * 6, 1, 0);
+            place(level, HydroPlantBlockEntity.PATTERN, c, Direction.SOUTH, java.util.Map.of(
+                    'H', KVBlocks.HYDRO_CASING.get(), 'I', KVBlocks.PENSTOCK_INTAKE.get(),
+                    'G', KVBlocks.GENERATOR_TERMINAL.get()));
+            set(level, c, controller(i == 0 ? KVBlocks.HYDRO_PLANT_CONTROLLER.get()
+                    : KVBlocks.PUMPED_STORAGE_CONTROLLER.get(), Direction.SOUTH));
+            BlockPos top = c.offset(0, 1, 1);
+            for (int y = 1; y <= 10; y++) {
+                for (Direction d : Direction.Plane.HORIZONTAL) {
+                    set(level, top.above(y).relative(d), glass);
+                }
+                set(level, top.above(y), Blocks.WATER.defaultBlockState());
+            }
+            set(level, c.south(3), mv);
+            set(level, c.south(4), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.SOUTH));
+            set(level, c.south(5), KVBlocks.LAMP.get().defaultBlockState());
+        }
+
+        // Large wind turbine → MV line → BESS (forms the grid); a lamp off the line.
+        BlockPos base = r.east(22);
+        set(level, base, KVBlocks.GENERATOR_TERMINAL.get().defaultBlockState());
+        for (int y = 1; y <= 12; y++) {
+            set(level, base.above(y), KVBlocks.WIND_TOWER.get().defaultBlockState());
+        }
+        set(level, base.above(13), controller(KVBlocks.WIND_NACELLE.get(), Direction.NORTH));
+        for (int x = 23; x <= 25; x++) {
+            set(level, r.east(x), mv);
+        }
+        set(level, r.offset(24, 0, -1), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.NORTH));
+        set(level, r.offset(24, 0, -2), KVBlocks.LAMP.get().defaultBlockState());
+        for (int x = 27; x <= 28; x++) {
+            for (int y = 0; y <= 1; y++) {
+                for (int z = 0; z <= 1; z++) {
+                    set(level, r.offset(x, y, z), KVBlocks.BESS_RACK.get().defaultBlockState());
+                }
+            }
+        }
+        set(level, r.east(26), controller(KVBlocks.BESS_CONTROLLER.get(), Direction.EAST));
+        if (level.getBlockEntity(r.east(26)) instanceof BessBlockEntity bess) {
+            bess.setEnergy(500_000);
+        }
+    }
+
+    private static void place(ServerLevel level, MultiblockPattern pattern, BlockPos controller, Direction facing,
+                              java.util.Map<Character, Block> blocks) {
+        pattern.forEachCell(controller, facing, (pos, ch) -> set(level, pos, blocks.get(ch).defaultBlockState()));
+    }
+
+    private static BlockState controller(Block block, Direction facing) {
+        return block.defaultBlockState().setValue(PlantControllerBlock.FACING, facing);
     }
 
     /**

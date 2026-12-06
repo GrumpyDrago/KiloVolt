@@ -303,5 +303,62 @@ final class KVRecipes extends RecipeProvider {
                 .define('I', Items.IRON_INGOT).define('P', Items.PISTON).define('C', Items.COPPER_INGOT)
                 .define('F', Items.BLAST_FURNACE).define('G', Items.COPPER_BLOCK)
                 .unlockedBy("has_blast_furnace", has(Items.BLAST_FURNACE)).save(out);
+
+        // ---- Phase 8 ----
+        casing(out, KVItems.BOILER_CASING.get(), Items.IRON_INGOT, Items.BRICKS);
+        casing(out, KVItems.TURBINE_CASING.get(), Items.IRON_INGOT, Items.COPPER_INGOT);
+        casing(out, KVItems.HYDRO_CASING.get(), Items.IRON_INGOT, Items.SMOOTH_STONE);
+        casing(out, KVItems.WIND_TOWER.get(), Items.IRON_INGOT, Items.WHITE_CONCRETE);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.BESS_RACK.get())
+                .pattern("ILI").pattern("LIL").pattern("ILI")
+                .define('I', Items.IRON_INGOT).define('L', KVItems.LFP_BATTERY.get())
+                .unlockedBy("has_lfp", has(KVItems.LFP_BATTERY.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FIREBOX_HATCH.get())
+                .pattern("B").pattern("F").pattern("H")
+                .define('B', KVItems.BOILER_CASING.get()).define('F', Items.BLAST_FURNACE).define('H', Items.HOPPER)
+                .unlockedBy("has_boiler_casing", has(KVItems.BOILER_CASING.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.WATER_INTAKE.get())
+                .pattern("B").pattern("W").pattern("H")
+                .define('B', KVItems.BOILER_CASING.get()).define('W', Items.BUCKET).define('H', Items.IRON_BARS)
+                .unlockedBy("has_boiler_casing", has(KVItems.BOILER_CASING.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.PENSTOCK_INTAKE.get())
+                .pattern("BBB").pattern(" H ")
+                .define('B', Items.IRON_BARS).define('H', KVItems.HYDRO_CASING.get())
+                .unlockedBy("has_hydro_casing", has(KVItems.HYDRO_CASING.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GENERATOR_TERMINAL.get())
+                .pattern("I I").pattern("CTC")
+                .define('I', KVItems.MV_INSULATOR.get()).define('C', KVItems.MV_CABLE.get())
+                .define('T', KVItems.TURBINE_CASING.get())
+                .unlockedBy("has_turbine_casing", has(KVItems.TURBINE_CASING.get())).save(out);
+        controller(out, KVItems.STEAM_PLANT_CONTROLLER.get(), KVItems.BOILER_CASING.get());
+        controller(out, KVItems.HYDRO_PLANT_CONTROLLER.get(), KVItems.HYDRO_CASING.get());
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.PUMPED_STORAGE_CONTROLLER.get())
+                .pattern("P").pattern("H")
+                .define('P', Items.PISTON).define('H', KVItems.HYDRO_PLANT_CONTROLLER.get())
+                .unlockedBy("has_hydro_controller", has(KVItems.HYDRO_PLANT_CONTROLLER.get())).save(out);
+        controller(out, KVItems.BESS_CONTROLLER.get(), KVItems.HYBRID_INVERTER.get());
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.WIND_NACELLE.get())
+                .pattern("WWW").pattern("TGT").pattern(" C ")
+                .define('W', Items.WHITE_WOOL).define('T', KVItems.TURBINE_CASING.get())
+                .define('G', Items.COPPER_BLOCK).define('C', Items.COMPARATOR)
+                .unlockedBy("has_turbine_casing", has(KVItems.TURBINE_CASING.get())).save(out);
+    }
+
+    /** Four casings from a frame of {@code frame} around {@code core}. */
+    private static void casing(RecipeOutput out, net.minecraft.world.level.ItemLike result,
+                               net.minecraft.world.level.ItemLike frame, net.minecraft.world.level.ItemLike core) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, result, 4)
+                .pattern("FCF").pattern("C C").pattern("FCF")
+                .define('F', frame).define('C', core)
+                .unlockedBy("has_frame", has(frame)).save(out);
+    }
+
+    private static void controller(RecipeOutput out, net.minecraft.world.level.ItemLike result,
+                                   net.minecraft.world.level.ItemLike casing) {
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, result)
+                .pattern("QRQ").pattern("CKC").pattern("QRQ")
+                .define('Q', Items.QUARTZ).define('R', Items.REDSTONE).define('C', casing)
+                .define('K', Items.COMPARATOR)
+                .unlockedBy("has_casing", has(casing)).save(out);
     }
 }

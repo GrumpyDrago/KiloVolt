@@ -2,11 +2,12 @@ package io.github.grumpydrago.kilovolt.sim.renewables;
 
 /**
  * Heat engine burning solid fuel (a biomass generator set). Furnace fuel is converted at
- * {@link #JOULES_PER_BURN_TICK} of heat per tick of furnace burn time; electrical output is
- * {@link #EFFICIENCY} of that. Running costs a little fuel even unloaded ({@link #IDLE_FRACTION} of full load).
+ * {@link #JOULES_PER_BURN_TICK} of heat per tick of furnace burn time, so a piece of coal (1600 ticks) is
+ * 24 MJ, about a kilogram of real coal. Electrical output is {@link #EFFICIENCY} of the heat. Running costs a
+ * little fuel even unloaded ({@link #IDLE_FRACTION} of full load).
  */
 public final class FuelBurner {
-    public static final double JOULES_PER_BURN_TICK = 1000.0;
+    public static final double JOULES_PER_BURN_TICK = 15_000.0;
     public static final double EFFICIENCY = 0.30;
     public static final double IDLE_FRACTION = 0.05;
 
@@ -15,6 +16,11 @@ public final class FuelBurner {
 
     public FuelBurner(double ratedWatts) {
         this.ratedWatts = ratedWatts;
+    }
+
+    /** Heat from one item with the given furnace burn time, J. */
+    public static double heatOf(int burnTicks) {
+        return Math.max(0, burnTicks) * JOULES_PER_BURN_TICK;
     }
 
     public double ratedWatts() {
@@ -35,7 +41,7 @@ public final class FuelBurner {
 
     /** Adds a piece of fuel with the given furnace burn time. */
     public void addFuel(int burnTicks) {
-        heatJoules += Math.max(0, burnTicks) * JOULES_PER_BURN_TICK;
+        heatJoules += heatOf(burnTicks);
     }
 
     /** Heat drawn per second to deliver {@code electricWatts}. */

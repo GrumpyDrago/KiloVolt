@@ -13,6 +13,12 @@ import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.AtsBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.BessBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.FireboxHatchBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.HydroPlantBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.LargeWindBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.SteamPlantBlockEntity;
+import io.github.grumpydrago.kilovolt.multiblock.WaterIntakeBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.BiomassGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ChargeControllerBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.GeothermalBlockEntity;
@@ -145,12 +151,39 @@ public final class KVBlockEntities {
             BLOCK_ENTITIES.register("biomass_generator", () -> BlockEntityType.Builder.of(
                     BiomassGeneratorBlockEntity::new, KVBlocks.BIOMASS_GENERATOR.get()).build(null));
 
+    // ---- Phase 8 ----
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<FireboxHatchBlockEntity>> FIREBOX_HATCH = BLOCK_ENTITIES.register(
+            "firebox_hatch", () -> BlockEntityType.Builder.of(FireboxHatchBlockEntity::new,
+                    KVBlocks.FIREBOX_HATCH.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<WaterIntakeBlockEntity>> WATER_INTAKE = BLOCK_ENTITIES.register(
+            "water_intake", () -> BlockEntityType.Builder.of(WaterIntakeBlockEntity::new,
+                    KVBlocks.WATER_INTAKE.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<SteamPlantBlockEntity>> STEAM_PLANT = BLOCK_ENTITIES.register(
+            "steam_plant", () -> BlockEntityType.Builder.of(SteamPlantBlockEntity::new,
+                    KVBlocks.STEAM_PLANT_CONTROLLER.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<HydroPlantBlockEntity>> HYDRO_PLANT = BLOCK_ENTITIES.register(
+            "hydro_plant", () -> BlockEntityType.Builder.of(HydroPlantBlockEntity::new,
+                    KVBlocks.HYDRO_PLANT_CONTROLLER.get(), KVBlocks.PUMPED_STORAGE_CONTROLLER.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<LargeWindBlockEntity>> LARGE_WIND = BLOCK_ENTITIES.register(
+            "large_wind", () -> BlockEntityType.Builder.of(LargeWindBlockEntity::new,
+                    KVBlocks.WIND_NACELLE.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<BessBlockEntity>> BESS = BLOCK_ENTITIES.register(
+            "bess", () -> BlockEntityType.Builder.of(BessBlockEntity::new, KVBlocks.BESS_CONTROLLER.get()).build(null));
+
     /**
      * FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts.
      * Items: the biomass generator's fuel slot (hoppers, pipes).
      */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BIOMASS_GENERATOR.get(), (be, side) -> be.fuel());
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FIREBOX_HATCH.get(), (be, side) -> be.fuel());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_INTAKE.get(), (be, side) -> be.tank());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
                 (be, side) -> be.energyPort());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),

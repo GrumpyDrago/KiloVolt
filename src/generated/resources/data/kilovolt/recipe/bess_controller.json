@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:hybrid_inverter"
+    },
+    "K": {
+      "item": "minecraft:comparator"
+    },
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "pattern": [
+    "QRQ",
+    "CKC",
+    "QRQ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:bess_controller"
+  }
+}

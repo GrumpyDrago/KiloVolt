@@ -1,0 +1,25 @@
+package io.github.grumpydrago.kilovolt.block;
+
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * A power station's output: 11 kV bushings. Part of a plant's structure; the plant's controller puts the
+ * generator on the grid here. Connect MV cable (and a transformer to step down).
+ */
+public class GeneratorTerminalBlock extends Block implements ElectricalBlock {
+    public GeneratorTerminalBlock(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip,
+                                TooltipFlag flag) {
+        tooltip.add(Component.translatable("tooltip.kilovolt.generator_terminal").withStyle(ChatFormatting.GRAY));
+    }
+}

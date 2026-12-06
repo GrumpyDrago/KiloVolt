@@ -61,10 +61,10 @@ public final class Units {
 
     static String scaled(double value, String unit) {
         double abs = Math.abs(value);
-        if (abs >= 1e6) {
+        if (abs >= 999_995) { // rounds to 1000.00 k: show as M
             return String.format(Locale.ROOT, "%.2f M%s", value / 1e6, unit);
         }
-        if (abs >= 1e3) {
+        if (abs >= 999.95) {
             return String.format(Locale.ROOT, "%.2f k%s", value / 1e3, unit);
         }
         if (abs >= 100 || abs == 0) {

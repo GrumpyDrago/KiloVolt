@@ -33,6 +33,10 @@ powers machines from any tech mod.
   column above it), **Geothermal Generator** (lava), **Biomass Generator** (burns furnace fuel, runs an
   island on its own)
 - Off-grid: a hybrid inverter forming the grid soaks up surplus solar and wind into its batteries
+- **Power stations** (multiblocks, 11 kV output): a 1 MW coal / biomass **Steam Plant** (raises steam, needs
+  feed water), **Hydro Plant** (head from the water above it), **Pumped Storage**, a 2 MW **Wind Turbine** on
+  a tower, and a **Battery Energy Storage System** (2 MW, 100 kWh per rack). Right-click a controller to see
+  what's missing
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)

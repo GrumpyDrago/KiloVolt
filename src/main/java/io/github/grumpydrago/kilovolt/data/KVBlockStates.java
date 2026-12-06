@@ -7,6 +7,7 @@ import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
+import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
@@ -191,6 +192,63 @@ final class KVBlockStates extends BlockStateProvider {
                 tex("biomass_generator_front_active"), tex("biomass_generator_bottom"), tex("biomass_generator_top"));
         facingWithActive(KVBlocks.BIOMASS_GENERATOR.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE,
                 biomass, biomassOn);
+
+        powerStations();
+    }
+
+    /** Phase 8: casings, ports, and controllers (front faces the player, i.e. away from FACING). */
+    private void powerStations() {
+        for (var casing : java.util.List.of(KVBlocks.BOILER_CASING, KVBlocks.TURBINE_CASING, KVBlocks.HYDRO_CASING,
+                KVBlocks.FIREBOX_HATCH, KVBlocks.WATER_INTAKE)) {
+            String name = casing.getId().getPath();
+            ModelFile model = models().cubeAll(name, tex(name));
+            simpleBlock(casing.get(), model);
+            simpleBlockItem(casing.get(), model);
+        }
+        ModelFile intake = models().cubeBottomTop("penstock_intake", tex("hydro_casing"), tex("hydro_casing"),
+                tex("penstock_intake_top"));
+        simpleBlock(KVBlocks.PENSTOCK_INTAKE.get(), intake);
+        simpleBlockItem(KVBlocks.PENSTOCK_INTAKE.get(), intake);
+        ModelFile rack = models().cubeBottomTop("bess_rack", tex("bess_rack_side"), tex("bess_rack_top"),
+                tex("bess_rack_top"));
+        simpleBlock(KVBlocks.BESS_RACK.get(), rack);
+        simpleBlockItem(KVBlocks.BESS_RACK.get(), rack);
+        ModelFile terminal = models().cubeBottomTop("generator_terminal", tex("generator_terminal_side"),
+                tex("turbine_casing"), tex("generator_terminal_top"));
+        simpleBlock(KVBlocks.GENERATOR_TERMINAL.get(), terminal);
+        simpleBlockItem(KVBlocks.GENERATOR_TERMINAL.get(), terminal);
+        ModelFile tower = models().getBuilder("wind_tower")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("wind_tower")).texture("side", tex("wind_tower"))
+                .element().from(3, 0, 3).to(13, 16, 13).allFaces((d, f) -> f.texture("#side")
+                        .cullface(d.getAxis() == Direction.Axis.Y ? d : null)).end();
+        simpleBlock(KVBlocks.WIND_TOWER.get(), tower);
+        simpleBlockItem(KVBlocks.WIND_TOWER.get(), tower);
+
+        controller(KVBlocks.STEAM_PLANT_CONTROLLER.get(), "steam_plant_controller", "boiler_casing");
+        controller(KVBlocks.HYDRO_PLANT_CONTROLLER.get(), "hydro_plant_controller", "hydro_casing");
+        controller(KVBlocks.PUMPED_STORAGE_CONTROLLER.get(), "pumped_storage_controller", "hydro_casing");
+        controller(KVBlocks.BESS_CONTROLLER.get(), "bess_controller", "bess_rack_top");
+
+        // Nacelle drawn facing north (rotor side): yaw bearing, body, tail; the rotor is RotorRenderer's.
+        BlockModelBuilder nacelle = models().getBuilder("wind_nacelle")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("wind_turbine")).texture("body", tex("wind_turbine"))
+                .element().from(5, 0, 5).to(11, 3, 11).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(3, 3, 3).to(13, 13, 16).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(4, 4, 16).to(12, 12, 26).allFaces((d, f) -> f.texture("#body")).end();
+        getVariantBuilder(KVBlocks.WIND_NACELLE.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(nacelle).rotationY(yRot(state.getValue(PlantControllerBlock.FACING))).build());
+        simpleBlockItem(KVBlocks.WIND_NACELLE.get(), nacelle);
+    }
+
+    private void controller(Block block, String name, String casing) {
+        ModelFile idle = models().orientable(name, tex(casing), tex(name + "_front"), tex(casing));
+        ModelFile formed = models().orientable(name + "_formed", tex(casing), tex(name + "_front_formed"), tex(casing));
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(PlantControllerBlock.FORMED) ? formed : idle)
+                .rotationY(yRot(state.getValue(PlantControllerBlock.FACING).getOpposite())).build());
+        simpleBlockItem(block, idle);
     }
 
     private void facingWithActive(Block block, net.minecraft.world.level.block.state.properties.DirectionProperty facing,

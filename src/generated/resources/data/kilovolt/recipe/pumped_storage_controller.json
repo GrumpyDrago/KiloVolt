@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "H": {
+      "item": "kilovolt:hydro_plant_controller"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "pattern": [
+    "P",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:pumped_storage_controller"
+  }
+}

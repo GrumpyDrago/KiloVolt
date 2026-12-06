@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:comparator"
+    },
+    "G": {
+      "item": "minecraft:copper_block"
+    },
+    "T": {
+      "item": "kilovolt:turbine_casing"
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "TGT",
+    " C "
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:wind_nacelle"
+  }
+}

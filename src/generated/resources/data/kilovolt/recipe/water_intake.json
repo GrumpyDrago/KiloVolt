@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "kilovolt:boiler_casing"
+    },
+    "H": {
+      "item": "minecraft:iron_bars"
+    },
+    "W": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "pattern": [
+    "B",
+    "W",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:water_intake"
+  }
+}

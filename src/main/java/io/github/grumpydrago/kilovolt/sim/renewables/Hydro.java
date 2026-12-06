@@ -12,6 +12,11 @@ public final class Hydro {
 
     private Hydro() {}
 
+    /** P = ρ·g·Q·H·η. */
+    public static double power(double head, double flow, double efficiency) {
+        return WATER_DENSITY * GRAVITY * Math.max(0, flow) * Math.max(0, head) * efficiency;
+    }
+
     /** P = ρ·g·Q·H·η for a head of {@code head} metres (capped at {@link #MAX_HEAD}). */
     public static double power(int head) {
         int h = Math.max(0, Math.min(MAX_HEAD, head));

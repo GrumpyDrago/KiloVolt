@@ -1,0 +1,18 @@
+{
+  "values": [
+    "kilovolt:boiler_casing",
+    "kilovolt:turbine_casing",
+    "kilovolt:hydro_casing",
+    "kilovolt:bess_rack",
+    "kilovolt:penstock_intake",
+    "kilovolt:firebox_hatch",
+    "kilovolt:water_intake",
+    "kilovolt:generator_terminal",
+    "kilovolt:wind_tower",
+    "kilovolt:steam_plant_controller",
+    "kilovolt:hydro_plant_controller",
+    "kilovolt:pumped_storage_controller",
+    "kilovolt:wind_nacelle",
+    "kilovolt:bess_controller"
+  ]
+}

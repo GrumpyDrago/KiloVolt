@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/turbine_casing",
+    "side": "kilovolt:block/generator_terminal_side",
+    "top": "kilovolt:block/generator_terminal_top"
+  }
+}

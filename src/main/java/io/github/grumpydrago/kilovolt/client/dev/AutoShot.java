@@ -83,7 +83,15 @@ public final class AutoShot {
             new Shot("jade_hydro", new Vec3(11.5, 0.9, -31.0), new Vec3(11.5, 0.5, -29.5), true),
             new Shot("jade_geothermal", new Vec3(14.5, 1.1, -31.7), new Vec3(14.5, 0.5, -29.5), true),
             new Shot("jade_biomass", new Vec3(17.5, 1.1, -31.7), new Vec3(17.5, 0.5, -29.5), true),
-            new Shot("jade_mppt", new Vec3(22.5, 1.1, -31.7), new Vec3(22.5, 0.5, -29.5), true));
+            new Shot("jade_mppt", new Vec3(22.5, 1.1, -31.7), new Vec3(22.5, 0.5, -29.5), true),
+            new Shot("power_stations", new Vec3(14, 18, -78), new Vec3(14, 5, -48), false),
+            new Shot("steam_plant", new Vec3(-5, 6, -57), new Vec3(1.5, 1.5, -48), false),
+            new Shot("wind_large", new Vec3(18, 10, -70), new Vec3(22.5, 11, -50), false),
+            new Shot("jade_steam", new Vec3(0.5, 1.7, -51.7), new Vec3(0.5, 1.5, -49.5), true),
+            new Shot("jade_hydro", new Vec3(8.5, 1.7, -51.7), new Vec3(8.5, 1.5, -49.5), true),
+            new Shot("jade_pumped", new Vec3(14.5, 1.7, -51.7), new Vec3(14.5, 1.5, -49.5), true),
+            new Shot("jade_bess", new Vec3(26.5, 1.1, -51.7), new Vec3(26.5, 0.5, -49.5), true),
+            new Shot("jade_nacelle", new Vec3(22.5, 12.4, -52.5), new Vec3(22.5, 13.4, -50.5), true));
 
     private enum Stage { WAIT_MENU, LOADING, BUILDING, SHOOTING, FINISHING, DONE }
 

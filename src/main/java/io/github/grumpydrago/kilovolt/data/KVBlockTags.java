@@ -29,7 +29,17 @@ final class KVBlockTags extends BlockTagsProvider {
                 KVBlocks.HYBRID_INVERTER.get(), KVBlocks.GRID_TIE_INVERTER.get(), KVBlocks.UPS.get(),
                 KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get(), KVBlocks.SOLAR_PANEL.get(), KVBlocks.SOLAR_INVERTER.get(),
                 KVBlocks.CHARGE_CONTROLLER.get(), KVBlocks.WIND_TURBINE.get(), KVBlocks.MICRO_HYDRO_TURBINE.get(),
-                KVBlocks.GEOTHERMAL_GENERATOR.get(), KVBlocks.BIOMASS_GENERATOR.get());
+                KVBlocks.GEOTHERMAL_GENERATOR.get(), KVBlocks.BIOMASS_GENERATOR.get(), KVBlocks.BOILER_CASING.get(),
+                KVBlocks.TURBINE_CASING.get(), KVBlocks.HYDRO_CASING.get(), KVBlocks.BESS_RACK.get(),
+                KVBlocks.PENSTOCK_INTAKE.get(), KVBlocks.FIREBOX_HATCH.get(), KVBlocks.WATER_INTAKE.get(),
+                KVBlocks.GENERATOR_TERMINAL.get(), KVBlocks.WIND_TOWER.get(), KVBlocks.STEAM_PLANT_CONTROLLER.get(),
+                KVBlocks.HYDRO_PLANT_CONTROLLER.get(), KVBlocks.PUMPED_STORAGE_CONTROLLER.get(),
+                KVBlocks.WIND_NACELLE.get(), KVBlocks.BESS_CONTROLLER.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(KVBlocks.BOILER_CASING.get(), KVBlocks.TURBINE_CASING.get(),
+                KVBlocks.HYDRO_CASING.get(), KVBlocks.BESS_RACK.get(), KVBlocks.PENSTOCK_INTAKE.get(),
+                KVBlocks.FIREBOX_HATCH.get(), KVBlocks.WATER_INTAKE.get(), KVBlocks.GENERATOR_TERMINAL.get(),
+                KVBlocks.WIND_TOWER.get(), KVBlocks.STEAM_PLANT_CONTROLLER.get(), KVBlocks.HYDRO_PLANT_CONTROLLER.get(),
+                KVBlocks.PUMPED_STORAGE_CONTROLLER.get(), KVBlocks.WIND_NACELLE.get(), KVBlocks.BESS_CONTROLLER.get());
         tag(BlockTags.MINEABLE_WITH_AXE).add(KVBlocks.UTILITY_POLE.get());
     }
 }

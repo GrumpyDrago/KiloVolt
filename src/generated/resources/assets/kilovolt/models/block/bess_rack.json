@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/bess_rack_top",
+    "side": "kilovolt:block/bess_rack_side",
+    "top": "kilovolt:block/bess_rack_top"
+  }
+}

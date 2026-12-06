@@ -62,17 +62,17 @@ class RenewablesTest {
     @Test
     void fuelBurnerUsesHeatAtEfficiency() {
         FuelBurner b = new FuelBurner(5000);
-        b.addFuel(1600); // coal: 1.6 MJ of heat
-        assertEquals(1_600_000, b.heatJoules(), 1e-9);
+        b.addFuel(1600); // coal: 24 MJ of heat, ~1 kg
+        assertEquals(24_000_000, b.heatJoules(), 1e-9);
         // Full load: 5000 / 0.3 + 5 % idle
         double rate = 5000 / 0.3 + 0.05 * 5000 / 0.3;
         assertEquals(rate, b.heatRate(5000), 1e-9);
-        assertEquals(1_600_000 / rate, b.secondsLeft(5000), 1e-9);
+        assertEquals(24_000_000 / rate, b.secondsLeft(5000), 1e-9);
         assertEquals(0, b.burn(5000, 10), 1e-9);
-        assertEquals(1_600_000 - rate * 10, b.heatJoules(), 1e-6);
+        assertEquals(24_000_000 - rate * 10, b.heatJoules(), 1e-6);
         // Overrun: owes the remainder.
-        double owed = b.burn(5000, 1000);
-        assertEquals(rate * 1000 - (1_600_000 - rate * 10), owed, 1e-6);
+        double owed = b.burn(5000, 10_000);
+        assertEquals(rate * 10_000 - (24_000_000 - rate * 10), owed, 1e-6);
         assertFalse(b.hasHeat());
         // Idle burn is small but not zero.
         assertTrue(b.heatRate(0) > 0 && b.heatRate(0) < b.heatRate(5000) / 10);

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "kilovolt:block/bess_controller_front_formed",
+    "side": "kilovolt:block/bess_rack_top",
+    "top": "kilovolt:block/bess_rack_top"
+  }
+}

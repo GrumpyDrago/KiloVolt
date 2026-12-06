@@ -108,6 +108,17 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
                 charging ? new Load(CHARGING_PRIORITY) : null);
     }
 
+    /**
+     * A power-station terminal at {@code nominalVolts}: a generator ({@code kind} non-null), a load
+     * ({@code load}), both, or neither (out of service).
+     */
+    public static ElectricalNode plant(int faces, double nominalVolts, @Nullable SourceKind kind, double maxWatts,
+                                       boolean storage, boolean load) {
+        return new ElectricalNode(Kind.GENERATOR, nominalVolts, null, 1.0, -1, -1, faces,
+                kind == null ? null : new Source(kind, maxWatts, nominalVolts, storage),
+                load ? new Load(CHARGING_PRIORITY) : null);
+    }
+
     /** Battery charging is the first thing shed when supply runs short. */
     public static final int CHARGING_PRIORITY = -10;
 

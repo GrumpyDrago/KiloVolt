@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_hydro_casing": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:hydro_casing"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:penstock_intake"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_hydro_casing"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:penstock_intake"
+    ]
+  }
+}

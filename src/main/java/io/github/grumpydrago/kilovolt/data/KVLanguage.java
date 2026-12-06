@@ -275,6 +275,81 @@ final class KVLanguage extends LanguageProvider {
         add("readout.kilovolt.mppt.idle", "Idle");
         add("readout.kilovolt.mppt.array", "Panels %s/%s in sun, irradiance %s (%s)");
 
+        // ---- Phase 8 ----
+        add(KVBlocks.BOILER_CASING.get(), "Boiler Casing");
+        add(KVBlocks.TURBINE_CASING.get(), "Turbine Casing");
+        add(KVBlocks.HYDRO_CASING.get(), "Hydro Turbine Casing");
+        add(KVBlocks.PENSTOCK_INTAKE.get(), "Penstock Intake");
+        add(KVBlocks.FIREBOX_HATCH.get(), "Firebox Hatch");
+        add(KVBlocks.WATER_INTAKE.get(), "Feed-Water Intake");
+        add(KVBlocks.GENERATOR_TERMINAL.get(), "Generator Terminal (11 kV)");
+        add(KVBlocks.WIND_TOWER.get(), "Wind Tower Section");
+        add(KVBlocks.BESS_RACK.get(), "BESS Battery Rack");
+        add(KVBlocks.STEAM_PLANT_CONTROLLER.get(), "Steam Power Plant Controller");
+        add(KVBlocks.HYDRO_PLANT_CONTROLLER.get(), "Hydro Power Plant Controller");
+        add(KVBlocks.PUMPED_STORAGE_CONTROLLER.get(), "Pumped Storage Controller");
+        add(KVBlocks.WIND_NACELLE.get(), "Wind Turbine Nacelle (2 MW)");
+        add(KVBlocks.BESS_CONTROLLER.get(), "BESS Power Conversion System");
+
+        add("tooltip.kilovolt.firebox_hatch", "Steam plant fuel: any furnace fuel, by hand, hopper or pipe");
+        add("tooltip.kilovolt.water_intake",
+                "Steam plant feed water: fill by pipe, or place it touching water source blocks");
+        add("tooltip.kilovolt.generator_terminal", "A power station's 11 kV output: connect MV cable here");
+        add("tooltip.kilovolt.steam_plant_controller.0", "1 MW coal / biomass steam station, 11 kV, grid-forming");
+        add("tooltip.kilovolt.steam_plant_controller.1",
+                "3×3×3 boiler (firebox hatch bottom front, water intake bottom left of the third row) "
+                        + "behind the controller, then a 3×3×2 turbine hall with the generator terminal at the back");
+        add("tooltip.kilovolt.steam_plant_controller.2",
+                "Takes about a minute to raise steam; ~35 % efficient; redstone banks the fires");
+        add("tooltip.kilovolt.hydro_plant_controller.0", "Up to 1 MW hydro station, 11 kV, grid-forming");
+        add("tooltip.kilovolt.hydro_plant_controller.1",
+                "3×3×3 hydro casing; penstock intake top centre, generator terminal at the back");
+        add("tooltip.kilovolt.hydro_plant_controller.2",
+                "Head = water column above the intake (≤ 64 m); full flow from a 1000-block reservoir");
+        add("tooltip.kilovolt.pumped_storage_controller.0", "Pumped-storage hydro: the same structure as a hydro plant");
+        add("tooltip.kilovolt.pumped_storage_controller.1",
+                "The water above it is the upper basin, starting empty. It pumps from surplus or on a redstone signal");
+        add("tooltip.kilovolt.pumped_storage_controller.2", "Generates whatever it has pumped up; ~81 % round trip");
+        add("tooltip.kilovolt.wind_nacelle.0", "2 MW wind turbine at 11 m/s, grid-following; rotor 10 blocks across");
+        add("tooltip.kilovolt.wind_nacelle.1",
+                "On top of at least 8 wind tower sections standing on a generator terminal");
+        add("tooltip.kilovolt.wind_nacelle.2", "Keep the rotor disc (5 blocks around the hub) clear");
+        add("tooltip.kilovolt.bess_controller.0", "2 MW battery storage, 100 kWh per rack, 11 kV");
+        add("tooltip.kilovolt.bess_controller.1", "Battery racks behind it; AC out of the face you placed it from");
+        add("tooltip.kilovolt.bess_controller.2",
+                "Charges from the grid; redstone: exports. Forms the grid alone when nothing else does");
+
+        add("readout.kilovolt.plant.checking", "Checking structure...");
+        add("readout.kilovolt.plant.incomplete", "Structure incomplete");
+        add("readout.kilovolt.plant.missing", "Needs %s at %s");
+        add("readout.kilovolt.plant.output", "Output %s of %s available (rated %s)");
+        add("readout.kilovolt.plant.terminal", "Terminal %s");
+        add("readout.kilovolt.plant.absorbing", "Taking in %s (rated %s)");
+        add("readout.kilovolt.plant.dead", "Terminal dead (nothing to synchronise to)");
+        add("readout.kilovolt.plant.pressure", "Steam pressure %s");
+        add("readout.kilovolt.plant.banked", "Fires banked by redstone");
+        add("readout.kilovolt.plant.no_water", "NO FEED WATER");
+        add("readout.kilovolt.plant.no_fuel", "Out of fuel");
+        add("readout.kilovolt.plant.fuel_time", "Fuel for about %s");
+        add("readout.kilovolt.plant.no_head", "No water above the penstock intake");
+        add("readout.kilovolt.plant.hydro", "Head %s m, reservoir %s m³");
+        add("readout.kilovolt.plant.small_reservoir", "Small reservoir: %s of full flow");
+        add("readout.kilovolt.plant.reservoir", "Upper basin %s full (%s)");
+        add("readout.kilovolt.plant.pumping", "Pumping at %s");
+        add("readout.kilovolt.plant.pumping_surplus", "Pumping surplus at %s");
+        add("readout.kilovolt.plant.generating", "Generating %s");
+        add("readout.kilovolt.plant.tower_short", "Tower too short: %s sections, needs %s");
+        add("readout.kilovolt.plant.wind", "Wind %s m/s (exposure %s)");
+        add("readout.kilovolt.plant.calm", "Too calm: %s m/s (exposure %s)");
+        add("readout.kilovolt.plant.storm", "Feathered for storm: %s m/s (exposure %s)");
+        add("readout.kilovolt.plant.tower", "Hub %s m above the terminal");
+        add("readout.kilovolt.plant.no_racks", "No battery racks behind it");
+        add("readout.kilovolt.plant.bess_off", "Standby");
+        add("readout.kilovolt.plant.bess_charging", "Grid up: charging");
+        add("readout.kilovolt.plant.bess_forming", "Supplying the grid (no other supply)");
+        add("readout.kilovolt.plant.bess_exporting", "Exporting to the grid");
+        add("readout.kilovolt.plant.bess_charge", "Charge %s of %s (%s), %s rack(s)");
+
         add("config.jade.plugin_kilovolt.electrical", "KiloVolt electrical readings");
 
         add("kilovolt.configuration.title", "KiloVolt Configs");

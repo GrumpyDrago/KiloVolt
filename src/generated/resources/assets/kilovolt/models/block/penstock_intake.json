@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/hydro_casing",
+    "side": "kilovolt:block/hydro_casing",
+    "top": "kilovolt:block/penstock_intake_top"
+  }
+}
