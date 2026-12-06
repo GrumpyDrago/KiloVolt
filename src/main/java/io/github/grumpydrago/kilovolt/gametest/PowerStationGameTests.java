@@ -34,15 +34,15 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(KiloVolt.MOD_ID)
 @PrefixGameTestTemplate(false)
 public final class PowerStationGameTests {
-    private static final String BIG = "empty_16x12x16";
+    static final String BIG = "empty_16x12x16";
 
     private PowerStationGameTests() {}
 
-    private static BlockPos p(int x, int y) {
+    static BlockPos p(int x, int y) {
         return new BlockPos(x, y, 5);
     }
 
-    private static Reading read(GameTestHelper h, BlockPos pos) {
+    static Reading read(GameTestHelper h, BlockPos pos) {
         Reading reading = Readings.at(h.getLevel(), h.absolutePos(pos));
         if (reading == null) {
             throw new GameTestAssertException("no reading yet at " + pos);
@@ -50,14 +50,14 @@ public final class PowerStationGameTests {
         return reading;
     }
 
-    private static void heater(GameTestHelper h, BlockPos pos, int setting) {
+    static void heater(GameTestHelper h, BlockPos pos, int setting) {
         h.setBlock(pos, KVBlocks.RESISTIVE_HEATER.get());
         ResistiveHeaterBlockEntity heater = h.getBlockEntity(pos);
         heater.setSetting(setting); // 0.5, 1, 2, 3, 5 kW
     }
 
     /** Builds {@code pattern} for a controller at {@code controller} (relative) facing east. */
-    private static void build(GameTestHelper h, MultiblockPattern pattern, BlockPos controller, Block controllerBlock,
+    static void build(GameTestHelper h, MultiblockPattern pattern, BlockPos controller, Block controllerBlock,
                               Map<Character, Block> blocks) {
         BlockPos abs = h.absolutePos(controller);
         pattern.forEachCell(abs, Direction.EAST,
@@ -66,13 +66,13 @@ public final class PowerStationGameTests {
     }
 
     /** MV cable → pad transformer (LV side facing {@code lvSide}) at x, x+1. */
-    private static void stepDown(GameTestHelper h, int x, int y, Direction lvSide) {
+    static void stepDown(GameTestHelper h, int x, int y, Direction lvSide) {
         h.setBlock(p(x, y), KVBlocks.MV_CABLE.get());
         h.setBlock(p(x + (lvSide == Direction.EAST ? 1 : -1), y),
                 KVBlocks.PAD_TRANSFORMER.get().defaultBlockState().setValue(TransformerBlock.FACING, lvSide));
     }
 
-    private static void waterColumn(GameTestHelper h, int x, int y0, int y1, int z) {
+    static void waterColumn(GameTestHelper h, int x, int y0, int y1, int z) {
         for (int y = y0; y <= y1; y++) {
             for (int[] d : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
                 h.setBlock(new BlockPos(x + d[0], y, z + d[1]), Blocks.GLASS);
@@ -84,10 +84,11 @@ public final class PowerStationGameTests {
     // ---- steam ------------------------------------------------------------------------------
 
     /**
-     * Steam plant from cold: forms, raises steam, then carries a 2 kW heater through a pad transformer,
-     * burning coal and feed water; breaking a casing takes it off the grid.
+     * Steam plant from cold: forms, but can't fire without station supply; a temporary supply (creative
+     * generator) black-starts it; once it makes steam it supplies itself and carries a 2 kW heater through a pad
+     * transformer, burning coal and feed water; breaking a casing takes it off the grid.
      */
-    @GameTest(template = BIG, timeoutTicks = 600)
+    @GameTest(template = BIG, timeoutTicks = 900)
     public static void steamPlantRaisesSteamAndRuns(GameTestHelper h) {
         build(h, SteamPlantBlockEntity.PATTERN, p(1, 2), KVBlocks.STEAM_PLANT_CONTROLLER.get(), Map.of(
                 'B', KVBlocks.BOILER_CASING.get(), 'T', KVBlocks.TURBINE_CASING.get(),
@@ -109,6 +110,17 @@ public final class PowerStationGameTests {
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(plant.isFormed(), "formed: " + plant.structure().problem()))
                 .thenExecute(() -> h.assertTrue(plant.availableWatts() < 1000, "cold boiler"))
+                .thenIdle(40)
+                .thenExecute(() -> {
+                    h.assertTrue(plant.boiler().pressure() < 0.01, "no station supply, no firing: "
+                            + plant.boiler().pressure());
+                    h.assertTrue(plant.statusMessage().getString().contains("station supply"),
+                            plant.statusMessage().getString());
+                    h.setBlock(new BlockPos(8, 2, 4), KVBlocks.CREATIVE_GENERATOR.get()); // black-start supply
+                })
+                .thenWaitUntil(() -> h.assertTrue(plant.availableWatts() > 150_000, "raising steam on station supply: "
+                        + plant.boiler().pressure()))
+                .thenExecute(() -> h.setBlock(new BlockPos(8, 2, 4), Blocks.AIR))
                 .thenWaitUntil(() -> {
                     h.assertTrue(read(h, p(9, 2)).servedWatts() > 1999, "heater on steam power");
                     h.assertTrue(Math.abs(plant.outputWatts() - 2000) < 100, "≈ 2 kW out, got " + plant.outputWatts());
@@ -128,7 +140,7 @@ public final class PowerStationGameTests {
 
     // ---- hydro ------------------------------------------------------------------------------
 
-    private static final Map<Character, Block> HYDRO_PARTS = Map.of(
+    static final Map<Character, Block> HYDRO_PARTS = Map.of(
             'H', KVBlocks.HYDRO_CASING.get(), 'I', KVBlocks.PENSTOCK_INTAKE.get(),
             'G', KVBlocks.GENERATOR_TERMINAL.get());
 

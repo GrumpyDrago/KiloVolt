@@ -135,6 +135,11 @@ public final class KVBlockEntities {
             BLOCK_ENTITIES.register("charge_controller", () -> BlockEntityType.Builder.of(
                     ChargeControllerBlockEntity::new, KVBlocks.CHARGE_CONTROLLER.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.GridMonitorBlockEntity>>
+            GRID_MONITOR = BLOCK_ENTITIES.register("grid_monitor", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.GridMonitorBlockEntity::new,
+                    KVBlocks.GRID_MONITOR.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<WindTurbineBlockEntity>> WIND_TURBINE = BLOCK_ENTITIES.register(
             "wind_turbine", () -> BlockEntityType.Builder.of(WindTurbineBlockEntity::new,
                     KVBlocks.WIND_TURBINE.get()).build(null));

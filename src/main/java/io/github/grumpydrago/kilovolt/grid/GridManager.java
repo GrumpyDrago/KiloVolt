@@ -69,6 +69,8 @@ public final class GridManager {
     private final Map<NodeKey, Long> overstressedSince = new HashMap<>();
     /** Nodes with a grid-forming source. */
     private final Set<Entry> formers = new HashSet<>();
+    /** Sources whose frequency protection tripped, waiting for their block entity to notice. */
+    private final Set<NodeKey> trips = new HashSet<>();
     private long nextNodeId = 1;
     private long nextBranchId = 1;
     private boolean closed;
@@ -155,7 +157,12 @@ public final class GridManager {
     void beginTick() {
         result = sim.collect();
         for (SimEvent event : result.events()) {
-            if (event instanceof SimEvent.BranchThermalChanged t) {
+            if (event instanceof SimEvent.SourceTripped t) {
+                NodeKey key = keyById.get(t.sourceId());
+                if (key != null) {
+                    trips.add(key);
+                }
+            } else if (event instanceof SimEvent.BranchThermalChanged t) {
                 if (t.current() == ThermalStage.NORMAL || t.current() == ThermalStage.WARM) {
                     hotBranches.remove(t.branchId());
                 } else if (linkById.containsKey(t.branchId())) {
@@ -247,6 +254,9 @@ public final class GridManager {
         if (node.source() != null) {
             sim.queueEdit(new GridEdit.AddSource(entry.id, entry.id, node.source().kind(),
                     node.source().maxWatts(), node.source().setpointVolts()));
+            if (node.source().kind() == SourceKind.GRID_FORMING) {
+                sim.queueEdit(new GridEdit.SetSourceDynamics(entry.id, node.source().dynamics()));
+            }
         }
         if (node.load() != null) {
             sim.queueEdit(new GridEdit.AddLoad(entry.id, entry.id, node.load().priority()));
@@ -636,6 +646,46 @@ public final class GridManager {
         return false;
     }
 
+    // ---- frequency ----------------------------------------------------------------------------
+
+    /**
+     * Whether the source at {@code key} was tripped by frequency protection since the last call. The owner
+     * should take it offline (available 0) until reset.
+     */
+    public boolean takeTrip(NodeKey key) {
+        return trips.remove(key);
+    }
+
+    /** Trips the source at {@code key} as if its frequency protection had operated (tests, commands). */
+    public void reportTrip(NodeKey key) {
+        trips.add(key);
+    }
+
+    /** The island {@code key} is on, or null if it is not registered or not solved yet. */
+    public @Nullable IslandSummary island(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null ? null : result.islandOfNode(entry.id);
+    }
+
+    /** System frequency at {@code key}, 0 if dead. */
+    public double frequency(NodeKey key) {
+        IslandSummary island = island(key);
+        return island == null || !island.energised() ? 0 : island.frequencyHz();
+    }
+
+    /** Every node registered at a block position (empty if none). */
+    public List<NodeKey> keysAt(BlockPos pos) {
+        List<NodeKey> keys = keysAtPos.get(pos.asLong());
+        return keys == null ? List.of() : List.copyOf(keys);
+    }
+
+    /** Whether two nodes are on the same island right now. */
+    public boolean sameIsland(NodeKey a, NodeKey b) {
+        IslandSummary ia = island(a);
+        IslandSummary ib = island(b);
+        return ia != null && ib != null && ia.id() == ib.id();
+    }
+
     // ---- readings ---------------------------------------------------------------------------
 
     public @Nullable Reading read(BlockPos pos, Reading.Kind kind) {
@@ -674,7 +724,8 @@ public final class GridManager {
                 island == null ? 0 : island.nodeCount(),
                 island == null ? 0 : island.demandWatts(),
                 island == null ? 0 : island.generationWatts(),
-                island == null ? 0 : island.lossesWatts());
+                island == null ? 0 : island.lossesWatts(),
+                on ? island.frequencyHz() : 0);
     }
 
     public boolean isRegistered(BlockPos pos) {

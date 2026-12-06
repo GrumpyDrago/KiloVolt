@@ -79,6 +79,9 @@ public final class KVItems {
     public static final DeferredItem<ProtectionItem> MV_CIRCUIT_BREAKER = ITEMS.register("mv_circuit_breaker",
             () -> new ProtectionItem(KVBlocks.MV_CIRCUIT_BREAKER.get(), false, true, new Item.Properties()));
     public static final DeferredItem<?> MV_DISCONNECTOR = ITEMS.registerSimpleBlockItem(KVBlocks.MV_DISCONNECTOR);
+    public static final DeferredItem<?> FREQUENCY_RELAY = ITEMS.registerSimpleBlockItem(KVBlocks.FREQUENCY_RELAY);
+    public static final DeferredItem<?> MV_FREQUENCY_RELAY = ITEMS.registerSimpleBlockItem(KVBlocks.MV_FREQUENCY_RELAY);
+    public static final DeferredItem<?> GRID_MONITOR = ITEMS.registerSimpleBlockItem(KVBlocks.GRID_MONITOR);
     public static final DeferredItem<ProtectionItem> HV_CIRCUIT_BREAKER = ITEMS.register("hv_circuit_breaker",
             () -> new ProtectionItem(KVBlocks.HV_CIRCUIT_BREAKER.get(), false, true, new Item.Properties()));
     public static final DeferredItem<?> HV_DISCONNECTOR = ITEMS.registerSimpleBlockItem(KVBlocks.HV_DISCONNECTOR);

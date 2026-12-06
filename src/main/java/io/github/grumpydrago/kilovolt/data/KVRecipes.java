@@ -191,6 +191,21 @@ final class KVRecipes extends RecipeProvider {
                 .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE)
                 .unlockedBy("has_mv_insulator", has(KVItems.MV_INSULATOR.get())).save(out);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FREQUENCY_RELAY.get())
+                .pattern("IKI").pattern("CBC")
+                .define('I', Items.IRON_INGOT).define('K', Items.CLOCK)
+                .define('C', Items.COPPER_INGOT).define('B', KVItems.CIRCUIT_BREAKER.get())
+                .unlockedBy("has_breaker", has(KVItems.CIRCUIT_BREAKER.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_FREQUENCY_RELAY.get())
+                .pattern("K").pattern("B")
+                .define('K', Items.CLOCK).define('B', KVItems.MV_CIRCUIT_BREAKER.get())
+                .unlockedBy("has_mv_breaker", has(KVItems.MV_CIRCUIT_BREAKER.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GRID_MONITOR.get())
+                .pattern("IGI").pattern("RKR").pattern("ICI")
+                .define('I', Items.IRON_INGOT).define('G', Items.GLASS_PANE).define('R', Items.REDSTONE)
+                .define('K', Items.COMPARATOR).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_comparator", has(Items.COMPARATOR)).save(out);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_DISCONNECTOR.get())
                 .pattern("MLM").pattern("ICI")
                 .define('M', KVItems.MV_INSULATOR.get()).define('L', Items.LEVER)

@@ -96,6 +96,11 @@ public final class Readings {
             tag.put("plant", plant.snapshot(present));
             return tag;
         }
+        if (be instanceof io.github.grumpydrago.kilovolt.blockentity.GridMonitorBlockEntity monitor) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("mon", monitor.snapshot());
+            return tag;
+        }
         if (be instanceof ChargeControllerBlockEntity controller) {
             CompoundTag tag = new CompoundTag();
             tag.put("mppt", controller.snapshot());
@@ -196,6 +201,10 @@ public final class Readings {
         }
         if (tag.contains("gen")) {
             generatorLines(tag.getCompound("gen"), out);
+            return out;
+        }
+        if (tag.contains("mon")) {
+            monitorLines(tag.getCompound("mon"), out);
             return out;
         }
         if (tag.contains("plant")) {
@@ -306,6 +315,9 @@ public final class Readings {
         if (r.stage() != ThermalStage.NORMAL) {
             out.add(stageLine(r.stage()));
         }
+        if (!detailed && r.gridHz() > 0 && Math.abs(r.gridHz() - Units.NOMINAL_HZ) >= 0.1) {
+            out.add(frequencyLine(r.gridHz()));
+        }
 
         switch (r.kind()) {
             case GENERATOR -> out.add(Component.translatable("readout.kilovolt.output", Units.watts(r.outputWatts())));
@@ -322,8 +334,21 @@ public final class Readings {
         }
         if (detailed) {
             out.add(gridLine(r));
+            if (r.gridHz() > 0) {
+                out.add(frequencyLine(r.gridHz()));
+            }
         }
         return out;
+    }
+
+    /** System frequency: green within 0.2 Hz of nominal, yellow within 0.8 Hz, red beyond. */
+    public static Component frequencyLine(double hz) {
+        return Component.translatable("readout.kilovolt.frequency", coloured(Units.hertz(hz), frequencyColour(hz)));
+    }
+
+    public static ChatFormatting frequencyColour(double hz) {
+        double dev = Math.abs(hz - Units.NOMINAL_HZ);
+        return dev <= 0.2 ? ChatFormatting.GREEN : dev <= 0.8 ? ChatFormatting.YELLOW : ChatFormatting.RED;
     }
 
     private static void plantLines(CompoundTag t, List<Component> out) {
@@ -344,6 +369,9 @@ public final class Readings {
                         ? Component.translatable("readout.kilovolt.plant.terminal", Units.volts(t.getDouble("volts")))
                         .withStyle(ChatFormatting.GRAY)
                         : Component.translatable("readout.kilovolt.plant.dead").withStyle(ChatFormatting.GOLD));
+                if (t.getDouble("hz") > 0) {
+                    out.add(frequencyLine(t.getDouble("hz")));
+                }
             }
         }
         ListTag lines = t.getList("lines", Tag.TAG_COMPOUND);
@@ -378,11 +406,40 @@ public final class Readings {
         out.add(Component.translatable("readout.kilovolt.gen." + t.getString("ck"), a).withStyle(ChatFormatting.GRAY));
     }
 
+    private static void monitorLines(CompoundTag t, List<Component> out) {
+        if (!t.getBoolean("watching")) {
+            out.add(Component.translatable("readout.kilovolt.monitor.unconnected").withStyle(ChatFormatting.GOLD));
+        } else if (!t.getBoolean("live")) {
+            out.add(Component.translatable("readout.kilovolt.monitor.blackout").withStyle(ChatFormatting.RED,
+                    ChatFormatting.BOLD));
+        } else {
+            out.add(frequencyLine(t.getDouble("hz")));
+            double cap = t.getDouble("cap");
+            double gen = t.getDouble("gen");
+            double load = cap > 0 ? gen / cap : 1;
+            out.add(Component.translatable("readout.kilovolt.monitor.generation", Units.watts(gen), Units.watts(cap),
+                    coloured(Units.percent(load), loadColour(load))));
+            out.add(Component.translatable("readout.kilovolt.monitor.reserve", Units.watts(t.getDouble("reserve")))
+                    .withStyle(t.getDouble("reserve") < 0.1 * cap ? ChatFormatting.GOLD : ChatFormatting.RESET));
+            out.add(Component.translatable("readout.kilovolt.monitor.demand", Units.watts(t.getDouble("served")),
+                    Units.watts(t.getDouble("demand")), Units.watts(t.getDouble("losses")), t.getInt("nodes"))
+                    .withStyle(ChatFormatting.GRAY));
+            if (t.getBoolean("short")) {
+                out.add(Component.translatable("readout.kilovolt.monitor.shortage").withStyle(ChatFormatting.RED));
+            }
+        }
+        out.add(Component.translatable("readout.kilovolt.monitor.output",
+                Component.translatable("readout.kilovolt.monitor.mode." + t.getString("mode")), t.getInt("signal"))
+                .withStyle(ChatFormatting.DARK_GRAY));
+    }
+
     private static void deviceLines(CompoundTag t, List<Component> out) {
         InlineDeviceBlock.Type type = InlineDeviceBlock.Type.values()[
                 Math.floorMod(t.getByte("type"), InlineDeviceBlock.Type.values().length)];
         boolean closed = t.getBoolean("closed");
-        if (t.getBoolean("blown")) {
+        if (t.getBoolean("shed")) {
+            out.add(Component.translatable("readout.kilovolt.state.shed").withStyle(ChatFormatting.GOLD));
+        } else if (t.getBoolean("blown")) {
             out.add(Component.translatable("readout.kilovolt.state.blown").withStyle(ChatFormatting.RED));
         } else if (t.getBoolean("tripped")) {
             out.add(Component.translatable("readout.kilovolt.state.tripped").withStyle(ChatFormatting.RED));
@@ -411,6 +468,12 @@ public final class Readings {
             if (t.contains("vmax") && Math.max(t.getDouble("vin"), t.getDouble("vout")) > t.getDouble("vmax") * 1.1) {
                 out.add(overstressLine(VoltageClass.forVolts(t.getDouble("vmax"))));
             }
+        }
+        if (t.getDouble("hz") > 0) {
+            out.add(frequencyLine(t.getDouble("hz")));
+        }
+        if (type == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
+            out.add(Component.translatable("readout.kilovolt.relay", Units.hertz(t.getDouble("setpoint"))));
         }
         if (type == InlineDeviceBlock.Type.METER) {
             out.add(Component.translatable("readout.kilovolt.meter", Units.energy(t.getDouble("energy")),

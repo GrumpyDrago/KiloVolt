@@ -139,6 +139,28 @@ final class KVLanguage extends LanguageProvider {
         add(KVBlocks.PAD_TRANSFORMER.get(), "Pad-Mount Transformer");
         add(KVBlocks.POWER_TRANSFORMER.get(), "Power Transformer");
         add(KVBlocks.MV_CIRCUIT_BREAKER.get(), "MV Circuit Breaker");
+        add(KVBlocks.FREQUENCY_RELAY.get(), "Under-Frequency Relay");
+        add(KVBlocks.MV_FREQUENCY_RELAY.get(), "MV Under-Frequency Relay");
+        add(KVBlocks.GRID_MONITOR.get(), "Grid Monitor");
+        add("readout.kilovolt.frequency", "Frequency: %s");
+        add("readout.kilovolt.state.shed", "SHED (under-frequency), waiting to restore");
+        add("readout.kilovolt.relay", "Sheds below %s");
+        add("message.kilovolt.relay.setting", "Sheds below %s, restores after %s at 49.8 Hz or more");
+        add("message.kilovolt.device.sync_fail", "Sync check: %s vs %s, voltage %s apart. Out of step, will not close");
+        add("message.kilovolt.monitor.mode", "Comparator output: %s");
+        add("readout.kilovolt.monitor.mode.frequency", "frequency (48–52 Hz)");
+        add("readout.kilovolt.monitor.mode.load", "loading");
+        add("readout.kilovolt.monitor.mode.reserve", "spare capacity");
+        add("readout.kilovolt.monitor.mode.alarm", "alarm");
+        add("readout.kilovolt.monitor.unconnected", "Not touching anything on the grid");
+        add("readout.kilovolt.monitor.blackout", "BLACKOUT");
+        add("readout.kilovolt.monitor.generation", "Generating %s of %s available (%s)");
+        add("readout.kilovolt.monitor.reserve", "Reserve %s");
+        add("readout.kilovolt.monitor.demand", "Serving %s of %s demand, %s losses, %s nodes");
+        add("readout.kilovolt.monitor.shortage", "SHORT OF SUPPLY: loads shed");
+        add("readout.kilovolt.monitor.output", "Comparator: %s = %s");
+        add("tooltip.kilovolt.grid_monitor.0", "Watches the grid of the block it touches; right-click for a summary");
+        add("tooltip.kilovolt.grid_monitor.1", "Comparator: frequency, loading, reserve or alarm (sneak-click)");
         add(KVBlocks.MV_DISCONNECTOR.get(), "MV Disconnector");
         add(KVBlocks.HV_CIRCUIT_BREAKER.get(), "HV Circuit Breaker");
         add(KVBlocks.HV_DISCONNECTOR.get(), "HV Disconnector");
@@ -320,6 +342,10 @@ final class KVLanguage extends LanguageProvider {
                 "Charges from the grid; redstone: exports. Forms the grid alone when nothing else does");
 
         add("readout.kilovolt.plant.checking", "Checking structure...");
+        add("readout.kilovolt.plant.tripped", "TRIPPED on frequency: right-click to reset");
+        add("readout.kilovolt.plant.reset", "Protection reset");
+        add("readout.kilovolt.plant.no_station_supply", "No station supply: auxiliaries need a live terminal to fire"
+                + " (black start from hydro, a battery or a gen set)");
         add("readout.kilovolt.plant.incomplete", "Structure incomplete");
         add("readout.kilovolt.plant.missing", "Needs %s at %s");
         add("readout.kilovolt.plant.output", "Output %s of %s available (rated %s)");

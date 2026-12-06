@@ -53,6 +53,9 @@
     "kilovolt:hydro_plant_controller",
     "kilovolt:pumped_storage_controller",
     "kilovolt:wind_nacelle",
-    "kilovolt:bess_controller"
+    "kilovolt:bess_controller",
+    "kilovolt:frequency_relay",
+    "kilovolt:mv_frequency_relay",
+    "kilovolt:grid_monitor"
   ]
 }

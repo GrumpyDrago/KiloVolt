@@ -7,6 +7,7 @@ import io.github.grumpydrago.kilovolt.grid.Units;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
+import io.github.grumpydrago.kilovolt.sim.grid.SourceDynamics;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
 import io.github.grumpydrago.kilovolt.sim.plant.Boiler;
 import java.util.List;
@@ -21,8 +22,10 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Coal / biomass steam power station: a 3×3×3 boiler in front of a 3×3×2 turbine hall. The firebox hatch takes
  * solid fuel, the water intake feed water; the generator terminal at the back puts out 11 kV. Grid-forming
- * (a synchronous machine), so it can black-start an island, but it needs about a minute to raise steam.
- * A redstone signal on the controller banks the fires.
+ * (a synchronous machine), but it needs about a minute to raise steam, and its auxiliaries (feed pumps, draught
+ * fans) need <b>station supply</b>: a cold plant can only fire while its terminal is energised by something else
+ * (a hydro plant, a battery, a gen set: a black start). Once it makes steam it supplies itself.
+ * A redstone signal on the controller banks the fires. Frequency protection trips it outside 47.5–52.5 Hz.
  */
 public class SteamPlantBlockEntity extends PlantControllerBlockEntity {
     public static final double RATED_WATTS = 1_000_000;
@@ -45,6 +48,7 @@ public class SteamPlantBlockEntity extends PlantControllerBlockEntity {
     private double waterDebtMb; // fractional mB carried between ticks
     private boolean banked;
     private boolean noWater;
+    private boolean noStation;
     private @Nullable BlockPos hatch;
     private @Nullable BlockPos intake;
 
@@ -71,7 +75,7 @@ public class SteamPlantBlockEntity extends PlantControllerBlockEntity {
     @Override
     protected ElectricalNode node() {
         return ElectricalNode.plant(ElectricalNode.ALL_FACES, VoltageClass.MV.systemVolts(), SourceKind.GRID_FORMING,
-                RATED_WATTS, false, false);
+                RATED_WATTS, false, false).withDynamics(SourceDynamics.STEAM);
     }
 
     @Override
@@ -99,8 +103,10 @@ public class SteamPlantBlockEntity extends PlantControllerBlockEntity {
         noWater = water == null || !water.draw(mb);
         waterDebtMb -= mb;
 
+        // Auxiliaries run off the terminal: it must be live (from this plant or from outside).
+        noStation = !grid.isEnergised(key);
         double burnt = 0;
-        if (!banked && !noWater) {
+        if (!banked && !noWater && !noStation) {
             double want = boiler.firingWatts(outWatts) * TICK_SECONDS;
             while (heatJoules < want && fuel != null) {
                 double more = fuel.takeOne();
@@ -124,6 +130,8 @@ public class SteamPlantBlockEntity extends PlantControllerBlockEntity {
             lines.add(Line.of("banked"));
         } else if (noWater) {
             lines.add(Line.of("no_water"));
+        } else if (noStation) {
+            lines.add(Line.of("no_station_supply"));
         }
         double stock = heatJoules;
         if (hatch != null && level != null && level.getBlockEntity(hatch) instanceof FireboxHatchBlockEntity f) {

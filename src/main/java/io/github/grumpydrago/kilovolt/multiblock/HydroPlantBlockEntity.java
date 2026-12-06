@@ -7,6 +7,7 @@ import io.github.grumpydrago.kilovolt.grid.Units;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
+import io.github.grumpydrago.kilovolt.sim.grid.SourceDynamics;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
 import io.github.grumpydrago.kilovolt.sim.plant.Reservoir;
 import io.github.grumpydrago.kilovolt.sim.renewables.Hydro;
@@ -117,7 +118,7 @@ public class HydroPlantBlockEntity extends PlantControllerBlockEntity {
     protected ElectricalNode node() {
         boolean pumping = mode == Mode.PUMPING;
         return ElectricalNode.plant(ElectricalNode.ALL_FACES, VoltageClass.MV.systemVolts(),
-                pumping ? null : SourceKind.GRID_FORMING, RATED_WATTS, false, pumping);
+                pumping ? null : SourceKind.GRID_FORMING, RATED_WATTS, false, pumping).withDynamics(SourceDynamics.HYDRO);
     }
 
     @Override

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "kilovolt:circuit_breaker"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "K": {
+      "item": "minecraft:clock"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "CBC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:frequency_relay"
+  }
+}

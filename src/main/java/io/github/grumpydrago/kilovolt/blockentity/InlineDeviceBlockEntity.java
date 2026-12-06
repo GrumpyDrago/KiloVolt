@@ -29,13 +29,28 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Breaker, fuse, isolator, contactor or energy meter. Two grid nodes (line on the back face, load on the
- * front) joined by a switch branch; protective devices watch the current through it every tick.
+ * Breaker, fuse, isolator, contactor, energy meter or under-frequency relay. Two grid nodes (line on the back
+ * face, load on the front) joined by a switch branch; protective devices watch the current through it every tick.
+ *
+ * <p>Breakers <b>sync-check</b> before closing: with both sides live on separate islands, they refuse unless
+ * the frequencies agree within {@link #SYNC_HZ} and the voltages within {@link #SYNC_VOLTS}.
  */
 public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements ServerTicking {
     static final int LINE_SLOT = 10;
     static final int LOAD_SLOT = 11;
     private static final double TICK_SECONDS = 0.05;
+
+    /** Under-frequency relay settings, cycled by right-clicking. */
+    public static final double[] UFLS_SETTINGS = {49.2, 49.0, 48.8, 48.6, 48.4};
+    /** Ticks below the setting before the relay opens. */
+    public static final int UFLS_DELAY_TICKS = 4;
+    /** The relay recloses after the frequency has stayed at or above this ... */
+    public static final double UFLS_RESTORE_HZ = 49.8;
+    /** ... for this long, plus {@link #UFLS_STAGGER_SECONDS_PER_HZ} per Hz its setting is below the first stage. */
+    public static final double UFLS_RESTORE_SECONDS = 10;
+    public static final double UFLS_STAGGER_SECONDS_PER_HZ = 50;
+    public static final double SYNC_HZ = 0.5;
+    public static final double SYNC_VOLTS = 0.10;
 
     private ProtectionSpec spec;
     private boolean closed;
@@ -45,6 +60,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     private double energyJoules;
     private double lastAmps;
     private long branchId = -1;
+    private double setpointHz = 49.0;
+    private boolean shed; // opened by the under-frequency relay (as opposed to by hand)
+    private int relayTicks; // below the setting (closed) / recovered (shed)
 
     public InlineDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.INLINE_DEVICE.get(), pos, state);
@@ -113,6 +131,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 level.playSound(null, worldPosition, signal ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
                         SoundSource.BLOCKS, 0.3f, 1.8f);
             }
+        } else if (type == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
+            relayTick(level, grid.frequency(lineKey()));
         } else if (type == InlineDeviceBlock.Type.METER && closed) {
             double watts = lastAmps * grid.nodeVolts(loadKey());
             energyJoules += watts * TICK_SECONDS;
@@ -120,6 +140,70 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 setChanged();
             }
         }
+    }
+
+    private void relayTick(ServerLevel level, double hz) {
+        if (closed) {
+            relayTicks = hz > 0 && hz < setpointHz ? relayTicks + 1 : 0;
+            if (relayTicks >= UFLS_DELAY_TICKS) {
+                shed = true;
+                relayTicks = 0;
+                setClosed(false);
+                level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.8f);
+            }
+        } else if (shed) {
+            relayTicks = hz >= UFLS_RESTORE_HZ ? relayTicks + 1 : 0;
+            if (relayTicks >= restoreTicks()) {
+                shed = false;
+                relayTicks = 0;
+                setClosed(true);
+                level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 1f, 0.8f);
+            }
+        }
+    }
+
+    /** Lower stages come back later, so restoring load does not knock the frequency straight down again. */
+    public int restoreTicks() {
+        double stagger = Math.max(0, UFLS_SETTINGS[0] - setpointHz) * UFLS_STAGGER_SECONDS_PER_HZ;
+        return (int) Math.round((UFLS_RESTORE_SECONDS + stagger) * 20);
+    }
+
+    /**
+     * Sync check for closing a breaker between two live islands.
+     *
+     * @return why it may not close, or null if it may
+     */
+    public @Nullable Component syncBlocker() {
+        if (!(level instanceof ServerLevel server)) {
+            return null;
+        }
+        GridManager grid = GridManager.get(server);
+        double fa = grid.frequency(lineKey());
+        double fb = grid.frequency(loadKey());
+        if (fa <= 0 || fb <= 0 || grid.sameIsland(lineKey(), loadKey())) {
+            return null; // dead on one side, or already tied through another path
+        }
+        double nominal = voltageClass().systemVolts();
+        double dv = Math.abs(grid.nodeVolts(lineKey()) - grid.nodeVolts(loadKey())) / nominal;
+        if (Math.abs(fa - fb) <= SYNC_HZ && dv <= SYNC_VOLTS) {
+            return null;
+        }
+        return Component.translatable("message.kilovolt.device.sync_fail", Units.hertz(fa), Units.hertz(fb),
+                Units.percent(dv)).withStyle(ChatFormatting.RED);
+    }
+
+    public double setpointHz() {
+        return setpointHz;
+    }
+
+    public void setSetpointHz(double hz) {
+        setpointHz = hz;
+        setChanged();
+    }
+
+    /** Opened by under-frequency and waiting to restore. */
+    public boolean isShed() {
+        return shed;
     }
 
     private void trip(ServerLevel level) {
@@ -142,12 +226,35 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                     setClosed(false);
                     message(player, "message.kilovolt.device.off");
                 } else {
+                    Component blocker = syncBlocker();
+                    if (blocker != null) {
+                        player.displayClientMessage(blocker, true);
+                        level.playSound(null, worldPosition, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.4f, 1.5f);
+                        return;
+                    }
                     tripped = false;
                     protection.reset();
                     setClosed(true);
                     message(player, "message.kilovolt.device.on");
                 }
                 click();
+            }
+            case FREQUENCY_RELAY -> {
+                if (player.isShiftKeyDown()) {
+                    shed = false;
+                    relayTicks = 0;
+                    setClosed(!closed);
+                    message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
+                    click();
+                } else {
+                    int i = 0;
+                    while (i < UFLS_SETTINGS.length && Math.abs(UFLS_SETTINGS[i] - setpointHz) > 1e-6) {
+                        i++;
+                    }
+                    setSetpointHz(UFLS_SETTINGS[(i + 1) % UFLS_SETTINGS.length]);
+                    player.displayClientMessage(Component.translatable("message.kilovolt.relay.setting",
+                            Units.hertz(setpointHz), Units.seconds(restoreTicks() / 20.0)), true);
+                }
             }
             case FUSE -> {
                 if (blown) {
@@ -291,6 +398,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         tag.putBoolean("blown", blown);
         tag.putDouble("progress", protection.progress());
         tag.putDouble("energy", energyJoules);
+        tag.putDouble("setpoint", setpointHz);
+        tag.putBoolean("shed", shed);
     }
 
     @Override
@@ -304,6 +413,10 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         blown = tag.getBoolean("blown");
         protection.setProgress(tag.getDouble("progress"));
         energyJoules = tag.getDouble("energy");
+        if (tag.contains("setpoint")) {
+            setpointHz = tag.getDouble("setpoint");
+        }
+        shed = tag.getBoolean("shed");
     }
 
     /** Readout data (server side), see {@code Readings}. */
@@ -323,6 +436,11 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             t.putDouble("vout", grid.nodeVolts(loadKey()));
             t.putBoolean("live", grid.isEnergised(lineKey()));
             t.putDouble("vmax", voltageClass().maxVolts());
+            t.putDouble("hz", grid.frequency(lineKey()));
+        }
+        if (type() == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
+            t.putDouble("setpoint", setpointHz);
+            t.putBoolean("shed", shed);
         }
         if (type() == InlineDeviceBlock.Type.METER) {
             t.putDouble("energy", energyJoules);

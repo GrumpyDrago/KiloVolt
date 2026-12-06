@@ -2,6 +2,7 @@ package io.github.grumpydrago.kilovolt.grid;
 
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
+import io.github.grumpydrago.kilovolt.sim.grid.SourceDynamics;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
 import net.minecraft.core.Direction;
 import org.jetbrains.annotations.Nullable;
@@ -35,8 +36,10 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     /**
      * @param storage battery-backed (inverters, UPS): these only form the grid when nothing else does, so
      *                {@link GridManager#hasGridSupply} ignores them
+     * @param dynamics inertia and governor, for the frequency model (grid-forming sources only)
      */
-    public record Source(SourceKind kind, double maxWatts, double setpointVolts, boolean storage) {}
+    public record Source(SourceKind kind, double maxWatts, double setpointVolts, boolean storage,
+                         SourceDynamics dynamics) {}
 
     public record Load(int priority) {}
 
@@ -71,13 +74,13 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
 
     public static ElectricalNode generator(double maxWatts) {
         return new ElectricalNode(Kind.GENERATOR, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES,
-                new Source(SourceKind.GRID_FORMING, maxWatts, LV_VOLTS, false), null);
+                new Source(SourceKind.GRID_FORMING, maxWatts, LV_VOLTS, false, SourceDynamics.INFINITE_BUS), null);
     }
 
     /** A generator connecting through {@code faces}: a grid-forming set or a grid-following renewable. */
     public static ElectricalNode generator(int faces, SourceKind kind, double maxWatts) {
         return new ElectricalNode(Kind.GENERATOR, LV_VOLTS, null, 1.0, -1, -1, faces,
-                new Source(kind, maxWatts, LV_VOLTS, false), null);
+                new Source(kind, maxWatts, LV_VOLTS, false, SourceDynamics.GEN_SET), null);
     }
 
     public static ElectricalNode load(Kind kind, int priority) {
@@ -104,7 +107,7 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
      */
     public static ElectricalNode storage(int faces, @Nullable SourceKind kind, double maxWatts, boolean charging) {
         return new ElectricalNode(Kind.TERMINAL, LV_VOLTS, null, 1.0, -1, -1, faces,
-                kind == null ? null : new Source(kind, maxWatts, LV_VOLTS, true),
+                kind == null ? null : new Source(kind, maxWatts, LV_VOLTS, true, SourceDynamics.INVERTER),
                 charging ? new Load(CHARGING_PRIORITY) : null);
     }
 
@@ -115,8 +118,19 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     public static ElectricalNode plant(int faces, double nominalVolts, @Nullable SourceKind kind, double maxWatts,
                                        boolean storage, boolean load) {
         return new ElectricalNode(Kind.GENERATOR, nominalVolts, null, 1.0, -1, -1, faces,
-                kind == null ? null : new Source(kind, maxWatts, nominalVolts, storage),
+                kind == null ? null : new Source(kind, maxWatts, nominalVolts, storage,
+                        storage ? SourceDynamics.INVERTER : SourceDynamics.DEFAULT),
                 load ? new Load(CHARGING_PRIORITY) : null);
+    }
+
+    /** The same node with a source that has the given inertia / governor (no-op without a source). */
+    public ElectricalNode withDynamics(SourceDynamics dynamics) {
+        if (source == null) {
+            return this;
+        }
+        return new ElectricalNode(kind, nominalVolts, cable, ratingFactor, channel, tapSlot, faces,
+                new Source(source.kind(), source.maxWatts(), source.setpointVolts(), source.storage(), dynamics),
+                load);
     }
 
     /** Battery charging is the first thing shed when supply runs short. */

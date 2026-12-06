@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_breaker": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:circuit_breaker"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:frequency_relay"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_breaker"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:frequency_relay"
+    ]
+  }
+}

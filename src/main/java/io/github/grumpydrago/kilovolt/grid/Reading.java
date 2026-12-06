@@ -10,17 +10,18 @@ import net.minecraft.nbt.CompoundTag;
 public record Reading(Kind kind, boolean energised, double volts, double nominalVolts,
                       double amps, double ratedAmps, ThermalStage stage,
                       double demandWatts, double servedWatts, double outputWatts, double fePerTick,
-                      int gridNodes, double gridDemandWatts, double gridGenerationWatts, double gridLossWatts) {
+                      int gridNodes, double gridDemandWatts, double gridGenerationWatts, double gridLossWatts,
+                      double gridHz) {
 
     public enum Kind { CABLE, GENERATOR, HEATER, FE_OUTLET, FE_LOAD_BANK, CONNECTOR, JUNCTION, ROUTE_SLOT, DEVICE, LAMP }
 
     public static Reading feOnly(Kind kind, double fePerTick) {
-        return new Reading(kind, false, 0, 0, 0, 0, ThermalStage.NORMAL, 0, 0, 0, fePerTick, 0, 0, 0, 0);
+        return new Reading(kind, false, 0, 0, 0, 0, ThermalStage.NORMAL, 0, 0, 0, fePerTick, 0, 0, 0, 0, 0);
     }
 
     public Reading withFePerTick(double fe) {
         return new Reading(kind, energised, volts, nominalVolts, amps, ratedAmps, stage, demandWatts, servedWatts,
-                outputWatts, fe, gridNodes, gridDemandWatts, gridGenerationWatts, gridLossWatts);
+                outputWatts, fe, gridNodes, gridDemandWatts, gridGenerationWatts, gridLossWatts, gridHz);
     }
 
     public boolean onGrid() {
@@ -52,6 +53,7 @@ public record Reading(Kind kind, boolean energised, double volts, double nominal
         t.putDouble("gd", gridDemandWatts);
         t.putDouble("gg", gridGenerationWatts);
         t.putDouble("gl", gridLossWatts);
+        t.putDouble("hz", gridHz);
         return t;
     }
 
@@ -62,6 +64,6 @@ public record Reading(Kind kind, boolean energised, double volts, double nominal
                 t.getDouble("v"), t.getDouble("vn"), t.getDouble("a"), t.getDouble("ar"),
                 stages[Math.floorMod(t.getByte("st"), stages.length)],
                 t.getDouble("dw"), t.getDouble("sw"), t.getDouble("ow"), t.getDouble("fe"),
-                t.getInt("gn"), t.getDouble("gd"), t.getDouble("gg"), t.getDouble("gl"));
+                t.getInt("gn"), t.getDouble("gd"), t.getDouble("gg"), t.getDouble("gl"), t.getDouble("hz"));
     }
 }

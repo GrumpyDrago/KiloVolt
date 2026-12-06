@@ -60,8 +60,9 @@ public class PlantControllerBlock extends TickingEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player,
                                                BlockHitResult hit) {
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof PlantControllerBlockEntity plant) {
+            Component reset = plant.resetTrip();
             plant.recheck();
-            player.displayClientMessage(plant.statusMessage(), false);
+            player.displayClientMessage(reset != null ? reset : plant.statusMessage(), false);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

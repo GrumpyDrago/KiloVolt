@@ -6,6 +6,7 @@ import io.github.grumpydrago.kilovolt.block.BatteryBlock;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
+import io.github.grumpydrago.kilovolt.block.GridMonitorBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
 import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
@@ -177,6 +178,13 @@ final class KVBlockStates extends BlockStateProvider {
                         .texture("particle", tex("charge_controller_side")));
 
         windTurbine();
+        facingWithActive(KVBlocks.GRID_MONITOR.get(), GridMonitorBlock.FACING, GridMonitorBlock.ACTIVE,
+                models().cube("grid_monitor", tex("grid_monitor_side"), tex("grid_monitor_side"),
+                        tex("grid_monitor_front"), tex("grid_monitor_side"), tex("grid_monitor_side"),
+                        tex("grid_monitor_side")).texture("particle", tex("grid_monitor_side")),
+                models().cube("grid_monitor_active", tex("grid_monitor_side"), tex("grid_monitor_side"),
+                        tex("grid_monitor_front_active"), tex("grid_monitor_side"), tex("grid_monitor_side"),
+                        tex("grid_monitor_side")).texture("particle", tex("grid_monitor_side")));
 
         ModelFile hydro = models().cubeBottomTop("micro_hydro_turbine", tex("micro_hydro_turbine_side"),
                 tex("micro_hydro_turbine_bottom"), tex("micro_hydro_turbine_top"));

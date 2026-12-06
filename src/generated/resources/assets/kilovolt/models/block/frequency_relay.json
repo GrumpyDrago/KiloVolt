@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/frequency_relay",
+    "east": "kilovolt:block/frequency_relay",
+    "north": "kilovolt:block/terminal_out",
+    "particle": "kilovolt:block/frequency_relay",
+    "south": "kilovolt:block/terminal_in",
+    "up": "kilovolt:block/frequency_relay_top_on",
+    "west": "kilovolt:block/frequency_relay"
+  }
+}

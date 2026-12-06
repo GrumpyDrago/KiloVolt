@@ -5,6 +5,8 @@ import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
+import io.github.grumpydrago.kilovolt.block.GridMonitorBlock;
+import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
 import io.github.grumpydrago.kilovolt.multiblock.BessBlockEntity;
 import io.github.grumpydrago.kilovolt.multiblock.FireboxHatchBlockEntity;
@@ -116,6 +118,44 @@ final class ScreenshotScene {
         storage(level, o.offset(0, 0, -20));
         renewables(level, o.offset(0, 0, -30));
         powerStations(level, o.offset(0, 0, -50));
+        gridDynamics(level, o.offset(40, 0, -30));
+    }
+
+    /**
+     * Phase 9: an overloaded 5 kW gen set whose under-frequency relay has shed a 5 kW heater (a grid monitor
+     * watching it), and a gen-set island beside a creative supply with the tie breaker open.
+     */
+    private static void gridDynamics(ServerLevel level, BlockPos r) {
+        BlockState cable = KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState();
+        set(level, r, generator(KVBlocks.BIOMASS_GENERATOR.get(), Direction.EAST));
+        if (level.getBlockEntity(r) instanceof BiomassGeneratorBlockEntity biomass) {
+            biomass.fuel().insertItem(0, new ItemStack(Items.CHARCOAL, 32), false);
+        }
+        set(level, r.east(1), cable);
+        set(level, r.offset(1, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        set(level, r.offset(1, 0, -1), KVBlocks.GRID_MONITOR.get().defaultBlockState()
+                .setValue(GridMonitorBlock.FACING, Direction.NORTH));
+        set(level, r.east(2), cable);
+        heater(level, r.offset(2, 0, 1), 2);
+        set(level, r.east(3), KVBlocks.FREQUENCY_RELAY.get().defaultBlockState()
+                .setValue(InlineDeviceBlock.FACING, Direction.EAST));
+        heater(level, r.east(4), 4);
+
+        set(level, r.east(7), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        set(level, r.east(8), cable);
+        set(level, r.offset(8, 0, -1), KVBlocks.GRID_MONITOR.get().defaultBlockState()
+                .setValue(GridMonitorBlock.FACING, Direction.NORTH));
+        set(level, r.east(9), KVBlocks.CIRCUIT_BREAKER.get().defaultBlockState()
+                .setValue(InlineDeviceBlock.FACING, Direction.EAST).setValue(InlineDeviceBlock.ON, false));
+        if (level.getBlockEntity(r.east(9)) instanceof InlineDeviceBlockEntity breaker) {
+            breaker.setClosed(false);
+        }
+        set(level, r.east(10), cable);
+        set(level, r.offset(10, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        set(level, r.east(11), generator(KVBlocks.BIOMASS_GENERATOR.get(), Direction.WEST));
+        if (level.getBlockEntity(r.east(11)) instanceof BiomassGeneratorBlockEntity biomass) {
+            biomass.fuel().insertItem(0, new ItemStack(Items.CHARCOAL, 32), false);
+        }
     }
 
     /**

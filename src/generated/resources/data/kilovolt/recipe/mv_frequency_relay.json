@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "kilovolt:mv_circuit_breaker"
+    },
+    "K": {
+      "item": "minecraft:clock"
+    }
+  },
+  "pattern": [
+    "K",
+    "B"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:mv_frequency_relay"
+  }
+}

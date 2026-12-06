@@ -11,12 +11,16 @@ import java.util.List;
 import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -27,6 +31,10 @@ import org.jetbrains.annotations.Nullable;
  * Base for power-station controllers. Every {@link #CHECK_TICKS} it re-checks its structure; while formed it
  * owns one grid node at the plant's terminal (usually an 11 kV {@code Generator Terminal}) and runs the plant
  * every tick. Breaking any part takes the plant off the grid at the next check.
+ *
+ * <p>Plants with frequency protection ({@link io.github.grumpydrago.kilovolt.sim.grid.SourceDynamics#frequencyTrip()})
+ * trip off the grid when the frequency runs outside 47.5–52.5 Hz; they stay off until reset by right-clicking the
+ * controller.
  */
 public abstract class PlantControllerBlockEntity extends BlockEntity implements ServerTicking {
     public static final int CHECK_TICKS = 40;
@@ -74,6 +82,7 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
     private @Nullable NodeKey registered;
     private @Nullable ElectricalNode registeredNode;
     protected double outWatts; // + delivered, - absorbed / drawn (last tick)
+    private boolean tripped;
 
     protected PlantControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -116,6 +125,36 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
         return outWatts;
     }
 
+    /** Taken off the grid by its frequency protection, waiting for a reset. */
+    public boolean isTripped() {
+        return tripped;
+    }
+
+    /** Why the plant can't be reset right now (null = it can). */
+    protected @Nullable Line resetBlocker(GridManager grid, NodeKey key) {
+        return null;
+    }
+
+    /**
+     * Resets the protection after a trip.
+     *
+     * @return the message for the player, or null if it was not tripped
+     */
+    public @Nullable Component resetTrip() {
+        if (!tripped) {
+            return null;
+        }
+        Line blocker = level instanceof ServerLevel server && registered != null
+                ? resetBlocker(GridManager.get(server), registered) : null;
+        if (blocker != null) {
+            return Component.translatable(nameKey()).append(": ").append(blocker.component());
+        }
+        tripped = false;
+        setChanged();
+        return Component.translatable(nameKey()).append(": ")
+                .append(Component.translatable("readout.kilovolt.plant.reset"));
+    }
+
     /** Re-checks the structure at the next tick. */
     public void recheck() {
         countdown = 0;
@@ -131,8 +170,18 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
         }
         if (structure.ok() && registered != null) {
             GridManager grid = GridManager.get(level);
+            if (grid.takeTrip(registered)) {
+                tripped = true;
+                setChanged();
+                level.playSound(null, worldPosition, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1.5f, 0.6f);
+                level.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2,
+                        worldPosition.getZ() + 0.5, 12, 0.4, 0.2, 0.4, 0.05);
+            }
             run(level, grid, registered);
             refreshNode(grid);
+            if (tripped) {
+                grid.setAvailable(registered, 0); // protection holds it off
+            }
         } else {
             outWatts = 0;
         }
@@ -214,6 +263,9 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
         msg.append(Component.translatable("readout.kilovolt.plant.output", Units.watts(outWatts),
                 Units.watts(availableWatts()), Units.watts(ratedWatts())));
         List<Line> lines = new ArrayList<>();
+        if (tripped) {
+            lines.add(Line.of("tripped"));
+        }
         describe(lines);
         for (Line line : lines) {
             msg.append("; ").append(line.component());
@@ -232,6 +284,10 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
             if (grid != null && registered != null) {
                 t.putDouble("volts", grid.nodeVolts(registered));
                 t.putBoolean("live", grid.isEnergised(registered));
+                t.putDouble("hz", grid.frequency(registered));
+            }
+            if (tripped) {
+                lines.add(Line.of("tripped"));
             }
             describe(lines);
         } else {
@@ -248,6 +304,18 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
         }
         t.put("lines", list);
         return t;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putBoolean("tripped", tripped);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        tripped = tag.getBoolean("tripped");
     }
 
     /** "Missing <block> at x y z". */

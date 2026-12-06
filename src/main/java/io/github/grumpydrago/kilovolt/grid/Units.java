@@ -50,6 +50,12 @@ public final class Units {
         return s >= 10 ? String.format(Locale.ROOT, "%.0f s", s) : String.format(Locale.ROOT, "%.1f s", s);
     }
 
+    public static final double NOMINAL_HZ = io.github.grumpydrago.kilovolt.sim.grid.GridEngine.NOMINAL_HZ;
+
+    public static String hertz(double hz) {
+        return String.format(Locale.ROOT, "%.2f Hz", hz);
+    }
+
     public static String percent(double fraction) {
         return String.format(Locale.ROOT, "%.0f%%", fraction * 100);
     }

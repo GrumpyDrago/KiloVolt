@@ -6,6 +6,7 @@ import io.github.grumpydrago.kilovolt.block.BatteryBlock;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
+import io.github.grumpydrago.kilovolt.block.GridMonitorBlock;
 import io.github.grumpydrago.kilovolt.block.GeneratorTerminalBlock;
 import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
 import io.github.grumpydrago.kilovolt.block.PortBlock;
@@ -132,10 +133,16 @@ public final class KVBlocks {
             InlineDeviceBlock.Type.BREAKER, VoltageClass.HV, MapColor.COLOR_GRAY);
     public static final DeferredBlock<InlineDeviceBlock> HV_DISCONNECTOR = inline("hv_disconnector",
             InlineDeviceBlock.Type.ISOLATOR, VoltageClass.HV, MapColor.COLOR_GRAY);
+    public static final DeferredBlock<InlineDeviceBlock> FREQUENCY_RELAY = inline("frequency_relay",
+            InlineDeviceBlock.Type.FREQUENCY_RELAY, MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<InlineDeviceBlock> MV_FREQUENCY_RELAY = inline("mv_frequency_relay",
+            InlineDeviceBlock.Type.FREQUENCY_RELAY, VoltageClass.MV, MapColor.COLOR_ORANGE);
     /** Every in-line device, LV and MV / HV (declared after all of them: static init order). */
     public static final List<DeferredBlock<InlineDeviceBlock>> INLINE_DEVICES = List.of(CIRCUIT_BREAKER, FUSE,
             ISOLATOR_SWITCH, CONTACTOR, ENERGY_METER, MV_CIRCUIT_BREAKER, MV_DISCONNECTOR, HV_CIRCUIT_BREAKER,
-            HV_DISCONNECTOR);
+            HV_DISCONNECTOR, FREQUENCY_RELAY, MV_FREQUENCY_RELAY);
+    public static final DeferredBlock<GridMonitorBlock> GRID_MONITOR = BLOCKS.register("grid_monitor",
+            () -> new GridMonitorBlock(device().mapColor(MapColor.COLOR_GREEN), KVBlockEntities.GRID_MONITOR));
 
     public static final DeferredBlock<TowerPartBlock> LATTICE_MAST = BLOCKS.register("lattice_mast",
             () -> new TowerPartBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3f, 6f)

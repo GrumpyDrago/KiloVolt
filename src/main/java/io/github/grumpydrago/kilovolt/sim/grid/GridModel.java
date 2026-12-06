@@ -27,11 +27,20 @@ final class GridModel {
     private final Map<Long, Double> loadDemand = new HashMap<>();
     private final Map<Long, Double> sourceAvailable = new HashMap<>();
     private final Map<Long, Double> sourceSink = new HashMap<>();
+    private final Map<Long, SourceDynamics> sourceDynamics = new HashMap<>();
     private double totalDemand;
     private boolean topologyDirty = true;
     private int rejectedEdits;
 
     boolean apply(GridEdit edit) {
+        if (edit instanceof GridEdit.SetSourceDynamics e) {
+            if (!sources.containsKey(e.id()) || e.dynamics() == null) {
+                rejectedEdits++;
+                return false;
+            }
+            sourceDynamics.put(e.id(), e.dynamics().sanitized());
+            return true;
+        }
         boolean ok = switch (edit) {
             case GridEdit.AddNode e -> addNode(e);
             case GridEdit.RemoveNode e -> removeNode(e.id());
@@ -42,6 +51,7 @@ final class GridModel {
             case GridEdit.RemoveLoad e -> removeLoad(e.id());
             case GridEdit.AddSource e -> addSource(e);
             case GridEdit.RemoveSource e -> removeSource(e.id());
+            case GridEdit.SetSourceDynamics e -> throw new AssertionError(); // handled above
         };
         if (ok) {
             topologyDirty = true;
@@ -127,6 +137,7 @@ final class GridModel {
     private boolean removeSource(long id) {
         sourceAvailable.remove(id);
         sourceSink.remove(id);
+        sourceDynamics.remove(id);
         return sources.remove(id) != null;
     }
 
@@ -162,6 +173,10 @@ final class GridModel {
         double w = sanitize(watts, Double.MAX_VALUE);
         Double old = sourceSink.put(id, w);
         return Math.abs(w - (old == null ? 0 : old));
+    }
+
+    SourceDynamics sourceDynamics(long id) {
+        return sourceDynamics.getOrDefault(id, SourceDynamics.DEFAULT);
     }
 
     double sourceSink(long id) {

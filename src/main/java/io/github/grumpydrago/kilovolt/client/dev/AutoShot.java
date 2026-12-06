@@ -91,7 +91,11 @@ public final class AutoShot {
             new Shot("jade_hydro", new Vec3(8.5, 1.7, -51.7), new Vec3(8.5, 1.5, -49.5), true),
             new Shot("jade_pumped", new Vec3(14.5, 1.7, -51.7), new Vec3(14.5, 1.5, -49.5), true),
             new Shot("jade_bess", new Vec3(26.5, 1.1, -51.7), new Vec3(26.5, 0.5, -49.5), true),
-            new Shot("jade_nacelle", new Vec3(22.5, 12.4, -52.5), new Vec3(22.5, 13.4, -50.5), true));
+            new Shot("jade_nacelle", new Vec3(22.5, 12.4, -52.5), new Vec3(22.5, 13.4, -50.5), true),
+            new Shot("grid_dynamics", new Vec3(45.5, 6, -41), new Vec3(45.5, 0.5, -30), false),
+            new Shot("jade_relay", new Vec3(43.5, 1.1, -31.7), new Vec3(43.5, 0.5, -29.5), true),
+            new Shot("jade_monitor", new Vec3(41.5, 1.1, -32.7), new Vec3(41.5, 0.5, -30.5), true),
+            new Shot("jade_breaker", new Vec3(49.5, 1.1, -31.7), new Vec3(49.5, 0.5, -29.5), true));
 
     private enum Stage { WAIT_MENU, LOADING, BUILDING, SHOOTING, FINISHING, DONE }
 

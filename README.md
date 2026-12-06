@@ -37,6 +37,13 @@ powers machines from any tech mod.
   feed water), **Hydro Plant** (head from the water above it), **Pumped Storage**, a 2 MW **Wind Turbine** on
   a tower, and a **Battery Energy Storage System** (2 MW, 100 kWh per rack). Right-click a controller to see
   what's missing
+- **Grid frequency**: generators have inertia and governors, so a big load step dips the frequency and an
+  overloaded island sags until something gives. **Under-Frequency Relays** (LV / MV) shed feeders in stages
+  and restore them once the frequency recovers; steam and hydro plants trip below 47.5 Hz and need a reset.
+  Steam plants need **station supply** to light up (black start them from hydro, a battery or a gen set).
+  Circuit breakers **sync-check** before tying two live islands together
+- **Grid Monitor**: island summary (frequency, generation, reserve, demand) and a comparator output for
+  frequency, loading, reserve or alarm
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)

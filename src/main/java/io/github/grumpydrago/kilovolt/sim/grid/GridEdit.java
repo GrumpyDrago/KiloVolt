@@ -47,6 +47,9 @@ public sealed interface GridEdit {
 
     record RemoveSource(long id) implements GridEdit {}
 
+    /** Frequency behaviour of a grid-forming source (inertia, governor). Does not change the topology. */
+    record SetSourceDynamics(long id, SourceDynamics dynamics) implements GridEdit {}
+
     // ---- Convenience factories -------------------------------------------------------------
 
     /** A cable or line of {@code metres} length (1 block = 1 m). */

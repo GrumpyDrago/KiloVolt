@@ -23,11 +23,42 @@ import java.util.List;
  *       Below {@link SimSettings#lowVoltageFraction()} of nominal, loads turn into constant impedances.</li>
  *   <li>The slack source absorbs the remaining mismatch (losses). Dispatch is repeated with the
  *       measured losses until they agree.</li>
+ *   <li><b>Frequency</b> (on top of the quasi-static solution): every grid-forming source is a machine with
+ *       inertia H, a droop governor (R) and a prime-mover lag (Tg), see {@link SourceDynamics}. The swing
+ *       equation integrates the gap between their mechanical power and the electrical demand on them
+ *       (including load the solver had to shed for lack of supply, so an overloaded island sags until loads
+ *       come off); a slow secondary control (AGC) brings the frequency back to {@link #NOMINAL_HZ}.
+ *       Machines with frequency protection report {@link SimEvent.SourceTripped} outside
+ *       {@link #TRIP_LOW_HZ}..{@link #TRIP_HIGH_HZ}. While the frequency is off nominal the engine solves
+ *       every tick.</li>
  * </ol>
  */
 public final class GridEngine {
     private static final int MAX_DISPATCH_PASSES = 4;
     private static final int FAST_PATH_ITERATIONS = 15;
+
+    public static final double NOMINAL_HZ = 50.0;
+    public static final double TRIP_LOW_HZ = 47.5;
+    public static final double TRIP_HIGH_HZ = 52.5;
+    /** Seconds outside the band before frequency protection trips. */
+    public static final double TRIP_DELAY_SECONDS = 1.0;
+    /** Secondary control (AGC) time constant. */
+    public static final double AGC_SECONDS = 20.0;
+    /** Load damping: demand changes by this many % per % of frequency change. */
+    public static final double LOAD_DAMPING = 1.0;
+    /** Longest interval integrated per solve (a stalled server should not swing the frequency wildly). */
+    private static final double MAX_DYNAMICS_SECONDS = 5.0;
+    /** Below this deviation (Hz) the frequency counts as settled and solves go back to the normal interval. */
+    private static final double SETTLED_HZ = 0.01;
+
+    // Per grid-forming source (by id): speed, mechanical power, AGC setpoint, trip timer.
+    private static final int F = 0;
+    private static final int PM = 1;
+    private static final int P0 = 2;
+    private static final int TRIP = 3;
+    private final java.util.Map<Long, double[]> machines = new java.util.HashMap<>();
+    private boolean dynamicsActive;
+    private final List<SimEvent> events = new ArrayList<>();
 
     private final SimSettings settings;
     private final GridModel model = new GridModel();
@@ -64,7 +95,7 @@ public final class GridEngine {
 
         boolean due = !everSolved
                 || model.isTopologyDirty()
-                || in.tick() - lastSolveTick >= settings.solveIntervalTicks()
+                || in.tick() - lastSolveTick >= (dynamicsActive ? 1 : settings.solveIntervalTicks())
                 || pendingChange > settings.changeThreshold() * (model.totalDemand() + 1.0);
         if (!due) {
             return last;
@@ -155,22 +186,26 @@ public final class GridEngine {
         double[] branchAmps = new double[nB];
         double[] branchLoss = new double[nB];
 
+        events.clear();
+        dynamicsActive = false;
         List<IslandSummary> summaries = new ArrayList<>(g.islands.length);
         for (CompiledGrid.Island island : g.islands) {
             summaries.add(solveIsland(island, demand, avail, sink, loadTarget, sourceTarget,
-                    loadServed, sourceOut, branchNodalAmps, branchAmps, branchLoss));
+                    loadServed, sourceOut, branchNodalAmps, branchAmps, branchLoss, dtSeconds));
         }
+        machines.keySet().removeIf(id -> g.sourceIndex.get(id) < 0); // removed sources
 
-        List<SimEvent> events = updateThermal(branchAmps, dtSeconds);
+        updateThermal(branchAmps, dtSeconds);
 
         return new SimResult(tick, g, volts.clone(), branchAmps, branchLoss, heat.clone(), stages.clone(),
-                demand, loadServed, sourceOut, summaries, events);
+                demand, loadServed, sourceOut, summaries, List.copyOf(events));
     }
 
     private IslandSummary solveIsland(CompiledGrid.Island is, double[] demand, double[] avail, double[] sink,
                                       double[] loadTarget, double[] sourceTarget,
                                       double[] loadServed, double[] sourceOut,
-                                      double[] branchNodalAmps, double[] branchAmps, double[] branchLoss) {
+                                      double[] branchNodalAmps, double[] branchAmps, double[] branchLoss,
+                                      double dtSeconds) {
         CompiledGrid g = grid;
         double totalDemand = 0;
         for (int l : is.loads) {
@@ -178,7 +213,9 @@ public final class GridEngine {
         }
 
         double formingAvailable = 0;
+        double capacity = 0;
         for (int s : is.sources) {
+            capacity += avail[s];
             if (g.sourceForming[s]) {
                 formingAvailable += avail[s];
             }
@@ -188,7 +225,11 @@ public final class GridEngine {
             for (int n : is.nodes) {
                 volts[n] = 0.0;
             }
-            return new IslandSummary(is.id, false, is.nodes.length, totalDemand, 0, 0, 0, totalDemand > 0, true);
+            for (int s : is.sources) {
+                machines.remove(g.sourceIds[s]); // spun down: a restart is a fresh start
+            }
+            return new IslandSummary(is.id, false, is.nodes.length, totalDemand, 0, 0, 0, totalDemand > 0, true,
+                    0, capacity);
         }
 
         for (int n : is.nodes) {
@@ -250,8 +291,135 @@ public final class GridEngine {
         sourceOut[is.slackSource] = slackPower;
         generation += slackPower;
 
+        double hz = frequency(is, demand, avail, sink, loadTarget, sourceOut, dtSeconds);
         return new IslandSummary(is.id, true, is.nodes.length, totalDemand, served, generation, losses,
-                shortage, converged);
+                shortage, converged, hz, capacity);
+    }
+
+    /**
+     * Advances the island's frequency over {@code dt} seconds. The electrical demand on the forming machines
+     * is what they were dispatched plus any load shed for lack of supply. Battery charging (negative
+     * priority) is flexible: chargers back off instantly, so it only takes what the machines have spare.
+     *
+     * @return the island frequency in Hz
+     */
+    private double frequency(CompiledGrid.Island is, double[] demand, double[] avail, double[] sink,
+                             double[] loadTarget, double[] sourceOut, double dt) {
+        CompiledGrid g = grid;
+        double pe = 0;
+        double load = 0;
+        double charging = 0;
+        for (int l : is.loads) {
+            if (g.loadPriority[l] >= 0) {
+                load += loadTarget[l];
+                pe += Math.max(0, demand[l] - loadTarget[l]);
+            } else {
+                charging += loadTarget[l];
+            }
+        }
+        pe -= charging; // added back below as whatever the machines can spare
+        int nF = 0;
+        double availSum = 0;
+        for (int s : is.sources) {
+            if (g.sourceForming[s]) {
+                nF++;
+                pe += sourceOut[s];
+                availSum += avail[s];
+            }
+        }
+        int[] forming = new int[nF];
+        SourceDynamics[] dyn = new SourceDynamics[nF];
+        double[][] state = new double[nF][];
+        double knownInertia = 0;
+        double weightedHz = 0;
+        double inertia = 0; // Σ H·S, watt-seconds
+        double omegaMax = 0;
+        int k = 0;
+        for (int s : is.sources) {
+            if (!g.sourceForming[s]) {
+                continue;
+            }
+            forming[k] = s;
+            dyn[k] = model.sourceDynamics(g.sourceIds[s]);
+            double hs = dyn[k].inertiaSeconds() * Math.max(1, g.sourceMax[s]);
+            inertia += hs;
+            omegaMax = Math.max(omegaMax,
+                    Math.sqrt(1 / (2 * dyn[k].droop() * dyn[k].inertiaSeconds() * dyn[k].governorSeconds())));
+            state[k] = machines.get(g.sourceIds[s]);
+            if (state[k] != null) {
+                knownInertia += hs;
+                weightedHz += hs * state[k][F];
+            }
+            k++;
+        }
+        boolean fresh = knownInertia <= 0;
+        double f = fresh ? NOMINAL_HZ : weightedHz / knownInertia;
+        for (k = 0; k < nF; k++) {
+            if (state[k] == null) {
+                // A new island starts balanced; a machine joining a running one starts unloaded and is picked up
+                // by the AGC.
+                double share = fresh && availSum > 0 ? (pe + charging) * avail[forming[k]] / availSum : 0;
+                state[k] = new double[] {f, share, share, 0};
+                machines.put(g.sourceIds[forming[k]], state[k]);
+            }
+        }
+
+        double h = Math.min(0.02, 0.3 / Math.max(omegaMax, 1e-3));
+        double span = Math.min(dt, MAX_DYNAMICS_SECONDS);
+        int steps = (int) Math.ceil(span / h);
+        if (steps > 0) {
+            h = span / steps;
+        }
+        double agc = h / AGC_SECONDS;
+        for (int step = 0; step < steps; step++) {
+            double mech = 0;
+            for (k = 0; k < nF; k++) {
+                int s = forming[k];
+                double lo = -sink[s];
+                double hi = avail[s];
+                double share = availSum > 0 ? (pe + charging) * avail[s] / availSum : 0;
+                double[] st = state[k];
+                st[P0] += (clamp(share, lo, hi) - st[P0]) * agc;
+                double gain = Math.max(1, g.sourceMax[s]) / (dyn[k].droop() * NOMINAL_HZ); // W per Hz
+                double target = clamp(st[P0] + gain * (NOMINAL_HZ - f), lo, hi);
+                st[PM] += (target - st[PM]) * (1 - Math.exp(-h / dyn[k].governorSeconds()));
+                mech += st[PM];
+            }
+            double electrical = pe + Math.min(charging, Math.max(0, mech - pe))
+                    + LOAD_DAMPING * load * (f - NOMINAL_HZ) / NOMINAL_HZ;
+            f += (mech - electrical) * NOMINAL_HZ / (2 * inertia) * h;
+            f = clamp(f, 0.5 * NOMINAL_HZ, 1.5 * NOMINAL_HZ);
+
+            boolean outside = f < TRIP_LOW_HZ || f > TRIP_HIGH_HZ;
+            for (k = 0; k < nF; k++) {
+                double[] st = state[k];
+                if (!dyn[k].frequencyTrip()) {
+                    continue;
+                }
+                if (!outside) {
+                    st[TRIP] = 0;
+                } else if (st[TRIP] >= 0) {
+                    st[TRIP] += h;
+                    if (st[TRIP] >= TRIP_DELAY_SECONDS) {
+                        st[TRIP] = -1; // latched until the frequency is back in band
+                        events.add(new SimEvent.SourceTripped(g.sourceIds[forming[k]], f));
+                    }
+                }
+            }
+        }
+        double slack = 0;
+        for (k = 0; k < nF; k++) {
+            state[k][F] = f;
+            slack = Math.max(slack, Math.abs(state[k][PM] - state[k][P0]));
+        }
+        if (Math.abs(f - NOMINAL_HZ) > SETTLED_HZ || slack > 1e-3 * Math.max(1, Math.abs(pe))) {
+            dynamicsActive = true;
+        }
+        return f;
+    }
+
+    private static double clamp(double v, double lo, double hi) {
+        return Math.max(lo, Math.min(hi, v));
     }
 
     /** Fills load and source targets. @return true if loads had to be shed. */
@@ -425,10 +593,9 @@ public final class GridEngine {
         return total;
     }
 
-    private List<SimEvent> updateThermal(double[] branchAmps, double dtSeconds) {
+    private void updateThermal(double[] branchAmps, double dtSeconds) {
         CompiledGrid g = grid;
         double k = dtSeconds > 0 ? 1.0 - Math.exp(-dtSeconds / settings.thermalTimeConstantSeconds()) : 0.0;
-        List<SimEvent> events = new ArrayList<>();
         for (int b = 0; b < heat.length; b++) {
             double rated = g.branchRated[b];
             if (rated <= 0) {
@@ -443,7 +610,6 @@ public final class GridEngine {
                 stages[b] = now;
             }
         }
-        return events;
     }
 
     private double lowVolts(int node) {

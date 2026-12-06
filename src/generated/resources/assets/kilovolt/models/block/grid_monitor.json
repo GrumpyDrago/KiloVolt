@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "down": "kilovolt:block/grid_monitor_side",
+    "east": "kilovolt:block/grid_monitor_side",
+    "north": "kilovolt:block/grid_monitor_front",
+    "particle": "kilovolt:block/grid_monitor_side",
+    "south": "kilovolt:block/grid_monitor_side",
+    "up": "kilovolt:block/grid_monitor_side",
+    "west": "kilovolt:block/grid_monitor_side"
+  }
+}

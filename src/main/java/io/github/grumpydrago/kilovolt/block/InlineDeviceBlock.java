@@ -41,7 +41,12 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
         /** Closed while it receives a redstone signal. */
         CONTACTOR(false),
         /** Counts the energy passing through. */
-        METER(false);
+        METER(false),
+        /**
+         * Under-frequency load-shedding relay: opens when the supply frequency stays below its setting, closes
+         * again once the frequency has recovered (later for lower settings, so loads come back in stages).
+         */
+        FREQUENCY_RELAY(false);
 
         public final boolean protective;
 
