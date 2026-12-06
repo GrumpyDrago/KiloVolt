@@ -28,6 +28,7 @@ public final class KVDataGen {
 
         gen.addProvider(event.includeClient(), new KVBlockStates(output, files));
         gen.addProvider(event.includeClient(), new KVLanguage(output));
+        gen.addProvider(event.includeClient(), new KVGuideBook(output));
 
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(KVBlockLoot::new, LootContextParamSets.BLOCK)), lookup));

@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:wiring",
+  "icon": "kilovolt:cable_tray",
+  "name": "book.kilovolt.guide.wiring.routes",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.wiring.routes.0.text",
+      "title": "book.kilovolt.guide.wiring.routes.0.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:junction_box",
+      "text": "book.kilovolt.guide.wiring.routes.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:distribution_board",
+      "text": "book.kilovolt.guide.wiring.routes.2.text"
+    }
+  ],
+  "sortnum": 2
+}

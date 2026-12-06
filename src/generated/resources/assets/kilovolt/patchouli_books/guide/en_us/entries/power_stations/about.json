@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:power_stations",
+  "icon": "kilovolt:generator_terminal",
+  "name": "book.kilovolt.guide.power_stations.about",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.power_stations.about.0.text",
+      "title": "book.kilovolt.guide.power_stations.about.0.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:generator_terminal",
+      "text": "book.kilovolt.guide.power_stations.about.1.text"
+    }
+  ],
+  "sortnum": 1
+}

@@ -1,0 +1,11 @@
+{
+  "book_texture": "patchouli:textures/gui/book_red.png",
+  "creative_tab": "kilovolt:main",
+  "i18n": true,
+  "landing_text": "book.kilovolt.guide.landing",
+  "model": "patchouli:book_red",
+  "name": "book.kilovolt.guide.name",
+  "show_progress": false,
+  "use_resource_pack": true,
+  "version": 1
+}

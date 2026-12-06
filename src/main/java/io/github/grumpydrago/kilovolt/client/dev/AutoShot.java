@@ -31,6 +31,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 
 /**
@@ -40,7 +41,7 @@ import org.slf4j.Logger;
  */
 @EventBusSubscriber(modid = KiloVolt.MOD_ID, value = Dist.CLIENT)
 public final class AutoShot {
-    private static final Logger LOG = LogUtils.getLogger();
+    static final Logger LOG = LogUtils.getLogger();
     private static final boolean ENABLED = Boolean.getBoolean("kilovolt.autoshot");
     private static final String WORLD = "kilovolt_screenshots";
     /** Minimum ticks to wait at each camera position; then until the terrain has finished meshing. */
@@ -48,7 +49,16 @@ public final class AutoShot {
     private static final int MAX_WAIT_TICKS = 1200;
 
     /** A camera position (eye), what it looks at, and whether the HUD (crosshair, Jade) is shown. */
-    private record Shot(String name, Vec3 eye, Vec3 target, boolean gui) {}
+    private record Shot(String name, Vec3 eye, Vec3 target, boolean gui, @Nullable Runnable screen) {
+        Shot(String name, Vec3 eye, Vec3 target, boolean gui) {
+            this(name, eye, target, gui, null);
+        }
+
+        /** A GUI screen (recipe viewer, guide book) over the overview. */
+        static Shot screen(String name, Runnable open) {
+            return new Shot(name, new Vec3(14, 18, -78), new Vec3(14, 5, -48), true, open);
+        }
+    }
 
     /** Cameras, relative to the scene origin. */
     private static final List<Shot> SHOTS = List.of(
@@ -98,7 +108,13 @@ public final class AutoShot {
             new Shot("jade_breaker", new Vec3(49.5, 1.1, -31.7), new Vec3(49.5, 0.5, -29.5), true),
             new Shot("hazards", new Vec3(45.5, 4, -47), new Vec3(45.5, 0.5, -37.5), false),
             new Shot("jade_lockout", new Vec3(44.5, 1.3, -39.7), new Vec3(44.5, 0.6, -37.5), true),
-            new Shot("jade_rcd", new Vec3(42.5, 1.1, -39.7), new Vec3(42.5, 0.5, -37.5), true));
+            new Shot("jade_rcd", new Vec3(42.5, 1.1, -39.7), new Vec3(42.5, 0.5, -37.5), true),
+            Shot.screen("jei_power_station", () -> DevScreens.jei("power_station")),
+            Shot.screen("jei_conductors", () -> DevScreens.jei("conductors")),
+            Shot.screen("guide_landing", () -> DevScreens.guide(null)),
+            Shot.screen("guide_steam_plant", () -> DevScreens.guide("power_stations/steam_plant")),
+            Shot.screen("guide_large_wind", () -> DevScreens.guide("power_stations/large_wind")),
+            Shot.screen("guide_frequency", () -> DevScreens.guide("grid/frequency")));
 
     private enum Stage { WAIT_MENU, LOADING, BUILDING, SHOOTING, FINISHING, DONE }
 
@@ -208,6 +224,9 @@ public final class AutoShot {
         }
         Shot s = SHOTS.get(shot);
         if (!positioned) {
+            if (mc.screen != null) {
+                mc.setScreen(null);
+            }
             mc.options.hideGui = !s.gui();
             mc.getToasts().clear();
             Vec3 eye = Vec3.atLowerCornerOf(origin).add(s.eye());
@@ -222,6 +241,9 @@ public final class AutoShot {
             positioned = true;
             waited = 0;
             return;
+        }
+        if (s.screen() != null && waited == SETTLE_TICKS / 2 && mc.screen == null) {
+            s.screen().run();
         }
         waited++;
         boolean meshed = mc.levelRenderer.hasRenderedAllSections();

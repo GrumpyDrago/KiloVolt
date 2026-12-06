@@ -1,0 +1,36 @@
+{
+  "category": "kilovolt:power_stations",
+  "icon": "kilovolt:bess_controller",
+  "name": "book.kilovolt.guide.power_stations.bess",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.power_stations.bess.0.text",
+      "title": "book.kilovolt.guide.power_stations.bess.0.title"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock": {
+        "mapping": {
+          "0": "kilovolt:bess_controller[facing=north]",
+          "A": "kilovolt:bess_rack"
+        },
+        "pattern": [
+          [
+            "AAA",
+            "AAA",
+            "___"
+          ],
+          [
+            "AAA",
+            "AAA",
+            "_0_"
+          ]
+        ]
+      },
+      "name": "book.kilovolt.guide.power_stations.bess",
+      "text": "book.kilovolt.guide.power_stations.bess.1.text"
+    }
+  ],
+  "sortnum": 6
+}

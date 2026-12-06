@@ -1,0 +1,13 @@
+{
+  "category": "kilovolt:safety",
+  "icon": "kilovolt:lockout_padlock",
+  "name": "book.kilovolt.guide.safety.lockout",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:lockout_padlock",
+      "text": "book.kilovolt.guide.safety.lockout.0.text"
+    }
+  ],
+  "sortnum": 3
+}

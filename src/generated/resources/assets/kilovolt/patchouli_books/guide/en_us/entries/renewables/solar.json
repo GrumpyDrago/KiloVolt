@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:renewables",
+  "icon": "kilovolt:solar_panel",
+  "name": "book.kilovolt.guide.renewables.solar",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:solar_panel",
+      "text": "book.kilovolt.guide.renewables.solar.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:solar_inverter",
+      "text": "book.kilovolt.guide.renewables.solar.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:charge_controller",
+      "text": "book.kilovolt.guide.renewables.solar.2.text"
+    }
+  ],
+  "sortnum": 1
+}

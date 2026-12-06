@@ -72,4 +72,20 @@ No GPU? Point `mesaDir` in `~/.gradle/gradle.properties` at Mesa's x64 folder
 ([mesa-dist-win](https://github.com/pal1000/mesa-dist-win)) to render on the CPU. See PLAN.md, "Testing".
 
 ## Optional integrations
-Jade · JEI · EMI
+- **Jade**: live readings on hover
+- **JEI / EMI**: a 3D page for each power station (blocks needed, what it does) and the cable chart
+- **Patchouli**: the *KiloVolt Field Guide* (book + copper ingot), with in-world previews of every power station
+- **CC: Tweaked**: KiloVolt blocks are peripherals, for SCADA:
+  ```lua
+  local mon = peripheral.find("grid_monitor")
+  print(mon.getFrequency(), mon.getIsland().reserveWatts)
+  local cb = peripheral.wrap("left")          -- a circuit breaker
+  local ok, why = cb.close()                  -- refused if locked out or out of sync
+  ```
+- **KubeJS**: `KiloVoltEvents` and the `KiloVoltScada` binding in server scripts:
+  ```js
+  KiloVoltEvents.protectionOperated(e => e.server.tell(`${e.device} ${e.cause} at ${e.amps.toFixed(0)} A`))
+  KiloVoltEvents.electricShock(e => { if (e.player && e.player.creative) e.cancel() })
+  ```
+- Other mods: listen to `io.github.grumpydrago.kilovolt.api.event.*` on the NeoForge bus, or use
+  `io.github.grumpydrago.kilovolt.api.Scada`

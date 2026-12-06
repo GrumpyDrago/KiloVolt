@@ -409,6 +409,19 @@ final class KVLanguage extends LanguageProvider {
 
         add("config.jade.plugin_kilovolt.electrical", "KiloVolt electrical readings");
 
+        // Recipe viewers (JEI / EMI) and the guide book
+        add("category.kilovolt.power_station", "Power Station");
+        add("category.kilovolt.conductors", "Cables & Lines");
+        add("emi.category.kilovolt.power_station", "Power Station");
+        add("emi.category.kilovolt.conductors", "Cables & Lines");
+        add("info.kilovolt.structure.size", "%s × %s × %s (w × h × d) · %s");
+        add("info.kilovolt.conductor.class", "%s, %s");
+        add("info.kilovolt.conductor.rating", "%s · ≈%s");
+        add("info.kilovolt.conductor.run", "Runs ~%s m at 5 %% drop");
+        add("info.kilovolt.conductor.span", "Spans up to %s blocks");
+        add("info.kilovolt.conductor.size", "%s, %s mΩ/m");
+        KVGuideBook.addTranslations(this::add);
+
         add("kilovolt.configuration.title", "KiloVolt Configs");
         add("kilovolt.configuration.section.kilovolt.server.toml", "KiloVolt Server Configs");
         add("kilovolt.configuration.section.kilovolt.server.toml.title", "KiloVolt Server Configs");

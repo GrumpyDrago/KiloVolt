@@ -1,5 +1,8 @@
 package io.github.grumpydrago.kilovolt.blockentity;
 
+import io.github.grumpydrago.kilovolt.api.event.ProtectionOperatedEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
 import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.ServerTicking;
 import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
@@ -127,7 +130,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         InlineDeviceBlock.Type type = type();
         if (type.protective) {
             if (protection.update(spec.curve(), lastAmps, spec.amps(), TICK_SECONDS) && closed) {
-                trip(level);
+                trip(level, ProtectionOperatedEvent.Cause.OVERCURRENT);
             }
         } else if (type == InlineDeviceBlock.Type.CONTACTOR && level.getGameTime() % 2 == 0) {
             boolean signal = level.hasNeighborSignal(worldPosition);
@@ -153,8 +156,10 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             if (relayTicks >= UFLS_DELAY_TICKS) {
                 shed = true;
                 relayTicks = 0;
+                double amps = lastAmps;
                 setClosed(false);
                 level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.8f);
+                operated(level, ProtectionOperatedEvent.Cause.UNDER_FREQUENCY, amps);
             }
         } else if (shed) {
             relayTicks = hz >= UFLS_RESTORE_HZ ? relayTicks + 1 : 0;
@@ -185,6 +190,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             tripped = true;
             server.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.6f);
             setClosed(false);
+            operated(server, ProtectionOperatedEvent.Cause.EARTH_FAULT, lastAmps);
         }
     }
 
@@ -192,7 +198,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     public void surgeTrip() {
         InlineDeviceBlock.Type type = type();
         if (closed && (type.protective || type == InlineDeviceBlock.Type.RCD) && level instanceof ServerLevel server) {
-            trip(server);
+            trip(server, ProtectionOperatedEvent.Cause.SURGE);
         }
     }
 
@@ -319,7 +325,12 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         return shed;
     }
 
-    private void trip(ServerLevel level) {
+    private void operated(ServerLevel level, ProtectionOperatedEvent.Cause cause, double amps) {
+        NeoForge.EVENT_BUS.post(new ProtectionOperatedEvent(level, worldPosition, type().name().toLowerCase(
+                java.util.Locale.ROOT), cause, amps));
+    }
+
+    private void trip(ServerLevel level, ProtectionOperatedEvent.Cause cause) {
         if (type() == InlineDeviceBlock.Type.FUSE) {
             blown = true;
             level.playSound(null, worldPosition, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6f, 1.6f);
@@ -329,7 +340,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             tripped = true;
             level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.6f);
         }
+        double amps = lastAmps;
         setClosed(false);
+        operated(level, cause, amps);
     }
 
     public void interact(Player player) {
@@ -451,6 +464,21 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             }
         }
         setChanged();
+    }
+
+    /**
+     * Operated by SCADA (see {@link io.github.grumpydrago.kilovolt.api.Scada}): the motor switches it as a
+     * person would, clearing a trip or a load-shed. The caller checks lockout and sync.
+     */
+    public void remoteSwitch(boolean close) {
+        if (close) {
+            tripped = false;
+            protection.reset();
+        }
+        shed = false;
+        relayTicks = 0;
+        setClosed(close);
+        click();
     }
 
     /** Switches back on after a trip (the breaker reset lever). */

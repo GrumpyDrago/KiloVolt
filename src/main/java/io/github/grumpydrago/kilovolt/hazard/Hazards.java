@@ -1,5 +1,10 @@
 package io.github.grumpydrago.kilovolt.hazard;
 
+import io.github.grumpydrago.kilovolt.api.event.ArcFlashEvent;
+import io.github.grumpydrago.kilovolt.api.event.ElectricShockEvent;
+import io.github.grumpydrago.kilovolt.api.event.LightningSurgeEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.KiloVoltConfig;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
@@ -128,10 +133,16 @@ public final class Hazards {
             return 0;
         }
         double seconds = ShockModel.CONTACT_SECONDS;
-        if (node != null && volts <= VoltageClass.LV.maxVolts() && tripRcds(level, node)) {
+        boolean rcd = node != null && volts <= VoltageClass.LV.maxVolts() && tripRcds(level, node);
+        if (rcd) {
             seconds = ShockModel.RCD_SECONDS;
         }
-        double damage = ShockModel.damage(volts, entity.isInWaterRainOrBubble(), seconds) * shockScale();
+        ElectricShockEvent event = NeoForge.EVENT_BUS.post(new ElectricShockEvent(level, entity, volts, rcd,
+                (float) (ShockModel.damage(volts, entity.isInWaterRainOrBubble(), seconds) * shockScale())));
+        if (event.isCanceled()) {
+            return 0;
+        }
+        double damage = event.getDamage();
         level.playSound(null, entity.blockPosition(), volts > VoltageClass.LV.maxVolts()
                 ? SoundEvents.LIGHTNING_BOLT_IMPACT : SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS,
                 volts > VoltageClass.LV.maxVolts() ? 0.7f : 1f, 1.6f);
@@ -185,6 +196,10 @@ public final class Hazards {
     public static double arcFlash(ServerLevel level, Vec3 at, VoltageClass voltageClass, double capacityWatts) {
         double watts = ArcFlash.arcWatts(voltageClass, capacityWatts);
         double seconds = ArcFlash.clearingSeconds(voltageClass);
+        if (NeoForge.EVENT_BUS.post(new ArcFlashEvent(level, at, voltageClass, capacityWatts,
+                ArcFlash.incidentEnergy(watts, seconds, 0.5))).isCanceled()) {
+            return 0;
+        }
         level.sendParticles(ParticleTypes.FLASH, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 60, 0.4, 0.4, 0.4, 0.6);
         level.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 10, 0.3, 0.3, 0.3, 0.1);
@@ -408,7 +423,11 @@ public final class Hazards {
                 reached.addAll(grid.reach(start, SURGE_REACH, true, true, k -> arrested(level, k)));
             }
         }
-        int severity = surgeSeverity();
+        LightningSurgeEvent event = NeoForge.EVENT_BUS.post(new LightningSurgeEvent(level, at, surgeSeverity()));
+        if (event.isCanceled()) {
+            return hit;
+        }
+        int severity = event.getSeverity();
         for (NodeKey key : reached) {
             BlockPos pos = BlockPos.of(key.pos());
             if (!level.isLoaded(pos)) {

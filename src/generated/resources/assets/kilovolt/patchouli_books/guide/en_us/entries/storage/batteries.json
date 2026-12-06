@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:storage",
+  "icon": "kilovolt:lfp_battery",
+  "name": "book.kilovolt.guide.storage.batteries",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.storage.batteries.0.text",
+      "title": "book.kilovolt.guide.storage.batteries.0.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:hybrid_inverter",
+      "text": "book.kilovolt.guide.storage.batteries.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:grid_tie_inverter",
+      "text": "book.kilovolt.guide.storage.batteries.2.text"
+    }
+  ],
+  "sortnum": 1
+}

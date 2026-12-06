@@ -1,0 +1,43 @@
+{
+  "category": "kilovolt:power_stations",
+  "icon": "kilovolt:hydro_plant_controller",
+  "name": "book.kilovolt.guide.power_stations.hydro_plant",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.power_stations.hydro_plant.0.text",
+      "title": "book.kilovolt.guide.power_stations.hydro_plant.0.title"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock": {
+        "mapping": {
+          "0": "kilovolt:hydro_plant_controller[facing=north]",
+          "A": "kilovolt:generator_terminal",
+          "B": "kilovolt:hydro_casing",
+          "C": "kilovolt:penstock_intake"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BCB",
+            "BBB"
+          ],
+          [
+            "BAB",
+            "BBB",
+            "B0B"
+          ],
+          [
+            "BBB",
+            "BBB",
+            "BBB"
+          ]
+        ]
+      },
+      "name": "book.kilovolt.guide.power_stations.hydro_plant",
+      "text": "book.kilovolt.guide.power_stations.hydro_plant.1.text"
+    }
+  ],
+  "sortnum": 3
+}

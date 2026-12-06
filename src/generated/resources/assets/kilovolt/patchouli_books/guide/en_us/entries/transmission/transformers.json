@@ -1,0 +1,28 @@
+{
+  "category": "kilovolt:transmission",
+  "icon": "kilovolt:pole_transformer",
+  "name": "book.kilovolt.guide.transmission.transformers",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.transmission.transformers.0.text",
+      "title": "book.kilovolt.guide.transmission.transformers.0.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:pole_transformer",
+      "text": "book.kilovolt.guide.transmission.transformers.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:pad_transformer",
+      "text": "book.kilovolt.guide.transmission.transformers.2.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:power_transformer",
+      "text": "book.kilovolt.guide.transmission.transformers.3.text"
+    }
+  ],
+  "sortnum": 1
+}

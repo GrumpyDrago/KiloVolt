@@ -1,0 +1,476 @@
+package io.github.grumpydrago.kilovolt.data;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.compat.info.StructureGuide;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.BiConsumer;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.CachedOutput;
+import net.minecraft.data.DataProvider;
+import net.minecraft.data.PackOutput;
+import net.minecraft.world.level.block.Block;
+
+/**
+ * The KiloVolt guide, a Patchouli book. Everything is generated from here: book.json (data), categories and
+ * entries (assets), and the English text (added to the language file by {@link KVLanguage}). The power-station
+ * pages take their multiblock straight from {@link StructureGuide}, so they always match what forms.
+ * Without Patchouli installed these files are simply unused.
+ */
+public final class KVGuideBook implements DataProvider {
+    public static final String BOOK = "guide";
+    private static final String KEY = "book.kilovolt." + BOOK + ".";
+
+    private final PackOutput output;
+
+    public KVGuideBook(PackOutput output) {
+        this.output = output;
+    }
+
+    // ---- content ----------------------------------------------------------------------------
+
+    private record Category(String id, String name, String description, String icon) {}
+
+    private record Entry(String category, String id, String name, String icon, List<Page> pages) {}
+
+    /** A page: type plus fields; text-like fields are translated. */
+    private record Page(String type, Map<String, Object> fields) {}
+
+    private static Page text(String title, String text) {
+        Map<String, Object> f = new LinkedHashMap<>();
+        if (title != null) {
+            f.put("title", title);
+        }
+        f.put("text", text);
+        return new Page("patchouli:text", f);
+    }
+
+    private static Page spotlight(String item, String text) {
+        Map<String, Object> f = new LinkedHashMap<>();
+        f.put("item", item.contains(":") ? item : "kilovolt:" + item);
+        f.put("text", text);
+        return new Page("patchouli:spotlight", f);
+    }
+
+    private static Page multiblock(String structure, String text) {
+        Map<String, Object> f = new LinkedHashMap<>();
+        f.put("structure", structure);
+        f.put("text", text);
+        return new Page("patchouli:multiblock", f);
+    }
+
+    private static final List<Category> CATEGORIES = List.of(
+            new Category("basics", "Getting Started", "Volts, amps and watts, your first circuit, and how to "
+                    + "see what's going on.", "kilovolt:multimeter"),
+            new Category("wiring", "Cables and Lines", "Choosing a cable, running many circuits through one block, "
+                    + "and stringing overhead lines.", "kilovolt:standard_lv_cable"),
+            new Category("protection", "Protection and Switching", "Breakers, fuses, RCDs, isolators and the rest "
+                    + "of the switchgear that keeps a fault from burning your base down.", "kilovolt:circuit_breaker"),
+            new Category("transmission", "Transformers and Transmission", "Stepping the voltage up to send power "
+                    + "a long way, and back down to use it.", "kilovolt:pole_transformer"),
+            new Category("storage", "Storage and Backup", "Batteries, inverters, UPSs and transfer switches.",
+                    "kilovolt:lfp_battery"),
+            new Category("renewables", "Small Generation", "Solar, wind, water, lava and biomass, from a few hundred "
+                    + "watts to a few kilowatts.", "kilovolt:solar_panel"),
+            new Category("power_stations", "Power Stations", "Megawatt multiblocks at 11 kV. Each page shows the "
+                    + "structure; click the eye to see it in the world.", "kilovolt:steam_plant_controller"),
+            new Category("grid", "Running a Grid", "Frequency, inertia, load shedding, black starts and keeping two "
+                    + "grids in step.", "kilovolt:grid_monitor"),
+            new Category("safety", "Electrical Safety", "Shock, arc flash, lightning, and the gear and habits that "
+                    + "keep electricians alive.", "kilovolt:class_0_gloves"),
+            new Category("automation", "Automation", "Watching and switching the grid from CC: Tweaked computers "
+                    + "and KubeJS scripts.", "kilovolt:grid_monitor"));
+
+    private static List<Entry> entries() {
+        List<Entry> e = new ArrayList<>();
+        // -- basics
+        e.add(new Entry("basics", "welcome", "Welcome to KiloVolt", "kilovolt:multimeter", List.of(
+                text("KiloVolt", "KiloVolt is electricity that behaves like the real thing. Power flows from "
+                        + "generators through cables, transformers and switchgear to whatever uses it, and "
+                        + "every block on the way has a voltage, a current and limits.$(br2)At the end of the "
+                        + "line, an $(item)FE Outlet$() turns it into Forge Energy for any mod's machines."),
+                text("Three numbers", "$(l)Volts$() (V) push. $(l)Amps$() (A) are how much flows. "
+                        + "$(l)Watts$() (W) are the power: volts × amps.$(br2)Cables are rated in amps, so "
+                        + "the same cable carries ten times the power at ten times the voltage. That is why "
+                        + "long lines run at 11 kV or 132 kV.$(br2)By default 1 FE is 1 joule, so 1 FE/t is 20 W."),
+                text("Too much current", "Every cable has a rating. Push more through it and it heats up: "
+                        + "smoke first, then sparks, then it burns out. A $(l:kilovolt:protection/breakers)"
+                        + "breaker or fuse$() opens before that happens.$(br2)Long runs also lose voltage. "
+                        + "If the far end sags below what a machine needs, use a thicker cable or a higher "
+                        + "voltage."))));
+        e.add(new Entry("basics", "first_circuit", "Your First Circuit", "kilovolt:fe_outlet", List.of(
+                text("A small island", "The smallest working grid: a $(item)Biomass Generator$(), a run of "
+                        + "$(item)Light LV Cable$(), a $(item)Circuit Breaker$() and an $(item)FE Outlet$() "
+                        + "next to your machine.$(br2)The biomass generator burns furnace fuel and forms an "
+                        + "island on its own at 230 V."),
+                spotlight("biomass_generator", "Insert fuel by hand or with a hopper; sneak-use to take it "
+                        + "out. A redstone signal stops it."),
+                spotlight("fe_outlet", "Pushes up to 7.36 kW of FE into the machines around it. It never "
+                        + "stores energy and never accepts it back: it only asks the grid for what the "
+                        + "machines will take."))));
+        e.add(new Entry("basics", "readings", "Seeing the Grid", "kilovolt:multimeter", List.of(
+                spotlight("multimeter", "Right-click any KiloVolt block for its voltage, current, load and "
+                        + "the totals for its whole grid."),
+                text("Jade", "With Jade installed, looking at a block shows the same readings live. Sneak for "
+                        + "the whole-grid summary: demand, generation, losses and frequency."))));
+        // -- wiring
+        e.add(new Entry("wiring", "cables", "Cables", "kilovolt:standard_lv_cable", List.of(
+                text("The cable chart", "$(l)Light LV$(): 16 A, about 3.7 kW at 230 V. Lighting and small "
+                        + "loads.$(br)$(l)Standard LV$(): 32 A, about 7.4 kW. Sockets and most machines."
+                        + "$(br)$(l)Heavy LV$(): 100 A, about 23 kW. Feeders and big loads.$(br)$(l)MV$(): "
+                        + "200 A at 11 kV, about 2.2 MW.$(br2)A cable's tooltip says how far it can run "
+                        + "before the voltage drop gets too large; sneak for its real size."),
+                text("Voltage classes", "Insulation is rated for a voltage class. Connect an LV cable to "
+                        + "11 kV and it $(l)flashes over$(). Match the cable to the system, and use a "
+                        + "transformer between classes.$(br2)JEI and EMI show the whole chart under "
+                        + "$(l)Cables & Lines$()."))));
+        e.add(new Entry("wiring", "routes", "Trays, Trenches and Conduit", "kilovolt:cable_tray", List.of(
+                text("Many circuits, one block", "A $(item)Cable Tray$(), $(item)Cable Trench$(), "
+                        + "$(item)Catwalk$() or $(item)Conduit$() carries up to four (conduit: two) "
+                        + "independent circuits. Right-click with a cable to lay it in the next free slot."
+                        + "$(br2)Bundled cables can't shed heat as well, so they are derated like the real "
+                        + "thing."),
+                spotlight("junction_box", "Connects one slot of a route to ordinary cables and machines. "
+                        + "Right-click to choose the slot."),
+                spotlight("distribution_board", "Four breaker ways, each feeding one circuit of a tray, "
+                        + "trench or conduit."))));
+        e.add(new Entry("wiring", "overhead", "Overhead Lines", "kilovolt:lv_aerial_cable", List.of(
+                text("Poles and wires", "Put $(item)LV Wire Connectors$() on $(item)Utility Poles$() and "
+                        + "string $(item)LV Aerial Cable$() between them: use it on one connector, then the "
+                        + "next. Spans run up to 32 blocks, using one cable per block.$(br2)MV and HV lines "
+                        + "use $(item)MV Pin Insulators$() and $(item)HV Insulator Strings$(), with spans up to "
+                        + "48 and 64 blocks."),
+                text("Clearance", "MV and HV conductors are bare. Keep trees, buildings and players clear "
+                        + "of them: the tooltip says how far. Anything that gets too close can be "
+                        + "$(l:kilovolt:safety/shock)electrocuted$().$(br2)Build tall towers from "
+                        + "$(item)Lattice Masts$() and $(item)Tower Cross-Arms$()."))));
+        // -- protection
+        e.add(new Entry("protection", "breakers", "Breakers and Fuses", "kilovolt:circuit_breaker", List.of(
+                text("Trip curves", "A $(item)Circuit Breaker$() follows a real MCB curve. A small overload "
+                        + "takes seconds or minutes to trip; a short circuit trips at once. Right-click in the "
+                        + "air to change the rating; sneak-right-click for the curve (B, C or D).$(br2)Rate the breaker at or "
+                        + "below the cable it protects."),
+                spotlight("fuse", "Like a breaker but slower to start and it blows: replace it by using a "
+                        + "new fuse on the holder."),
+                spotlight("mv_circuit_breaker", "MV and HV breakers have an adjustable overcurrent relay. "
+                        + "They refuse to close two live grids together unless they are in step."))));
+        e.add(new Entry("protection", "switchgear", "Other Switchgear", "kilovolt:isolator_switch", List.of(
+                spotlight("isolator_switch", "Isolators and disconnectors open a circuit so you can work "
+                        + "on it. They can't break load current: $(l:kilovolt:safety/arc_flash)open a "
+                        + "loaded MV disconnector and it draws an arc$()."),
+                spotlight("rcd", "Trips in 30 ms when current leaks to earth through someone on its load "
+                        + "side. Put one on every LV circuit people work near."),
+                spotlight("contactor", "Follows a redstone signal: on when powered."),
+                spotlight("energy_meter", "Counts the energy through it. Sneak-use to reset."))));
+        // -- transmission
+        e.add(new Entry("transmission", "transformers", "Transformers", "kilovolt:pole_transformer", List.of(
+                text("Up and down", "A transformer changes the voltage. Its high-voltage side is the back "
+                        + "and top; the low-voltage side is the front. They work both ways: feed the low "
+                        + "side to step up.$(br2)Power is the same on both sides, so the current goes down "
+                        + "as the voltage goes up, and so do the losses."),
+                spotlight("pole_transformer", "11 kV / 230 V, 50 kVA, for the end of a rural line. "
+                        + "Off-circuit taps ±5 %."),
+                spotlight("pad_transformer", "11 kV / 230 V, 500 kVA, for a neighbourhood or a factory."),
+                spotlight("power_transformer", "132 kV / 11 kV, 30 MVA, with an automatic on-load tap "
+                        + "changer that holds the 11 kV side steady as the load changes."))));
+        // -- storage
+        e.add(new Entry("storage", "batteries", "Batteries", "kilovolt:lfp_battery", List.of(
+                text("Chemistries", "$(l)Lead-Acid$(): cheap, slow to charge, wears out sooner.$(br)"
+                        + "$(l)Nickel-Iron$(): almost indestructible, but loses more on the round trip.$(br)"
+                        + "$(l)LiFePO₄$(): fast, efficient and long-lived.$(br2)Stack modules into a rack; "
+                        + "the rack works as one battery."),
+                spotlight("hybrid_inverter", "Batteries on the back, 230 V on the front. Charges from the "
+                        + "grid and takes over in a blackout; off-grid it forms the island and soaks up "
+                        + "surplus solar and wind."),
+                spotlight("grid_tie_inverter", "Exports battery power into a live grid. It never forms "
+                        + "an island of its own."))));
+        e.add(new Entry("storage", "backup", "Backup Supplies", "kilovolt:ups", List.of(
+                spotlight("ups", "Keeps up to 1 kW running for an hour from its own battery when the "
+                        + "supply fails. Supply in at the back, load out at the front."),
+                spotlight("automatic_transfer_switch", "Main supply at the back, backup on the right, "
+                        + "load at the front. Switches to the backup when the main supply fails, and back "
+                        + "when it returns."))));
+        // -- renewables
+        e.add(new Entry("renewables", "solar", "Solar", "kilovolt:solar_panel", List.of(
+                spotlight("solar_panel", "Touching panels form an array. Each needs open sky; output "
+                        + "follows the sun and the weather."),
+                spotlight("solar_inverter", "Panels on the back, 230 V on the front, feeding a live grid."),
+                spotlight("charge_controller", "MPPT: puts the array straight into a battery rack."))));
+        e.add(new Entry("renewables", "small_generators", "Wind, Water, Lava, Fuel", "kilovolt:wind_turbine",
+                List.of(
+                        spotlight("wind_turbine", "Mount it high and in the open: more wind with height "
+                                + "and in storms, less near anything solid."),
+                        spotlight("micro_hydro_turbine", "Driven by the water column above it: about 157 W "
+                                + "per metre of head, up to 16 m."),
+                        spotlight("geothermal_generator", "800 W for each lava source block touching it."),
+                        spotlight("biomass_generator", "Burns furnace fuel and forms an island on its own: "
+                                + "a good black-start source."))));
+        // -- power stations
+        e.add(new Entry("power_stations", "about", "About Power Stations", "kilovolt:generator_terminal",
+                List.of(
+                        text("Building one", "Place the controller first, facing into where the structure "
+                                + "will be, then build the rest around it. Right-click the controller to see "
+                                + "what is missing.$(br2)Power leaves through the $(item)Generator "
+                                + "Terminal$() at 11 kV. Connect it with MV cable or an MV line, through an "
+                                + "MV breaker."),
+                        spotlight("generator_terminal", "Every station's 11 kV connection."))));
+        e.add(new Entry("power_stations", "steam_plant", "Steam Plant", "kilovolt:steam_plant_controller", List.of(
+                text("Coal and biomass", "A 1 MW steam station. Fuel goes in the $(item)Firebox Hatch$(), "
+                        + "feed water in the $(item)Water Intake$().$(br2)It takes about a minute to raise "
+                        + "steam, and its feed pumps and fans need $(l)station supply$(): a cold plant can "
+                        + "only light up while its terminal is live from something else. See "
+                        + "$(l:kilovolt:grid/black_start)Black Start$()."),
+                multiblock("steam_plant", "3 wide, 3 high, 5 deep: the boiler in front, the turbine hall "
+                        + "behind."))));
+        e.add(new Entry("power_stations", "hydro_plant", "Hydro Plant", "kilovolt:hydro_plant_controller", List.of(
+                text("Head and flow", "Up to 1 MW. The $(item)Penstock Intake$() on top takes water from "
+                        + "above: the taller the unbroken column (the head, up to 64 m) and the bigger the "
+                        + "body of water connected to it, the more power.$(br2)Hydro starts at once, so it "
+                        + "is the classic black-start plant."),
+                multiblock("hydro_plant", "A 3 × 3 × 3 turbine house; water above the intake."))));
+        e.add(new Entry("power_stations", "pumped_storage", "Pumped Storage", "kilovolt:pumped_storage_controller",
+                List.of(
+                        text("A water battery", "The same structure as a hydro plant, but the reservoir "
+                                + "above is a closed basin that starts empty. It pumps water up with spare "
+                                + "power, or on a redstone signal, and generates it back later at about 81 % "
+                                + "round trip."),
+                        multiblock("pumped_storage", "Build a closed basin above the intake."))));
+        e.add(new Entry("power_stations", "large_wind", "Wind Turbine", "kilovolt:wind_nacelle", List.of(
+                text("2 MW on a tower", "The nacelle sits on at least 8 $(item)Wind Tower$() sections, "
+                        + "standing on a Generator Terminal. Rated 2 MW at 11 m/s; taller towers catch more "
+                        + "wind.$(br2)The rotor is 10 blocks across. Anything solid within 5 blocks of the "
+                        + "hub, one block in front, shelters it."),
+                multiblock("large_wind", "The smallest working turbine: 8 tower sections."))));
+        e.add(new Entry("power_stations", "bess", "Battery Storage (BESS)", "kilovolt:bess_controller", List.of(
+                text("Megawatt batteries", "The Power Conversion System with $(item)BESS Battery Racks$() "
+                        + "behind it, 100 kWh each, up to 256. 2 MW either way.$(br2)Grid up: it charges. "
+                        + "Grid up with a redstone signal: it exports. No other supply: it forms the island "
+                        + "itself."),
+                multiblock("bess", "12 racks, 1.2 MWh. Any shape works as long as each rack touches "
+                        + "another or the controller."))));
+        // -- grid
+        e.add(new Entry("grid", "frequency", "Frequency", "kilovolt:grid_monitor", List.of(
+                text("50 Hz", "Every synchronous machine on an island spins together, and the grid "
+                        + "frequency is their speed. Switch on a big load and they slow down until their "
+                        + "governors open up; lose a generator and the rest have to catch it.$(br2)Heavy "
+                        + "spinning machines (steam, hydro) have $(l)inertia$(): the frequency falls more "
+                        + "slowly, giving the governors time."),
+                text("Too far", "Steam and hydro plants trip off below 47.5 Hz or above 52.5 Hz, and stay "
+                        + "off until you right-click the controller to reset them.$(br2)Keep "
+                        + "$(l)reserve$(): more capacity running than you are using."),
+                spotlight("grid_monitor", "Shows the island's frequency, generation, reserve and demand. "
+                        + "Its comparator output can show frequency, loading, reserve or an alarm "
+                        + "(sneak-click to choose)."))));
+        e.add(new Entry("grid", "load_shedding", "Load Shedding", "kilovolt:frequency_relay", List.of(
+                spotlight("frequency_relay", "Under-frequency load shedding: opens its feeder when the "
+                        + "frequency stays below its setting (49.2 down to 48.4 Hz), and closes it again a "
+                        + "while after the frequency recovers. Right-click to change the setting."),
+                text("Stages", "Put relays with different settings on different feeders. As the frequency "
+                        + "falls, the least important loads go first, and the island survives instead of "
+                        + "collapsing.$(br2)Lower settings wait longer before restoring, so feeders come "
+                        + "back one at a time."))));
+        e.add(new Entry("grid", "black_start", "Black Start and Sync", "kilovolt:hydro_plant_controller", List.of(
+                text("Black start", "After a total blackout, steam plants can't light without station "
+                        + "supply. Start something that can run on its own (hydro, a battery, a biomass "
+                        + "generator), energise the steam plant's terminal from it, and let the steam plant "
+                        + "take over."),
+                text("Synchronising", "Two live islands run at slightly different frequencies. Close a "
+                        + "breaker between them and it checks first: within 0.5 Hz and 10 % voltage, or it "
+                        + "refuses.$(br2)An isolator has no such check. Close one out of step and the "
+                        + "contacts $(l:kilovolt:safety/arc_flash)flash over$()."))));
+        // -- safety
+        e.add(new Entry("safety", "shock", "Electric Shock", "kilovolt:class_0_gloves", List.of(
+                text("What hurts", "Cutting into live gear, or touching (or getting close to) bare MV and "
+                        + "HV conductors, sends current through you. 230 V hurts; 11 kV kills, and sets you "
+                        + "alight. Wet skin makes it worse.$(br2)Switch off and lock out before you work."),
+                spotlight("class_0_gloves", "Insulating gloves in either hand stop the shock. Class 0 is "
+                        + "good to 1 kV; Class 2 to 17 kV. Each save wears them a little."),
+                spotlight("rcd", "On LV circuits, an RCD upstream cuts a shock to a jolt."))));
+        e.add(new Entry("safety", "arc_flash", "Arc Flash", "kilovolt:arc_flash_hood", List.of(
+                text("A short circuit in the air", "Cut into live MV gear, open a disconnector carrying "
+                        + "load or close one out of step, and the fault current burns through the air as an "
+                        + "arc: a blinding flash and a burst of heat that hurts everything nearby.$(br2)The "
+                        + "bigger the grid behind it, the bigger the arc."),
+                spotlight("arc_flash_hood", "Arc-rated clothing stops some of the heat: hood, jacket, "
+                        + "trousers and boots together stop 8 cal/cm² (PPE category 2). The hood also "
+                        + "saves your sight."))));
+        e.add(new Entry("safety", "lockout", "Lockout", "kilovolt:lockout_padlock", List.of(
+                spotlight("lockout_padlock", "Use it on an open breaker, isolator, RCD, fuse or frequency "
+                        + "relay. Nothing closes it, not a person, not redstone, not a computer, until you "
+                        + "take your padlock off (sneak-right-click with an empty hand)."))));
+        e.add(new Entry("safety", "lightning", "Lightning", "kilovolt:surge_arrester", List.of(
+                text("Strikes", "Lightning prefers the tallest pole, mast or insulator nearby. Its surge "
+                        + "runs along the lines, trips protection, and on Hardcore destroys transformers and "
+                        + "electronics."),
+                spotlight("surge_arrester", "Place it touching a line's insulator or a transformer. It "
+                        + "clamps the surge there."))));
+        // -- automation
+        e.add(new Entry("automation", "computercraft", "CC: Tweaked", "kilovolt:grid_monitor", List.of(
+                text("Peripherals", "With CC: Tweaked, KiloVolt blocks are peripherals. Every one has "
+                        + "$(l)read()$() (everything, as a table), $(l)getIsland()$() and "
+                        + "$(l)getFrequency()$().$(br2)Types: grid_monitor, switchgear, power_plant, battery "
+                        + "and kilovolt_node."),
+                text("Commands", "$(l)switchgear$(): open(), close(), isClosed(), setSetpoint(hz), "
+                        + "getSetpoints(). Only breakers and frequency relays have motors; the rest are "
+                        + "hand-operated.$(br)$(l)power_plant$(): resetTrip().$(br)$(l)grid_monitor$(): "
+                        + "setMode(name).$(br2)Commands return true, or false and the reason. Lockout and "
+                        + "sync check still apply."))));
+        e.add(new Entry("automation", "kubejs", "KubeJS", "minecraft:book", List.of(
+                text("Events", "Server scripts can listen to $(l)KiloVoltEvents$(): protectionOperated, "
+                        + "plantTripped, and the cancellable electricShock, arcFlash and lightningSurge."
+                        + "$(br2)The $(l)KiloVoltScada$() binding reads blocks and operates switchgear, "
+                        + "the same as a computer can."),
+                text("Example", "KiloVoltEvents.protectionOperated(e => {$(br)  e.server.tell("
+                        + "e.device + ' ' + e.cause)$(br)})$(br2)KiloVoltEvents.electricShock(e => {$(br)"
+                        + "  e.damage = e.damage / 2$(br)})"))));
+        return e;
+    }
+
+    // ---- language ---------------------------------------------------------------------------
+
+    /** Adds every string in the book to the language file. */
+    public static void addTranslations(BiConsumer<String, String> add) {
+        add.accept(KEY + "name", "KiloVolt Field Guide");
+        add.accept(KEY + "landing", "Everything an electrician needs: from a first circuit to a 132 kV grid, "
+                + "and how to stay alive while building it.$(br2)Pick a chapter, or search.");
+        for (Category c : CATEGORIES) {
+            add.accept(KEY + "category." + c.id(), c.name());
+            add.accept(KEY + "category." + c.id() + ".description", c.description());
+        }
+        for (Entry entry : entries()) {
+            String base = KEY + entry.category() + "." + entry.id();
+            add.accept(base, entry.name());
+            for (int i = 0; i < entry.pages().size(); i++) {
+                for (Map.Entry<String, Object> f : entry.pages().get(i).fields().entrySet()) {
+                    if (translated(f.getKey())) {
+                        add.accept(base + "." + i + "." + f.getKey(), (String) f.getValue());
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean translated(String field) {
+        return field.equals("text") || field.equals("title");
+    }
+
+    // ---- output -----------------------------------------------------------------------------
+
+    @Override
+    public CompletableFuture<?> run(CachedOutput cache) {
+        List<CompletableFuture<?>> writes = new ArrayList<>();
+        Path data = output.getOutputFolder(PackOutput.Target.DATA_PACK).resolve(KiloVolt.MOD_ID)
+                .resolve("patchouli_books").resolve(BOOK);
+        Path assets = output.getOutputFolder(PackOutput.Target.RESOURCE_PACK).resolve(KiloVolt.MOD_ID)
+                .resolve("patchouli_books").resolve(BOOK).resolve("en_us");
+
+        JsonObject book = new JsonObject();
+        book.addProperty("name", KEY + "name");
+        book.addProperty("landing_text", KEY + "landing");
+        book.addProperty("i18n", true);
+        book.addProperty("use_resource_pack", true);
+        book.addProperty("model", "patchouli:book_red");
+        book.addProperty("book_texture", "patchouli:textures/gui/book_red.png");
+        book.addProperty("creative_tab", "kilovolt:main");
+        book.addProperty("show_progress", false);
+        book.addProperty("version", 1);
+        writes.add(DataProvider.saveStable(cache, book, data.resolve("book.json")));
+
+        int sort = 0;
+        for (Category c : CATEGORIES) {
+            JsonObject json = new JsonObject();
+            json.addProperty("name", KEY + "category." + c.id());
+            json.addProperty("description", KEY + "category." + c.id() + ".description");
+            json.addProperty("icon", c.icon());
+            json.addProperty("sortnum", sort++);
+            writes.add(DataProvider.saveStable(cache, json, assets.resolve("categories").resolve(c.id() + ".json")));
+        }
+        Map<String, StructureGuide> structures = new LinkedHashMap<>();
+        for (StructureGuide s : StructureGuide.all()) {
+            structures.put(s.id(), s);
+        }
+        Map<String, Integer> sorts = new LinkedHashMap<>();
+        for (Entry entry : entries()) {
+            String base = KEY + entry.category() + "." + entry.id();
+            JsonObject json = new JsonObject();
+            json.addProperty("name", base);
+            json.addProperty("icon", entry.icon());
+            json.addProperty("category", "kilovolt:" + entry.category());
+            json.addProperty("sortnum", sorts.merge(entry.category(), 1, Integer::sum));
+            JsonArray pages = new JsonArray();
+            for (int i = 0; i < entry.pages().size(); i++) {
+                Page page = entry.pages().get(i);
+                JsonObject p = new JsonObject();
+                p.addProperty("type", page.type());
+                for (Map.Entry<String, Object> f : page.fields().entrySet()) {
+                    if (f.getKey().equals("structure")) {
+                        StructureGuide s = structures.get((String) f.getValue());
+                        p.addProperty("name", base);
+                        p.add("multiblock", multiblock(s));
+                    } else if (translated(f.getKey())) {
+                        p.addProperty(f.getKey(), base + "." + i + "." + f.getKey());
+                    } else {
+                        p.addProperty(f.getKey(), (String) f.getValue());
+                    }
+                }
+                pages.add(p);
+            }
+            json.add("pages", pages);
+            writes.add(DataProvider.saveStable(cache, json, assets.resolve("entries").resolve(entry.category())
+                    .resolve(entry.id() + ".json")));
+        }
+        return CompletableFuture.allOf(writes.toArray(CompletableFuture[]::new));
+    }
+
+    /**
+     * Patchouli's pattern: layers top first, rows north to south, characters west to east, {@code '0'} the
+     * anchor, {@code '_'} anything. Ours are bottom first and front first; with the controller facing north
+     * (the player looking north into it) the front row is the southern one, and left to right is west to east.
+     */
+    public static JsonObject multiblock(StructureGuide s) {
+        JsonObject mapping = new JsonObject();
+        Map<Character, Character> letters = new LinkedHashMap<>();
+        letters.put('C', '0');
+        mapping.addProperty("0", id(s.controller()) + "[facing=north]");
+        char next = 'A';
+        for (Map.Entry<Character, Block> k : s.key().entrySet()) {
+            letters.put(k.getKey(), next);
+            mapping.addProperty(String.valueOf(next), id(k.getValue()));
+            next++;
+        }
+        letters.put(' ', '_');
+        JsonArray pattern = new JsonArray();
+        String[][] layers = s.layers();
+        for (int y = layers.length - 1; y >= 0; y--) {
+            JsonArray layer = new JsonArray();
+            for (int z = s.depth() - 1; z >= 0; z--) {
+                String row = z < layers[y].length ? layers[y][z] : "";
+                StringBuilder out = new StringBuilder();
+                for (int x = 0; x < s.width(); x++) {
+                    out.append(x < row.length() ? letters.get(row.charAt(x)) : '_');
+                }
+                layer.add(out.toString());
+            }
+            pattern.add(layer);
+        }
+        JsonObject json = new JsonObject();
+        json.add("mapping", mapping);
+        json.add("pattern", pattern);
+        return json;
+    }
+
+    private static String id(Block block) {
+        return BuiltInRegistries.BLOCK.getKey(block).toString();
+    }
+
+    @Override
+    public String getName() {
+        return "KiloVolt guide book";
+    }
+}

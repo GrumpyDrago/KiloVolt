@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:safety",
+  "icon": "kilovolt:class_0_gloves",
+  "name": "book.kilovolt.guide.safety.shock",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.safety.shock.0.text",
+      "title": "book.kilovolt.guide.safety.shock.0.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:class_0_gloves",
+      "text": "book.kilovolt.guide.safety.shock.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:rcd",
+      "text": "book.kilovolt.guide.safety.shock.2.text"
+    }
+  ],
+  "sortnum": 1
+}

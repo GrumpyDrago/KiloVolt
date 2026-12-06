@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:basics",
+  "icon": "kilovolt:fe_outlet",
+  "name": "book.kilovolt.guide.basics.first_circuit",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.basics.first_circuit.0.text",
+      "title": "book.kilovolt.guide.basics.first_circuit.0.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:biomass_generator",
+      "text": "book.kilovolt.guide.basics.first_circuit.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:fe_outlet",
+      "text": "book.kilovolt.guide.basics.first_circuit.2.text"
+    }
+  ],
+  "sortnum": 2
+}

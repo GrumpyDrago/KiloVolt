@@ -57,7 +57,11 @@ public class GridMonitorBlockEntity extends BlockEntity implements ServerTicking
     }
 
     public void cycleMode() {
-        mode = Mode.values()[(mode.ordinal() + 1) % Mode.values().length];
+        setMode(Mode.values()[(mode.ordinal() + 1) % Mode.values().length]);
+    }
+
+    public void setMode(Mode mode) {
+        this.mode = mode;
         setChanged();
         if (level instanceof ServerLevel server) {
             sample(server);

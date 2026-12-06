@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:storage",
+  "icon": "kilovolt:ups",
+  "name": "book.kilovolt.guide.storage.backup",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:ups",
+      "text": "book.kilovolt.guide.storage.backup.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:automatic_transfer_switch",
+      "text": "book.kilovolt.guide.storage.backup.1.text"
+    }
+  ],
+  "sortnum": 2
+}

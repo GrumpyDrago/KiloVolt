@@ -1,0 +1,51 @@
+{
+  "category": "kilovolt:power_stations",
+  "icon": "kilovolt:steam_plant_controller",
+  "name": "book.kilovolt.guide.power_stations.steam_plant",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.power_stations.steam_plant.0.text",
+      "title": "book.kilovolt.guide.power_stations.steam_plant.0.title"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock": {
+        "mapping": {
+          "0": "kilovolt:steam_plant_controller[facing=north]",
+          "A": "kilovolt:boiler_casing",
+          "B": "kilovolt:firebox_hatch",
+          "C": "kilovolt:generator_terminal",
+          "D": "kilovolt:turbine_casing",
+          "E": "kilovolt:water_intake"
+        },
+        "pattern": [
+          [
+            "DDD",
+            "DDD",
+            "AAA",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "DCD",
+            "DDD",
+            "AAA",
+            "AAA",
+            "A0A"
+          ],
+          [
+            "DDD",
+            "DDD",
+            "EAA",
+            "AAA",
+            "ABA"
+          ]
+        ]
+      },
+      "name": "book.kilovolt.guide.power_stations.steam_plant",
+      "text": "book.kilovolt.guide.power_stations.steam_plant.1.text"
+    }
+  ],
+  "sortnum": 2
+}

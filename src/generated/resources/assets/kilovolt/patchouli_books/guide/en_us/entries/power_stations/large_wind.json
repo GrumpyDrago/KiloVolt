@@ -1,0 +1,57 @@
+{
+  "category": "kilovolt:power_stations",
+  "icon": "kilovolt:wind_nacelle",
+  "name": "book.kilovolt.guide.power_stations.large_wind",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.power_stations.large_wind.0.text",
+      "title": "book.kilovolt.guide.power_stations.large_wind.0.title"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock": {
+        "mapping": {
+          "0": "kilovolt:wind_nacelle[facing=north]",
+          "A": "kilovolt:generator_terminal",
+          "B": "kilovolt:wind_tower"
+        },
+        "pattern": [
+          [
+            "0"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "B"
+          ],
+          [
+            "A"
+          ]
+        ]
+      },
+      "name": "book.kilovolt.guide.power_stations.large_wind",
+      "text": "book.kilovolt.guide.power_stations.large_wind.1.text"
+    }
+  ],
+  "sortnum": 5
+}

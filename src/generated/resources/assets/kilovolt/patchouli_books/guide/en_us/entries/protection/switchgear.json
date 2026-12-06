@@ -1,0 +1,28 @@
+{
+  "category": "kilovolt:protection",
+  "icon": "kilovolt:isolator_switch",
+  "name": "book.kilovolt.guide.protection.switchgear",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:isolator_switch",
+      "text": "book.kilovolt.guide.protection.switchgear.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:rcd",
+      "text": "book.kilovolt.guide.protection.switchgear.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:contactor",
+      "text": "book.kilovolt.guide.protection.switchgear.2.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:energy_meter",
+      "text": "book.kilovolt.guide.protection.switchgear.3.text"
+    }
+  ],
+  "sortnum": 2
+}

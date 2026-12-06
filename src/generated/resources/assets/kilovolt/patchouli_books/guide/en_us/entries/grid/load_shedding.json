@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:grid",
+  "icon": "kilovolt:frequency_relay",
+  "name": "book.kilovolt.guide.grid.load_shedding",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:frequency_relay",
+      "text": "book.kilovolt.guide.grid.load_shedding.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.grid.load_shedding.1.text",
+      "title": "book.kilovolt.guide.grid.load_shedding.1.title"
+    }
+  ],
+  "sortnum": 2
+}

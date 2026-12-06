@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:basics",
+  "icon": "kilovolt:multimeter",
+  "name": "book.kilovolt.guide.basics.readings",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:multimeter",
+      "text": "book.kilovolt.guide.basics.readings.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.basics.readings.1.text",
+      "title": "book.kilovolt.guide.basics.readings.1.title"
+    }
+  ],
+  "sortnum": 3
+}

@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:automation",
+  "icon": "kilovolt:grid_monitor",
+  "name": "book.kilovolt.guide.automation.computercraft",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.automation.computercraft.0.text",
+      "title": "book.kilovolt.guide.automation.computercraft.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.automation.computercraft.1.text",
+      "title": "book.kilovolt.guide.automation.computercraft.1.title"
+    }
+  ],
+  "sortnum": 1
+}

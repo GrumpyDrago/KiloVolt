@@ -8,6 +8,7 @@ import io.github.grumpydrago.kilovolt.registry.KVItems;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import org.slf4j.Logger;
@@ -28,6 +29,13 @@ public final class KiloVolt {
         KVBlockEntities.BLOCK_ENTITIES.register(modBus);
         KVDataComponents.COMPONENTS.register(modBus);
         modBus.addListener(KVBlockEntities::registerCapabilities);
+        if (ModList.get().isLoaded("computercraft")) {
+            modBus.addListener(io.github.grumpydrago.kilovolt.compat.computercraft.ComputerCraftCompat
+                    ::registerCapabilities);
+        }
+        if (ModList.get().isLoaded("kubejs")) {
+            io.github.grumpydrago.kilovolt.compat.kubejs.KiloVoltKubeEvents.listen();
+        }
     }
 
     public static ResourceLocation id(String path) {

@@ -20,9 +20,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class MultiblockPattern {
     /** A required block: a predicate plus a name for "missing X at ..." messages. */
-    public record Part(Predicate<BlockState> test, String description) {
+    public record Part(Predicate<BlockState> test, String description, @Nullable Block block) {
         public static Part of(Block block) {
-            return new Part(s -> s.is(block), block.getDescriptionId());
+            return new Part(s -> s.is(block), block.getDescriptionId(), block);
         }
     }
 
@@ -76,6 +76,19 @@ public final class MultiblockPattern {
         cx = c[0];
         cy = c[1];
         cz = c[2];
+    }
+
+    /** {@code layers()[y][z]} is a row, bottom layer first, front row first. */
+    public String[][] layers() {
+        String[][] copy = new String[layers.length][];
+        for (int y = 0; y < layers.length; y++) {
+            copy[y] = layers[y].clone();
+        }
+        return copy;
+    }
+
+    public Map<Character, Part> key() {
+        return key;
     }
 
     /** World position of pattern cell (x, y, z) for a controller at {@code controller} facing {@code facing}. */
