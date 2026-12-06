@@ -257,14 +257,13 @@ public final class QolGameTests {
         h.succeed();
     }
 
-    /** Neighbouring trays join into a corner, and an end piece lines up with the run it ends. */
+    /** A run turning a corner: the end of the run becomes the corner, and the run's start stays straight. */
     @GameTest(template = WIDE)
     public static void routesJoinAtCorners(GameTestHelper h) {
-        var tray = io.github.grumpydrago.kilovolt.block.CableRouteBlock.straight(
-                KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.Z);
-        h.setBlock(new BlockPos(1, 1, 1), tray);
-        h.setBlock(new BlockPos(2, 1, 1), tray);
-        h.setBlock(new BlockPos(2, 1, 2), tray);
+        var tray = KVBlocks.CABLE_TRAY.get().defaultBlockState();
+        h.setBlock(new BlockPos(1, 1, 1), io.github.grumpydrago.kilovolt.block.CableRouteBlock.straight(tray, Direction.Axis.X));
+        h.setBlock(new BlockPos(2, 1, 1), io.github.grumpydrago.kilovolt.block.CableRouteBlock.straight(tray, Direction.Axis.X));
+        h.setBlock(new BlockPos(2, 1, 2), io.github.grumpydrago.kilovolt.block.CableRouteBlock.straight(tray, Direction.Axis.Z));
         var corner = h.getBlockState(new BlockPos(2, 1, 1));
         var end = h.getBlockState(new BlockPos(1, 1, 1));
         int west = 1 << 3;
@@ -275,6 +274,35 @@ public final class QolGameTests {
         h.assertTrue(io.github.grumpydrago.kilovolt.block.CableRouteBlock.arms(end) == (west | east),
                 "end piece runs east-west, got " + io.github.grumpydrago.kilovolt.block.CableRouteBlock.arms(end));
         h.succeed();
+    }
+
+    /**
+     * Runs laid side by side or stacked stay separate circuits (their slots don't connect), while pieces of one
+     * run do.
+     */
+    @GameTest(template = WIDE, timeoutTicks = 100)
+    public static void parallelRoutesStaySeparate(GameTestHelper h) {
+        var light = io.github.grumpydrago.kilovolt.block.RouteCable.LIGHT;
+        var tray = io.github.grumpydrago.kilovolt.block.CableRouteBlock.straight(
+                KVBlocks.CABLE_TRAY.get().defaultBlockState(), Direction.Axis.X)
+                .setValue(io.github.grumpydrago.kilovolt.block.CableRouteBlock.SLOTS.get(0), light);
+        for (int x = 1; x <= 4; x++) {
+            h.setBlock(new BlockPos(x, 1, 1), tray);
+            h.setBlock(new BlockPos(x, 1, 2), tray); // alongside
+            h.setBlock(new BlockPos(x, 2, 1), tray); // on top
+        }
+        GridManager grid = GridManager.get(h.getLevel());
+        GridManager.NodeKey a = GridManager.NodeKey.slot(h.absolutePos(new BlockPos(2, 1, 1)), 0);
+        GridManager.NodeKey along = GridManager.NodeKey.slot(h.absolutePos(new BlockPos(3, 1, 1)), 0);
+        GridManager.NodeKey beside = GridManager.NodeKey.slot(h.absolutePos(new BlockPos(2, 1, 2)), 0);
+        GridManager.NodeKey above = GridManager.NodeKey.slot(h.absolutePos(new BlockPos(2, 2, 1)), 0);
+        h.succeedWhen(() -> {
+            h.assertTrue(grid.sameIsland(a, along), "one run is one circuit");
+            h.assertTrue(!grid.sameIsland(a, beside), "the run alongside is separate");
+            h.assertTrue(!grid.sameIsland(a, above), "the run on top is separate");
+            h.assertTrue(io.github.grumpydrago.kilovolt.block.CableRouteBlock.arms(h.getBlockState(new BlockPos(2, 1, 1)))
+                    == 0b1010, "still a straight east-west piece");
+        });
     }
 
     /** Sneak-clicking a tray takes out the cable clicked on, not the last one laid; laying fills the lane clicked. */
@@ -307,6 +335,58 @@ public final class QolGameTests {
         var laid = h.getBlockState(rel);
         h.assertTrue(laid.getValue(slots.get(3)) == light && laid.getValue(slots.get(1)) == none,
                 "laid in the lane clicked");
+        h.succeed();
+    }
+
+    /** Clicking a breaker onto a fitted way swaps them: one in, one out, nothing duplicated or lost. */
+    @GameTest(template = WIDE)
+    public static void boardMenuSwapDoesNotDuplicate(GameTestHelper h) {
+        h.setBlock(at(2), KVBlocks.DISTRIBUTION_BOARD.get());
+        DistributionBoardBlockEntity board = h.getBlockEntity(at(2));
+        board.install(0, new ProtectionSpec(16, TripCurve.B), null);
+        Player player = h.makeMockPlayer(GameType.SURVIVAL);
+        BoardMenu menu = new BoardMenu(1, player.getInventory(), board);
+        ItemStack mcb = new ItemStack(KVItems.CIRCUIT_BREAKER.get());
+        mcb.set(KVDataComponents.PROTECTION.get(), new ProtectionSpec(6, TripCurve.B));
+        menu.setCarried(mcb);
+        menu.clicked(0, 0, net.minecraft.world.inventory.ClickType.PICKUP, player);
+        h.assertTrue(board.waySpec(0) != null && board.waySpec(0).amps() == 6, "the 6 A breaker went in");
+        ItemStack carried = menu.getCarried();
+        ProtectionSpec out = carried.get(KVDataComponents.PROTECTION.get());
+        h.assertTrue(carried.getCount() == 1 && out != null && out.amps() == 16, "the 16 A breaker came out");
+        h.succeed();
+    }
+
+    /** A hopper under a biomass generator can't pull its fuel out (but one above can feed it). */
+    @GameTest(template = WIDE)
+    public static void hoppersCantTakeFuel(GameTestHelper h) {
+        h.setBlock(at(2), KVBlocks.BIOMASS_GENERATOR.get());
+        var cap = h.getLevel().getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                h.absolutePos(at(2)), Direction.DOWN);
+        h.assertTrue(cap != null, "fuel slot exposed");
+        h.assertTrue(cap.insertItem(0, new ItemStack(Items.COAL, 8), false).isEmpty(), "fuel goes in");
+        h.assertTrue(cap.extractItem(0, 64, false).isEmpty(), "but doesn't come out");
+        h.assertTrue(cap.getStackInSlot(0).getCount() == 8, "still there");
+        h.succeed();
+    }
+
+    /** Sneak-using wire cutters on a breaker turns it and reconnects its terminals to the new sides. */
+    @GameTest(template = WIDE)
+    public static void cuttersTurnDevices(GameTestHelper h) {
+        h.setBlock(at(2), KVBlocks.CIRCUIT_BREAKER.get().defaultBlockState()
+                .setValue(InlineDeviceBlock.FACING, Direction.EAST));
+        Player player = h.makeMockPlayer(GameType.CREATIVE);
+        player.setShiftKeyDown(true);
+        ItemStack cutters = new ItemStack(KVItems.WIRE_CUTTERS.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, cutters);
+        BlockPos pos = h.absolutePos(at(2));
+        cutters.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false)));
+        h.assertBlockProperty(at(2), InlineDeviceBlock.FACING, Direction.SOUTH);
+        InlineDeviceBlockEntity breaker = h.getBlockEntity(at(2));
+        GridManager grid = GridManager.get(h.getLevel());
+        h.assertTrue(grid.node(breaker.loadKey()) != null
+                && grid.node(breaker.loadKey()).connectsThrough(Direction.SOUTH), "load terminal now faces south");
         h.succeed();
     }
 }

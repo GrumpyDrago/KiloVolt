@@ -171,7 +171,8 @@ public final class KVGuideBook implements DataProvider {
                         + "$(item)Catwalk$() or $(item)Conduit$() carries up to four (conduit: two) "
                         + "independent circuits. Right-click with a cable to lay it in the lane you click "
                         + "(or the next free one); sneak-right-click with an empty hand to take out the cable "
-                        + "you click. Neighbouring routes join into corners and junctions.$(br2)Bundled cables can't shed heat as well, so they are derated like the real "
+                        + "you click. A route joins the run you lay it along, so runs turn corners and branch; "
+                        + "runs side by side or stacked stay separate.$(br2)Bundled cables can't shed heat as well, so they are derated like the real "
                         + "thing."),
                 spotlight("junction_box", "Connects one slot of a route to ordinary cables and machines. "
                         + "Right-click to choose the slot."),

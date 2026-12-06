@@ -10,13 +10,14 @@ powers machines from any tech mod.
 - **Light / Standard / Heavy LV Cable**: 16 A / 32 A / 100 A, with real resistance and voltage drop
 - **Cable Tray / Cable Trench / Catwalk / Conduit**: run up to 4 (conduit 2) *independent* circuits through one
   block; right-click with cable to lay it in the lane you click, sneak-right-click with an empty hand to take
-  out the cable you click. Neighbouring routes join into corners, T-junctions and crossings. Bundled cables are
-  derated like the real thing.
+  out the cable you click. A route joins the run you lay it along and any route pointing at it, so runs turn
+  corners and branch, while runs laid side by side or stacked stay separate circuits. Bundled cables are derated
+  like the real thing.
 - **Junction Box**: connects one slot of a route to ordinary cables and machines (right-click to pick the slot)
 - **LV Wire Connector + LV Aerial Cable**: string overhead lines up to 32 blocks between connectors;
   **Utility Pole** to put them on. While stringing, a preview shows where the wire will hang and whether it
   fits (green) or not (red, with the reason). **Wire Cutters** take down the span you aim at and give the
-  cable back
+  cable back; sneak-right-click a device with them to turn it
 - **Circuit Breaker / Fuse**: real MCB (types B, C, D) and gG fuse trip curves; set the rating in hand
 - **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit. Click a
   way to switch it, or the board's frame to open its screen (fit, remove and switch breakers, live currents).

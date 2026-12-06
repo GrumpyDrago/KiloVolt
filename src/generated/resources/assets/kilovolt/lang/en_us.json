@@ -293,7 +293,7 @@
   "book.kilovolt.guide.wiring.overhead.1.text": "MV and HV conductors are bare. Keep trees, buildings and players clear of them: the tooltip says how far. Anything that gets too close can be $(l:kilovolt:safety/shock)electrocuted$().$(br2)Build tall towers from $(item)Lattice Masts$() and $(item)Tower Cross-Arms$().",
   "book.kilovolt.guide.wiring.overhead.1.title": "Clearance",
   "book.kilovolt.guide.wiring.routes": "Trays, Trenches and Conduit",
-  "book.kilovolt.guide.wiring.routes.0.text": "A $(item)Cable Tray$(), $(item)Cable Trench$(), $(item)Catwalk$() or $(item)Conduit$() carries up to four (conduit: two) independent circuits. Right-click with a cable to lay it in the lane you click (or the next free one); sneak-right-click with an empty hand to take out the cable you click. Neighbouring routes join into corners and junctions.$(br2)Bundled cables can't shed heat as well, so they are derated like the real thing.",
+  "book.kilovolt.guide.wiring.routes.0.text": "A $(item)Cable Tray$(), $(item)Cable Trench$(), $(item)Catwalk$() or $(item)Conduit$() carries up to four (conduit: two) independent circuits. Right-click with a cable to lay it in the lane you click (or the next free one); sneak-right-click with an empty hand to take out the cable you click. A route joins the run you lay it along, so runs turn corners and branch; runs side by side or stacked stay separate.$(br2)Bundled cables can't shed heat as well, so they are derated like the real thing.",
   "book.kilovolt.guide.wiring.routes.0.title": "Many circuits, one block",
   "book.kilovolt.guide.wiring.routes.1.text": "Connects one slot of a route to ordinary cables and machines. Right-click to choose the slot.",
   "book.kilovolt.guide.wiring.routes.2.text": "Four breaker ways, each feeding one circuit of a tray, trench or conduit. Click a way to switch it, the frame for its screen.",
@@ -649,5 +649,5 @@
   "tooltip.kilovolt.wind_nacelle.0": "2 MW wind turbine at 11 m/s, grid-following; rotor 10 blocks across",
   "tooltip.kilovolt.wind_nacelle.1": "On top of at least 8 wind tower sections standing on a generator terminal",
   "tooltip.kilovolt.wind_nacelle.2": "Keep the rotor disc (5 blocks around the hub) clear",
-  "tooltip.kilovolt.wire_cutters": "Right-click an overhead wire to take that span down and get its cable back"
+  "tooltip.kilovolt.wire_cutters": "Right-click an overhead wire to take that span down and get its cable back. Sneak-right-click a device to turn it"
 }

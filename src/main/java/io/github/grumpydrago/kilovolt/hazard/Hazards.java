@@ -251,23 +251,28 @@ public final class Hazards {
         if (level.getGameTime() % CONTACT_CHECK_TICKS != 0) {
             return;
         }
-        for (Map.Entry<NodeKey, ElectricalNode> e : grid.allNodes()) {
-            ElectricalNode node = e.getValue();
-            if (node.kind() != ElectricalNode.Kind.CONNECTOR || node.nominalVolts() <= VoltageClass.LV.maxVolts()) {
+        // Creatures only move where entities tick (near players, or in force-loaded chunks): only gear there
+        // is checked, before any (costly) search for entities.
+        for (NodeKey key : grid.bareConnectors()) {
+            BlockPos pos = BlockPos.of(key.pos());
+            if (!level.isPositionEntityTicking(pos)) {
                 continue;
             }
-            BlockPos pos = BlockPos.of(e.getKey().pos());
-            double volts = grid.nodeVolts(e.getKey());
-            if (volts <= 1 || !level.isLoaded(pos)) {
+            double volts = grid.nodeVolts(key);
+            if (volts <= 1) {
                 continue;
             }
             AABB box = new AABB(pos).inflate(approach(volts));
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, LivingEntity::isAlive)) {
-                shock(level, victim, volts, e.getKey());
+                shock(level, victim, volts, key);
             }
         }
-        for (OverheadWires.Wire wire : OverheadWires.get(level).all()) {
-            if (wire.spec().voltageClass() == VoltageClass.LV || !level.isLoaded(wire.a()) || !level.isLoaded(wire.b())) {
+        java.util.Collection<OverheadWires.Wire> wires = OverheadWires.get(level).all();
+        for (OverheadWires.Wire wire : wires) {
+            if (wire.spec().voltageClass() == VoltageClass.LV || !level.isLoaded(wire.a()) || !level.isLoaded(wire.b())
+                    || !level.isPositionEntityTicking(wire.a()) && !level.isPositionEntityTicking(wire.b())
+                    && !level.isPositionEntityTicking(BlockPos.containing(Vec3.atCenterOf(wire.a())
+                            .add(Vec3.atCenterOf(wire.b())).scale(0.5)))) {
                 continue;
             }
             NodeKey key = NodeKey.block(wire.a());

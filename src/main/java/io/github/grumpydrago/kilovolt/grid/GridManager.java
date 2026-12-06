@@ -13,6 +13,8 @@ import io.github.grumpydrago.kilovolt.sim.grid.SimSettings;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
 import io.github.grumpydrago.kilovolt.sim.grid.ThermalStage;
 import java.util.ArrayList;
+import java.util.Collections;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -87,6 +89,8 @@ public final class GridManager {
     /** Ticks a reloaded chunk gets for its block entities to take their nodes back before leftovers go. */
     static final int DORMANT_GRACE_TICKS = 40;
     private boolean topologyChanged;
+    /** MV / HV insulators (bare conductors you can touch), for the shock checks. */
+    private final Set<NodeKey> bareConnectors = new HashSet<>();
     /** Protective devices in unloaded chunks, still watching their switch. */
     private final DormantGuards guards = new DormantGuards();
     /**
@@ -560,6 +564,9 @@ public final class GridManager {
         if (node.source() != null && node.source().kind() == SourceKind.GRID_FORMING) {
             formers.add(entry);
         }
+        if (bareLive(node)) {
+            bareConnectors.add(key);
+        }
         if (node.source() != null) {
             sim.queueEdit(new GridEdit.AddSource(entry.id, entry.id, node.source().kind(),
                     node.source().maxWatts(), node.source().setpointVolts()));
@@ -615,6 +622,7 @@ public final class GridManager {
         keyById.remove(entry.id);
         overstressedSince.remove(key);
         formers.remove(entry);
+        bareConnectors.remove(key);
         List<NodeKey> atPos = keysAtPos.get(key.pos());
         if (atPos != null) {
             atPos.remove(key);
@@ -651,6 +659,10 @@ public final class GridManager {
         }
         boolean ac = a.isChannel();
         boolean bc = b.isChannel();
+        if (a.kind() == ElectricalNode.Kind.ROUTE_SLOT && b.kind() == ElectricalNode.Kind.ROUTE_SLOT
+                && toB.getAxis().isVertical()) {
+            return false; // stacked routes are separate runs
+        }
         if (ac && bc) {
             return a.channel() == b.channel()
                     && !(a.kind() == ElectricalNode.Kind.BOARD_WAY && b.kind() == ElectricalNode.Kind.BOARD_WAY);
@@ -1065,6 +1077,15 @@ public final class GridManager {
     }
 
     /** Every registered node (a snapshot, safe to modify the grid while iterating it). */
+    private static boolean bareLive(ElectricalNode node) {
+        return node.kind() == ElectricalNode.Kind.CONNECTOR && node.nominalVolts() > VoltageClass.LV.maxVolts();
+    }
+
+    /** The MV / HV insulators in the grid (their conductors are bare). */
+    public Set<NodeKey> bareConnectors() {
+        return Collections.unmodifiableSet(bareConnectors);
+    }
+
     public List<Map.Entry<NodeKey, ElectricalNode>> allNodes() {
         List<Map.Entry<NodeKey, ElectricalNode>> out = new ArrayList<>(nodes.size());
         nodes.forEach((k, e) -> out.add(Map.entry(k, e.node)));

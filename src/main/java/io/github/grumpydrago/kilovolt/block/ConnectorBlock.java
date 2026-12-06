@@ -98,6 +98,16 @@ public class ConnectorBlock extends DeviceBlock {
         return shapes.get(state.getValue(FACING));
     }
 
+    /** A creative player breaking it gets no cable back: take its wires down first, without a refund. */
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state,
+                                       net.minecraft.world.entity.player.Player player) {
+        if (player.getAbilities().instabuild && level instanceof ServerLevel server) {
+            OverheadLines.disconnectAll(server, pos);
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level instanceof ServerLevel server) {

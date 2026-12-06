@@ -2,7 +2,15 @@ package io.github.grumpydrago.kilovolt.multiblock;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.KiloVoltConfig;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -16,18 +24,62 @@ import net.neoforged.neoforge.common.world.chunk.TicketController;
  * generating. The tickets are saved with the world and come back after a restart. Turn it off with the
  * {@code chunkLoadPowerStations} server option (existing tickets are then dropped at the next start).
  */
+@EventBusSubscriber(modid = KiloVolt.MOD_ID)
 public final class PlantChunkLoading {
+    /** Ticket owners restored at startup, per dimension, not yet seen to still be power stations. */
+    private static final Map<ResourceKey<Level>, Map<BlockPos, Set<Long>>> UNCHECKED = new ConcurrentHashMap<>();
+
     static final TicketController CONTROLLER = new TicketController(KiloVolt.id("power_station"),
             (level, tickets) -> {
                 if (!KiloVoltConfig.CHUNK_LOAD_POWER_STATIONS.get()) {
                     List.copyOf(tickets.getBlockTickets().keySet()).forEach(tickets::removeAllTickets);
+                    return;
                 }
+                // Nothing is loaded yet, so whether each owner is still a power station is checked once its
+                // chunk (which its own ticket loads) is up: see onLevelTick.
+                Map<BlockPos, Set<Long>> owners = new HashMap<>();
+                tickets.getBlockTickets().forEach((owner, held) -> {
+                    Set<Long> chunks = new HashSet<>(held.nonTicking());
+                    chunks.addAll(held.ticking());
+                    owners.put(owner.immutable(), chunks);
+                });
+                UNCHECKED.put(level.dimension(), owners);
             });
+
 
     private PlantChunkLoading() {}
 
     public static void register(RegisterTicketControllersEvent event) {
         event.register(CONTROLLER);
+    }
+
+    /**
+     * Drops the tickets of an owner that is no longer a power station controller (removed while its chunk wasn't
+     * loaded, e.g. by editing the world outside the game): they would otherwise keep its chunks loaded forever.
+     */
+    @SubscribeEvent
+    public static void onLevelTick(LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) {
+            return;
+        }
+        Map<BlockPos, Set<Long>> owners = UNCHECKED.get(level.dimension());
+        if (owners == null) {
+            return;
+        }
+        for (var it = owners.entrySet().iterator(); it.hasNext(); ) {
+            var e = it.next();
+            BlockPos owner = e.getKey();
+            if (!level.isLoaded(owner)) {
+                continue;
+            }
+            it.remove();
+            if (!(level.getBlockEntity(owner) instanceof PlantControllerBlockEntity)) {
+                update(level, owner, e.getValue(), Set.of());
+            }
+        }
+        if (owners.isEmpty()) {
+            UNCHECKED.remove(level.dimension());
+        }
     }
 
     /** The chunks a structure covers: its controller, terminal and every matched part. */

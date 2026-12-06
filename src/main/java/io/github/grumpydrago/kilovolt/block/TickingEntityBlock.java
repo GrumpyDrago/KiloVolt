@@ -60,4 +60,31 @@ public class TickingEntityBlock extends Block implements EntityBlock {
             }
         };
     }
+
+    /** Turned with the structure it's part of (structure blocks, schematics): a facing turns with it. */
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)) {
+            var p = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+            return state.setValue(p, rotation.rotate(state.getValue(p)));
+        }
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)) {
+            var p = net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING;
+            return state.setValue(p, rotation.rotate(state.getValue(p)));
+        }
+        return state;
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)) {
+            return state.rotate(mirror.getRotation(state.getValue(
+                    net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING)));
+        }
+        if (state.hasProperty(net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)) {
+            return state.rotate(mirror.getRotation(state.getValue(
+                    net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING)));
+        }
+        return state;
+    }
 }

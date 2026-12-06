@@ -25,6 +25,14 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
+import io.github.grumpydrago.kilovolt.block.TickingEntityBlock;
+import io.github.grumpydrago.kilovolt.blockentity.ElectricalBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -106,12 +114,48 @@ public class WireCuttersItem extends Item {
 
     @Override
     public InteractionResult useOn(UseOnContext context) {
-        // Aiming at a block: the wire may still be in front of it (e.g. right by its insulator).
         Player player = context.getPlayer();
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        if (player != null && player.isShiftKeyDown() && turnable(level.getBlockState(pos))) {
+            if (level instanceof ServerLevel server) {
+                turn(server, pos, player);
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        // Aiming at a block: the wire may still be in front of it (e.g. right by its insulator).
         if (player != null && cut(context.getLevel(), player, context.getHand())) {
             return InteractionResult.sidedSuccess(context.getLevel().isClientSide);
         }
         return InteractionResult.PASS;
+    }
+
+    /**
+     * Whether sneak-using the cutters on this block turns it: KiloVolt devices that face a horizontal way, but not
+     * power station controllers (the station is built around them).
+     */
+    public static boolean turnable(BlockState state) {
+        return state.getBlock() instanceof TickingEntityBlock && !(state.getBlock() instanceof PlantControllerBlock)
+                && state.hasProperty(BlockStateProperties.HORIZONTAL_FACING);
+    }
+
+    /**
+     * Turns a device a quarter turn clockwise (seen from above) and reconnects it. Working on live gear is
+     * working on live gear: if it's energised you get a shock, as when breaking it. A locked-out device stays put.
+     */
+    public static void turn(ServerLevel level, BlockPos pos, Player player) {
+        BlockState state = level.getBlockState(pos);
+        if (level.getBlockEntity(pos) instanceof InlineDeviceBlockEntity device && device.isLocked()) {
+            player.displayClientMessage(Component.translatable("message.kilovolt.lockout.locked", device.lockName())
+                    .withStyle(ChatFormatting.RED), true);
+            return;
+        }
+        Hazards.breakingLive(level, player, pos);
+        level.setBlock(pos, state.rotate(level, pos, Rotation.CLOCKWISE_90), Block.UPDATE_ALL);
+        if (level.getBlockEntity(pos) instanceof ElectricalBlockEntity be) {
+            be.rejoinGrid(); // its terminals face new ways
+        }
+        level.playSound(null, pos, SoundEvents.ITEM_FRAME_ROTATE_ITEM, SoundSource.BLOCKS, 1f, 0.8f);
     }
 
     private static boolean cut(Level level, Player player, InteractionHand hand) {

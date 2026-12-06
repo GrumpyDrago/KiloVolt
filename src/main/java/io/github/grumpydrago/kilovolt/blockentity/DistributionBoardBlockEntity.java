@@ -246,9 +246,12 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
 
             @Override
             public void setStackInSlot(int slot, ItemStack stack) {
-                if (stack.isEmpty()) {
+                // Placing onto a fitted way is a swap (the screen hands the old breaker to the player): the old
+                // one comes out first, so it isn't both handed over and left in.
+                if (ways[slot].spec != null) {
                     remove(slot);
-                } else if (fits(stack) && ways[slot].spec == null) {
+                }
+                if (!stack.isEmpty() && fits(stack)) {
                     install(slot, io.github.grumpydrago.kilovolt.item.ProtectionItem.spec(stack), null);
                 }
             }

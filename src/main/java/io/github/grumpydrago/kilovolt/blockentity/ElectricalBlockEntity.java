@@ -54,6 +54,15 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
         }
     }
 
+    /** Leaves and rejoins the grid, e.g. after being turned to face another way. */
+    public void rejoinGrid() {
+        if (level instanceof ServerLevel server) {
+            GridManager grid = GridManager.get(server);
+            leaveGrid(grid);
+            joinGrid(grid);
+        }
+    }
+
     /** Whether a state change needs a new grid node. Default: no. */
     protected boolean rejoinOnStateChange(BlockState oldState, BlockState newState) {
         return false;

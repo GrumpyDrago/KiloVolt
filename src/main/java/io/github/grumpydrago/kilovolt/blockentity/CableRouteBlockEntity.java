@@ -78,7 +78,8 @@ public class CableRouteBlockEntity extends BlockEntity {
         for (int slot = 0; slot < CableRouteBlock.MAX_SLOTS; slot++) {
             CableSpec spec = CableRouteBlock.cableIn(state, slot).spec();
             if (spec != null) {
-                grid.register(GridManager.NodeKey.slot(worldPosition, slot), ElectricalNode.routeSlot(spec, factor, slot));
+                grid.register(GridManager.NodeKey.slot(worldPosition, slot), ElectricalNode.routeSlot(spec, factor, slot,
+                        CableRouteBlock.faces(state)));
             }
         }
         joined = true;
@@ -105,7 +106,7 @@ public class CableRouteBlockEntity extends BlockEntity {
                 return false;
             }
         }
-        return true;
+        return CableRouteBlock.arms(a) == CableRouteBlock.arms(b); // the arms are the faces it connects through
     }
 
     /** Contents of a slot (for readouts). */

@@ -40,7 +40,8 @@ final class KVLanguage extends LanguageProvider {
         add("hud.kilovolt.wire.aim", "Aim at a connector to finish the wire");
         add("hud.kilovolt.wire.ok", "%s m: uses %s cable");
         add("hud.kilovolt.cutters.target", "Cut: %s (%s back)");
-        add("tooltip.kilovolt.wire_cutters", "Right-click an overhead wire to take that span down and get its cable back");
+        add("tooltip.kilovolt.wire_cutters", "Right-click an overhead wire to take that span down and get its cable back. "
+                + "Sneak-right-click a device to turn it");
         add("message.kilovolt.cutters.nothing", "Aim at an overhead wire to cut it");
         add("message.kilovolt.cutters.cut", "Cut the span: %s × %s back");
         add(KVBlocks.CABLE_TRAY.get(), "Cable Tray");

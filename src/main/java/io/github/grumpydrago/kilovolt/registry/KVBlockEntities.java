@@ -192,14 +192,53 @@ public final class KVBlockEntities {
      * Items: the biomass generator's fuel slot (hoppers, pipes).
      */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BIOMASS_GENERATOR.get(), (be, side) -> be.fuel());
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FIREBOX_HATCH.get(), (be, side) -> be.fuel());
+        // Fuel goes in, but automation can't take it back out (a hopper underneath would empty it).
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BIOMASS_GENERATOR.get(),
+                (be, side) -> insertOnly(be.fuel()));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, FIREBOX_HATCH.get(),
+                (be, side) -> insertOnly(be.fuel()));
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, WATER_INTAKE.get(), (be, side) -> be.tank());
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ELECTRIC_MACHINE.get(), (be, side) -> be.io());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
                 (be, side) -> be.energyPort());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),
                 (be, side) -> be.energySink());
+    }
+
+    /** A view of {@code items} that takes items in but never gives them out. */
+    public static net.neoforged.neoforge.items.IItemHandler insertOnly(net.neoforged.neoforge.items.IItemHandler items) {
+        return new net.neoforged.neoforge.items.IItemHandler() {
+            @Override
+            public int getSlots() {
+                return items.getSlots();
+            }
+
+            @Override
+            public net.minecraft.world.item.ItemStack getStackInSlot(int slot) {
+                return items.getStackInSlot(slot);
+            }
+
+            @Override
+            public net.minecraft.world.item.ItemStack insertItem(int slot, net.minecraft.world.item.ItemStack stack,
+                                                                 boolean simulate) {
+                return items.insertItem(slot, stack, simulate);
+            }
+
+            @Override
+            public net.minecraft.world.item.ItemStack extractItem(int slot, int amount, boolean simulate) {
+                return net.minecraft.world.item.ItemStack.EMPTY;
+            }
+
+            @Override
+            public int getSlotLimit(int slot) {
+                return items.getSlotLimit(slot);
+            }
+
+            @Override
+            public boolean isItemValid(int slot, net.minecraft.world.item.ItemStack stack) {
+                return items.isItemValid(slot, stack);
+            }
+        };
     }
 
     private KVBlockEntities() {}

@@ -55,8 +55,8 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
         return new ElectricalNode(Kind.CABLE, spec.voltageClass().systemVolts(), spec, 1.0, -1, -1, ALL_FACES, null, null);
     }
 
-    public static ElectricalNode routeSlot(CableSpec spec, double ratingFactor, int slot) {
-        return new ElectricalNode(Kind.ROUTE_SLOT, spec.voltageClass().systemVolts(), spec, ratingFactor, slot, -1, ALL_FACES, null, null);
+    public static ElectricalNode routeSlot(CableSpec spec, double ratingFactor, int slot, int faces) {
+        return new ElectricalNode(Kind.ROUTE_SLOT, spec.voltageClass().systemVolts(), spec, ratingFactor, slot, -1, faces, null, null);
     }
 
     public static ElectricalNode junction(int tapSlot) {

@@ -94,10 +94,11 @@ final class ScreenshotScene {
                 .setValue(CableRouteBlock.SLOTS.get(0), RouteCable.STANDARD)
                 .setValue(CableRouteBlock.SLOTS.get(1), RouteCable.LIGHT)
                 .setValue(CableRouteBlock.SLOTS.get(2), RouteCable.HEAVY);
+        BlockState branch = CableRouteBlock.straight(joined, Direction.Axis.Z);
         for (BlockPos p : new BlockPos[] {o.offset(-7, 0, 0), o.offset(-6, 0, 0), o.offset(-5, 0, 0),
                 o.offset(-4, 0, 0), o.offset(-5, 0, 1), o.offset(-5, 0, 2), o.offset(-5, 0, 3), o.offset(-4, 0, 3),
                 o.offset(-3, 0, 3)}) {
-            set(level, p, joined);
+            set(level, p, p.getX() == o.getX() - 5 && p.getZ() > o.getZ() ? branch : joined);
         }
 
         // z = 14+: poles and overhead lines (a 12-block span, a corner, and a lower side-mounted pair)

@@ -185,10 +185,32 @@ public class CableRouteBlock extends Block implements EntityBlock {
         SLOTS.forEach(builder::add);
     }
 
+    /*
+     * Joining up. Two routes are joined (and their slots connected) only where each has an arm towards the other,
+     * so runs laid side by side or stacked stay separate. A new piece joins the routes ahead of and behind it
+     * (along the way the player faces), any route whose arm already points at it, and junction boxes and
+     * distribution boards next to it. Its neighbours then turn an arm towards it if it points at them, dropping
+     * an arm that leads nowhere (so the end of a run becomes a corner or a T).
+     */
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         Direction.Axis axis = context.getHorizontalDirection().getAxis();
-        return joined(defaultBlockState(), context.getLevel(), context.getClickedPos(), axis);
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        int arms = 0;
+        for (int i = 0; i < 4; i++) {
+            Direction side = SIDES.get(i);
+            BlockState next = level.getBlockState(pos.relative(side));
+            if (feeds(next, side) || next.getBlock() instanceof CableRouteBlock
+                    && (side.getAxis() == axis || next.getValue(arm(side.getOpposite())))) {
+                arms |= 1 << i;
+            }
+        }
+        if (arms == 0) {
+            return straight(defaultBlockState(), axis);
+        }
+        return withArms(defaultBlockState(), arms == (arms & -arms) ? arms | opposite(arms) : arms);
     }
 
     @Override
@@ -197,33 +219,62 @@ public class CableRouteBlock extends Block implements EntityBlock {
         if (direction.getAxis().isVertical()) {
             return state;
         }
-        boolean x = state.getValue(arm(Direction.EAST)) || state.getValue(arm(Direction.WEST));
-        boolean z = state.getValue(arm(Direction.NORTH)) || state.getValue(arm(Direction.SOUTH));
-        return joined(state, level, pos, x && !z ? Direction.Axis.X : Direction.Axis.Z);
-    }
-
-    /**
-     * Arms towards each neighbouring route or junction box: two or more make a straight run, a corner, a T or a
-     * cross; one makes the end of a straight run; none leaves a straight piece along {@code fallback}.
-     */
-    private static BlockState joined(BlockState state, LevelReader level, BlockPos pos, Direction.Axis fallback) {
-        int arms = 0;
+        int arms = arms(state);
+        if (leadsTo(neighbour, direction)) {
+            arms |= 1 << SIDES.indexOf(direction);
+        }
+        int real = 0;
         for (int i = 0; i < 4; i++) {
-            Block next = level.getBlockState(pos.relative(SIDES.get(i))).getBlock();
-            if (next instanceof CableRouteBlock || next instanceof JunctionBoxBlock) {
-                arms |= 1 << i;
+            Direction side = SIDES.get(i);
+            if ((arms & (1 << i)) != 0 && leadsTo(level.getBlockState(pos.relative(side)), side)) {
+                real |= 1 << i;
             }
         }
-        if (arms == 0) {
-            return straight(state, fallback);
+        if (Integer.bitCount(real) >= 2) {
+            arms = real;
+        } else if (real != 0) {
+            arms = real | opposite(real); // the end of a run: straight on
+        } // else nothing joined: a lone piece keeps its shape
+        return withArms(state, arms);
+    }
+
+    /** Whether an arm from a route towards {@code next} (on its {@code side}) is joined to something. */
+    private static boolean leadsTo(BlockState next, Direction side) {
+        return feeds(next, side) || next.getBlock() instanceof CableRouteBlock
+                && next.getValue(arm(side.getOpposite()));
+    }
+
+    /** A junction box, or a distribution board facing this way with anything but its supply side. */
+    private static boolean feeds(BlockState next, Direction side) {
+        if (next.getBlock() instanceof JunctionBoxBlock) {
+            return true;
         }
-        if (Integer.bitCount(arms) == 1) {
-            arms |= Integer.numberOfTrailingZeros(arms) < 2 ? arms << 2 : arms >> 2;
-        }
+        return next.getBlock() instanceof DistributionBoardBlock
+                && side.getOpposite() != next.getValue(DistributionBoardBlock.FACING).getOpposite();
+    }
+
+    /** The arm bit opposite a single arm bit. */
+    private static int opposite(int bit) {
+        return Integer.numberOfTrailingZeros(bit) < 2 ? bit << 2 : bit >> 2;
+    }
+
+    private static BlockState withArms(BlockState state, int arms) {
         for (int i = 0; i < 4; i++) {
             state = state.setValue(arm(SIDES.get(i)), (arms & (1 << i)) != 0);
         }
         return state;
+    }
+
+    /** The grid faces a slot connects through: its arms, and up and down (for junction boxes above or below). */
+    public static int faces(BlockState state) {
+        int faces = io.github.grumpydrago.kilovolt.grid.ElectricalNode.face(Direction.UP)
+                | io.github.grumpydrago.kilovolt.grid.ElectricalNode.face(Direction.DOWN);
+        for (Direction side : SIDES) {
+            if (state.getValue(arm(side))) {
+                faces |= io.github.grumpydrago.kilovolt.grid.ElectricalNode.face(side);
+            }
+        }
+        return faces;
     }
 
     @Override

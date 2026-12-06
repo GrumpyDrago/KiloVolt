@@ -43,7 +43,8 @@ versioned), but balance and recipes will change.
 - Comparators read generators, power stations, batteries, storage, machines and transfer switches.
 - Breakers and board ways rated above the cable they feed are flagged when placed and in their readouts.
 - Cable trays, catwalks and conduit join into corners, T-junctions and crossings; you pick which cable to
-  take out by clicking it.
+  take out by clicking it. Runs laid side by side or stacked stay separate circuits.
+- Sneak-right-click a device with wire cutters to turn it (no need to break and re-place it).
 - Client options: wire render distance, the multimeter readout and the wire preview.
 
 ### Integrations (all optional)
