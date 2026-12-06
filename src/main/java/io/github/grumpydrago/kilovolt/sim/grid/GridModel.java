@@ -26,6 +26,7 @@ final class GridModel {
 
     private final Map<Long, Double> loadDemand = new HashMap<>();
     private final Map<Long, Double> sourceAvailable = new HashMap<>();
+    private final Map<Long, Double> sourceSink = new HashMap<>();
     private double totalDemand;
     private boolean topologyDirty = true;
     private int rejectedEdits;
@@ -125,6 +126,7 @@ final class GridModel {
 
     private boolean removeSource(long id) {
         sourceAvailable.remove(id);
+        sourceSink.remove(id);
         return sources.remove(id) != null;
     }
 
@@ -150,6 +152,20 @@ final class GridModel {
         double old = sourceAvailable.getOrDefault(id, 0.0);
         sourceAvailable.put(id, w);
         return Math.abs(w - old);
+    }
+
+    /** @return absolute change in watts (0 if the source is unknown) */
+    double setSourceSink(long id, double watts) {
+        if (!sources.containsKey(id)) {
+            return 0;
+        }
+        double w = sanitize(watts, Double.MAX_VALUE);
+        Double old = sourceSink.put(id, w);
+        return Math.abs(w - (old == null ? 0 : old));
+    }
+
+    double sourceSink(long id) {
+        return sourceSink.getOrDefault(id, 0.0);
     }
 
     private static double sanitize(double watts, double max) {

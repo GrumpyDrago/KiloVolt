@@ -5,6 +5,8 @@ import io.github.grumpydrago.kilovolt.block.BackupDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.BatteryBlock;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
+import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
+import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
@@ -144,6 +146,93 @@ final class KVBlockStates extends BlockStateProvider {
         }
         backupDevice(KVBlocks.UPS.get(), "ups", "ups_side");
         backupDevice(KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get(), "automatic_transfer_switch", "backup_terminal");
+
+        // ---- Phase 7 ----
+        ModelFile panel = models().getBuilder("solar_panel")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("solar_panel_top")).texture("top", tex("solar_panel_top"))
+                .texture("side", tex("solar_panel_side")).texture("bottom", tex("solar_panel_bottom"))
+                .element().from(0, 0, 0).to(16, 4, 16)
+                .allFaces((d, f) -> f.texture(d == Direction.UP ? "#top" : d == Direction.DOWN ? "#bottom" : "#side")
+                        .cullface(d == Direction.UP ? null : d))
+                .end();
+        simpleBlock(KVBlocks.SOLAR_PANEL.get(), panel);
+        simpleBlockItem(KVBlocks.SOLAR_PANEL.get(), panel);
+
+        facingWithActive(KVBlocks.SOLAR_INVERTER.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE,
+                models().cube("solar_inverter", tex("solar_inverter_side"), tex("solar_inverter_top"),
+                        tex("terminal_out"), tex("dc_terminal"), tex("solar_inverter_side"), tex("solar_inverter_side"))
+                        .texture("particle", tex("solar_inverter_side")),
+                models().cube("solar_inverter_active", tex("solar_inverter_side"), tex("solar_inverter_top_active"),
+                        tex("terminal_out"), tex("dc_terminal"), tex("solar_inverter_side"), tex("solar_inverter_side"))
+                        .texture("particle", tex("solar_inverter_side")));
+        facingWithActive(KVBlocks.CHARGE_CONTROLLER.get(), ChargeControllerBlock.FACING, ChargeControllerBlock.ACTIVE,
+                models().cube("charge_controller", tex("charge_controller_side"), tex("charge_controller_top"),
+                        tex("dc_terminal"), tex("dc_terminal"), tex("charge_controller_side"),
+                        tex("charge_controller_side")).texture("particle", tex("charge_controller_side")),
+                models().cube("charge_controller_active", tex("charge_controller_side"),
+                        tex("charge_controller_top_active"), tex("dc_terminal"), tex("dc_terminal"),
+                        tex("charge_controller_side"), tex("charge_controller_side"))
+                        .texture("particle", tex("charge_controller_side")));
+
+        windTurbine();
+
+        ModelFile hydro = models().cubeBottomTop("micro_hydro_turbine", tex("micro_hydro_turbine_side"),
+                tex("micro_hydro_turbine_bottom"), tex("micro_hydro_turbine_top"));
+        facingWithActive(KVBlocks.MICRO_HYDRO_TURBINE.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE, hydro, hydro);
+        ModelFile geo = models().cubeBottomTop("geothermal_generator", tex("geothermal_generator_side"),
+                tex("geothermal_generator_bottom"), tex("geothermal_generator_top"));
+        ModelFile geoOn = models().cubeBottomTop("geothermal_generator_active", tex("geothermal_generator_side_active"),
+                tex("geothermal_generator_bottom"), tex("geothermal_generator_top"));
+        facingWithActive(KVBlocks.GEOTHERMAL_GENERATOR.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE, geo, geoOn);
+        ModelFile biomass = models().orientableWithBottom("biomass_generator", tex("biomass_generator_side"),
+                tex("biomass_generator_front"), tex("biomass_generator_bottom"), tex("biomass_generator_top"));
+        ModelFile biomassOn = models().orientableWithBottom("biomass_generator_active", tex("biomass_generator_side"),
+                tex("biomass_generator_front_active"), tex("biomass_generator_bottom"), tex("biomass_generator_top"));
+        facingWithActive(KVBlocks.BIOMASS_GENERATOR.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE,
+                biomass, biomassOn);
+    }
+
+    private void facingWithActive(Block block, net.minecraft.world.level.block.state.properties.DirectionProperty facing,
+                                  net.minecraft.world.level.block.state.properties.BooleanProperty activeProperty,
+                                  ModelFile idle, ModelFile active) {
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(activeProperty) ? active : idle)
+                .rotationY(yRot(state.getValue(facing))).build());
+        simpleBlockItem(block, idle);
+    }
+
+    /**
+     * Wind turbine drawn facing north: a stub of mast, the nacelle and a tail fin; the blades are a separate
+     * model spun by {@code RotorRenderer}. The item model adds two static blades so it reads as a turbine.
+     */
+    private void windTurbine() {
+        BlockModelBuilder body = models().getBuilder("wind_turbine")
+                .parent(models().getExistingFile(mcLoc("block/block"))).renderType("cutout")
+                .texture("particle", tex("wind_turbine")).texture("body", tex("wind_turbine"));
+        windTurbineBody(body);
+        BlockModelBuilder item = models().getBuilder("wind_turbine_item")
+                .parent(models().getExistingFile(mcLoc("block/block"))).renderType("cutout")
+                .texture("particle", tex("wind_turbine")).texture("body", tex("wind_turbine"))
+                .texture("blade", tex("wind_turbine_blade"));
+        windTurbineBody(item);
+        item.element().from(7, -8, 1.5f).to(9, 24, 2.5f).allFaces((d, f) -> f.texture("#blade")).end();
+        models().getBuilder("wind_turbine_blade")
+                .parent(models().getExistingFile(mcLoc("block/block"))).renderType("cutout")
+                .texture("particle", tex("wind_turbine_blade")).texture("blade", tex("wind_turbine_blade"))
+                .texture("body", tex("wind_turbine"))
+                .element().from(6.5f, 6.5f, 0.5f).to(9.5f, 9.5f, 3).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(7, 9.5f, 1.5f).to(9, 18, 2.5f).allFaces((d, f) -> f.texture("#blade")).end()
+                .element().from(7.5f, 18, 1.5f).to(8.5f, 24, 2.5f).allFaces((d, f) -> f.texture("#blade")).end();
+        getVariantBuilder(KVBlocks.WIND_TURBINE.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(body).rotationY(yRot(state.getValue(GeneratorBlock.FACING))).build());
+        simpleBlockItem(KVBlocks.WIND_TURBINE.get(), item);
+    }
+
+    private static void windTurbineBody(BlockModelBuilder model) {
+        model.element().from(6.5f, 0, 6.5f).to(9.5f, 5, 9.5f).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(5, 5, 3).to(11, 11, 14).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(7.5f, 6, 14).to(8.5f, 13, 19).allFaces((d, f) -> f.texture("#body")).end();
     }
 
     /** Drawn facing north: load out on the north face, supply in on the south, (ATS) backup in on the east. */

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/geothermal_generator_bottom",
+    "side": "kilovolt:block/geothermal_generator_side",
+    "top": "kilovolt:block/geothermal_generator_top"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=east": {
+      "model": "kilovolt:block/micro_hydro_turbine",
+      "y": 90
+    },
+    "active=false,facing=north": {
+      "model": "kilovolt:block/micro_hydro_turbine"
+    },
+    "active=false,facing=south": {
+      "model": "kilovolt:block/micro_hydro_turbine",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "kilovolt:block/micro_hydro_turbine",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "kilovolt:block/micro_hydro_turbine",
+      "y": 90
+    },
+    "active=true,facing=north": {
+      "model": "kilovolt:block/micro_hydro_turbine"
+    },
+    "active=true,facing=south": {
+      "model": "kilovolt:block/micro_hydro_turbine",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "kilovolt:block/micro_hydro_turbine",
+      "y": 270
+    }
+  }
+}

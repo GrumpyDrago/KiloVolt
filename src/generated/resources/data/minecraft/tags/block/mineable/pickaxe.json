@@ -32,6 +32,13 @@
     "kilovolt:hybrid_inverter",
     "kilovolt:grid_tie_inverter",
     "kilovolt:ups",
-    "kilovolt:automatic_transfer_switch"
+    "kilovolt:automatic_transfer_switch",
+    "kilovolt:solar_panel",
+    "kilovolt:solar_inverter",
+    "kilovolt:charge_controller",
+    "kilovolt:wind_turbine",
+    "kilovolt:micro_hydro_turbine",
+    "kilovolt:geothermal_generator",
+    "kilovolt:biomass_generator"
   ]
 }

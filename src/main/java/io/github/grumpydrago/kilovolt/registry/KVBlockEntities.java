@@ -13,6 +13,12 @@ import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.AtsBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.BiomassGeneratorBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.ChargeControllerBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.GeothermalBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.MicroHydroBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.SolarInverterBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.WindTurbineBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InverterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.TransformerBlockEntity;
@@ -113,8 +119,38 @@ public final class KVBlockEntities {
             "automatic_transfer_switch", () -> BlockEntityType.Builder.of(AtsBlockEntity::new,
                     KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get()).build(null));
 
-    /** FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts. */
+    // ---- Phase 7 ----
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<SolarInverterBlockEntity>> SOLAR_INVERTER = BLOCK_ENTITIES.register(
+            "solar_inverter", () -> BlockEntityType.Builder.of(SolarInverterBlockEntity::new,
+                    KVBlocks.SOLAR_INVERTER.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<ChargeControllerBlockEntity>> CHARGE_CONTROLLER =
+            BLOCK_ENTITIES.register("charge_controller", () -> BlockEntityType.Builder.of(
+                    ChargeControllerBlockEntity::new, KVBlocks.CHARGE_CONTROLLER.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<WindTurbineBlockEntity>> WIND_TURBINE = BLOCK_ENTITIES.register(
+            "wind_turbine", () -> BlockEntityType.Builder.of(WindTurbineBlockEntity::new,
+                    KVBlocks.WIND_TURBINE.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<MicroHydroBlockEntity>> MICRO_HYDRO = BLOCK_ENTITIES.register(
+            "micro_hydro_turbine", () -> BlockEntityType.Builder.of(MicroHydroBlockEntity::new,
+                    KVBlocks.MICRO_HYDRO_TURBINE.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<GeothermalBlockEntity>> GEOTHERMAL = BLOCK_ENTITIES.register(
+            "geothermal_generator", () -> BlockEntityType.Builder.of(GeothermalBlockEntity::new,
+                    KVBlocks.GEOTHERMAL_GENERATOR.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<BiomassGeneratorBlockEntity>> BIOMASS_GENERATOR =
+            BLOCK_ENTITIES.register("biomass_generator", () -> BlockEntityType.Builder.of(
+                    BiomassGeneratorBlockEntity::new, KVBlocks.BIOMASS_GENERATOR.get()).build(null));
+
+    /**
+     * FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts.
+     * Items: the biomass generator's fuel slot (hoppers, pipes).
+     */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, BIOMASS_GENERATOR.get(), (be, side) -> be.fuel());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
                 (be, side) -> be.energyPort());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),

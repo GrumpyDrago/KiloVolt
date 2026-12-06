@@ -24,6 +24,8 @@ public final class KiloVoltJadePlugin implements IWailaPlugin {
         registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE, CableRouteBlockEntity.class);
         registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE,
                 io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity.class);
+        registration.registerBlockDataProvider(ElectricalJadeProvider.INSTANCE,
+                io.github.grumpydrago.kilovolt.blockentity.ChargeControllerBlockEntity.class);
     }
 
     @Override

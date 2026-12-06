@@ -13,7 +13,9 @@ import java.util.List;
  *
  * <h2>Per island</h2>
  * <ol>
- *   <li><b>Dispatch</b>: grid-following sources (solar, wind) run first, curtailed if there is surplus.
+ *   <li><b>Dispatch</b>: grid-following sources (solar, wind) run first. Surplus goes into the slack
+ *       source if it can absorb power (a battery inverter, see {@link SimInputs.Builder#sourceSink}),
+ *       otherwise it is curtailed.
  *       Grid-forming sources cover the rest in proportion to their available capacity. If supply is
  *       short, loads are shed by priority (highest served first).</li>
  *   <li><b>Power flow</b>: the slack source holds its node voltage; loads and other sources are current
@@ -55,6 +57,9 @@ public final class GridEngine {
         }
         for (int i = 0; i < in.sourceUpdateCount(); i++) {
             pendingChange += model.setSourceAvailable(in.sourceId(i), in.sourceWatts(i));
+        }
+        for (int i = 0; i < in.sinkUpdateCount(); i++) {
+            pendingChange += model.setSourceSink(in.sinkId(i), in.sinkWatts(i));
         }
 
         boolean due = !everSolved
@@ -137,6 +142,10 @@ public final class GridEngine {
         for (int s = 0; s < nS; s++) {
             avail[s] = model.sourceAvailable(g.sourceIds[s]);
         }
+        double[] sink = new double[nS];
+        for (int s = 0; s < nS; s++) {
+            sink[s] = model.sourceSink(g.sourceIds[s]);
+        }
 
         double[] loadTarget = new double[nL];
         double[] sourceTarget = new double[nS];
@@ -148,7 +157,7 @@ public final class GridEngine {
 
         List<IslandSummary> summaries = new ArrayList<>(g.islands.length);
         for (CompiledGrid.Island island : g.islands) {
-            summaries.add(solveIsland(island, demand, avail, loadTarget, sourceTarget,
+            summaries.add(solveIsland(island, demand, avail, sink, loadTarget, sourceTarget,
                     loadServed, sourceOut, branchNodalAmps, branchAmps, branchLoss));
         }
 
@@ -158,7 +167,7 @@ public final class GridEngine {
                 demand, loadServed, sourceOut, summaries, events);
     }
 
-    private IslandSummary solveIsland(CompiledGrid.Island is, double[] demand, double[] avail,
+    private IslandSummary solveIsland(CompiledGrid.Island is, double[] demand, double[] avail, double[] sink,
                                       double[] loadTarget, double[] sourceTarget,
                                       double[] loadServed, double[] sourceOut,
                                       double[] branchNodalAmps, double[] branchAmps, double[] branchLoss) {
@@ -195,7 +204,7 @@ public final class GridEngine {
         boolean shortage = false;
         boolean converged = false;
         for (int pass = 0; pass < MAX_DISPATCH_PASSES; pass++) {
-            shortage = dispatch(is, demand, avail, lossEstimate, loadTarget, sourceTarget);
+            shortage = dispatch(is, demand, avail, sink, lossEstimate, loadTarget, sourceTarget);
             converged = iterate(is, vSlack, loadTarget, sourceTarget);
             losses = branchFlows(is, branchNodalAmps, branchAmps, branchLoss);
             if (Math.abs(losses - lossEstimate) <= Math.max(1.0, 0.005 * totalDemand)) {
@@ -246,8 +255,8 @@ public final class GridEngine {
     }
 
     /** Fills load and source targets. @return true if loads had to be shed. */
-    private boolean dispatch(CompiledGrid.Island is, double[] demand, double[] avail, double lossEstimate,
-                             double[] loadTarget, double[] sourceTarget) {
+    private boolean dispatch(CompiledGrid.Island is, double[] demand, double[] avail, double[] sink,
+                             double lossEstimate, double[] loadTarget, double[] sourceTarget) {
         CompiledGrid g = grid;
         double totalDemand = 0;
         for (int l : is.loads) {
@@ -266,7 +275,10 @@ public final class GridEngine {
         double need = totalDemand + lossEstimate;
 
         if (following >= need) {
-            double scale = following > 0 ? need / following : 0;
+            // Surplus: the slack may soak some of it up (AC-coupled battery), the rest is curtailed.
+            // The slack's output then comes out of the power flow negative.
+            double absorbed = Math.min(following - need, sink[is.slackSource]);
+            double scale = following > 0 ? (need + absorbed) / following : 0;
             for (int s : is.sources) {
                 sourceTarget[s] = g.sourceForming[s] ? 0 : avail[s] * scale;
             }

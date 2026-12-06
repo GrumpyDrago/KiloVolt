@@ -33,6 +33,7 @@ public final class GridSimulator implements AutoCloseable {
     private final List<GridEdit> pendingEdits = new ArrayList<>();
     private final Map<Long, Double> pendingLoads = new LinkedHashMap<>();
     private final Map<Long, Double> pendingSources = new LinkedHashMap<>();
+    private final Map<Long, Double> pendingSinks = new LinkedHashMap<>();
 
     private CompletableFuture<SimResult> inFlight;
     private SimResult latest = SimResult.EMPTY;
@@ -64,6 +65,11 @@ public final class GridSimulator implements AutoCloseable {
 
     public void setSourceAvailable(long sourceId, double watts) {
         pendingSources.put(sourceId, watts);
+    }
+
+    /** How many watts a grid-forming source can absorb from surplus (see {@link SimInputs.Builder#sourceSink}). */
+    public void setSourceSink(long sourceId, double watts) {
+        pendingSinks.put(sourceId, watts);
     }
 
     /** Newest finished result. Call at the start of each tick. */
@@ -147,9 +153,11 @@ public final class GridSimulator implements AutoCloseable {
         SimInputs.Builder b = SimInputs.builder(tick).edits(pendingEdits);
         pendingLoads.forEach(b::loadDemand);
         pendingSources.forEach(b::sourceAvailable);
+        pendingSinks.forEach(b::sourceSink);
         pendingEdits.clear();
         pendingLoads.clear();
         pendingSources.clear();
+        pendingSinks.clear();
         return b.build();
     }
 }

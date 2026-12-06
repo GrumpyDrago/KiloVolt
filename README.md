@@ -27,6 +27,12 @@ powers machines from any tech mod.
   stack them into a rack
 - **Hybrid Inverter** (charges from the grid, takes over in a blackout), **Grid-Tie Inverter** (exports
   battery power; never islands), **UPS** and **Automatic Transfer Switch** for backup supplies
+- **Solar Panels** with a **Solar Inverter** (grid-tie) or **MPPT Charge Controller** (straight into a battery
+  rack); output follows the sun and the weather
+- **Small Wind Turbine** (more wind up high and in storms), **Micro-Hydro Turbine** (power from the water
+  column above it), **Geothermal Generator** (lava), **Biomass Generator** (burns furnace fuel, runs an
+  island on its own)
+- Off-grid: a hybrid inverter forming the grid soaks up surplus solar and wind into its batteries
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
 - **FE Outlet**: turns grid power into Forge Energy for any mod's machines (up to 7.36 kW)

@@ -95,6 +95,15 @@ public final class KVItems {
     public static final DeferredItem<?> AUTOMATIC_TRANSFER_SWITCH =
             ITEMS.registerSimpleBlockItem(KVBlocks.AUTOMATIC_TRANSFER_SWITCH);
 
+    // ---- Phase 7 ----
+    public static final DeferredItem<?> SOLAR_PANEL = ITEMS.registerSimpleBlockItem(KVBlocks.SOLAR_PANEL);
+    public static final DeferredItem<?> SOLAR_INVERTER = ITEMS.registerSimpleBlockItem(KVBlocks.SOLAR_INVERTER);
+    public static final DeferredItem<?> CHARGE_CONTROLLER = ITEMS.registerSimpleBlockItem(KVBlocks.CHARGE_CONTROLLER);
+    public static final DeferredItem<?> WIND_TURBINE = ITEMS.registerSimpleBlockItem(KVBlocks.WIND_TURBINE);
+    public static final DeferredItem<?> MICRO_HYDRO_TURBINE = ITEMS.registerSimpleBlockItem(KVBlocks.MICRO_HYDRO_TURBINE);
+    public static final DeferredItem<?> GEOTHERMAL_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.GEOTHERMAL_GENERATOR);
+    public static final DeferredItem<?> BIOMASS_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.BIOMASS_GENERATOR);
+
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));
 

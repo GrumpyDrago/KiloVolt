@@ -15,15 +15,19 @@ public final class SimInputs {
     private final double[] loadWatts;
     private final long[] sourceIds;
     private final double[] sourceWatts;
+    private final long[] sinkIds;
+    private final double[] sinkWatts;
 
     private SimInputs(long tick, List<GridEdit> edits, long[] loadIds, double[] loadWatts,
-                      long[] sourceIds, double[] sourceWatts) {
+                      long[] sourceIds, double[] sourceWatts, long[] sinkIds, double[] sinkWatts) {
         this.tick = tick;
         this.edits = List.copyOf(edits);
         this.loadIds = loadIds;
         this.loadWatts = loadWatts;
         this.sourceIds = sourceIds;
         this.sourceWatts = sourceWatts;
+        this.sinkIds = sinkIds;
+        this.sinkWatts = sinkWatts;
     }
 
     public static Builder builder(long tick) {
@@ -62,6 +66,18 @@ public final class SimInputs {
         return sourceWatts[i];
     }
 
+    public int sinkUpdateCount() {
+        return sinkIds.length;
+    }
+
+    public long sinkId(int i) {
+        return sinkIds[i];
+    }
+
+    public double sinkWatts(int i) {
+        return sinkWatts[i];
+    }
+
     public static final class Builder {
         private final long tick;
         private final List<GridEdit> edits = new ArrayList<>();
@@ -71,6 +87,9 @@ public final class SimInputs {
         private long[] sourceIds = new long[8];
         private double[] sourceWatts = new double[8];
         private int sourceCount;
+        private long[] sinkIds = new long[4];
+        private double[] sinkWatts = new double[4];
+        private int sinkCount;
 
         private Builder(long tick) {
             this.tick = tick;
@@ -108,10 +127,25 @@ public final class SimInputs {
             return this;
         }
 
+        /**
+         * Sets how many watts a grid-forming source can <em>absorb</em> (a battery inverter charging from
+         * surplus solar or wind). Used only when it is the island's slack; otherwise surplus is curtailed.
+         */
+        public Builder sourceSink(long sourceId, double watts) {
+            if (sinkCount == sinkIds.length) {
+                sinkIds = Arrays.copyOf(sinkIds, sinkCount * 2);
+                sinkWatts = Arrays.copyOf(sinkWatts, sinkCount * 2);
+            }
+            sinkIds[sinkCount] = sourceId;
+            sinkWatts[sinkCount++] = watts;
+            return this;
+        }
+
         public SimInputs build() {
             return new SimInputs(tick, edits,
                     Arrays.copyOf(loadIds, loadCount), Arrays.copyOf(loadWatts, loadCount),
-                    Arrays.copyOf(sourceIds, sourceCount), Arrays.copyOf(sourceWatts, sourceCount));
+                    Arrays.copyOf(sourceIds, sourceCount), Arrays.copyOf(sourceWatts, sourceCount),
+                    Arrays.copyOf(sinkIds, sinkCount), Arrays.copyOf(sinkWatts, sinkCount));
         }
     }
 }

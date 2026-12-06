@@ -195,6 +195,29 @@ class GridEngineTest {
     }
 
     @Test
+    void slackWithSinkAbsorbsSurplus() {
+        step(new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230), new GridEdit.AddNode(3, 230),
+                resistor(1, 1, 2, 0.01), resistor(2, 3, 2, 0.01),
+                new GridEdit.AddSource(1, 1, FORMING, 10_000, 230),
+                new GridEdit.AddSource(2, 3, FOLLOWING, 5000, 230), new GridEdit.AddLoad(1, 2, 0));
+        engine.step(SimInputs.builder(++tick).sourceSink(1, 3000).build());
+        SimResult r = demand(1, 1000);
+        // 4000 W of solar would be needed for 1000 W of load plus 3000 W into the battery: all 5000 W is
+        // available, so solar runs at ~4000 W and the forming source takes in ~3000 W.
+        double solar = r.sourceOutputWatts(2);
+        assertTrue(solar > 3990 && solar < 4100, "solar not curtailed down to the load: " + solar);
+        assertEquals(-3000, r.sourceOutputWatts(1), 60, "battery absorbs the surplus");
+        assertBalanced(r);
+
+        // The sink is capped by the surplus itself.
+        engine.step(SimInputs.builder(++tick).sourceSink(1, 50_000).build());
+        r = demand(1, 1000);
+        assertEquals(5000, r.sourceOutputWatts(2), 1e-6);
+        assertEquals(-4000, r.sourceOutputWatts(1), 60);
+        assertBalanced(r);
+    }
+
+    @Test
     void gridFormingSourcesShareByCapacity() {
         step(new GridEdit.AddNode(1, 400), new GridEdit.AddNode(2, 400), new GridEdit.AddNode(3, 400),
                 resistor(1, 1, 2, 0.001), resistor(2, 3, 2, 0.001),

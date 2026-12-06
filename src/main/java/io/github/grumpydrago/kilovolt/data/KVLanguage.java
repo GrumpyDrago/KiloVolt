@@ -209,6 +209,7 @@ final class KVLanguage extends LanguageProvider {
         add("readout.kilovolt.inverter.exporting", "Exporting to the grid");
         add("readout.kilovolt.inverter.out", "Output: %s");
         add("readout.kilovolt.inverter.in", "Charging at %s");
+        add("readout.kilovolt.inverter.surplus", "Charging at %s from surplus generation");
         add("readout.kilovolt.inverter.no_battery", "No batteries behind it");
         add("readout.kilovolt.inverter.modules", "%s battery module(s)");
         add("readout.kilovolt.ups.online", "On line");
@@ -221,6 +222,58 @@ final class KVLanguage extends LanguageProvider {
         add("readout.kilovolt.ats.supplies", "Main: %s, backup: %s");
         add("readout.kilovolt.ats.live", "live");
         add("readout.kilovolt.ats.dead", "dead");
+
+        // ---- Phase 7 ----
+        add(KVBlocks.SOLAR_PANEL.get(), "Solar Panel");
+        add(KVBlocks.SOLAR_INVERTER.get(), "Solar Inverter");
+        add(KVBlocks.CHARGE_CONTROLLER.get(), "MPPT Charge Controller");
+        add(KVBlocks.WIND_TURBINE.get(), "Small Wind Turbine");
+        add(KVBlocks.MICRO_HYDRO_TURBINE.get(), "Micro-Hydro Turbine");
+        add(KVBlocks.GEOTHERMAL_GENERATOR.get(), "Geothermal Generator");
+        add(KVBlocks.BIOMASS_GENERATOR.get(), "Biomass Generator");
+
+        add("tooltip.kilovolt.solar_panel.rating", "%s peak in full sun");
+        add("tooltip.kilovolt.solar_panel.array",
+                "Touching panels form an array; each needs open sky. Feed it to a solar inverter or charge controller");
+        add("tooltip.kilovolt.generator.rating", "Rated %s");
+        add("tooltip.kilovolt.generator.solar_inverter", "Panels on the back, 230 V AC out of the front");
+        add("tooltip.kilovolt.generator.wind_turbine",
+                "Mount it high and in the open: more wind with height and in storms, less near anything solid");
+        add("tooltip.kilovolt.generator.micro_hydro",
+                "Driven by the water column above it: about 157 W per metre of head, up to 16 m");
+        add("tooltip.kilovolt.generator.geothermal", "800 W for each lava source block touching it");
+        add("tooltip.kilovolt.generator.biomass",
+                "Burns furnace fuel (insert by hand or hopper; sneak-use to take it out). Redstone stops it");
+        add("tooltip.kilovolt.generator.following",
+                "Grid-following: needs a live grid (or hybrid inverter) to sync to; stops if it fails");
+        add("tooltip.kilovolt.generator.forming", "Grid-forming: can start and run an island by itself");
+        add("tooltip.kilovolt.charge_controller.rating", "%s, %s efficient, charges batteries straight from panels");
+        add("tooltip.kilovolt.charge_controller.faces", "Panels on the back, battery rack on the front");
+
+        add("message.kilovolt.generator.status", "Output %s of %s available; %s");
+        add("message.kilovolt.charge_controller.status", "Charging at %s; panels %s in sun at %s; %s battery module(s), %s charged");
+
+        add("readout.kilovolt.gen.output", "Output: %s of %s available (rated %s)");
+        add("readout.kilovolt.gen.curtailed", "Curtailed: not enough load");
+        add("readout.kilovolt.gen.no_grid", "No grid to follow: shut down");
+        add("readout.kilovolt.gen.starting", "Starting up");
+        add("readout.kilovolt.gen.no_panels", "No solar panels behind it");
+        add("readout.kilovolt.gen.solar", "Panels %s in sun, irradiance %s");
+        add("readout.kilovolt.gen.night", "Night: panels %s, no sun");
+        add("readout.kilovolt.gen.no_wind", "No wind here");
+        add("readout.kilovolt.gen.wind", "Wind %s m/s (exposure %s)");
+        add("readout.kilovolt.gen.calm", "Too calm: %s m/s (exposure %s)");
+        add("readout.kilovolt.gen.storm", "Cut out for storm: %s m/s (exposure %s)");
+        add("readout.kilovolt.gen.no_head", "No water above it");
+        add("readout.kilovolt.gen.hydro", "Head: %s m of water");
+        add("readout.kilovolt.gen.no_lava", "No lava source touching it");
+        add("readout.kilovolt.gen.geothermal", "%s lava source(s)");
+        add("readout.kilovolt.gen.no_fuel", "Out of fuel");
+        add("readout.kilovolt.gen.stopped", "Stopped by redstone");
+        add("readout.kilovolt.gen.fuel", "Fuel: %s in stock, about %s at this load");
+        add("readout.kilovolt.mppt.charging", "Charging batteries at %s");
+        add("readout.kilovolt.mppt.idle", "Idle");
+        add("readout.kilovolt.mppt.array", "Panels %s/%s in sun, irradiance %s (%s)");
 
         add("config.jade.plugin_kilovolt.electrical", "KiloVolt electrical readings");
 

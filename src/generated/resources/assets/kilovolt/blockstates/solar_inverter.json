@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=false,facing=east": {
+      "model": "kilovolt:block/solar_inverter",
+      "y": 90
+    },
+    "active=false,facing=north": {
+      "model": "kilovolt:block/solar_inverter"
+    },
+    "active=false,facing=south": {
+      "model": "kilovolt:block/solar_inverter",
+      "y": 180
+    },
+    "active=false,facing=west": {
+      "model": "kilovolt:block/solar_inverter",
+      "y": 270
+    },
+    "active=true,facing=east": {
+      "model": "kilovolt:block/solar_inverter_active",
+      "y": 90
+    },
+    "active=true,facing=north": {
+      "model": "kilovolt:block/solar_inverter_active"
+    },
+    "active=true,facing=south": {
+      "model": "kilovolt:block/solar_inverter_active",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "kilovolt:block/solar_inverter_active",
+      "y": 270
+    }
+  }
+}

@@ -90,6 +90,7 @@ public final class GridManager {
         final Set<Link> links = new HashSet<>();
         double sentDemand = Double.NaN;
         double sentAvailable = Double.NaN;
+        double sentSink = Double.NaN;
 
         Entry(long id, ElectricalNode node) {
             this.id = id;
@@ -591,7 +592,22 @@ public final class GridManager {
         }
     }
 
-    /** Watts the source at {@code key} delivered at the last solve (0 if none). */
+    /**
+     * Sets how many watts the grid-forming source at {@code key} can take in from surplus generation
+     * (a forming battery inverter charging from solar or wind). Real changes only.
+     */
+    public void setSink(NodeKey key, double watts) {
+        Entry entry = nodes.get(key);
+        if (closed || entry == null || entry.node.source() == null) {
+            return;
+        }
+        if (!(Math.abs(entry.sentSink - watts) <= 1e-3)) {
+            entry.sentSink = watts;
+            sim.setSourceSink(entry.id, watts);
+        }
+    }
+
+    /** Watts the source at {@code key} delivered at the last solve (0 if none; negative if it absorbed). */
     public double sourceWatts(NodeKey key) {
         Entry entry = nodes.get(key);
         return entry == null || entry.node.source() == null ? 0 : orZero(result.sourceOutputWatts(entry.id));

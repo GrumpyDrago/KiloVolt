@@ -261,5 +261,47 @@ final class KVRecipes extends RecipeProvider {
                 .define('I', Items.IRON_INGOT).define('R', Items.REPEATER).define('C', Items.COMPARATOR)
                 .define('K', KVItems.CONTACTOR.get())
                 .unlockedBy("has_contactor", has(KVItems.CONTACTOR.get())).save(out);
+
+        // ---- Phase 7 ----
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.SOLAR_PANEL.get(), 2)
+                .pattern("GGG").pattern("QLQ").pattern("ICI")
+                .define('G', Items.GLASS_PANE).define('Q', Items.QUARTZ).define('L', Items.LAPIS_LAZULI)
+                .define('I', Items.IRON_INGOT).define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_quartz", has(Items.QUARTZ)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.SOLAR_INVERTER.get())
+                .pattern("IQI").pattern("CRC").pattern("IPI")
+                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('R', Items.REPEATER).define('P', KVItems.SOLAR_PANEL.get())
+                .unlockedBy("has_solar_panel", has(KVItems.SOLAR_PANEL.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.CHARGE_CONTROLLER.get())
+                .pattern("IQI").pattern("CKC").pattern("IPI")
+                .define('I', Items.IRON_INGOT).define('Q', Items.QUARTZ).define('C', Items.COPPER_INGOT)
+                .define('K', Items.COMPARATOR).define('P', KVItems.SOLAR_PANEL.get())
+                .unlockedBy("has_solar_panel", has(KVItems.SOLAR_PANEL.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.WIND_TURBINE.get())
+                .pattern(" W ").pattern("WGW").pattern(" I ")
+                .define('W', Items.WHITE_WOOL).define('G', Items.COPPER_BLOCK).define('I', Items.IRON_BARS)
+                .unlockedBy("has_copper_block", has(Items.COPPER_BLOCK)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MICRO_HYDRO_TURBINE.get())
+                .pattern("IBI").pattern("CGC").pattern("III")
+                .define('I', Items.IRON_INGOT).define('B', Items.IRON_BARS).define('C', Items.COPPER_INGOT)
+                .define('G', Items.COPPER_BLOCK)
+                .unlockedBy("has_copper_block", has(Items.COPPER_BLOCK)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GEOTHERMAL_GENERATOR.get())
+                .pattern("NBN").pattern("CGC").pattern("NON")
+                .define('N', Items.NETHER_BRICKS).define('B', Items.BUCKET).define('C', Items.COPPER_INGOT)
+                .define('G', Items.COPPER_BLOCK).define('O', Items.OBSIDIAN)
+                .unlockedBy("has_obsidian", has(Items.OBSIDIAN)).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.BIOMASS_GENERATOR.get())
+                .pattern("IPI").pattern("CFC").pattern("IGI")
+                .define('I', Items.IRON_INGOT).define('P', Items.PISTON).define('C', Items.COPPER_INGOT)
+                .define('F', Items.BLAST_FURNACE).define('G', Items.COPPER_BLOCK)
+                .unlockedBy("has_blast_furnace", has(Items.BLAST_FURNACE)).save(out);
     }
 }

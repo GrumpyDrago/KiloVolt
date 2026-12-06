@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/micro_hydro_turbine_bottom",
+    "side": "kilovolt:block/micro_hydro_turbine_side",
+    "top": "kilovolt:block/micro_hydro_turbine_top"
+  }
+}

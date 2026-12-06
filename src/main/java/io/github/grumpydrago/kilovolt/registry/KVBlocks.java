@@ -4,6 +4,9 @@ import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.block.BackupDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.BatteryBlock;
 import io.github.grumpydrago.kilovolt.block.CableBlock;
+import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
+import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
+import io.github.grumpydrago.kilovolt.block.SolarPanelBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
@@ -23,7 +26,9 @@ import io.github.grumpydrago.kilovolt.sim.Cables;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.sim.storage.BatteryChemistry;
 import java.util.List;
+import java.util.function.Supplier;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -156,6 +161,28 @@ public final class KVBlocks {
             "automatic_transfer_switch", () -> new BackupDeviceBlock(BackupDeviceBlock.Kind.ATS,
                     device().mapColor(MapColor.COLOR_GRAY), KVBlockEntities.ATS));
 
+    // ---- Phase 7: small renewables ----
+    public static final DeferredBlock<SolarPanelBlock> SOLAR_PANEL = BLOCKS.register("solar_panel",
+            () -> new SolarPanelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(1.5f, 3f)
+                    .sound(SoundType.GLASS)));
+    public static final DeferredBlock<GeneratorBlock> SOLAR_INVERTER = generator("solar_inverter",
+            GeneratorBlock.Kind.SOLAR_INVERTER, device().mapColor(MapColor.SNOW), KVBlockEntities.SOLAR_INVERTER);
+    public static final DeferredBlock<ChargeControllerBlock> CHARGE_CONTROLLER = BLOCKS.register("charge_controller",
+            () -> new ChargeControllerBlock(device().mapColor(MapColor.COLOR_BLUE), KVBlockEntities.CHARGE_CONTROLLER));
+    public static final DeferredBlock<GeneratorBlock> WIND_TURBINE = generator("wind_turbine",
+            GeneratorBlock.Kind.WIND_TURBINE, device().mapColor(MapColor.SNOW).noOcclusion(),
+            KVBlockEntities.WIND_TURBINE);
+    public static final DeferredBlock<GeneratorBlock> MICRO_HYDRO_TURBINE = generator("micro_hydro_turbine",
+            GeneratorBlock.Kind.MICRO_HYDRO, device().mapColor(MapColor.COLOR_CYAN), KVBlockEntities.MICRO_HYDRO);
+    public static final DeferredBlock<GeneratorBlock> GEOTHERMAL_GENERATOR = generator("geothermal_generator",
+            GeneratorBlock.Kind.GEOTHERMAL, device().mapColor(MapColor.COLOR_ORANGE).strength(3f, 1200f),
+            KVBlockEntities.GEOTHERMAL);
+    public static final DeferredBlock<GeneratorBlock> BIOMASS_GENERATOR = generator("biomass_generator",
+            GeneratorBlock.Kind.BIOMASS, device().mapColor(MapColor.COLOR_GREEN)
+                    .lightLevel(s -> s.getValue(GeneratorBlock.ACTIVE) ? 11 : 0), KVBlockEntities.BIOMASS_GENERATOR);
+    public static final List<DeferredBlock<GeneratorBlock>> GENERATORS = List.of(SOLAR_INVERTER, WIND_TURBINE,
+            MICRO_HYDRO_TURBINE, GEOTHERMAL_GENERATOR, BIOMASS_GENERATOR);
+
     public static final List<DeferredBlock<CableBlock>> CABLES =
             List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
 
@@ -167,6 +194,12 @@ public final class KVBlocks {
                                                            VoltageClass voltageClass, MapColor color) {
         return BLOCKS.register(name, () -> new InlineDeviceBlock(type, voltageClass, device().mapColor(color),
                 KVBlockEntities.INLINE_DEVICE));
+    }
+
+    private static DeferredBlock<GeneratorBlock> generator(String name, GeneratorBlock.Kind kind,
+                                                           BlockBehaviour.Properties properties,
+                                                           Supplier<? extends BlockEntityType<?>> type) {
+        return BLOCKS.register(name, () -> new GeneratorBlock(kind, properties, type));
     }
 
     private static DeferredBlock<BatteryBlock> battery(String name, BatteryChemistry chemistry, MapColor color) {

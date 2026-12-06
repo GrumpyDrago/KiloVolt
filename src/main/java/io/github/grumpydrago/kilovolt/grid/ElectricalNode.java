@@ -74,6 +74,12 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
                 new Source(SourceKind.GRID_FORMING, maxWatts, LV_VOLTS, false), null);
     }
 
+    /** A generator connecting through {@code faces}: a grid-forming set or a grid-following renewable. */
+    public static ElectricalNode generator(int faces, SourceKind kind, double maxWatts) {
+        return new ElectricalNode(Kind.GENERATOR, LV_VOLTS, null, 1.0, -1, -1, faces,
+                new Source(kind, maxWatts, LV_VOLTS, false), null);
+    }
+
     public static ElectricalNode load(Kind kind, int priority) {
         return new ElectricalNode(kind, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES, null, new Load(priority));
     }

@@ -3,6 +3,11 @@ package io.github.grumpydrago.kilovolt.client.dev;
 import io.github.grumpydrago.kilovolt.block.BackupDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.CableRouteBlock;
 import io.github.grumpydrago.kilovolt.block.InverterBlock;
+import io.github.grumpydrago.kilovolt.block.ChargeControllerBlock;
+import io.github.grumpydrago.kilovolt.block.GeneratorBlock;
+import io.github.grumpydrago.kilovolt.blockentity.BiomassGeneratorBlockEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
 import io.github.grumpydrago.kilovolt.block.CrossarmBlock;
@@ -103,6 +108,72 @@ final class ScreenshotScene {
         board(level, o.offset(16, 0, 0));
         transmission(level, o.offset(30, 0, 0));
         storage(level, o.offset(0, 0, -20));
+        renewables(level, o.offset(0, 0, -30));
+    }
+
+    /**
+     * Phase 7: one island formed by a hybrid inverter and fed by a solar array (through a solar inverter), a
+     * wind turbine on a mast, a micro-hydro turbine under a water column and a geothermal generator against
+     * lava, all joined by a cable behind; the surplus charges the inverter's battery. Beside it a biomass set
+     * running a lamp on its own, and an MPPT charge controller filling a battery straight from two panels.
+     */
+    private static void renewables(ServerLevel level, BlockPos r) {
+        BlockState cable = KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState();
+        for (int x = 0; x <= 2; x++) {
+            for (int z = 0; z <= 1; z++) {
+                set(level, r.offset(x, 0, z), KVBlocks.SOLAR_PANEL.get().defaultBlockState());
+            }
+        }
+        set(level, r.east(3), generator(KVBlocks.SOLAR_INVERTER.get(), Direction.EAST));
+        set(level, r.east(4), cable);
+        set(level, r.offset(4, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        set(level, r.east(5), inverter(KVBlocks.HYBRID_INVERTER.get()).setValue(InverterBlock.FACING, Direction.WEST));
+        for (int y = 0; y <= 1; y++) {
+            set(level, r.offset(6, y, 0), KVBlocks.LFP_BATTERY.get().defaultBlockState());
+            battery(level, r.offset(6, y, 0), 0.6);
+        }
+        for (int x = 4; x <= 14; x++) {
+            set(level, r.offset(x, 0, 1), cable);
+        }
+
+        for (int y = 0; y <= 5; y++) {
+            set(level, r.offset(8, y, 0), cable);
+            set(level, r.offset(8, y, 1), KVBlocks.LATTICE_MAST.get().defaultBlockState());
+        }
+        set(level, r.offset(8, 0, 1), cable);
+        set(level, r.offset(8, 6, 0), generator(KVBlocks.WIND_TURBINE.get(), Direction.NORTH));
+
+        set(level, r.east(11), generator(KVBlocks.MICRO_HYDRO_TURBINE.get(), Direction.NORTH));
+        for (int y = 1; y <= 3; y++) {
+            for (int[] d : new int[][] {{-1, 0}, {1, 0}, {0, -1}, {0, 1}}) {
+                set(level, r.offset(11 + d[0], y, d[1]), Blocks.GLASS.defaultBlockState());
+            }
+            set(level, r.offset(11, y, 0), Blocks.WATER.defaultBlockState());
+        }
+
+        set(level, r.east(14), generator(KVBlocks.GEOTHERMAL_GENERATOR.get(), Direction.NORTH));
+        set(level, r.offset(15, 0, -1), Blocks.BLACKSTONE.defaultBlockState());
+        set(level, r.offset(16, 0, 0), Blocks.BLACKSTONE.defaultBlockState());
+        set(level, r.offset(15, 0, 1), Blocks.BLACKSTONE.defaultBlockState());
+        set(level, r.offset(15, 0, 0), Blocks.LAVA.defaultBlockState());
+
+        set(level, r.east(17), generator(KVBlocks.BIOMASS_GENERATOR.get(), Direction.NORTH));
+        if (level.getBlockEntity(r.east(17)) instanceof BiomassGeneratorBlockEntity biomass) {
+            biomass.fuel().insertItem(0, new ItemStack(Items.CHARCOAL, 32), false);
+        }
+        set(level, r.east(18), KVBlocks.LAMP.get().defaultBlockState());
+
+        for (int x = 20; x <= 21; x++) {
+            set(level, r.east(x), KVBlocks.SOLAR_PANEL.get().defaultBlockState());
+        }
+        set(level, r.east(22), KVBlocks.CHARGE_CONTROLLER.get().defaultBlockState()
+                .setValue(ChargeControllerBlock.FACING, Direction.EAST));
+        set(level, r.east(23), KVBlocks.NICKEL_IRON_BATTERY.get().defaultBlockState());
+        battery(level, r.east(23), 0.3);
+    }
+
+    private static BlockState generator(Block block, Direction facing) {
+        return block.defaultBlockState().setValue(GeneratorBlock.FACING, facing);
     }
 
     /**

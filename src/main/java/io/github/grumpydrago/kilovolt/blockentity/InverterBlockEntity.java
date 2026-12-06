@@ -23,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Battery inverter. One AC grid node (front face) whose role changes with the {@link Mode}: a charging load,
  * a battery-backed grid-forming source, a grid-following source, or nothing. Energy moves between the grid
- * and the battery rack every tick from the last solve's actual flows.
+ * and the battery rack every tick from the last solve's actual flows. While forming, surplus from solar or
+ * wind on the island flows back in and charges the rack (AC coupling) instead of being curtailed.
  */
 public class InverterBlockEntity extends ElectricalBlockEntity implements ServerTicking {
     static final double TICK_SECONDS = 0.05;
@@ -108,7 +109,11 @@ public class InverterBlockEntity extends ElectricalBlockEntity implements Server
         switch (mode) {
             case FORMING, EXPORTING -> {
                 double out = grid.sourceWatts(key());
-                bank.discharge(out / InverterBlock.EFFICIENCY, TICK_SECONDS);
+                if (out >= 0) {
+                    bank.discharge(out / InverterBlock.EFFICIENCY, TICK_SECONDS);
+                } else {
+                    bank.charge(-out * InverterBlock.EFFICIENCY, TICK_SECONDS); // soaking up surplus renewables
+                }
                 acWatts = out;
             }
             case CHARGING -> {
@@ -139,8 +144,12 @@ public class InverterBlockEntity extends ElectricalBlockEntity implements Server
     private void drive(GridManager grid) {
         double rated = kind().ratedWatts;
         switch (mode) {
-            case FORMING, EXPORTING -> grid.setAvailable(key(),
-                    Math.min(rated, bank.maxDischargeWatts() * InverterBlock.EFFICIENCY));
+            case FORMING, EXPORTING -> {
+                grid.setAvailable(key(), Math.min(rated, bank.maxDischargeWatts() * InverterBlock.EFFICIENCY));
+                if (mode == Mode.FORMING) {
+                    grid.setSink(key(), Math.min(rated, bank.maxChargeWatts() / InverterBlock.EFFICIENCY));
+                }
+            }
             case CHARGING -> grid.setDemand(key(), Math.min(rated, bank.maxChargeWatts() / InverterBlock.EFFICIENCY));
             default -> { }
         }

@@ -12,6 +12,8 @@ import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.AtsBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.ChargeControllerBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.GeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InverterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.TransformerBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.UpsBlockEntity;
@@ -81,6 +83,16 @@ public final class Readings {
         if (be instanceof AtsBlockEntity ats) {
             CompoundTag tag = new CompoundTag();
             tag.put("ats", ats.snapshot(present));
+            return tag;
+        }
+        if (be instanceof GeneratorBlockEntity generator) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("gen", generator.snapshot(present));
+            return tag;
+        }
+        if (be instanceof ChargeControllerBlockEntity controller) {
+            CompoundTag tag = new CompoundTag();
+            tag.put("mppt", controller.snapshot());
             return tag;
         }
         if (be instanceof TransformerBlockEntity transformer) {
@@ -159,8 +171,8 @@ public final class Readings {
                     .withStyle(t.getString("mode").equals("off") ? ChatFormatting.GOLD : ChatFormatting.GREEN));
             double ac = t.getDouble("ac");
             if (Math.abs(ac) > 0.5) {
-                out.add(Component.translatable(ac > 0 ? "readout.kilovolt.inverter.out" : "readout.kilovolt.inverter.in",
-                        Units.watts(Math.abs(ac))));
+                String key = ac > 0 ? "out" : t.getString("mode").equals("forming") ? "surplus" : "in";
+                out.add(Component.translatable("readout.kilovolt.inverter." + key, Units.watts(Math.abs(ac))));
             }
             if (t.getInt("modules") == 0) {
                 out.add(Component.translatable("readout.kilovolt.inverter.no_battery").withStyle(ChatFormatting.RED));
@@ -173,6 +185,24 @@ public final class Readings {
                     out.add(Component.translatable("readout.kilovolt.battery.remaining", Units.seconds(hours * 3600))
                             .withStyle(ChatFormatting.GRAY));
                 }
+            }
+            return out;
+        }
+        if (tag.contains("gen")) {
+            generatorLines(tag.getCompound("gen"), out);
+            return out;
+        }
+        if (tag.contains("mppt")) {
+            CompoundTag t = tag.getCompound("mppt");
+            double charging = t.getDouble("charging");
+            out.add(Component.translatable(charging > 1 ? "readout.kilovolt.mppt.charging" : "readout.kilovolt.mppt.idle",
+                    Units.watts(charging)).withStyle(charging > 1 ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            out.add(Component.translatable("readout.kilovolt.mppt.array", t.getInt("lit"), t.getInt("panels"),
+                    Units.percent(t.getDouble("sun")), Units.watts(t.getDouble("pv"))).withStyle(ChatFormatting.GRAY));
+            if (t.getInt("modules") == 0) {
+                out.add(Component.translatable("readout.kilovolt.inverter.no_battery").withStyle(ChatFormatting.RED));
+            } else {
+                out.add(chargeLine(t.getDouble("energy"), t.getDouble("cap")));
             }
             return out;
         }
@@ -284,6 +314,26 @@ public final class Readings {
             out.add(gridLine(r));
         }
         return out;
+    }
+
+    private static void generatorLines(CompoundTag t, List<Component> out) {
+        double outW = t.getDouble("out");
+        double avail = t.getDouble("avail");
+        if (t.getBoolean("following") && !t.getBoolean("grid") && avail > 0) {
+            out.add(Component.translatable("readout.kilovolt.gen.no_grid").withStyle(ChatFormatting.RED));
+        } else {
+            out.add(Component.translatable("readout.kilovolt.gen.output", Units.watts(outW), Units.watts(avail),
+                    Units.watts(t.getDouble("rated"))).withStyle(outW > 1 ? ChatFormatting.GREEN : ChatFormatting.GOLD));
+            if (t.getBoolean("following") && avail - outW > Math.max(10, 0.05 * avail) && outW > 0) {
+                out.add(Component.translatable("readout.kilovolt.gen.curtailed").withStyle(ChatFormatting.GRAY));
+            }
+        }
+        ListTag args = t.getList("ca", Tag.TAG_STRING);
+        Object[] a = new Object[args.size()];
+        for (int i = 0; i < a.length; i++) {
+            a[i] = args.getString(i);
+        }
+        out.add(Component.translatable("readout.kilovolt.gen." + t.getString("ck"), a).withStyle(ChatFormatting.GRAY));
     }
 
     private static void deviceLines(CompoundTag t, List<Component> out) {
