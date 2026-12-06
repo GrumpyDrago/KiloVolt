@@ -78,6 +78,7 @@ final class KVLanguage extends LanguageProvider {
         add("message.kilovolt.contactor", "Contactor: closed while it gets a redstone signal");
         add("message.kilovolt.meter.reading", "Energy used: %s");
         add("message.kilovolt.meter.reset", "Meter reset");
+        add("message.kilovolt.meter.reading_export", "Energy used: %s, exported: %s");
         add("message.kilovolt.protection.set", "Set to %s");
         add("message.kilovolt.board.installed", "%s fitted in way %s");
         add("message.kilovolt.board.occupied", "Way %s already has a breaker");
@@ -93,7 +94,8 @@ final class KVLanguage extends LanguageProvider {
         add("readout.kilovolt.trip_progress", "Overloaded: %s of the way to tripping");
         add("readout.kilovolt.line_load", "Line %s, load %s");
         add("readout.kilovolt.no_supply", "no supply");
-        add("readout.kilovolt.meter", "Energy: %s, power: %s");
+        add("readout.kilovolt.meter", "Energy in: %s, power: %s (negative = exporting)");
+        add("readout.kilovolt.meter_export", "Energy out: %s");
         add("readout.kilovolt.board_supply", "Supply: %s");
         add("readout.kilovolt.board_supply_dead", "No supply");
         add("readout.kilovolt.way", "Way %s (%s): %s");
@@ -492,6 +494,12 @@ final class KVLanguage extends LanguageProvider {
         add("category.kilovolt.electrolysis", "Electrolysis");
         add("emi.category.kilovolt.arc_furnace", "Electric Arc Furnace");
         add("emi.category.kilovolt.electrolysis", "Electrolysis");
+        add("category.kilovolt.liquid_fuels", "Liquid Fuels");
+        add("emi.category.kilovolt.liquid_fuels", "Liquid Fuels");
+        add("info.kilovolt.fuel.heat", "Heat: %s per bucket");
+        add("info.kilovolt.fuel.engine", "Diesel set: %s electric per bucket");
+        add("info.kilovolt.fuel.runtime", "A bucket runs it %s at full load");
+        add("info.kilovolt.fuel.boiler_only", "Boilers only: too heavy for an engine");
         add("info.kilovolt.machine.energy", "%s at %s · %s");
         advancement("root", "KiloVolt", "Get some LV cable: electricity, done properly");
         advancement("safety", "Protection First", "Get a circuit breaker");

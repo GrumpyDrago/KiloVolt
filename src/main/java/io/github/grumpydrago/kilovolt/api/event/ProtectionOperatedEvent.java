@@ -41,7 +41,7 @@ public final class ProtectionOperatedEvent extends Event {
         return pos;
     }
 
-    /** breaker, fuse, rcd or frequency_relay. */
+    /** breaker, fuse, rcd, frequency_relay, or board_way (an MCB in a distribution board). */
     public String getDevice() {
         return device;
     }

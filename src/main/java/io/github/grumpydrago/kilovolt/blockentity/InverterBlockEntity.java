@@ -94,6 +94,7 @@ public class InverterBlockEntity extends ElectricalBlockEntity implements Server
             rescan = RESCAN_TICKS;
             bank = BatteryBank.scan(level, worldPosition.relative(front().getOpposite()));
         }
+        bank.claim(worldPosition, level.getGameTime());
         GridManager grid = GridManager.get(level);
         settle(grid);
         modeAge++;

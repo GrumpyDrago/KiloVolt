@@ -44,6 +44,7 @@ public class ChargeControllerBlockEntity extends BlockEntity implements ServerTi
             sun = SolarArray.irradiance(level);
         }
         double dc = Math.min(ChargeControllerBlock.RATED_WATTS, array.watts(sun)) * ChargeControllerBlock.EFFICIENCY;
+        bank.claim(worldPosition, level.getGameTime());
         chargingWatts = bank.charge(dc, TICK_SECONDS);
 
         boolean active = chargingWatts > 1.0;

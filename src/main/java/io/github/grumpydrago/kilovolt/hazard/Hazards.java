@@ -13,6 +13,7 @@ import io.github.grumpydrago.kilovolt.block.SurgeArresterBlock;
 import io.github.grumpydrago.kilovolt.block.TowerPartBlock;
 import io.github.grumpydrago.kilovolt.block.UtilityPoleBlock;
 import io.github.grumpydrago.kilovolt.blockentity.ChargeControllerBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InverterBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.SolarInverterBlockEntity;
@@ -481,6 +482,9 @@ public final class Hazards {
             BlockEntity be = level.getBlockEntity(pos);
             if (severity >= 1 && be instanceof InlineDeviceBlockEntity device) {
                 device.surgeTrip();
+            }
+            if (severity >= 1 && be instanceof DistributionBoardBlockEntity board) {
+                board.surgeTrip();
             }
             if (severity >= 2 && (be instanceof TransformerBlockEntity || be instanceof InverterBlockEntity
                     || be instanceof UpsBlockEntity || be instanceof SolarInverterBlockEntity

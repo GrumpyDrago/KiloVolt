@@ -13,6 +13,11 @@
   by bucket or pipe. Solid fuel is burnt first.
 - Recipes for other mods' **lead, nickel, aluminium and steel dusts** (smelting and blasting), and steel from
   iron dust in the arc furnace. They only load when some mod adds those dusts.
+- **JEI / EMI Liquid Fuels page**: every fluid in the liquid-fuels data map, with its heat per bucket, what a
+  bucket makes in the diesel set and how long it runs it; boiler-only fuels are marked. Diesel generator and
+  firebox hatch are its catalysts.
+- Energy meters count **export** (power flowing back from the load side) separately from energy used; SCADA
+  gets `exportWh`.
 
 ### Changed
 - Recipes take common `c:` tags instead of vanilla items (copper and iron ingots, nuggets, redstone, glass,
@@ -23,6 +28,19 @@
   `c:circuits/basic`). Electrical steel is tagged `c:ingots/electrical_steel` and lithium carbonate
   `c:dusts/lithium_carbonate`.
 - The water intake takes any water (`c:water`) and can be filled with a bucket.
+- Cables only connect to equipment of their voltage class or higher: an MV cable no longer joins (or draws an
+  arm to) LV breakers, outlets, generators and machines. Cables of different classes touching still connect, and
+  an LV one on live MV still flashes over.
+- Junction boxes take the class of the cable in the slot they tap, so MV route slots can be broken out to MV
+  cable.
+
+### Fixed
+- Distribution board MCBs now post the protection event when they trip, trip in lightning surges like other
+  breakers, and refuse to close between two live islands that are out of step.
+- Closing a fuse between two out-of-step live islands draws an arc, as with an isolator.
+- Two inverters (or an inverter and a charge controller) on the same batteries share each module's charge and
+  discharge rating instead of each getting all of it.
+- The UPS's load readout no longer includes its own battery charging.
 
 ## [0.1.0] - first alpha
 

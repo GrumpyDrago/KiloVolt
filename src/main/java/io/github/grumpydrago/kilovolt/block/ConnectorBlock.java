@@ -57,6 +57,17 @@ public class ConnectorBlock extends DeviceBlock {
     private final VoltageClass voltageClass;
     private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 
+    @Override
+    public boolean isConductor() {
+        return true;
+    }
+
+    @Override
+    public VoltageClass terminalClass(net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
+                                      BlockState state, Direction side) {
+        return voltageClass;
+    }
+
     public ConnectorBlock(VoltageClass voltageClass, Properties properties,
                           Supplier<? extends BlockEntityType<?>> type) {
         super(properties, type);

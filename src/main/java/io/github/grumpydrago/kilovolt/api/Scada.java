@@ -199,7 +199,10 @@ public final class Scada {
                 out.put("setpointHz", d.setpointHz());
                 out.put("shed", d.isShed());
             }
-            case METER -> out.put("energyWh", d.energyJoules() / 3600);
+            case METER -> {
+                out.put("energyWh", d.energyJoules() / 3600);
+                out.put("exportWh", d.exportJoules() / 3600);
+            }
             default -> { }
         }
     }

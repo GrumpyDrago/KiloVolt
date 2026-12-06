@@ -111,8 +111,10 @@ public class UpsBlockEntity extends ElectricalBlockEntity implements ServerTicki
             loadWatts = grid.sourceWatts(loadKey());
             battery.discharge(loadWatts / EFFICIENCY, TICK_SECONDS);
         } else if (mode == Mode.ONLINE) {
-            battery.charge(grid.servedWatts(loadKey()) * EFFICIENCY, TICK_SECONDS);
-            loadWatts = grid.branchAmps(switchId) * grid.nodeVolts(loadKey());
+            double charging = grid.servedWatts(loadKey());
+            battery.charge(charging * EFFICIENCY, TICK_SECONDS);
+            // What comes through the switch feeds both the load and our own charger: report only the load.
+            loadWatts = Math.max(0, Math.abs(grid.branchAmps(switchId)) * grid.nodeVolts(loadKey()) - charging);
         } else {
             loadWatts = 0;
         }

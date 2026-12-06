@@ -128,6 +128,14 @@ public class TransformerBlock extends TickingEntityBlock implements ElectricalBl
         return SHAPES.get(kind);
     }
 
+    /** The front is the secondary (lower voltage); the back and top the primary. */
+    @Override
+    public io.github.grumpydrago.kilovolt.sim.VoltageClass terminalClass(net.minecraft.world.level.BlockGetter level,
+            BlockPos pos, BlockState state, Direction side) {
+        return io.github.grumpydrago.kilovolt.sim.VoltageClass.forVolts(
+                side == state.getValue(FACING) ? kind.secondaryVolts : kind.primaryVolts);
+    }
+
     /** Primary through the back and top, secondary through the front. */
     @Override
     public boolean connectsOn(BlockState state, Direction side) {

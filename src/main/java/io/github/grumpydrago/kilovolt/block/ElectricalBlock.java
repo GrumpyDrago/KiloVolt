@@ -1,6 +1,9 @@
 package io.github.grumpydrago.kilovolt.block;
 
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -11,5 +14,33 @@ public interface ElectricalBlock {
     /** Whether a cable touching {@code side} of this block connects. Devices with terminals restrict this. */
     default boolean connectsOn(BlockState state, Direction side) {
         return true;
+    }
+
+    /**
+     * Insulation class of the terminal on {@code side}. A conductor of a higher class doesn't fit it (an MV cable
+     * won't go into an LV outlet or breaker); see {@link #fits}.
+     */
+    default VoltageClass terminalClass(BlockGetter level, BlockPos pos, BlockState state, Direction side) {
+        return VoltageClass.LV;
+    }
+
+    /**
+     * A bare or insulated conductor (cable, insulator) rather than a device terminal. Conductors join each other
+     * whatever their class: an LV cable touching an energised MV one is a fault, and flashes over.
+     */
+    default boolean isConductor() {
+        return false;
+    }
+
+    /**
+     * Whether a conductor of class {@code conductor} connects to {@code side} of the electrical block at
+     * {@code pos}: it must accept that face, and be a conductor too or have a terminal of at least that class.
+     * Mirrors the grid's link rule (GridManager.canLink), so what a cable draws is what it is joined to.
+     */
+    static boolean fits(VoltageClass conductor, BlockGetter level, BlockPos pos, BlockState state, Direction side) {
+        if (!(state.getBlock() instanceof ElectricalBlock e) || !e.connectsOn(state, side)) {
+            return false;
+        }
+        return e.isConductor() || conductor.ordinal() <= e.terminalClass(level, pos, state, side).ordinal();
     }
 }

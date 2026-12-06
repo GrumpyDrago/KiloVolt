@@ -17,6 +17,14 @@ public class GeneratorTerminalBlock extends Block implements ElectricalBlock {
         super(properties);
     }
 
+    /** 11 kV bushings. */
+    @Override
+    public io.github.grumpydrago.kilovolt.sim.VoltageClass terminalClass(net.minecraft.world.level.BlockGetter level,
+            net.minecraft.core.BlockPos pos, net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.core.Direction side) {
+        return io.github.grumpydrago.kilovolt.sim.VoltageClass.MV;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip,
                                 TooltipFlag flag) {

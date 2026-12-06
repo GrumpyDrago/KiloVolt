@@ -95,6 +95,12 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
     }
 
     @Override
+    public VoltageClass terminalClass(net.minecraft.world.level.BlockGetter level, BlockPos pos, BlockState state,
+                                      Direction side) {
+        return voltageClass;
+    }
+
+    @Override
     public boolean connectsOn(BlockState state, Direction side) {
         Direction facing = state.getValue(FACING);
         return side == facing || side == facing.getOpposite();

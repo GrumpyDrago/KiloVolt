@@ -9,6 +9,7 @@ import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.compat.info.ConductorGuide;
+import io.github.grumpydrago.kilovolt.compat.info.FuelGuide;
 import io.github.grumpydrago.kilovolt.compat.info.StructureGuide;
 import io.github.grumpydrago.kilovolt.compat.info.StructureRenderer;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
@@ -22,7 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.Block;
 
 /**
- * EMI integration: the same power-station and cable-chart pages as JEI. Discovered by annotation, so never
+ * EMI integration: the same pages as JEI (power stations, cable chart, machines, liquid fuels). Discovered by annotation, so never
  * loaded when EMI is absent.
  */
 @EmiEntrypoint
@@ -31,6 +32,9 @@ public final class KiloVoltEmiPlugin implements EmiPlugin {
             EmiStack.of(KVBlocks.STEAM_PLANT_CONTROLLER.get()));
     static final EmiRecipeCategory CONDUCTORS = new EmiRecipeCategory(KiloVolt.id("conductors"),
             EmiStack.of(KVItems.STANDARD_LV_CABLE.get()));
+
+    static final EmiRecipeCategory FUELS = new EmiRecipeCategory(KiloVolt.id("liquid_fuels"),
+            EmiStack.of(KVItems.DIESEL_GENERATOR.get()));
 
     static final EmiRecipeCategory ARC_FURNACE = new EmiRecipeCategory(KiloVolt.id("arc_furnace"),
             EmiStack.of(KVItems.ARC_FURNACE.get()));
@@ -57,6 +61,31 @@ public final class KiloVoltEmiPlugin implements EmiPlugin {
         }
         for (ConductorGuide c : ConductorGuide.all()) {
             registry.addRecipe(new ConductorRecipe(c));
+        }
+        registry.addCategory(FUELS);
+        registry.addWorkstation(FUELS, EmiStack.of(KVItems.DIESEL_GENERATOR.get()));
+        registry.addWorkstation(FUELS, EmiStack.of(KVItems.FIREBOX_HATCH.get()));
+        for (FuelGuide f : FuelGuide.all()) {
+            registry.addRecipe(new FuelRecipe(f));
+        }
+    }
+
+    private static final class FuelRecipe extends BasicEmiRecipe {
+        private final FuelGuide f;
+
+        FuelRecipe(FuelGuide f) {
+            super(FUELS, KiloVolt.id("/liquid_fuels/" + f.path()), 170, 36);
+            this.f = f;
+            inputs.add(EmiStack.of(f.fluid(), 1000));
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            widgets.addSlot(inputs.getFirst(), 0, 0);
+            List<Component> lines = f.lines();
+            for (int i = 0; i < lines.size(); i++) {
+                widgets.addText(lines.get(i), 22, 1 + 11 * i, 0xFF404040, false);
+            }
         }
     }
 

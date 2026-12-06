@@ -1,5 +1,6 @@
 package io.github.grumpydrago.kilovolt.blockentity;
 
+import io.github.grumpydrago.kilovolt.api.event.ProtectionOperatedEvent;
 import io.github.grumpydrago.kilovolt.block.DistributionBoardBlock;
 import io.github.grumpydrago.kilovolt.block.ServerTicking;
 import io.github.grumpydrago.kilovolt.block.WayState;
@@ -12,6 +13,8 @@ import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
 import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
 import io.github.grumpydrago.kilovolt.registry.KVItems;
 import io.github.grumpydrago.kilovolt.sim.protection.ProtectionState;
+import io.github.grumpydrago.kilovolt.grid.Units;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -26,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -150,13 +154,52 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             }
             way.amps = way.closed ? grid.branchAmps(way.branchId) : 0;
             if (way.protection.update(way.spec.curve(), way.amps, way.spec.amps(), TICK_SECONDS) && way.closed) {
-                way.closed = false;
-                way.tripped = true;
-                grid.setSwitch(way.branchId, false);
-                level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.6f);
-                syncState();
+                trip(level, way, ProtectionOperatedEvent.Cause.OVERCURRENT);
             }
         }
+    }
+
+    private void trip(ServerLevel level, Way way, ProtectionOperatedEvent.Cause cause) {
+        double amps = way.amps;
+        way.closed = false;
+        way.tripped = true;
+        GridManager.get(level).setSwitch(way.branchId, false);
+        level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.6f);
+        syncState();
+        NeoForge.EVENT_BUS.post(new ProtectionOperatedEvent(level, worldPosition, "board_way", cause, amps));
+    }
+
+    /** A lightning surge flashed over the board: every closed MCB trips. */
+    public void surgeTrip() {
+        if (level instanceof ServerLevel server) {
+            for (Way way : ways) {
+                if (way.spec != null && way.closed) {
+                    trip(server, way, ProtectionOperatedEvent.Cause.SURGE);
+                }
+            }
+        }
+    }
+
+    /**
+     * Why a way can't be switched on now, or {@code null} if it can: as with a breaker, closing between two live
+     * islands that are out of step is refused.
+     */
+    public @Nullable Component wayBlocker(int way) {
+        if (!(level instanceof ServerLevel server) || ways[way].spec == null || ways[way].closed) {
+            return null;
+        }
+        GridManager grid = GridManager.get(server);
+        double fa = grid.frequency(busKey());
+        double fb = grid.frequency(wayKey(way));
+        if (fa <= 0 || fb <= 0 || grid.sameIsland(busKey(), wayKey(way))) {
+            return null;
+        }
+        double dv = Math.abs(grid.nodeVolts(busKey()) - grid.nodeVolts(wayKey(way))) / ElectricalNode.LV_VOLTS;
+        if (Math.abs(fa - fb) <= InlineDeviceBlockEntity.SYNC_HZ && dv <= InlineDeviceBlockEntity.SYNC_VOLTS) {
+            return null;
+        }
+        return Component.translatable("message.kilovolt.device.sync_fail", Units.hertz(fa), Units.hertz(fb),
+                Units.percent(dv)).withStyle(ChatFormatting.RED);
     }
 
     /** Fits an MCB into an empty way (switched on). @return true if it was fitted */
@@ -204,7 +247,9 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             }
             return;
         }
-        setWay(way, !w.closed);
+        if (!switchWay(way, !w.closed, player)) {
+            return;
+        }
         player.displayClientMessage(Component.translatable(w.closed ? "message.kilovolt.device.on"
                 : "message.kilovolt.device.off"), true);
     }
@@ -287,7 +332,25 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
         };
     }
 
-    /** Switches a way on (resetting a trip) or off. */
+    /**
+     * Switches a way for {@code player}, telling them if it's refused (out of step).
+     *
+     * @return whether it switched
+     */
+    public boolean switchWay(int way, boolean on, Player player) {
+        Component blocker = on ? wayBlocker(way) : null;
+        if (blocker != null) {
+            player.displayClientMessage(blocker, true);
+            if (level != null) {
+                level.playSound(null, worldPosition, SoundEvents.VILLAGER_NO, SoundSource.BLOCKS, 0.4f, 1.5f);
+            }
+            return false;
+        }
+        setWay(way, on);
+        return true;
+    }
+
+    /** Switches a way on (resetting a trip) or off, without the sync check. */
     public void setWay(int way, boolean on) {
         Way w = ways[way];
         if (w.spec == null) {

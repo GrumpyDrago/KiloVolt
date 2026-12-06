@@ -115,7 +115,7 @@ public class BoardMenu extends AbstractContainerMenu {
         if (board == null || way < 0 || way >= WAYS || board.waySpec(way) == null) {
             return false;
         }
-        board.setWay(way, board.wayState(way) != WayState.ON);
+        board.switchWay(way, board.wayState(way) != WayState.ON, player);
         return true;
     }
 

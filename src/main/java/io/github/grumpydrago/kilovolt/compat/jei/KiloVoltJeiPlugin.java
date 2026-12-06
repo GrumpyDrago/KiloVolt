@@ -2,6 +2,7 @@ package io.github.grumpydrago.kilovolt.compat.jei;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.compat.info.ConductorGuide;
+import io.github.grumpydrago.kilovolt.compat.info.FuelGuide;
 import io.github.grumpydrago.kilovolt.compat.info.StructureGuide;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine;
@@ -19,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * JEI integration: a "Power Station" page for each multiblock (3D view, blocks needed, what it does) and a
- * "Cables &amp; Lines" chart. Discovered by annotation, so never loaded when JEI is absent.
+ * "Cables &amp; Lines" chart, the electric machines' recipes and the liquid fuels (from any mod). Discovered by annotation, so never loaded when JEI is absent.
  */
 @JeiPlugin
 public final class KiloVoltJeiPlugin implements IModPlugin {
@@ -29,6 +30,9 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
             RecipeType.create(KiloVolt.MOD_ID, "power_station", StructureGuide.class);
     public static final RecipeType<ConductorGuide> CONDUCTORS =
             RecipeType.create(KiloVolt.MOD_ID, "conductors", ConductorGuide.class);
+
+    public static final RecipeType<FuelGuide> FUELS =
+            RecipeType.create(KiloVolt.MOD_ID, "liquid_fuels", FuelGuide.class);
 
     public static final RecipeType<ElectricRecipe> ARC_FURNACE =
             RecipeType.create(KiloVolt.MOD_ID, "arc_furnace", ElectricRecipe.class);
@@ -48,13 +52,14 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(new StructureCategory(gui), new ConductorCategory(gui),
-                new MachineCategory(gui, Machine.ARC_FURNACE), new MachineCategory(gui, Machine.ELECTROLYTIC_CELL));
+                new MachineCategory(gui, Machine.ARC_FURNACE), new MachineCategory(gui, Machine.ELECTROLYTIC_CELL), new FuelCategory(gui));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(STRUCTURES, StructureGuide.all());
         registration.addRecipes(CONDUCTORS, ConductorGuide.all());
+        registration.addRecipes(FUELS, FuelGuide.all());
         var level = net.minecraft.client.Minecraft.getInstance().level;
         if (level != null) {
             for (Machine m : Machine.values()) {
@@ -80,6 +85,7 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
                 case "conductors" -> CONDUCTORS;
                 case "arc_furnace" -> ARC_FURNACE;
                 case "electrolysis" -> ELECTROLYSIS;
+                case "liquid_fuels" -> FUELS;
                 default -> STRUCTURES;
             };
             runtime.getGuiRuntime().getRecipesGui().showTypes(List.of(type));
@@ -93,5 +99,7 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
         }
         registration.addRecipeCatalyst(KVItems.ARC_FURNACE.get(), ARC_FURNACE);
         registration.addRecipeCatalyst(KVItems.ELECTROLYTIC_CELL.get(), ELECTROLYSIS);
+        registration.addRecipeCatalyst(KVItems.DIESEL_GENERATOR.get(), FUELS);
+        registration.addRecipeCatalyst(KVItems.FIREBOX_HATCH.get(), FUELS);
     }
 }

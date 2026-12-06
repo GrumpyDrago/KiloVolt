@@ -13,7 +13,10 @@ powers machines from any tech mod.
   out the cable you click. A route joins the run you lay it along and any route pointing at it, so runs turn
   corners and branch, while runs laid side by side or stacked stay separate circuits. Bundled cables are derated
   like the real thing.
-- **Junction Box**: connects one slot of a route to ordinary cables and machines (right-click to pick the slot)
+- **Junction Box**: connects one slot of a route to ordinary cables and machines (right-click to pick the slot).
+  It takes the class of the cable in that slot, so an MV slot breaks out to MV cable only.
+- Cables only fit equipment rated for their voltage: an MV cable won't connect to an LV breaker, outlet or
+  machine (it does to transformer primaries, MV switchgear and power-station terminals).
 - **LV Wire Connector + LV Aerial Cable**: string overhead lines up to 32 blocks between connectors;
   **Utility Pole** to put them on. While stringing, a preview shows where the wire will hang and whether it
   fits (green) or not (red, with the reason). **Wire Cutters** take down the span you aim at and give the
@@ -22,7 +25,7 @@ powers machines from any tech mod.
 - **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit. Click a
   way to switch it, or the board's frame to open its screen (fit, remove and switch breakers, live currents).
   A breaker rated above the cable it feeds is flagged
-- **Isolator Switch, Contactor** (redstone-controlled), **Energy Meter**, **Lamp**
+- **Isolator Switch, Contactor** (redstone-controlled), **Energy Meter** (counts import and export separately), **Lamp**
 - **Transformers**: Pole-Mount and Pad-Mount (11 kV / 230 V, 50 kVA and 500 kVA, off-circuit taps ±5 %) and the
   substation **Power Transformer** (132 kV / 11 kV, 30 MVA, automatic on-load tap changer). They work both
   ways: feed the low side to step up
@@ -119,8 +122,8 @@ No GPU? Point `mesaDir` in `~/.gradle/gradle.properties` at Mesa's x64 folder
 
 ## Optional integrations
 - **Jade**: live readings on hover
-- **JEI / EMI**: a 3D page for each power station (blocks needed, what it does), the cable chart, and the arc
-  furnace and electrolysis recipes
+- **JEI / EMI**: a 3D page for each power station (blocks needed, what it does), the cable chart, the arc
+  furnace and electrolysis recipes, and every liquid fuel (from any mod) with its heat and diesel-set runtime
 - **Patchouli**: the *KiloVolt Field Guide* (book + copper ingot), with in-world previews of every power station
 - **CC: Tweaked**: KiloVolt blocks are peripherals, for SCADA:
   ```lua

@@ -501,6 +501,9 @@ public final class Readings {
         if (type == InlineDeviceBlock.Type.METER) {
             out.add(Component.translatable("readout.kilovolt.meter", Units.energy(t.getDouble("energy")),
                     Units.watts(t.getDouble("watts"))));
+            if (t.getDouble("export") > 0) {
+                out.add(Component.translatable("readout.kilovolt.meter_export", Units.energy(t.getDouble("export"))));
+            }
         }
     }
 

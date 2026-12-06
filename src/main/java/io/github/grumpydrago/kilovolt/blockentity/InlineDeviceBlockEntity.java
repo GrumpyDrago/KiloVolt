@@ -63,7 +63,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     private boolean tripped;
     private boolean blown;
     private final ProtectionState protection = new ProtectionState();
+    /** Meter: energy imported (line side to load side), and exported (back the other way). */
     private double energyJoules;
+    private double exportJoules;
     private double lastAmps;
     private long branchId = -1;
     private double setpointHz = 49.0;
@@ -168,8 +170,12 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         } else if (type == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
             relayTick(level, grid.frequency(lineKey()));
         } else if (type == InlineDeviceBlock.Type.METER && closed) {
-            double watts = lastAmps * grid.nodeVolts(loadKey());
-            energyJoules += watts * TICK_SECONDS;
+            double watts = grid.branchFlow(branchId) * grid.nodeVolts(loadKey()); // + line → load
+            if (watts >= 0) {
+                energyJoules += watts * TICK_SECONDS;
+            } else {
+                exportJoules -= watts * TICK_SECONDS;
+            }
             if (level.getGameTime() % 100 == 0) {
                 setChanged();
             }
@@ -439,6 +445,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 if (blown) {
                     player.displayClientMessage(Component.translatable("message.kilovolt.fuse.blown")
                             .withStyle(ChatFormatting.RED), true);
+                } else if (!closed && syncBlocker() != null) {
+                    // A fuse carrier pushed in between two live islands out of step: it flashes over.
+                    arc(player, "message.kilovolt.hazard.out_of_phase");
                 } else {
                     setClosed(!closed);
                     message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
@@ -465,11 +474,15 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             case METER -> {
                 if (player.isShiftKeyDown()) {
                     energyJoules = 0;
+                    exportJoules = 0;
                     setChanged();
                     message(player, "message.kilovolt.meter.reset");
                 } else {
-                    player.displayClientMessage(Component.translatable("message.kilovolt.meter.reading",
-                            Units.energy(energyJoules)), true);
+                    player.displayClientMessage(exportJoules > 0
+                            ? Component.translatable("message.kilovolt.meter.reading_export",
+                                    Units.energy(energyJoules), Units.energy(exportJoules))
+                            : Component.translatable("message.kilovolt.meter.reading", Units.energy(energyJoules)),
+                            true);
                 }
             }
         }
@@ -574,8 +587,14 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         return protection.progress();
     }
 
+    /** Energy imported through the meter (line side to load side), J. */
     public double energyJoules() {
         return energyJoules;
+    }
+
+    /** Energy exported back through the meter (load side to line side), J. */
+    public double exportJoules() {
+        return exportJoules;
     }
 
     // ---- persistence ------------------------------------------------------------------------
@@ -606,6 +625,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         tag.putBoolean("blown", blown);
         tag.putDouble("progress", protection.progress());
         tag.putDouble("energy", energyJoules);
+        tag.putDouble("export", exportJoules);
         tag.putDouble("setpoint", setpointHz);
         tag.putBoolean("shed", shed);
         if (lockOwner != null) {
@@ -625,6 +645,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         blown = tag.getBoolean("blown");
         protection.setProgress(tag.getDouble("progress"));
         energyJoules = tag.getDouble("energy");
+        exportJoules = tag.getDouble("export");
         if (tag.contains("setpoint")) {
             setpointHz = tag.getDouble("setpoint");
         }
@@ -664,7 +685,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         }
         if (type() == InlineDeviceBlock.Type.METER) {
             t.putDouble("energy", energyJoules);
-            t.putDouble("watts", grid == null ? 0 : lastAmps * grid.nodeVolts(loadKey()));
+            t.putDouble("export", exportJoules);
+            t.putDouble("watts", grid == null ? 0 : grid.branchFlow(branchId) * grid.nodeVolts(loadKey()));
         }
         return t;
     }

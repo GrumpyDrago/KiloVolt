@@ -657,6 +657,15 @@ public final class GridManager {
         if (!a.connectsThrough(toB) || !b.connectsThrough(toB.getOpposite())) {
             return false;
         }
+        if (a.isConductor() != b.isConductor()) {
+            // A cable only fits a terminal of its own class or higher: an 11 kV cable won't go into an LV breaker.
+            // Conductors of different classes still touch (and an LV one flashes over).
+            ElectricalNode conductor = a.isConductor() ? a : b;
+            ElectricalNode device = a.isConductor() ? b : a;
+            if (conductor.insulation().ordinal() > device.insulation().ordinal()) {
+                return false;
+            }
+        }
         boolean ac = a.isChannel();
         boolean bc = b.isChannel();
         if (a.kind() == ElectricalNode.Kind.ROUTE_SLOT && b.kind() == ElectricalNode.Kind.ROUTE_SLOT

@@ -60,7 +60,13 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     }
 
     public static ElectricalNode junction(int tapSlot) {
-        return new ElectricalNode(Kind.JUNCTION, LV_VOLTS, null, 1.0, -1, tapSlot, ALL_FACES, null, null);
+        return junction(tapSlot, VoltageClass.LV);
+    }
+
+    /** A junction box tapping a route slot that carries {@code voltageClass} cable. */
+    public static ElectricalNode junction(int tapSlot, VoltageClass voltageClass) {
+        return new ElectricalNode(Kind.JUNCTION, voltageClass.systemVolts(), null, 1.0, -1, tapSlot, ALL_FACES,
+                null, null);
     }
 
     public static ElectricalNode connector() {
@@ -146,6 +152,11 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     }
 
     /** Insulation class: what this node may safely be energised at. */
+    /** A cable, route slot or overhead connector: something that carries current rather than terminates it. */
+    public boolean isConductor() {
+        return kind == Kind.CABLE || kind == Kind.ROUTE_SLOT || kind == Kind.CONNECTOR;
+    }
+
     public VoltageClass insulation() {
         return VoltageClass.forVolts(nominalVolts);
     }

@@ -36,6 +36,22 @@ public class BatteryBlockEntity extends BlockEntity implements ComparatorSource 
         return ComparatorSource.fraction(battery.soc());
     }
 
+    /** Devices drawing on this module (position → last game tick they did), so they share its rate limits. */
+    private final java.util.Map<Long, Long> users = new java.util.HashMap<>();
+    /** A device that hasn't claimed the module for this long has gone (broken, unloaded, rewired). */
+    static final long USER_TIMEOUT_TICKS = 40;
+
+    /** {@code device} is drawing on this module at game tick {@code now}. */
+    void claim(BlockPos device, long now) {
+        users.put(device.asLong(), now);
+    }
+
+    /** How many devices are sharing this module's charge and discharge rates (at least one). */
+    int users(long now) {
+        users.values().removeIf(t -> now - t > USER_TIMEOUT_TICKS);
+        return Math.max(1, users.size());
+    }
+
     public BatteryState battery() {
         return battery;
     }

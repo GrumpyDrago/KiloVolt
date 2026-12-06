@@ -63,7 +63,8 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
         BlockState state = defaultBlockState();
         for (Direction dir : Direction.values()) {
             BlockPos neighbour = context.getClickedPos().relative(dir);
-            state = state.setValue(PROPERTIES.get(dir), connectsTo(context.getLevel().getBlockState(neighbour), dir));
+            state = state.setValue(PROPERTIES.get(dir),
+                    connectsTo(context.getLevel(), neighbour, context.getLevel().getBlockState(neighbour), dir));
         }
         return state;
     }
@@ -71,12 +72,23 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
     @Override
     protected BlockState updateShape(BlockState state, Direction dir, BlockState neighbour, LevelAccessor level,
                                      BlockPos pos, BlockPos neighbourPos) {
-        return state.setValue(PROPERTIES.get(dir), connectsTo(neighbour, dir));
+        return state.setValue(PROPERTIES.get(dir), connectsTo(level, neighbourPos, neighbour, dir));
     }
 
     /** @param dir from this cable towards the neighbour */
-    private static boolean connectsTo(BlockState neighbour, Direction dir) {
-        return neighbour.getBlock() instanceof ElectricalBlock e && e.connectsOn(neighbour, dir.getOpposite());
+    private boolean connectsTo(BlockGetter level, BlockPos neighbourPos, BlockState neighbour, Direction dir) {
+        return ElectricalBlock.fits(spec.voltageClass(), level, neighbourPos, neighbour, dir.getOpposite());
+    }
+
+    @Override
+    public boolean isConductor() {
+        return true;
+    }
+
+    @Override
+    public io.github.grumpydrago.kilovolt.sim.VoltageClass terminalClass(BlockGetter level, BlockPos pos,
+                                                                       BlockState state, Direction side) {
+        return spec.voltageClass();
     }
 
     @Override
