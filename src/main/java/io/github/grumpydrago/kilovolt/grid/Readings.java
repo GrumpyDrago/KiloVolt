@@ -464,6 +464,10 @@ public final class Readings {
             double f = t.getDouble("amps") / spec.amps();
             out.add(Component.translatable("readout.kilovolt.protected_current", Units.amps(t.getDouble("amps")),
                     spec.label(), coloured(Units.percent(f), loadColour(f))));
+            Component oversized = oversized(spec, t.getDouble("cableAmps"));
+            if (oversized != null) {
+                out.add(oversized);
+            }
             double progress = t.getDouble("progress");
             if (progress > 0.01 && closed) {
                 out.add(Component.translatable("readout.kilovolt.trip_progress", Units.percent(progress))
@@ -523,7 +527,23 @@ public final class Readings {
                 default -> Component.translatable("readout.kilovolt.state.off").withStyle(ChatFormatting.GOLD);
             };
             out.add(Component.translatable("readout.kilovolt.way", i + 1, spec.label(), status));
+            Component oversized = oversized(spec, w.getDouble("cableAmps"));
+            if (oversized != null) {
+                out.add(Component.literal("  ").append(oversized));
+            }
         }
+    }
+
+    /**
+     * A warning when a protective device is rated above the conductor it feeds ({@code cableAmps}, 0 if
+     * unknown): the conductor can overheat before the device trips.
+     */
+    public static @Nullable Component oversized(ProtectionSpec spec, double cableAmps) {
+        if (cableAmps <= 0 || spec.amps() <= cableAmps * 1.0001) {
+            return null;
+        }
+        return Component.translatable("readout.kilovolt.oversized", spec.label(), Units.amps(cableAmps))
+                .withStyle(ChatFormatting.GOLD);
     }
 
     private static void transformerLines(CompoundTag t, List<Component> out) {

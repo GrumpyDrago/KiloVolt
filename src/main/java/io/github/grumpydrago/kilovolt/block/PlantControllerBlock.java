@@ -47,6 +47,11 @@ public class PlantControllerBlock extends TickingEntityBlock {
     }
 
     @Override
+    protected boolean comparatorOutput() {
+        return true;
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, FORMED);
     }

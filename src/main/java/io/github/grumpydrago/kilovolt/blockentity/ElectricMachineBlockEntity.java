@@ -33,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
  * something to make, and makes it once the recipe's energy has gone in. Short supply only slows it down.
  * Two input slots and one output; hoppers and hands put things in, hoppers and sneak-use take the output.
  */
-public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements ServerTicking {
+public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements ServerTicking, ComparatorSource {
     public static final int INPUTS = ElectricRecipe.MAX_INPUTS;
     public static final int OUTPUT = INPUTS;
 
@@ -153,6 +153,18 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     public @Nullable ElectricRecipe recipe() {
         return recipe == null ? null : recipe.value();
+    }
+
+    private final ComparatorSource.Tracker comparator = new ComparatorSource.Tracker();
+
+    @Override
+    public ComparatorSource.Tracker comparatorTracker() {
+        return comparator;
+    }
+
+    @Override
+    public int comparatorSignal() {
+        return ComparatorSource.fraction(progress());
     }
 
     /** 0–1 through the current item. */

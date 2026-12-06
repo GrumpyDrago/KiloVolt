@@ -82,6 +82,13 @@ public class HydroPlantBlockEntity extends PlantControllerBlockEntity {
         return getBlockState().is(KVBlocks.PUMPED_STORAGE_CONTROLLER.get());
     }
 
+    /** Comparator: a pumped-storage plant gives its reservoir fill; a plain hydro plant how hard it runs. */
+    @Override
+    protected int comparatorLevel() {
+        return pumped() ? io.github.grumpydrago.kilovolt.blockentity.ComparatorSource.fraction(reservoir.fill())
+                : super.comparatorLevel();
+    }
+
     public Reservoir reservoir() {
         return reservoir;
     }

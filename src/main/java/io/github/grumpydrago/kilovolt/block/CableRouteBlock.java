@@ -145,6 +145,10 @@ public class CableRouteBlock extends Block implements EntityBlock {
                     level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1f, 1f);
                     player.displayClientMessage(Component.translatable("message.kilovolt.route_added",
                             slot + 1, kind.capacity), true);
+                    if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                        server.getServer().execute(() -> io.github.grumpydrago.kilovolt.grid.ProtectionCheck
+                                .warnAround(server, pos, player));
+                    }
                 }
                 return ItemInteractionResult.sidedSuccess(level.isClientSide);
             }

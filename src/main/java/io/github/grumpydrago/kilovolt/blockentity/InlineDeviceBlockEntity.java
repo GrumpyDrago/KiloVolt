@@ -624,6 +624,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             t.putDouble("vout", grid.nodeVolts(loadKey()));
             t.putBoolean("live", grid.isEnergised(lineKey()));
             t.putDouble("vmax", voltageClass().maxVolts());
+            if (type().protective) {
+                t.putDouble("cableAmps", grid.fedConductorAmps(loadKey()));
+            }
             t.putDouble("hz", grid.frequency(lineKey()));
         }
         if (isLocked()) {

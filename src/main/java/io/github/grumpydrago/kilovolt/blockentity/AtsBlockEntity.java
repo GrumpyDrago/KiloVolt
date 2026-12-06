@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * switches. Transfers to the backup 1 s after the main supply is lost, and back 5 s after it returns;
  * always break-before-make, so the two supplies are never connected together.
  */
-public class AtsBlockEntity extends ElectricalBlockEntity implements ServerTicking {
+public class AtsBlockEntity extends ElectricalBlockEntity implements ServerTicking, ComparatorSource {
     static final int MAIN_SLOT = 10;
     static final int LOAD_SLOT = 11;
     static final int BACKUP_SLOT = 12;
@@ -123,6 +123,18 @@ public class AtsBlockEntity extends ElectricalBlockEntity implements ServerTicki
         }
         level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.5f, 1.5f);
         setChanged();
+    }
+
+    private final ComparatorSource.Tracker comparator = new ComparatorSource.Tracker();
+
+    @Override
+    public ComparatorSource.Tracker comparatorTracker() {
+        return comparator;
+    }
+
+    @Override
+    public int comparatorSignal() {
+        return source() == Source.BACKUP ? 15 : 0;
     }
 
     public Source source() {

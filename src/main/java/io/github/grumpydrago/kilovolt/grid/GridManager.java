@@ -924,6 +924,58 @@ public final class GridManager {
     }
 
     /** What is registered at {@code key}, or null. */
+    /**
+     * Current rating (A, after grouping derating) of the smallest conductor the device terminal {@code key}
+     * feeds directly: cables, route slots and overhead wires, looking through connectors and junction boxes but
+     * not through other devices. 0 if it feeds no conductor. A breaker rated above this won't protect it.
+     */
+    public double fedConductorAmps(NodeKey key) {
+        Entry start = nodes.get(key);
+        if (start == null) {
+            return 0;
+        }
+        double min = Double.MAX_VALUE;
+        java.util.ArrayDeque<Entry> queue = new java.util.ArrayDeque<>();
+        Set<Long> seen = new HashSet<>();
+        queue.add(start);
+        seen.add(start.id);
+        int budget = 64;
+        while (!queue.isEmpty() && budget-- > 0) {
+            Entry e = queue.poll();
+            for (Link link : e.links) {
+                if (link.type() != LinkType.ADJACENT && link.type() != LinkType.WIRE) {
+                    continue;
+                }
+                long otherId = link.other(e.id);
+                if (!seen.add(otherId)) {
+                    continue;
+                }
+                NodeKey otherKey = keyById.get(otherId);
+                Entry other = otherKey == null ? null : nodes.get(otherKey);
+                if (other == null) {
+                    continue;
+                }
+                if (link.type() == LinkType.WIRE) {
+                    NodeKey here = keyById.get(e.id);
+                    if (here != null) {
+                        for (OverheadWires.Wire w : OverheadWires.get(level).at(BlockPos.of(here.pos()))) {
+                            if (w.other(BlockPos.of(here.pos())).asLong() == otherKey.pos()) {
+                                min = Math.min(min, w.spec().ratedAmps());
+                            }
+                        }
+                    }
+                }
+                if (other.node.cable() != null) {
+                    min = Math.min(min, other.node.ratedAmps());
+                } else if (other.node.kind() == ElectricalNode.Kind.CONNECTOR
+                        || other.node.kind() == ElectricalNode.Kind.JUNCTION) {
+                    queue.add(other);
+                }
+            }
+        }
+        return min == Double.MAX_VALUE ? 0 : min;
+    }
+
     public @Nullable ElectricalNode node(NodeKey key) {
         Entry entry = nodes.get(key);
         return entry == null ? null : entry.node;

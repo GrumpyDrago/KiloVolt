@@ -151,6 +151,10 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
         if (player != null) {
             player.displayClientMessage(Component.translatable("message.kilovolt.board.installed",
                     spec.label(), way + 1), true);
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                server.getServer().execute(() -> io.github.grumpydrago.kilovolt.grid.ProtectionCheck
+                        .warnAround(server, worldPosition, player));
+            }
         }
         return player == null || !player.getAbilities().instabuild;
     }
@@ -292,13 +296,17 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             tag.putBoolean("live", grid.isEnergised(busKey()));
         }
         ListTag list = new ListTag();
-        for (Way w : ways) {
+        for (int i = 0; i < ways.length; i++) {
+            Way w = ways[i];
             CompoundTag t = new CompoundTag();
             t.putByte("state", (byte) w.state().ordinal());
             if (w.spec != null) {
                 t.put("spec", w.spec.toTag());
                 t.putDouble("amps", w.amps);
                 t.putDouble("progress", w.protection.progress());
+                if (grid != null) {
+                    t.putDouble("cableAmps", grid.fedConductorAmps(wayKey(i)));
+                }
             }
             list.add(t);
         }

@@ -37,7 +37,8 @@ import org.jetbrains.annotations.Nullable;
  * trip off the grid when the frequency runs outside 47.5–52.5 Hz; they stay off until reset by right-clicking the
  * controller.
  */
-public abstract class PlantControllerBlockEntity extends BlockEntity implements ServerTicking {
+public abstract class PlantControllerBlockEntity extends BlockEntity implements ServerTicking,
+        io.github.grumpydrago.kilovolt.blockentity.ComparatorSource {
     public static final int CHECK_TICKS = 40;
     protected static final double TICK_SECONDS = 0.05;
 
@@ -115,6 +116,24 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
 
     public String nameKey() {
         return getBlockState().getBlock().getDescriptionId();
+    }
+
+    private final io.github.grumpydrago.kilovolt.blockentity.ComparatorSource.Tracker comparator = new io.github.grumpydrago.kilovolt.blockentity.ComparatorSource.Tracker();
+
+    @Override
+    public io.github.grumpydrago.kilovolt.blockentity.ComparatorSource.Tracker comparatorTracker() {
+        return comparator;
+    }
+
+    @Override
+    public int comparatorSignal() {
+        return structure.ok() ? comparatorLevel() : 0;
+    }
+
+    /** Comparator signal while formed: by default how hard it runs (output / rating). */
+    protected int comparatorLevel() {
+        double rated = ratedWatts();
+        return tripped ? 0 : io.github.grumpydrago.kilovolt.blockentity.ComparatorSource.fraction(rated > 0 ? outputWatts() / rated : 0);
     }
 
     public Structure structure() {

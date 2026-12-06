@@ -15,13 +15,25 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** One battery module's charge and health. It is passive: an inverter or other device charges and drains it. */
-public class BatteryBlockEntity extends BlockEntity {
+public class BatteryBlockEntity extends BlockEntity implements ComparatorSource {
     private final BatteryState battery;
 
     public BatteryBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.BATTERY.get(), pos, state);
         this.battery = new BatteryState(state.getBlock() instanceof BatteryBlock b ? b.chemistry()
                 : BatteryChemistry.LEAD_ACID);
+    }
+
+    private final ComparatorSource.Tracker comparator = new ComparatorSource.Tracker();
+
+    @Override
+    public ComparatorSource.Tracker comparatorTracker() {
+        return comparator;
+    }
+
+    @Override
+    public int comparatorSignal() {
+        return ComparatorSource.fraction(battery.soc());
     }
 
     public BatteryState battery() {
@@ -37,6 +49,7 @@ public class BatteryBlockEntity extends BlockEntity {
             if (state.hasProperty(BatteryBlock.CHARGE) && state.getValue(BatteryBlock.CHARGE) != lvl) {
                 level.setBlock(worldPosition, state.setValue(BatteryBlock.CHARGE, lvl), Block.UPDATE_CLIENTS);
             }
+            comparator.update(this);
         }
     }
 

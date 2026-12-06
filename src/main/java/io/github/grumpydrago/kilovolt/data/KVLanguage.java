@@ -24,6 +24,8 @@ final class KVLanguage extends LanguageProvider {
         add(KVBlocks.FE_LOAD_BANK.get(), "FE Load Bank");
         add(KVItems.MULTIMETER.get(), "Multimeter");
         add(KVItems.WIRE_CUTTERS.get(), "Wire Cutters");
+        add("readout.kilovolt.oversized", "⚠ %s is larger than the %s cable it feeds: the cable can overheat before it trips");
+        add("message.kilovolt.board.way_warning", "Way %s: %s");
         add("hud.kilovolt.wire.aim", "Aim at a connector to finish the wire");
         add("hud.kilovolt.wire.ok", "%s m: uses %s cable");
         add("hud.kilovolt.cutters.target", "Cut: %s (%s back)");

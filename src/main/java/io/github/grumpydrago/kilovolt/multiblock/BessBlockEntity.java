@@ -59,6 +59,12 @@ public class BessBlockEntity extends PlantControllerBlockEntity {
         super(KVBlockEntities.BESS.get(), pos, state);
     }
 
+    /** Comparator: state of charge. */
+    @Override
+    protected int comparatorLevel() {
+        return io.github.grumpydrago.kilovolt.blockentity.ComparatorSource.fraction(battery.soc());
+    }
+
     public BatteryState battery() {
         return battery;
     }

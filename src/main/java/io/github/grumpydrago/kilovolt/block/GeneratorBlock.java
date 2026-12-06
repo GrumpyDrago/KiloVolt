@@ -77,6 +77,11 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
     }
 
     @Override
+    protected boolean comparatorOutput() {
+        return true;
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, ACTIVE);
     }

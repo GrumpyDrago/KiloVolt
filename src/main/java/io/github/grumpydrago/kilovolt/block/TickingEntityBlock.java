@@ -1,5 +1,6 @@
 package io.github.grumpydrago.kilovolt.block;
 
+import io.github.grumpydrago.kilovolt.blockentity.ComparatorSource;
 import io.github.grumpydrago.kilovolt.grid.GridEvents;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,21 @@ public class TickingEntityBlock extends Block implements EntityBlock {
         return type.get().create(pos, state);
     }
 
+    /** Whether this block gives a comparator signal (its block entity is a {@link ComparatorSource}). */
+    protected boolean comparatorOutput() {
+        return false;
+    }
+
+    @Override
+    protected boolean hasAnalogOutputSignal(BlockState state) {
+        return comparatorOutput();
+    }
+
+    @Override
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos) {
+        return ComparatorSource.signal(level, pos);
+    }
+
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state,
                                                                           BlockEntityType<T> blockEntityType) {
@@ -38,6 +54,9 @@ public class TickingEntityBlock extends Block implements EntityBlock {
                 long t0 = System.nanoTime();
                 ticking.serverTick((ServerLevel) l);
                 GridEvents.timeMachine(System.nanoTime() - t0);
+            }
+            if (be instanceof ComparatorSource source) {
+                source.comparatorTracker().update(be);
             }
         };
     }

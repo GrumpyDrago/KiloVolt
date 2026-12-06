@@ -1,6 +1,16 @@
 package io.github.grumpydrago.kilovolt.gametest;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
+import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
+import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
+import io.github.grumpydrago.kilovolt.grid.GridManager;
+import io.github.grumpydrago.kilovolt.grid.ProtectionCheck;
+import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
+import io.github.grumpydrago.kilovolt.grid.Readings;
+import io.github.grumpydrago.kilovolt.sim.protection.TripCurve;
+import java.util.List;
+import net.minecraft.network.chat.Component;
 import io.github.grumpydrago.kilovolt.grid.OverheadLines;
 import io.github.grumpydrago.kilovolt.grid.OverheadWires;
 import io.github.grumpydrago.kilovolt.grid.WireGeometry;
@@ -107,5 +117,53 @@ public final class QolGameTests {
                 new BlockHitResult(Vec3.atCenterOf(b), Direction.UP, b, false)));
         h.assertTrue(OverheadWires.get(h.getLevel()).at(a).size() == 1, "strung in this dimension");
         h.succeed();
+    }
+
+    private static BlockPos at(int x) {
+        return new BlockPos(x, 1, 1);
+    }
+
+    /** Batteries give their charge to a comparator: empty 0, half 8, full 15. */
+    @GameTest(template = WIDE)
+    public static void batteryComparatorShowsCharge(GameTestHelper h) {
+        h.setBlock(at(1), KVBlocks.LEAD_ACID_BATTERY.get());
+        BatteryBlockEntity battery = h.getBlockEntity(at(1));
+        BlockPos pos = h.absolutePos(at(1));
+        double cap = battery.battery().capacityWh();
+        int[] seen = new int[3];
+        battery.setCharge(0, 1);
+        seen[0] = h.getLevel().getBlockState(pos).getAnalogOutputSignal(h.getLevel(), pos);
+        battery.setCharge(cap * 0.5, 1);
+        seen[1] = h.getLevel().getBlockState(pos).getAnalogOutputSignal(h.getLevel(), pos);
+        battery.setCharge(cap, 1);
+        seen[2] = h.getLevel().getBlockState(pos).getAnalogOutputSignal(h.getLevel(), pos);
+        h.assertTrue(h.getLevel().getBlockState(pos).hasAnalogOutputSignal(), "has a comparator output");
+        h.assertTrue(seen[0] == 0 && seen[1] == 8 && seen[2] == 15,
+                "signals " + java.util.Arrays.toString(seen));
+        h.succeed();
+    }
+
+    /** A breaker rated above the cable it feeds is flagged in its readout and to the player; a matching one isn't. */
+    @GameTest(template = WIDE, timeoutTicks = 100)
+    public static void oversizedBreakerIsFlagged(GameTestHelper h) {
+        h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
+        h.setBlock(at(1), KVBlocks.HEAVY_LV_CABLE.get());
+        h.setBlock(at(2), KVBlocks.CIRCUIT_BREAKER.get().defaultBlockState()
+                .setValue(InlineDeviceBlock.FACING, Direction.EAST));
+        h.setBlock(at(3), KVBlocks.LIGHT_LV_CABLE.get()); // 16 A
+        h.setBlock(at(4), KVBlocks.RESISTIVE_HEATER.get());
+        InlineDeviceBlockEntity breaker = h.getBlockEntity(at(2));
+        BlockPos pos = h.absolutePos(at(2));
+        h.runAfterDelay(5, () -> {
+            breaker.setSpec(new ProtectionSpec(16, TripCurve.B));
+            h.assertTrue(ProtectionCheck.check(h.getLevel(), pos) == null, "16 A on 16 A cable is fine");
+            breaker.setSpec(new ProtectionSpec(32, TripCurve.B));
+            h.assertTrue(ProtectionCheck.check(h.getLevel(), pos) != null, "32 A on 16 A cable flagged");
+            List<Component> lines = Readings.lines(Readings.snapshot(h.getLevel(), pos), false);
+            h.assertTrue(lines.stream().anyMatch(l -> l.getString().contains("overheat")), "readout warns: " + lines);
+            h.assertTrue(h.getLevel().getGameTime() > 0
+                    && GridManager.get(h.getLevel()).fedConductorAmps(breaker.loadKey()) == 16, "fed cable rating");
+            h.succeed();
+        });
     }
 }

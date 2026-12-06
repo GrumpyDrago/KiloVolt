@@ -30,7 +30,7 @@ import org.jetbrains.annotations.Nullable;
  * grid) and the load node becomes a battery-backed grid-forming source; when the line has been back for 2 s
  * it transfers back.
  */
-public class UpsBlockEntity extends ElectricalBlockEntity implements ServerTicking {
+public class UpsBlockEntity extends ElectricalBlockEntity implements ServerTicking, ComparatorSource {
     static final int LINE_SLOT = 10;
     static final int LOAD_SLOT = 11;
     public static final double RATED_WATTS = 1_000;
@@ -160,6 +160,18 @@ public class UpsBlockEntity extends ElectricalBlockEntity implements ServerTicki
         level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_BIT.value(), SoundSource.BLOCKS, 0.6f,
                 next == Mode.ONLINE ? 1.4f : 0.7f);
         setChanged();
+    }
+
+    private final ComparatorSource.Tracker comparator = new ComparatorSource.Tracker();
+
+    @Override
+    public ComparatorSource.Tracker comparatorTracker() {
+        return comparator;
+    }
+
+    @Override
+    public int comparatorSignal() {
+        return ComparatorSource.fraction(battery.soc());
     }
 
     public Mode mode() {

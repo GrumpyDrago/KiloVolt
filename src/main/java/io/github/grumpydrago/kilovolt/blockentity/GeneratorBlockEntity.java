@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  * wind, water, lava) and says how much it could give; every tick that is offered to the solver, and the
  * solver decides how much is actually taken.
  */
-public abstract class GeneratorBlockEntity extends ElectricalBlockEntity implements ServerTicking {
+public abstract class GeneratorBlockEntity extends ElectricalBlockEntity implements ServerTicking, ComparatorSource {
     /** What the surroundings allow right now, and why (a translation key under {@code readout.kilovolt.gen.}). */
     public record Survey(double watts, String condition, List<String> args) {
         public static Survey of(double watts, String condition, String... args) {
@@ -105,6 +105,18 @@ public abstract class GeneratorBlockEntity extends ElectricalBlockEntity impleme
         if (state.getValue(GeneratorBlock.ACTIVE) != active) {
             level.setBlock(worldPosition, state.setValue(GeneratorBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
         }
+    }
+
+    private final ComparatorSource.Tracker comparator = new ComparatorSource.Tracker();
+
+    @Override
+    public ComparatorSource.Tracker comparatorTracker() {
+        return comparator;
+    }
+
+    @Override
+    public int comparatorSignal() {
+        return ComparatorSource.fraction(outWatts / kind().ratedWatts);
     }
 
     public double outputWatts() {

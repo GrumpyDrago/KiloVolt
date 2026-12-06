@@ -58,6 +58,11 @@ public class BackupDeviceBlock extends TickingEntityBlock implements ElectricalB
     }
 
     @Override
+    protected boolean comparatorOutput() {
+        return true;
+    }
+
+    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, BACKUP);
     }
