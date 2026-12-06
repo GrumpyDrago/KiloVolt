@@ -68,6 +68,10 @@ public class PlantControllerBlock extends TickingEntityBlock {
             Component reset = plant.resetTrip();
             plant.recheck();
             player.displayClientMessage(reset != null ? reset : plant.statusMessage(), false);
+            if (!plant.isFormed() && player instanceof net.minecraft.server.level.ServerPlayer sp) {
+                // Show what's still missing as ghost blocks.
+                io.github.grumpydrago.kilovolt.network.PreviewPayload.send(sp, pos, state.getValue(FACING));
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

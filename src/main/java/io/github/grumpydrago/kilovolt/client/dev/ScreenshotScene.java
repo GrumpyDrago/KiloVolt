@@ -118,6 +118,15 @@ final class ScreenshotScene {
         storage(level, o.offset(0, 0, -20));
         renewables(level, o.offset(0, 0, -30));
         powerStations(level, o.offset(0, 0, -50));
+        // An unfinished steam plant: controller and the first boiler layer, for the build preview shot.
+        BlockPos unfinished = o.offset(40, 0, -60);
+        set(level, unfinished.above(), KVBlocks.STEAM_PLANT_CONTROLLER.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.PlantControllerBlock.FACING, Direction.SOUTH));
+        for (int x = -1; x <= 1; x++) {
+            for (int z = 0; z <= 2; z++) {
+                set(level, unfinished.offset(x, 0, z), KVBlocks.BOILER_CASING.get().defaultBlockState());
+            }
+        }
         gridDynamics(level, o.offset(40, 0, -30));
         hazards(level, o.offset(40, 0, -38));
         materials(level, o.offset(60, 0, -30));

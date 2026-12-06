@@ -64,6 +64,18 @@ public record StructureGuide(String id, Block controller, String[][] layers, Map
         return new StructureGuide(id, controller, pattern.layers(), key, watts, 3);
     }
 
+    /** The guide for the plant whose controller is {@code controller}, if any. */
+    public static java.util.Optional<StructureGuide> forController(Block controller) {
+        return all().stream().filter(g -> g.controller() == controller).findFirst();
+    }
+
+    /** This layout as a pattern, to place or preview it around a controller. */
+    public MultiblockPattern pattern() {
+        Map<Character, MultiblockPattern.Part> parts = new java.util.HashMap<>();
+        key.forEach((ch, block) -> parts.put(ch, MultiblockPattern.Part.of(block)));
+        return new MultiblockPattern(layers, parts);
+    }
+
     public int height() {
         return layers.length;
     }

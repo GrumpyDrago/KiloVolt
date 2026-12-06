@@ -9,7 +9,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 /** Payload registration. Which wires each player gets: {@link WireSync}. */
 @EventBusSubscriber(modid = KiloVolt.MOD_ID)
 public final class KVNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
 
     private KVNetwork() {}
 
@@ -17,6 +17,7 @@ public final class KVNetwork {
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(VERSION);
         registrar.playToClient(WiresPayload.TYPE, WiresPayload.STREAM_CODEC, ClientWires::handle);
+        registrar.playToClient(PreviewPayload.TYPE, PreviewPayload.STREAM_CODEC, PreviewPayload::handle);
         registrar.playToServer(ReadingPayloads.Request.TYPE, ReadingPayloads.Request.STREAM_CODEC,
                 ReadingPayloads::handleRequest);
         registrar.playToClient(ReadingPayloads.Response.TYPE, ReadingPayloads.Response.STREAM_CODEC,

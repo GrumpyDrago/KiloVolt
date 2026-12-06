@@ -153,6 +153,7 @@ public final class AutoShot {
             }),
             Shot.with("cutters_target", new Vec3(6, 3.5, 11.5), new Vec3(6, 2.25, 14.5),
                     (p, o) -> hold(p, new ItemStack(KVItems.WIRE_CUTTERS.get()))),
+            menu("build_preview", new Vec3(36, 6, -66), new Vec3(40.5, 1.5, -57), new BlockPos(40, 1, -60)),
             menu("gui_board", new Vec3(20.4, 1.0, 0.5), new Vec3(19.0, 0.55, 0.5), new BlockPos(18, 0, 0)),
             menu("gui_arc_furnace", new Vec3(62.5, 1.1, -32.2), new Vec3(62.5, 0.5, -29.5),
                     new BlockPos(62, 0, -30)),

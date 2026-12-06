@@ -2,7 +2,11 @@ package io.github.grumpydrago.kilovolt.gametest;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
+import io.github.grumpydrago.kilovolt.block.PlantControllerBlock;
 import io.github.grumpydrago.kilovolt.block.WayState;
+import io.github.grumpydrago.kilovolt.multiblock.SteamPlantBlockEntity;
+import io.github.grumpydrago.kilovolt.network.PreviewPayload;
+import net.minecraft.world.level.block.Blocks;
 import io.github.grumpydrago.kilovolt.blockentity.BatteryBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity;
@@ -222,6 +226,34 @@ public final class QolGameTests {
         h.assertTrue(!menu.slots.get(ElectricMachineBlockEntity.OUTPUT).mayPlace(new ItemStack(Items.IRON_INGOT)),
                 "output is take-only");
         h.assertTrue(menu.ratedWatts() > 0, "data synced: " + menu.ratedWatts());
+        h.succeed();
+    }
+
+    /** The build preview lists every part still missing around an unformed controller, flagging blocked cells. */
+    @GameTest(template = "empty_16x12x16")
+    public static void structurePreviewListsMissingParts(GameTestHelper h) {
+        BlockPos rel = new BlockPos(5, 1, 3);
+        h.setBlock(rel, KVBlocks.STEAM_PLANT_CONTROLLER.get().defaultBlockState()
+                .setValue(PlantControllerBlock.FACING, Direction.SOUTH));
+        BlockPos controller = h.absolutePos(rel);
+        Direction facing = h.getLevel().getBlockState(controller).getValue(PlantControllerBlock.FACING);
+        List<PreviewPayload.Ghost> all = PreviewPayload.missing(h.getLevel(), controller, facing);
+        int cells = 0;
+        for (String[] layer : SteamPlantBlockEntity.PATTERN.layers()) {
+            for (String row : layer) {
+                cells += row.replace(" ", "").replace("C", "").length();
+            }
+        }
+        h.assertTrue(all.size() == cells, "all " + cells + " parts missing, got " + all.size());
+        h.assertTrue(all.stream().noneMatch(PreviewPayload.Ghost::blocked), "nothing in the way yet");
+
+        PreviewPayload.Ghost first = all.get(0);
+        PreviewPayload.Ghost second = all.get(1);
+        h.getLevel().setBlockAndUpdate(first.pos(), first.state());
+        h.getLevel().setBlockAndUpdate(second.pos(), Blocks.STONE.defaultBlockState());
+        List<PreviewPayload.Ghost> now = PreviewPayload.missing(h.getLevel(), controller, facing);
+        h.assertTrue(now.size() == cells - 1, "one placed");
+        h.assertTrue(now.stream().anyMatch(g -> g.pos().equals(second.pos()) && g.blocked()), "stone flagged");
         h.succeed();
     }
 }
