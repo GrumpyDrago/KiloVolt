@@ -8,6 +8,12 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BiConsumer;
+import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
+import io.github.grumpydrago.kilovolt.registry.KVItems;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -49,15 +55,25 @@ public final class AutoShot {
     private static final int MAX_WAIT_TICKS = 1200;
 
     /** A camera position (eye), what it looks at, and whether the HUD (crosshair, Jade) is shown. */
-    private record Shot(String name, Vec3 eye, Vec3 target, boolean gui, @Nullable Runnable screen) {
+    private record Shot(String name, Vec3 eye, Vec3 target, boolean gui, @Nullable Runnable screen,
+                        @Nullable BiConsumer<ServerPlayer, BlockPos> setup) {
         Shot(String name, Vec3 eye, Vec3 target, boolean gui) {
-            this(name, eye, target, gui, null);
+            this(name, eye, target, gui, null, null);
         }
 
         /** A GUI screen (recipe viewer, guide book) over the overview. */
         static Shot screen(String name, Runnable open) {
-            return new Shot(name, new Vec3(14, 18, -78), new Vec3(14, 5, -48), true, open);
+            return new Shot(name, new Vec3(14, 18, -78), new Vec3(14, 5, -48), true, open, null);
         }
+
+        /** With something set up first on the server thread (held item, time of day), given the scene origin. */
+        static Shot with(String name, Vec3 eye, Vec3 target, BiConsumer<ServerPlayer, BlockPos> setup) {
+            return new Shot(name, eye, target, true, null, setup);
+        }
+    }
+
+    private static void hold(ServerPlayer player, ItemStack stack) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
     }
 
     /** Cameras, relative to the scene origin. */
@@ -112,6 +128,17 @@ public final class AutoShot {
             new Shot("materials", new Vec3(65, 4, -37), new Vec3(64, 0.3, -28.5), false),
             new Shot("jade_arc_furnace", new Vec3(62.5, 1.1, -32.2), new Vec3(62.5, 0.5, -29.5), true),
             new Shot("jade_electrolytic_cell", new Vec3(65.5, 1.1, -32.2), new Vec3(65.5, 0.5, -29.5), true),
+            Shot.with("wires_night", new Vec3(-6, 3, 20), new Vec3(8, 4, 18),
+                    (p, o) -> p.serverLevel().setDayTime(18000)),
+            Shot.with("multimeter_hud", new Vec3(2.5, 2.2, -16.2), new Vec3(2.5, 0.4, -13.5),
+                    (p, o) -> hold(p, new ItemStack(KVItems.MULTIMETER.get()))),
+            Shot.with("wire_preview", new Vec3(2.5, 5.5, 11.5), new Vec3(0.5, 4.35, 14.5), (p, o) -> {
+                ItemStack coil = new ItemStack(KVItems.LV_AERIAL_CABLE.get(), 64);
+                coil.set(KVDataComponents.WIRE_START.get(), GlobalPos.of(p.serverLevel().dimension(), o.offset(12, 4, 26)));
+                hold(p, coil);
+            }),
+            Shot.with("cutters_target", new Vec3(6, 3.5, 11.5), new Vec3(6, 2.25, 14.5),
+                    (p, o) -> hold(p, new ItemStack(KVItems.WIRE_CUTTERS.get()))),
             Shot.screen("jei_arc_furnace", () -> DevScreens.jei("arc_furnace")),
             Shot.screen("jei_electrolysis", () -> DevScreens.jei("electrolysis")),
             Shot.screen("guide_tech_tree", () -> DevScreens.guide("materials/tech_tree")),
@@ -243,6 +270,11 @@ public final class AutoShot {
             mc.getSingleplayerServer().execute(() -> {
                 ServerPlayer player = mc.getSingleplayerServer().getPlayerList().getPlayers().getFirst();
                 player.teleportTo(player.serverLevel(), eye.x, eye.y - player.getEyeHeight(), eye.z, yaw, pitch);
+                hold(player, ItemStack.EMPTY);
+                player.serverLevel().setDayTime(6000);
+                if (s.setup() != null) {
+                    s.setup().accept(player, origin);
+                }
             });
             positioned = true;
             waited = 0;

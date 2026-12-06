@@ -38,4 +38,32 @@ public final class WireGeometry {
                 a.y + (b.y - a.y) * t - sag * 4 * t * (1 - t),
                 a.z + (b.z - a.z) * t);
     }
+
+    /** Segments used to draw a wire and to pick one with the cursor. */
+    public static final int SEGMENTS = 16;
+
+    /**
+     * How far along a ray ({@code dir} normalised) it passes within {@code tolerance} of the wire from {@code a}
+     * to {@code b}, or -1 if it doesn't within {@code reach}. Used to aim wire cutters at one span.
+     */
+    public static double rayHit(Vec3 eye, Vec3 dir, double reach, Vec3 a, Vec3 b, double tolerance) {
+        double sag = sag(a, b);
+        int samples = Math.max(SEGMENTS, (int) Math.ceil(a.distanceTo(b) * 4));
+        double best = -1;
+        double bestGap = tolerance;
+        for (int i = 0; i <= samples; i++) {
+            Vec3 p = point(a, b, i / (double) samples, sag);
+            Vec3 rel = p.subtract(eye);
+            double along = rel.dot(dir);
+            if (along < 0 || along > reach) {
+                continue;
+            }
+            double gap = rel.subtract(dir.scale(along)).length();
+            if (gap <= bestGap) {
+                bestGap = gap;
+                best = along;
+            }
+        }
+        return best;
+    }
 }

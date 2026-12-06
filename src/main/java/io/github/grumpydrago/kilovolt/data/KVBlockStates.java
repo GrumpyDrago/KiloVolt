@@ -54,6 +54,7 @@ final class KVBlockStates extends BlockStateProvider {
         simpleBlockItem(KVBlocks.RESISTIVE_HEATER.get(), heaterOff);
 
         itemModels().basicItem(KVItems.MULTIMETER.get());
+        itemModels().handheldItem(KVItems.WIRE_CUTTERS.get());
         for (var item : java.util.List.of(KVItems.PADLOCK, KVItems.CLASS_0_GLOVES, KVItems.CLASS_2_GLOVES,
                 KVItems.ARC_FLASH_HOOD, KVItems.ARC_FLASH_JACKET, KVItems.ARC_FLASH_TROUSERS, KVItems.ARC_FLASH_BOOTS)) {
             itemModels().basicItem(item.get());

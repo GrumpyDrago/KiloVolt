@@ -347,6 +347,35 @@ public final class Hazards {
         return volts;
     }
 
+    /**
+     * A player cuts an overhead wire: if it is live they get a shock (insulating gloves rated for it save them),
+     * and on MV / HV an arc flash as well.
+     *
+     * @return the touch voltage (0 if dead)
+     */
+    public static double cuttingLive(ServerLevel level, Player player, OverheadWires.Wire wire) {
+        GridManager grid = GridManager.getIfPresent(level);
+        if (grid == null || player.getAbilities().instabuild) {
+            return 0;
+        }
+        NodeKey a = NodeKey.block(wire.a());
+        NodeKey b = NodeKey.block(wire.b());
+        double va = grid.nodeVolts(a);
+        double vb = grid.nodeVolts(b);
+        NodeKey worst = va >= vb ? a : b;
+        double volts = Math.max(va, vb);
+        if (volts <= 1) {
+            return 0;
+        }
+        VoltageClass vc = wire.spec().voltageClass();
+        if (vc != VoltageClass.LV) {
+            arcFlash(level, player.getEyePosition(), vc, capacity(grid, worst));
+        }
+        player.displayClientMessage(Component.translatable("message.kilovolt.hazard.live", Units.volts(volts)), true);
+        shock(level, player, volts, worst);
+        return volts;
+    }
+
     // ---- lightning --------------------------------------------------------------------------
 
     @SubscribeEvent

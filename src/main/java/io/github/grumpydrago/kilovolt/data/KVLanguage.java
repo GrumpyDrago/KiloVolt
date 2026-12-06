@@ -23,6 +23,13 @@ final class KVLanguage extends LanguageProvider {
         add(KVBlocks.FE_OUTLET.get(), "FE Outlet");
         add(KVBlocks.FE_LOAD_BANK.get(), "FE Load Bank");
         add(KVItems.MULTIMETER.get(), "Multimeter");
+        add(KVItems.WIRE_CUTTERS.get(), "Wire Cutters");
+        add("hud.kilovolt.wire.aim", "Aim at a connector to finish the wire");
+        add("hud.kilovolt.wire.ok", "%s m: uses %s cable");
+        add("hud.kilovolt.cutters.target", "Cut: %s (%s back)");
+        add("tooltip.kilovolt.wire_cutters", "Right-click an overhead wire to take that span down and get its cable back");
+        add("message.kilovolt.cutters.nothing", "Aim at an overhead wire to cut it");
+        add("message.kilovolt.cutters.cut", "Cut the span: %s × %s back");
         add(KVBlocks.CABLE_TRAY.get(), "Cable Tray");
         add(KVBlocks.CABLE_TRENCH.get(), "Cable Trench");
         add(KVBlocks.CATWALK.get(), "Catwalk");
@@ -90,6 +97,7 @@ final class KVLanguage extends LanguageProvider {
         add("message.kilovolt.wire.start", "Wire started: right-click another connector to finish");
         add("message.kilovolt.wire.connected", "Wire strung (%s m)");
         add("message.kilovolt.wire.cancelled", "Wire cancelled");
+        add("message.kilovolt.wire.restarted", "The first end was in another dimension: wire started here instead");
         add("message.kilovolt.wire.not_enough", "You need %s m of aerial cable for that span");
         add("message.kilovolt.wire.ok", "OK");
         add("message.kilovolt.wire.same_point", "That's the same connector");
@@ -516,6 +524,11 @@ final class KVLanguage extends LanguageProvider {
         add("kilovolt.configuration.solverIntervalTicks", "Solver Interval (ticks)");
         add("kilovolt.configuration.threadedSolver", "Threaded Solver");
         add("kilovolt.configuration.realism", "Realism Preset");
+        add("kilovolt.configuration.section.kilovolt.client.toml", "KiloVolt Client Configs");
+        add("kilovolt.configuration.section.kilovolt.client.toml.title", "KiloVolt Client Configs");
+        add("kilovolt.configuration.wireRenderDistance", "Wire Render Distance");
+        add("kilovolt.configuration.multimeterHud", "Multimeter Readout");
+        add("kilovolt.configuration.wirePreview", "Wire Preview");
     }
 
     private void advancement(String id, String title, String description) {

@@ -4,7 +4,7 @@ import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.grid.BatteryCharge;
 import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
 import java.util.function.Supplier;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -13,9 +13,9 @@ public final class KVDataComponents {
     public static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, KiloVolt.MOD_ID);
 
-    /** First end of a wire being strung with a coil of aerial cable. */
-    public static final Supplier<DataComponentType<BlockPos>> WIRE_START = COMPONENTS.registerComponentType(
-            "wire_start", b -> b.persistent(BlockPos.CODEC).networkSynchronized(BlockPos.STREAM_CODEC));
+    /** First end of a wire being strung with a coil of aerial cable, with its dimension. */
+    public static final Supplier<DataComponentType<GlobalPos>> WIRE_START = COMPONENTS.registerComponentType(
+            "wire_start", b -> b.persistent(GlobalPos.CODEC).networkSynchronized(GlobalPos.STREAM_CODEC));
 
     /** Rating and curve of a circuit breaker or fuse item. */
     public static final Supplier<DataComponentType<ProtectionSpec>> PROTECTION = COMPONENTS.registerComponentType(

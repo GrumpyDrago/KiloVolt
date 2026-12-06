@@ -52,6 +52,11 @@ final class KVRecipes extends RecipeProvider {
                 .define('K', Items.DRIED_KELP).define('B', Items.COPPER_BLOCK)
                 .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
 
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, KVItems.WIRE_CUTTERS.get())
+                .pattern("I I").pattern(" N ").pattern("K K")
+                .define('I', Items.IRON_INGOT).define('N', Items.IRON_NUGGET).define('K', Items.DRIED_KELP)
+                .unlockedBy("has_aerial_cable", has(KVItems.LV_AERIAL_CABLE.get())).save(out);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, KVItems.MULTIMETER.get())
                 .pattern(" G ").pattern("IRI").pattern("ICI")
                 .define('G', Items.GLASS_PANE).define('I', Items.IRON_INGOT)

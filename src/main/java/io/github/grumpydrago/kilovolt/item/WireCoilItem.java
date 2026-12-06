@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -52,12 +53,15 @@ public class WireCoilItem extends Item {
             return InteractionResult.SUCCESS;
         }
         ItemStack stack = context.getItemInHand();
-        BlockPos start = stack.get(KVDataComponents.WIRE_START.get());
-        if (start == null || start.equals(pos)) {
-            stack.set(KVDataComponents.WIRE_START.get(), pos);
-            player.displayClientMessage(Component.translatable("message.kilovolt.wire.start"), true);
+        GlobalPos startAt = stack.get(KVDataComponents.WIRE_START.get());
+        if (startAt == null || startAt.pos().equals(pos) || !startAt.dimension().equals(level.dimension())) {
+            // A first end in another dimension can't be joined to this one: start again here.
+            stack.set(KVDataComponents.WIRE_START.get(), GlobalPos.of(level.dimension(), pos.immutable()));
+            player.displayClientMessage(Component.translatable(startAt != null && !startAt.pos().equals(pos)
+                    ? "message.kilovolt.wire.restarted" : "message.kilovolt.wire.start"), true);
             return InteractionResult.CONSUME;
         }
+        BlockPos start = startAt.pos();
 
         int cost = OverheadLines.cost(start, pos);
         boolean free = player.getAbilities().instabuild;
@@ -128,8 +132,9 @@ public class WireCoilItem extends Item {
             tooltip.add(Component.translatable("tooltip.kilovolt.aerial_cable.clearance", OverheadLines.clearance(c),
                     OverheadLines.groundClearance(c)).withStyle(ChatFormatting.DARK_GRAY));
         }
-        BlockPos start = stack.get(KVDataComponents.WIRE_START.get());
-        if (start != null) {
+        GlobalPos startAt = stack.get(KVDataComponents.WIRE_START.get());
+        if (startAt != null) {
+            BlockPos start = startAt.pos();
             tooltip.add(Component.translatable("tooltip.kilovolt.aerial_cable.start",
                     start.getX(), start.getY(), start.getZ()).withStyle(ChatFormatting.AQUA));
         }

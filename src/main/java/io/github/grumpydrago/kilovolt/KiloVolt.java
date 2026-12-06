@@ -21,6 +21,7 @@ public final class KiloVolt {
     public KiloVolt(IEventBus modBus, ModContainer container) {
         // SERVER config: stored per world, synced to clients.
         container.registerConfig(ModConfig.Type.SERVER, KiloVoltConfig.SPEC);
+        container.registerConfig(ModConfig.Type.CLIENT, KiloVoltClientConfig.SPEC);
 
         KVBlocks.BLOCKS.register(modBus);
         KVItems.ITEMS.register(modBus);

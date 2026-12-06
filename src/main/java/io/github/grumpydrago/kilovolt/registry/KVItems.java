@@ -184,6 +184,10 @@ public final class KVItems {
     public static final DeferredItem<?> ARC_FURNACE = ITEMS.registerSimpleBlockItem(KVBlocks.ARC_FURNACE);
     public static final DeferredItem<?> ELECTROLYTIC_CELL = ITEMS.registerSimpleBlockItem(KVBlocks.ELECTROLYTIC_CELL);
 
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.WireCuttersItem> WIRE_CUTTERS =
+            ITEMS.register("wire_cutters", () -> new io.github.grumpydrago.kilovolt.item.WireCuttersItem(
+                    new Item.Properties().durability(238)));
+
     public static final DeferredItem<MultimeterItem> MULTIMETER = ITEMS.register("multimeter",
             () -> new MultimeterItem(new Item.Properties().stacksTo(1)));
 

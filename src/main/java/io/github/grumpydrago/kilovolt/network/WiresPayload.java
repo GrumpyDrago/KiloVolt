@@ -11,7 +11,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import io.netty.buffer.ByteBuf;
 
 /**
- * Server → client: overhead wires in the player's current dimension, for rendering.
+ * Server → client: overhead wires near the player (see {@link WireSync}), for rendering.
  * {@code replace = true} sends the full list (login / dimension change); otherwise it's a delta.
  */
 public record WiresPayload(boolean replace, List<WireView> added, List<WireView> removed)
@@ -51,6 +51,21 @@ public record WiresPayload(boolean replace, List<WireView> added, List<WireView>
         for (int from = 0; from == 0 || from < views.size(); from += BATCH) {
             List<WireView> part = views.subList(from, Math.min(views.size(), from + BATCH));
             out.add(new WiresPayload(from == 0, List.copyOf(part), List.of()));
+        }
+        return out;
+    }
+
+    /** Additions and removals as one or more packets (none if both are empty). */
+    public static List<WiresPayload> delta(Collection<OverheadWires.Wire> added,
+                                           Collection<OverheadWires.Wire> removed) {
+        List<WiresPayload> out = new java.util.ArrayList<>();
+        List<WireView> gone = removed.stream().map(WireView::of).toList();
+        for (int from = 0; from < gone.size(); from += BATCH) {
+            out.add(new WiresPayload(false, List.of(), List.copyOf(gone.subList(from, Math.min(gone.size(), from + BATCH)))));
+        }
+        List<WireView> views = added.stream().map(WireView::of).toList();
+        for (int from = 0; from < views.size(); from += BATCH) {
+            out.add(new WiresPayload(false, List.copyOf(views.subList(from, Math.min(views.size(), from + BATCH))), List.of()));
         }
         return out;
     }

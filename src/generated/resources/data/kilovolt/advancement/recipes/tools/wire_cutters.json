@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_aerial_cable": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:lv_aerial_cable"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:wire_cutters"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_aerial_cable"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:wire_cutters"
+    ]
+  }
+}

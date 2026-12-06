@@ -27,6 +27,27 @@ public final class OverheadWires extends SavedData {
 
     private final Set<Wire> wires = new LinkedHashSet<>();
     private final Map<Long, List<Wire>> byPos = new HashMap<>();
+    /** Wires by {@link #region} of their midpoint, so players can be sent only what's near them. */
+    private final Map<Long, Set<Wire>> byRegion = new HashMap<>();
+
+    /** Regions are {@code 1 << REGION_SHIFT} blocks square (256). */
+    public static final int REGION_SHIFT = 8;
+
+    /** Region of a block column, as a packed (x, z) like {@link net.minecraft.world.level.ChunkPos#asLong}. */
+    public static long region(int blockX, int blockZ) {
+        return net.minecraft.world.level.ChunkPos.asLong(blockX >> REGION_SHIFT, blockZ >> REGION_SHIFT);
+    }
+
+    /** Region of a wire's midpoint. */
+    public static long region(Wire wire) {
+        return region((wire.a().getX() + wire.b().getX()) >> 1, (wire.a().getZ() + wire.b().getZ()) >> 1);
+    }
+
+    /** Wires whose midpoint is in {@code region}. */
+    public Set<Wire> inRegion(long region) {
+        Set<Wire> set = byRegion.get(region);
+        return set == null ? Set.of() : Collections.unmodifiableSet(set);
+    }
 
     /** A wire between two connectors; endpoints are stored in a canonical order. */
     public record Wire(BlockPos a, BlockPos b, String specId) {
@@ -75,6 +96,13 @@ public final class OverheadWires extends SavedData {
         if (!wires.remove(wire)) {
             return false;
         }
+        Set<Wire> regional = byRegion.get(region(wire));
+        if (regional != null) {
+            regional.remove(wire);
+            if (regional.isEmpty()) {
+                byRegion.remove(region(wire));
+            }
+        }
         for (BlockPos end : List.of(wire.a(), wire.b())) {
             List<Wire> list = byPos.get(end.asLong());
             if (list != null) {
@@ -91,6 +119,7 @@ public final class OverheadWires extends SavedData {
     private void index(Wire wire) {
         byPos.computeIfAbsent(wire.a().asLong(), k -> new java.util.ArrayList<>(2)).add(wire);
         byPos.computeIfAbsent(wire.b().asLong(), k -> new java.util.ArrayList<>(2)).add(wire);
+        byRegion.computeIfAbsent(region(wire), k -> new LinkedHashSet<>()).add(wire);
     }
 
     @Override

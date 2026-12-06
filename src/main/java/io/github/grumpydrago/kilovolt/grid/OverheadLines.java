@@ -1,7 +1,7 @@
 package io.github.grumpydrago.kilovolt.grid;
 
 import io.github.grumpydrago.kilovolt.block.ConnectorBlock;
-import io.github.grumpydrago.kilovolt.network.WiresPayload;
+import io.github.grumpydrago.kilovolt.network.WireSync;
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import java.util.List;
@@ -10,7 +10,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 /** Server-side API for stringing and removing overhead wires. Keeps save data, grid and clients in step. */
@@ -110,7 +109,7 @@ public final class OverheadLines {
      * supporting pole or tower is allowed; elsewhere nothing solid may come within {@link #clearance},
      * nor within {@link #groundClearance} straight below.
      */
-    static Check checkClearance(BlockGetter level, BlockPos from, BlockPos to, VoltageClass c) {
+    public static Check checkClearance(BlockGetter level, BlockPos from, BlockPos to, VoltageClass c) {
         int radius = clearance(c);
         int below = groundClearance(c);
         if (radius == 0 && below == 0) {
@@ -170,7 +169,7 @@ public final class OverheadLines {
         OverheadWires.Wire wire = OverheadWires.Wire.of(a, b, spec);
         OverheadWires.get(level).add(wire);
         GridManager.get(level).wireAdded(wire);
-        PacketDistributor.sendToPlayersInDimension(level, WiresPayload.added(wire));
+        WireSync.added(level, wire);
         return Result.OK;
     }
 
@@ -181,7 +180,7 @@ public final class OverheadLines {
             grid.wireRemoved(wire);
         }
         if (OverheadWires.get(level).remove(wire)) {
-            PacketDistributor.sendToPlayersInDimension(level, WiresPayload.removed(List.of(wire)));
+            WireSync.removed(level, List.of(wire));
         }
     }
 
@@ -197,7 +196,7 @@ public final class OverheadLines {
             data.remove(wire);
         }
         if (!removed.isEmpty()) {
-            PacketDistributor.sendToPlayersInDimension(level, WiresPayload.removed(removed));
+            WireSync.removed(level, removed);
         }
         return removed;
     }
