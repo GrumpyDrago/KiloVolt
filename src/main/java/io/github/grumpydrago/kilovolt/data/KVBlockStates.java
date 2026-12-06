@@ -54,6 +54,21 @@ final class KVBlockStates extends BlockStateProvider {
         simpleBlockItem(KVBlocks.RESISTIVE_HEATER.get(), heaterOff);
 
         itemModels().basicItem(KVItems.MULTIMETER.get());
+        for (var item : java.util.List.of(KVItems.PADLOCK, KVItems.CLASS_0_GLOVES, KVItems.CLASS_2_GLOVES,
+                KVItems.ARC_FLASH_HOOD, KVItems.ARC_FLASH_JACKET, KVItems.ARC_FLASH_TROUSERS, KVItems.ARC_FLASH_BOOTS)) {
+            itemModels().basicItem(item.get());
+        }
+        ModelFile arrester = models().getBuilder("surge_arrester")
+                .parent(models().getExistingFile(mcLoc("block/block")))
+                .texture("particle", tex("surge_arrester")).texture("body", tex("surge_arrester"))
+                .texture("cap", tex("surge_arrester_cap"))
+                .element().from(5, 0, 5).to(11, 2, 11).allFaces((d, f) -> f.texture("#cap")).end()
+                .element().from(6, 2, 6).to(10, 12, 10).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(4.5f, 4, 4.5f).to(11.5f, 5, 11.5f).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(4.5f, 8, 4.5f).to(11.5f, 9, 11.5f).allFaces((d, f) -> f.texture("#body")).end()
+                .element().from(5, 12, 5).to(11, 14, 11).allFaces((d, f) -> f.texture("#cap")).end();
+        simpleBlock(KVBlocks.SURGE_ARRESTER.get(), arrester);
+        simpleBlockItem(KVBlocks.SURGE_ARRESTER.get(), arrester);
 
         // ---- Phase 3 ----
         route(KVBlocks.CABLE_TRAY.get(), "cable_tray", trayModel());
@@ -425,10 +440,34 @@ final class KVBlockStates extends BlockStateProvider {
                 tex("terminal_in"), tex(name), tex(name)).texture("particle", tex(name));
         ModelFile off = models().cube(name + "_off", tex(name), tex(name + "_top_off"), tex("terminal_out"),
                 tex("terminal_in"), tex(name), tex(name)).texture("particle", tex(name));
-        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(state.getValue(InlineDeviceBlock.ON) ? on : off)
-                .rotationY(yRot(state.getValue(InlineDeviceBlock.FACING))).build());
+        MultiPartBlockStateBuilder multipart = getMultipartBuilder(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            for (boolean isOn : new boolean[] {true, false}) {
+                multipart.part().modelFile(isOn ? on : off).rotationY(yRot(facing)).addModel()
+                        .condition(InlineDeviceBlock.FACING, facing).condition(InlineDeviceBlock.ON, isOn).end();
+            }
+            multipart.part().modelFile(padlock()).rotationY(yRot(facing)).addModel()
+                    .condition(InlineDeviceBlock.FACING, facing).condition(InlineDeviceBlock.LOCKED, true).end();
+        }
         simpleBlockItem(block, on);
+    }
+
+    private ModelFile padlockModel;
+
+    /** A lockout padlock sitting on top of a device (body and shackle above the top face). */
+    private ModelFile padlock() {
+        if (padlockModel == null) {
+            padlockModel = models().getBuilder("lockout_padlock_on_device")
+                    .parent(models().getExistingFile(mcLoc("block/block")))
+                    .texture("particle", tex("padlock_body")).texture("body", tex("padlock_body"))
+                    .texture("shackle", tex("padlock_shackle"))
+                    // Above the block: give explicit UVs (automatic ones would fall outside the texture).
+                    .element().from(5.5f, 16, 6.5f).to(10.5f, 20, 9.5f)
+                    .allFaces((d, f) -> f.texture("#body").uvs(2, 2, 14, 14)).end()
+                    .element().from(6.5f, 20, 7.5f).to(9.5f, 22.5f, 8.5f)
+                    .allFaces((d, f) -> f.texture("#shackle").uvs(0, 0, 16, 16)).end();
+        }
+        return padlockModel;
     }
 
     /**

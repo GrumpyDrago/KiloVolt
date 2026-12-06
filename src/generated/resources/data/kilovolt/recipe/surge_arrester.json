@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "kilovolt:porcelain_insulator"
+    },
+    "Z": {
+      "item": "minecraft:quartz"
+    }
+  },
+  "pattern": [
+    "P",
+    "Z",
+    "C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:surge_arrester"
+  }
+}

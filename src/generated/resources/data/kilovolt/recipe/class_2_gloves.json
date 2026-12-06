@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "kilovolt:class_0_gloves"
+    },
+    "K": {
+      "item": "minecraft:dried_kelp_block"
+    }
+  },
+  "pattern": [
+    "KGK",
+    "K K"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:class_2_gloves"
+  }
+}

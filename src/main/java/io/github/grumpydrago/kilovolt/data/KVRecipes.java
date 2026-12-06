@@ -200,6 +200,45 @@ final class KVRecipes extends RecipeProvider {
                 .pattern("K").pattern("B")
                 .define('K', Items.CLOCK).define('B', KVItems.MV_CIRCUIT_BREAKER.get())
                 .unlockedBy("has_mv_breaker", has(KVItems.MV_CIRCUIT_BREAKER.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.RCD.get())
+                .pattern("IRI").pattern("CBC")
+                .define('I', Items.IRON_INGOT).define('R', Items.REDSTONE).define('C', Items.COPPER_INGOT)
+                .define('B', KVItems.CIRCUIT_BREAKER.get())
+                .unlockedBy("has_breaker", has(KVItems.CIRCUIT_BREAKER.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.SURGE_ARRESTER.get())
+                .pattern("P").pattern("Z").pattern("C")
+                .define('P', KVItems.PORCELAIN_INSULATOR.get()).define('Z', Items.QUARTZ)
+                .define('C', Items.COPPER_INGOT)
+                .unlockedBy("has_insulator", has(KVItems.PORCELAIN_INSULATOR.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, KVItems.PADLOCK.get(), 2)
+                .pattern(" I ").pattern("I I").pattern("RRR")
+                .define('I', Items.IRON_NUGGET).define('R', Items.RED_DYE)
+                .unlockedBy("has_iron_nugget", has(Items.IRON_NUGGET)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, KVItems.CLASS_0_GLOVES.get())
+                .pattern("K K").pattern("K K")
+                .define('K', Items.DRIED_KELP)
+                .unlockedBy("has_kelp", has(Items.DRIED_KELP)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, KVItems.CLASS_2_GLOVES.get())
+                .pattern("KGK").pattern("K K")
+                .define('K', Items.DRIED_KELP_BLOCK).define('G', KVItems.CLASS_0_GLOVES.get())
+                .unlockedBy("has_gloves", has(KVItems.CLASS_0_GLOVES.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, KVItems.ARC_FLASH_HOOD.get())
+                .pattern("WWW").pattern("WGW")
+                .define('W', Items.WHITE_WOOL).define('G', Items.TINTED_GLASS)
+                .unlockedBy("has_wool", has(Items.WHITE_WOOL)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, KVItems.ARC_FLASH_JACKET.get())
+                .pattern("W W").pattern("WWW").pattern("WWW")
+                .define('W', Items.WHITE_WOOL)
+                .unlockedBy("has_wool", has(Items.WHITE_WOOL)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, KVItems.ARC_FLASH_TROUSERS.get())
+                .pattern("WWW").pattern("W W").pattern("W W")
+                .define('W', Items.WHITE_WOOL)
+                .unlockedBy("has_wool", has(Items.WHITE_WOOL)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.COMBAT, KVItems.ARC_FLASH_BOOTS.get())
+                .pattern("W W").pattern("L L")
+                .define('W', Items.WHITE_WOOL).define('L', Items.LEATHER)
+                .unlockedBy("has_wool", has(Items.WHITE_WOOL)).save(out);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.GRID_MONITOR.get())
                 .pattern("IGI").pattern("RKR").pattern("ICI")
                 .define('I', Items.IRON_INGOT).define('G', Items.GLASS_PANE).define('R', Items.REDSTONE)

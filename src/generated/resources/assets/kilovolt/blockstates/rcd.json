@@ -1,0 +1,121 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd"
+      },
+      "when": {
+        "facing": "north",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd_off"
+      },
+      "when": {
+        "facing": "north",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device"
+      },
+      "when": {
+        "facing": "north",
+        "locked": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd_off",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "locked": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd_off",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "locked": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/rcd_off",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "locked": "true"
+      }
+    }
+  ]
+}

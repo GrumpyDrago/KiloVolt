@@ -23,6 +23,7 @@ public final class KiloVolt {
 
         KVBlocks.BLOCKS.register(modBus);
         KVItems.ITEMS.register(modBus);
+        io.github.grumpydrago.kilovolt.registry.KVArmorMaterials.MATERIALS.register(modBus);
         KVItems.TABS.register(modBus);
         KVBlockEntities.BLOCK_ENTITIES.register(modBus);
         KVDataComponents.COMPONENTS.register(modBus);

@@ -42,6 +42,12 @@ powers machines from any tech mod.
   and restore them once the frequency recovers; steam and hydro plants trip below 47.5 Hz and need a reset.
   Steam plants need **station supply** to light up (black start them from hydro, a battery or a gen set).
   Circuit breakers **sync-check** before tying two live islands together
+- **Hazards** (scaled by the realism preset): touching live bare MV / HV lines and insulators, or cutting into
+  live gear, electrocutes; **arc flash** when you open a disconnector on load, close out of phase or cut into
+  live MV / HV gear. Protect yourself with **Insulating Gloves** (Class 0 / 2), **arc-rated clothing**, an
+  **RCD** on LV circuits, and a **Lockout Padlock** on the switch you're working behind. **Lightning** strikes
+  the tallest pole or mast nearby and the surge trips protection down the line, unless a **Surge Arrester**
+  clamps it
 - **Grid Monitor**: island summary (frequency, generation, reserve, demand) and a comparator output for
   frequency, loading, reserve or alarm
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**

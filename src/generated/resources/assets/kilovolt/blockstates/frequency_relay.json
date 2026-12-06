@@ -1,34 +1,121 @@
 {
-  "variants": {
-    "facing=east,on=false": {
-      "model": "kilovolt:block/frequency_relay_off",
-      "y": 90
+  "multipart": [
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay"
+      },
+      "when": {
+        "facing": "north",
+        "on": "true"
+      }
     },
-    "facing=east,on=true": {
-      "model": "kilovolt:block/frequency_relay",
-      "y": 90
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay_off"
+      },
+      "when": {
+        "facing": "north",
+        "on": "false"
+      }
     },
-    "facing=north,on=false": {
-      "model": "kilovolt:block/frequency_relay_off"
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device"
+      },
+      "when": {
+        "facing": "north",
+        "locked": "true"
+      }
     },
-    "facing=north,on=true": {
-      "model": "kilovolt:block/frequency_relay"
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "true"
+      }
     },
-    "facing=south,on=false": {
-      "model": "kilovolt:block/frequency_relay_off",
-      "y": 180
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay_off",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "on": "false"
+      }
     },
-    "facing=south,on=true": {
-      "model": "kilovolt:block/frequency_relay",
-      "y": 180
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device",
+        "y": 90
+      },
+      "when": {
+        "facing": "east",
+        "locked": "true"
+      }
     },
-    "facing=west,on=false": {
-      "model": "kilovolt:block/frequency_relay_off",
-      "y": 270
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "true"
+      }
     },
-    "facing=west,on=true": {
-      "model": "kilovolt:block/frequency_relay",
-      "y": 270
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay_off",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device",
+        "y": 180
+      },
+      "when": {
+        "facing": "south",
+        "locked": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/frequency_relay_off",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "on": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/lockout_padlock_on_device",
+        "y": 270
+      },
+      "when": {
+        "facing": "west",
+        "locked": "true"
+      }
     }
-  }
+  ]
 }

@@ -35,7 +35,8 @@ final class KVBlockTags extends BlockTagsProvider {
                 KVBlocks.GENERATOR_TERMINAL.get(), KVBlocks.WIND_TOWER.get(), KVBlocks.STEAM_PLANT_CONTROLLER.get(),
                 KVBlocks.HYDRO_PLANT_CONTROLLER.get(), KVBlocks.PUMPED_STORAGE_CONTROLLER.get(),
                 KVBlocks.WIND_NACELLE.get(), KVBlocks.BESS_CONTROLLER.get(), KVBlocks.FREQUENCY_RELAY.get(),
-                KVBlocks.MV_FREQUENCY_RELAY.get(), KVBlocks.GRID_MONITOR.get());
+                KVBlocks.MV_FREQUENCY_RELAY.get(), KVBlocks.GRID_MONITOR.get(), KVBlocks.RCD.get(),
+                KVBlocks.SURGE_ARRESTER.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(KVBlocks.BOILER_CASING.get(), KVBlocks.TURBINE_CASING.get(),
                 KVBlocks.HYDRO_CASING.get(), KVBlocks.BESS_RACK.get(), KVBlocks.PENSTOCK_INTAKE.get(),
                 KVBlocks.FIREBOX_HATCH.get(), KVBlocks.WATER_INTAKE.get(), KVBlocks.GENERATOR_TERMINAL.get(),

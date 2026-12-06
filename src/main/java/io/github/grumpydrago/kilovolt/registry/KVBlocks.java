@@ -137,10 +137,16 @@ public final class KVBlocks {
             InlineDeviceBlock.Type.FREQUENCY_RELAY, MapColor.COLOR_ORANGE);
     public static final DeferredBlock<InlineDeviceBlock> MV_FREQUENCY_RELAY = inline("mv_frequency_relay",
             InlineDeviceBlock.Type.FREQUENCY_RELAY, VoltageClass.MV, MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<InlineDeviceBlock> RCD = inline("rcd", InlineDeviceBlock.Type.RCD,
+            MapColor.QUARTZ);
     /** Every in-line device, LV and MV / HV (declared after all of them: static init order). */
     public static final List<DeferredBlock<InlineDeviceBlock>> INLINE_DEVICES = List.of(CIRCUIT_BREAKER, FUSE,
             ISOLATOR_SWITCH, CONTACTOR, ENERGY_METER, MV_CIRCUIT_BREAKER, MV_DISCONNECTOR, HV_CIRCUIT_BREAKER,
-            HV_DISCONNECTOR, FREQUENCY_RELAY, MV_FREQUENCY_RELAY);
+            HV_DISCONNECTOR, FREQUENCY_RELAY, MV_FREQUENCY_RELAY, RCD);
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.SurgeArresterBlock> SURGE_ARRESTER =
+            BLOCKS.register("surge_arrester", () -> new io.github.grumpydrago.kilovolt.block.SurgeArresterBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).strength(1.5f, 6f)
+                            .sound(SoundType.STONE).noOcclusion()));
     public static final DeferredBlock<GridMonitorBlock> GRID_MONITOR = BLOCKS.register("grid_monitor",
             () -> new GridMonitorBlock(device().mapColor(MapColor.COLOR_GREEN), KVBlockEntities.GRID_MONITOR));
 

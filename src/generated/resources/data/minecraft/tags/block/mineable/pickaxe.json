@@ -56,6 +56,8 @@
     "kilovolt:bess_controller",
     "kilovolt:frequency_relay",
     "kilovolt:mv_frequency_relay",
-    "kilovolt:grid_monitor"
+    "kilovolt:grid_monitor",
+    "kilovolt:rcd",
+    "kilovolt:surge_arrester"
   ]
 }

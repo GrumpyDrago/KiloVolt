@@ -28,6 +28,7 @@ public final class GridEvents {
         if (event.getLevel() instanceof ServerLevel level) {
             GridManager m = GridManager.getIfPresent(level);
             if (m != null) {
+                io.github.grumpydrago.kilovolt.hazard.Hazards.tick(level, m);
                 m.endTick();
             }
         }

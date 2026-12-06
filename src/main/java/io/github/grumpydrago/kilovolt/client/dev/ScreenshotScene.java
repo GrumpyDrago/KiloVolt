@@ -119,6 +119,52 @@ final class ScreenshotScene {
         renewables(level, o.offset(0, 0, -30));
         powerStations(level, o.offset(0, 0, -50));
         gridDynamics(level, o.offset(40, 0, -30));
+        hazards(level, o.offset(40, 0, -38));
+    }
+
+    /**
+     * Phase 10: a padlocked isolator and an RCD on a lamp circuit, an MV insulator with a surge arrester, and an
+     * armour stand in arc-rated PPE holding insulating gloves.
+     */
+    private static void hazards(ServerLevel level, BlockPos r) {
+        BlockState cable = KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState();
+        set(level, r, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        set(level, r.east(1), cable);
+        set(level, r.east(2), KVBlocks.RCD.get().defaultBlockState().setValue(InlineDeviceBlock.FACING, Direction.EAST));
+        set(level, r.east(3), cable);
+        set(level, r.offset(3, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        set(level, r.east(4), KVBlocks.ISOLATOR_SWITCH.get().defaultBlockState()
+                .setValue(InlineDeviceBlock.FACING, Direction.EAST));
+        if (level.getBlockEntity(r.east(4)) instanceof InlineDeviceBlockEntity isolator) {
+            isolator.setClosed(false);
+            net.minecraft.world.entity.player.Player fake = net.neoforged.neoforge.common.util.FakePlayerFactory
+                    .get(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes(
+                            "kv-electrician".getBytes()), "Electrician"));
+            isolator.lock(fake);
+        }
+        set(level, r.east(5), cable);
+        set(level, r.offset(5, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+
+        set(level, r.east(8), KVBlocks.MV_INSULATOR.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.ConnectorBlock.FACING, Direction.UP));
+        set(level, r.offset(8, 0, -1), KVBlocks.SURGE_ARRESTER.get().defaultBlockState());
+
+        net.minecraft.world.entity.decoration.ArmorStand stand =
+                net.minecraft.world.entity.EntityType.ARMOR_STAND.create(level);
+        if (stand != null) {
+            stand.moveTo(r.getX() + 10.5, r.getY(), r.getZ() + 0.5, 0f, 0f);
+            stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                    new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.ARC_FLASH_HOOD.get()));
+            stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.ARC_FLASH_JACKET.get()));
+            stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS,
+                    new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.ARC_FLASH_TROUSERS.get()));
+            stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.FEET,
+                    new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.ARC_FLASH_BOOTS.get()));
+            stand.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                    new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.CLASS_2_GLOVES.get()));
+            level.addFreshEntity(stand);
+        }
     }
 
     /**

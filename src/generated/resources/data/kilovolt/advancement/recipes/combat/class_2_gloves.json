@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_gloves": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:class_0_gloves"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:class_2_gloves"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_gloves"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:class_2_gloves"
+    ]
+  }
+}

@@ -30,6 +30,8 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** Contacts closed. */
     public static final BooleanProperty ON = BooleanProperty.create("on");
+    /** A lockout padlock is on it (held open). */
+    public static final BooleanProperty LOCKED = BooleanProperty.create("locked");
 
     public enum Type {
         /** MCB: thermal-magnetic trip, right-click to switch / reset. */
@@ -46,7 +48,9 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
          * Under-frequency load-shedding relay: opens when the supply frequency stays below its setting, closes
          * again once the frequency has recovered (later for lower settings, so loads come back in stages).
          */
-        FREQUENCY_RELAY(false);
+        FREQUENCY_RELAY(false),
+        /** Residual-current device (30 mA): trips when current leaks to earth through someone on its load side. */
+        RCD(false);
 
         public final boolean protective;
 
@@ -68,7 +72,8 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
         super(properties, beType);
         this.type = type;
         this.voltageClass = voltageClass;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ON, type != Type.CONTACTOR));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ON, type != Type.CONTACTOR)
+                .setValue(LOCKED, false));
     }
 
     public Type type() {
@@ -81,7 +86,7 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ON);
+        builder.add(FACING, ON, LOCKED);
     }
 
     @Override
@@ -102,6 +107,14 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
             device.interact(player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
+        if (!state.is(newState.getBlock()) && state.getValue(LOCKED)) {
+            Block.popResource(level, pos, new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.PADLOCK.get()));
+        }
+        super.onRemove(state, level, pos, newState, movedByPiston);
     }
 
     @Override

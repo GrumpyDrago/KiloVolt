@@ -69,6 +69,8 @@ public final class GridManager {
     private final Map<NodeKey, Long> overstressedSince = new HashMap<>();
     /** Nodes with a grid-forming source. */
     private final Set<Entry> formers = new HashSet<>();
+    /** Switch branches that are open (all others closed). */
+    private final Set<Long> openSwitches = new HashSet<>();
     /** Sources whose frequency protection tripped, waiting for their block entity to notice. */
     private final Set<NodeKey> trips = new HashSet<>();
     private long nextNodeId = 1;
@@ -308,6 +310,7 @@ public final class GridManager {
             Long branch = links.remove(link);
             if (branch != null) {
                 linkById.remove(branch);
+                openSwitches.remove(branch);
                 hotBranches.remove(branch);
                 criticalSince.remove(branch);
                 transformers.remove(branch);
@@ -391,6 +394,11 @@ public final class GridManager {
         }
         long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, closed);
         sim.queueEdit(new GridEdit.SetBranchClosed(id, closed));
+        if (closed) {
+            openSwitches.remove(id);
+        } else {
+            openSwitches.add(id);
+        }
         return id;
     }
 
@@ -445,6 +453,11 @@ public final class GridManager {
     public void setSwitch(long branchId, boolean closed) {
         if (!closed() && linkById.containsKey(branchId)) {
             sim.queueEdit(new GridEdit.SetBranchClosed(branchId, closed));
+            if (closed) {
+                openSwitches.remove(branchId);
+            } else {
+                openSwitches.add(branchId);
+            }
         }
     }
 
@@ -671,6 +684,62 @@ public final class GridManager {
     public double frequency(NodeKey key) {
         IslandSummary island = island(key);
         return island == null || !island.energised() ? 0 : island.frequencyHz();
+    }
+
+    /** What is registered at {@code key}, or null. */
+    public @Nullable ElectricalNode node(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null ? null : entry.node;
+    }
+
+    /** Every registered node (a snapshot, safe to modify the grid while iterating it). */
+    public List<Map.Entry<NodeKey, ElectricalNode>> allNodes() {
+        List<Map.Entry<NodeKey, ElectricalNode>> out = new ArrayList<>(nodes.size());
+        nodes.forEach((k, e) -> out.add(Map.entry(k, e.node)));
+        return out;
+    }
+
+    /**
+     * Nodes reachable from {@code start} through the grid's links, breadth first, at most {@code limit}.
+     *
+     * @param throughOpen        also cross open switches (a lightning surge flashes over open contacts)
+     * @param throughTransformers also cross transformers (an earth fault does not: the winding isolates it)
+     * @param stop               nodes not to expand from (they are still returned)
+     */
+    public List<NodeKey> reach(NodeKey start, int limit, boolean throughOpen, boolean throughTransformers,
+                               java.util.function.Predicate<NodeKey> stop) {
+        Entry first = nodes.get(start);
+        List<NodeKey> out = new ArrayList<>();
+        if (first == null) {
+            return out;
+        }
+        Set<Long> seen = new HashSet<>();
+        java.util.ArrayDeque<Entry> queue = new java.util.ArrayDeque<>();
+        queue.add(first);
+        seen.add(first.id);
+        while (!queue.isEmpty() && out.size() < limit) {
+            Entry e = queue.poll();
+            NodeKey key = keyById.get(e.id);
+            out.add(key);
+            if (stop.test(key)) {
+                continue;
+            }
+            for (Link link : e.links) {
+                Long branch = links.get(link);
+                if (branch == null
+                        || (link.type() == LinkType.SWITCH && !throughOpen && openSwitches.contains(branch))
+                        || (link.type() == LinkType.TRANSFORMER && !throughTransformers)) {
+                    continue;
+                }
+                long other = link.other(e.id);
+                NodeKey otherKey = keyById.get(other);
+                Entry next = otherKey == null ? null : nodes.get(otherKey);
+                if (next != null && seen.add(other)) {
+                    queue.add(next);
+                }
+            }
+        }
+        return out;
     }
 
     /** Every node registered at a block position (empty if none). */

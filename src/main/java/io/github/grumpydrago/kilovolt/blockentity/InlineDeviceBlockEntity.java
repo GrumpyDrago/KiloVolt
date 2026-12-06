@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
@@ -36,8 +37,8 @@ import org.jetbrains.annotations.Nullable;
  * the frequencies agree within {@link #SYNC_HZ} and the voltages within {@link #SYNC_VOLTS}.
  */
 public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements ServerTicking {
-    static final int LINE_SLOT = 10;
-    static final int LOAD_SLOT = 11;
+    public static final int LINE_SLOT = 10;
+    public static final int LOAD_SLOT = 11;
     private static final double TICK_SECONDS = 0.05;
 
     /** Under-frequency relay settings, cycled by right-clicking. */
@@ -50,6 +51,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     public static final double UFLS_RESTORE_SECONDS = 10;
     public static final double UFLS_STAGGER_SECONDS_PER_HZ = 50;
     public static final double SYNC_HZ = 0.5;
+    /** A disconnector may only break "negligible" current (IEC 62271-102: 0.5 A); more draws an arc. */
+    public static final double NEGLIGIBLE_AMPS = 0.5;
     public static final double SYNC_VOLTS = 0.10;
 
     private ProtectionSpec spec;
@@ -63,6 +66,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     private double setpointHz = 49.0;
     private boolean shed; // opened by the under-frequency relay (as opposed to by hand)
     private int relayTicks; // below the setting (closed) / recovered (shed)
+    private @Nullable java.util.UUID lockOwner;
+    private String lockName = "";
 
     public InlineDeviceBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.INLINE_DEVICE.get(), pos, state);
@@ -162,6 +167,114 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         }
     }
 
+    /** An arc flash at this device, fed from its line side. */
+    private void arc(Player player, String key) {
+        if (level instanceof ServerLevel server) {
+            GridManager grid = GridManager.get(server);
+            double capacity = Math.max(io.github.grumpydrago.kilovolt.hazard.Hazards.capacity(grid, lineKey()),
+                    io.github.grumpydrago.kilovolt.hazard.Hazards.capacity(grid, loadKey()));
+            io.github.grumpydrago.kilovolt.hazard.Hazards.arcFlash(server,
+                    net.minecraft.world.phys.Vec3.atCenterOf(worldPosition), voltageClass(), capacity);
+        }
+        player.displayClientMessage(Component.translatable(key).withStyle(ChatFormatting.RED), true);
+    }
+
+    /** Earth leakage through someone on the load side (RCD only). */
+    public void earthFaultTrip() {
+        if (type() == InlineDeviceBlock.Type.RCD && closed && level instanceof ServerLevel server) {
+            tripped = true;
+            server.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_OFF, SoundSource.BLOCKS, 1f, 0.6f);
+            setClosed(false);
+        }
+    }
+
+    /** A lightning surge flashed over: protection (breakers, fuses, RCDs) operates. */
+    public void surgeTrip() {
+        InlineDeviceBlock.Type type = type();
+        if (closed && (type.protective || type == InlineDeviceBlock.Type.RCD) && level instanceof ServerLevel server) {
+            trip(server);
+        }
+    }
+
+    // ---- lockout ----------------------------------------------------------------------------
+
+    public boolean isLocked() {
+        return lockOwner != null;
+    }
+
+    public String lockName() {
+        return lockName;
+    }
+
+    /** Whether a padlock fits this kind of device. */
+    public boolean lockable() {
+        return switch (type()) {
+            case BREAKER, ISOLATOR, RCD, FREQUENCY_RELAY, FUSE -> true;
+            default -> false;
+        };
+    }
+
+    /** Puts {@code player}'s padlock on. @return whether it went on (the item is used) */
+    public boolean lock(Player player) {
+        if (!lockable()) {
+            message(player, "message.kilovolt.lockout.not_lockable");
+            return false;
+        }
+        if (isLocked()) {
+            player.displayClientMessage(Component.translatable("message.kilovolt.lockout.locked", lockName), true);
+            return false;
+        }
+        if (closed) {
+            message(player, "message.kilovolt.lockout.open_first");
+            return false;
+        }
+        lockOwner = player.getUUID();
+        lockName = player.getName().getString();
+        shed = false;
+        updateLockState();
+        if (level != null) {
+            level.playSound(null, worldPosition, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 1f, 1.2f);
+        }
+        message(player, "message.kilovolt.lockout.on");
+        return true;
+    }
+
+    /** Takes the padlock off: only its owner (or a creative player). Gives it back. */
+    public boolean unlock(Player player) {
+        if (!isLocked()) {
+            return false;
+        }
+        if (!player.getUUID().equals(lockOwner) && !player.getAbilities().instabuild) {
+            player.displayClientMessage(Component.translatable("message.kilovolt.lockout.not_yours", lockName)
+                    .withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        lockOwner = null;
+        lockName = "";
+        updateLockState();
+        if (!player.getAbilities().instabuild) {
+            ItemStack lock = new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.PADLOCK.get());
+            if (!player.getInventory().add(lock)) {
+                player.drop(lock, false);
+            }
+        }
+        if (level != null) {
+            level.playSound(null, worldPosition, SoundEvents.CHAIN_BREAK, SoundSource.BLOCKS, 1f, 1.2f);
+        }
+        message(player, "message.kilovolt.lockout.off");
+        return true;
+    }
+
+    private void updateLockState() {
+        if (level instanceof ServerLevel server) {
+            BlockState state = getBlockState();
+            if (state.getValue(InlineDeviceBlock.LOCKED) != isLocked()) {
+                server.setBlock(worldPosition, state.setValue(InlineDeviceBlock.LOCKED, isLocked()), Block.UPDATE_CLIENTS);
+            }
+        }
+        setChanged();
+    }
+
     /** Lower stages come back later, so restoring load does not knock the frequency straight down again. */
     public int restoreTicks() {
         double stagger = Math.max(0, UFLS_SETTINGS[0] - setpointHz) * UFLS_STAGGER_SECONDS_PER_HZ;
@@ -220,8 +333,17 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     }
 
     public void interact(Player player) {
+        if (isLocked()) {
+            if (player.isShiftKeyDown()) {
+                unlock(player);
+            } else {
+                player.displayClientMessage(Component.translatable("message.kilovolt.lockout.locked", lockName)
+                        .withStyle(ChatFormatting.RED), true);
+            }
+            return;
+        }
         switch (type()) {
-            case BREAKER -> {
+            case BREAKER, RCD -> {
                 if (closed) {
                     setClosed(false);
                     message(player, "message.kilovolt.device.off");
@@ -267,8 +389,19 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 }
             }
             case ISOLATOR -> {
+                if (!closed && syncBlocker() != null) {
+                    // Closing two live islands together out of step: the contacts flash over.
+                    arc(player, "message.kilovolt.hazard.out_of_phase");
+                    return;
+                }
+                boolean onLoad = closed && voltageClass() != VoltageClass.LV && lastAmps > NEGLIGIBLE_AMPS;
                 setClosed(!closed);
-                message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
+                if (onLoad) {
+                    // A disconnector can't break load current: it draws an arc.
+                    arc(player, "message.kilovolt.hazard.on_load");
+                } else {
+                    message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
+                }
                 click();
             }
             case CONTACTOR -> message(player, "message.kilovolt.contactor");
@@ -306,6 +439,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
 
     /** For tests and automation: as if a player switched it. */
     public void setClosed(boolean closed) {
+        if (closed && isLocked()) {
+            return; // locked out: nothing closes it
+        }
         this.closed = closed;
         if (level instanceof ServerLevel server) {
             GridManager.get(server).setSwitch(branchId, closed);
@@ -400,6 +536,10 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         tag.putDouble("energy", energyJoules);
         tag.putDouble("setpoint", setpointHz);
         tag.putBoolean("shed", shed);
+        if (lockOwner != null) {
+            tag.putUUID("lockOwner", lockOwner);
+            tag.putString("lockName", lockName);
+        }
     }
 
     @Override
@@ -417,6 +557,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             setpointHz = tag.getDouble("setpoint");
         }
         shed = tag.getBoolean("shed");
+        lockOwner = tag.hasUUID("lockOwner") ? tag.getUUID("lockOwner") : null;
+        lockName = tag.getString("lockName");
     }
 
     /** Readout data (server side), see {@code Readings}. */
@@ -437,6 +579,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             t.putBoolean("live", grid.isEnergised(lineKey()));
             t.putDouble("vmax", voltageClass().maxVolts());
             t.putDouble("hz", grid.frequency(lineKey()));
+        }
+        if (isLocked()) {
+            t.putString("lock", lockName);
         }
         if (type() == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
             t.putDouble("setpoint", setpointHz);

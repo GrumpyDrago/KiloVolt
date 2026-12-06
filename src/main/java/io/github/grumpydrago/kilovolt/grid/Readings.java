@@ -472,6 +472,13 @@ public final class Readings {
         if (t.getDouble("hz") > 0) {
             out.add(frequencyLine(t.getDouble("hz")));
         }
+        if (t.contains("lock")) {
+            out.add(Component.translatable("readout.kilovolt.lockout", t.getString("lock"))
+                    .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
+        }
+        if (type == InlineDeviceBlock.Type.RCD) {
+            out.add(Component.translatable("readout.kilovolt.rcd").withStyle(ChatFormatting.GRAY));
+        }
         if (type == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
             out.add(Component.translatable("readout.kilovolt.relay", Units.hertz(t.getDouble("setpoint"))));
         }

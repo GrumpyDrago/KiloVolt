@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "G": {
+      "item": "minecraft:tinted_glass"
+    },
+    "W": {
+      "item": "minecraft:white_wool"
+    }
+  },
+  "pattern": [
+    "WWW",
+    "WGW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:arc_flash_hood"
+  }
+}

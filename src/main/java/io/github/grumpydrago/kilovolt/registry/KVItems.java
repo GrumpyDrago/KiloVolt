@@ -82,6 +82,31 @@ public final class KVItems {
     public static final DeferredItem<?> FREQUENCY_RELAY = ITEMS.registerSimpleBlockItem(KVBlocks.FREQUENCY_RELAY);
     public static final DeferredItem<?> MV_FREQUENCY_RELAY = ITEMS.registerSimpleBlockItem(KVBlocks.MV_FREQUENCY_RELAY);
     public static final DeferredItem<?> GRID_MONITOR = ITEMS.registerSimpleBlockItem(KVBlocks.GRID_MONITOR);
+    public static final DeferredItem<?> RCD = ITEMS.registerSimpleBlockItem(KVBlocks.RCD);
+    public static final DeferredItem<?> SURGE_ARRESTER = ITEMS.registerSimpleBlockItem(KVBlocks.SURGE_ARRESTER);
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.PadlockItem> PADLOCK = ITEMS.register(
+            "lockout_padlock", () -> new io.github.grumpydrago.kilovolt.item.PadlockItem(new Item.Properties()
+                    .stacksTo(16)));
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.InsulatingGlovesItem> CLASS_0_GLOVES =
+            ITEMS.register("class_0_gloves", () -> new io.github.grumpydrago.kilovolt.item.InsulatingGlovesItem(0,
+                    1_000, new Item.Properties().durability(64)));
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.InsulatingGlovesItem> CLASS_2_GLOVES =
+            ITEMS.register("class_2_gloves", () -> new io.github.grumpydrago.kilovolt.item.InsulatingGlovesItem(2,
+                    17_000, new Item.Properties().durability(64)));
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.ArcRatedArmorItem> ARC_FLASH_HOOD =
+            arcRated("arc_flash_hood", net.minecraft.world.item.ArmorItem.Type.HELMET, 3);
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.ArcRatedArmorItem> ARC_FLASH_JACKET =
+            arcRated("arc_flash_jacket", net.minecraft.world.item.ArmorItem.Type.CHESTPLATE, 3);
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.ArcRatedArmorItem> ARC_FLASH_TROUSERS =
+            arcRated("arc_flash_trousers", net.minecraft.world.item.ArmorItem.Type.LEGGINGS, 1.5);
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.ArcRatedArmorItem> ARC_FLASH_BOOTS =
+            arcRated("arc_flash_boots", net.minecraft.world.item.ArmorItem.Type.BOOTS, 0.5);
+
+    private static DeferredItem<io.github.grumpydrago.kilovolt.item.ArcRatedArmorItem> arcRated(String name,
+            net.minecraft.world.item.ArmorItem.Type type, double cal) {
+        return ITEMS.register(name, () -> new io.github.grumpydrago.kilovolt.item.ArcRatedArmorItem(
+                KVArmorMaterials.ARC_FLASH, type, cal, new Item.Properties().durability(type.getDurability(12))));
+    }
     public static final DeferredItem<ProtectionItem> HV_CIRCUIT_BREAKER = ITEMS.register("hv_circuit_breaker",
             () -> new ProtectionItem(KVBlocks.HV_CIRCUIT_BREAKER.get(), false, true, new Item.Properties()));
     public static final DeferredItem<?> HV_DISCONNECTOR = ITEMS.registerSimpleBlockItem(KVBlocks.HV_DISCONNECTOR);
