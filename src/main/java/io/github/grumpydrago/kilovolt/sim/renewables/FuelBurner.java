@@ -11,6 +11,23 @@ public final class FuelBurner {
     public static final double JOULES_PER_BURN_TICK = 15_000.0;
     public static final double EFFICIENCY = 0.30;
     public static final double IDLE_FRACTION = 0.05;
+    /** Server default for {@link #scale}: see the {@code fuelEnergyScale} config. */
+    public static final double DEFAULT_SCALE = 0.05;
+
+    /**
+     * Multiplies all fuel heat (solid and liquid). Real heating values make a piece of coal worth millions of FE,
+     * far beyond other mods; the server config scales fuel down without touching renewables. 1 = real values
+     * (as in unit tests, where no config is loaded).
+     */
+    private static volatile double scale = 1.0;
+
+    public static double scale() {
+        return scale;
+    }
+
+    public static void setScale(double value) {
+        scale = Math.max(0, value);
+    }
 
     private final double ratedWatts;
     private final double efficiency;
@@ -29,9 +46,9 @@ public final class FuelBurner {
         return efficiency;
     }
 
-    /** Heat from one item with the given furnace burn time, J. */
+    /** Heat from one item with the given furnace burn time, J (scaled by {@link #scale}). */
     public static double heatOf(int burnTicks) {
-        return Math.max(0, burnTicks) * JOULES_PER_BURN_TICK;
+        return Math.max(0, burnTicks) * JOULES_PER_BURN_TICK * scale;
     }
 
     public double ratedWatts() {

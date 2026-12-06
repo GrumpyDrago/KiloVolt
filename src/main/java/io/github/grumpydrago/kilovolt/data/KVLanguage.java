@@ -398,7 +398,7 @@ final class KVLanguage extends LanguageProvider {
         add("tooltip.kilovolt.wind_nacelle.1",
                 "On top of at least 8 wind tower sections standing on a generator terminal");
         add("tooltip.kilovolt.wind_nacelle.2", "Keep the rotor disc (5 blocks around the hub) clear");
-        add("tooltip.kilovolt.bess_controller.0", "2 MW battery storage, 100 kWh per rack, 11 kV");
+        add("tooltip.kilovolt.bess_controller.0", "2 MW battery storage, 40 kWh per rack, 11 kV");
         add("tooltip.kilovolt.bess_controller.1", "Battery racks behind it; AC out of the face you placed it from");
         add("tooltip.kilovolt.bess_controller.2",
                 "Charges from the grid; redstone: exports. Forms the grid alone when nothing else does");
@@ -550,6 +550,7 @@ final class KVLanguage extends LanguageProvider {
         add("kilovolt.configuration.section.kilovolt.server.toml", "KiloVolt Server Configs");
         add("kilovolt.configuration.section.kilovolt.server.toml.title", "KiloVolt Server Configs");
         add("kilovolt.configuration.fePerJoule", "FE per Joule");
+        add("kilovolt.configuration.fuelEnergyScale", "Fuel Energy Scale");
         add("kilovolt.configuration.solverIntervalTicks", "Solver Interval (ticks)");
         add("kilovolt.configuration.threadedSolver", "Threaded Solver");
         add("kilovolt.configuration.realism", "Realism Preset");

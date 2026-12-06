@@ -133,7 +133,7 @@ public final class KVGuideBook implements DataProvider {
                         + "spodumene roasts to $(item)lithium carbonate$().$(br2)Alumina won't smelt into "
                         + "aluminium. That takes an electrolytic cell."))));
         e.add(new Entry("materials", "arc_furnace", "Electric Arc Furnace", "kilovolt:arc_furnace", List.of(
-                spotlight("arc_furnace", "Draws 10 kW at 230 V (about 43 A), so feed it with heavy LV cable. "
+                spotlight("arc_furnace", "Draws 20 kW at 230 V (about 87 A), so feed it with heavy LV cable. "
                         + "Right-click with an item to load it, with an empty hand for its screen; sneak with an "
                         + "empty hand to take the product. Hoppers work."),
                 text("What it makes", "$(l)Silicon$(): quartz and coal (carbothermic reduction).$(br)"
@@ -255,7 +255,8 @@ public final class KVGuideBook implements DataProvider {
                                 + "on its own and keeps its fuel when picked up."),
                         text("Liquid fuels", "Any mod's fuel works if it is in a common tag such as "
                                 + "$(thing)c:diesel$() or $(thing)c:ethanol$(). A bucket of diesel runs the diesel "
-                                + "generator flat out for nearly two hours.$(br2)Crude oil, heavy oil and creosote "
+                                + "generator flat out for about five minutes; a piece of coal runs a biomass set "
+                                + "for about a minute (servers can change this with the fuel energy scale).$(br2)Crude oil, heavy oil and creosote "
                                 + "are too dirty for an engine, but burn under a steam plant's boiler. Pack makers "
                                 + "can change or add fuels with the $(thing)kilovolt:liquid_fuels$() data map."))));
         // -- power stations
@@ -297,7 +298,7 @@ public final class KVGuideBook implements DataProvider {
                 multiblock("large_wind", "The smallest working turbine: 8 tower sections."))));
         e.add(new Entry("power_stations", "bess", "Battery Storage (BESS)", "kilovolt:bess_controller", List.of(
                 text("Megawatt batteries", "The Power Conversion System with $(item)BESS Battery Racks$() "
-                        + "behind it, 100 kWh each, up to 256. 2 MW either way.$(br2)Grid up: it charges. "
+                        + "behind it, 40 kWh each (eight LFP modules), up to 256. 2 MW either way.$(br2)Grid up: it charges. "
                         + "Grid up with a redstone signal: it exports. No other supply: it forms the island "
                         + "itself."),
                 multiblock("bess", "12 racks, 1.2 MWh. Any shape works as long as each rack touches "

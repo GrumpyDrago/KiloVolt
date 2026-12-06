@@ -34,6 +34,8 @@ public final class KiloVolt {
         KVDataComponents.COMPONENTS.register(modBus);
         io.github.grumpydrago.kilovolt.menu.KVMenus.MENUS.register(modBus);
         modBus.addListener(KVBlockEntities::registerCapabilities);
+        modBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Loading.class, KiloVoltConfig::onConfig);
+        modBus.addListener(net.neoforged.fml.event.config.ModConfigEvent.Reloading.class, KiloVoltConfig::onConfig);
         modBus.addListener(io.github.grumpydrago.kilovolt.registry.KVDataMaps::register);
         modBus.addListener(io.github.grumpydrago.kilovolt.multiblock.PlantChunkLoading::register);
         if (ModList.get().isLoaded("computercraft")) {

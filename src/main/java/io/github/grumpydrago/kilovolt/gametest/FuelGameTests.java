@@ -160,6 +160,17 @@ public final class FuelGameTests {
         h.succeed();
     }
 
+    /** The server's fuel energy scale reaches the burners: a coal is 24 MJ times the scale (1.2 MJ by default). */
+    @GameTest(template = WIDE)
+    public static void fuelEnergyScaleApplies(GameTestHelper h) {
+        double scale = io.github.grumpydrago.kilovolt.KiloVoltConfig.FUEL_ENERGY_SCALE.get();
+        h.assertTrue(FuelBurner.scale() == scale, "burner scale " + FuelBurner.scale() + " vs config " + scale);
+        h.assertTrue(Math.abs(FuelBurner.heatOf(1600) - 24e6 * scale) < 1, "coal heat " + FuelBurner.heatOf(1600));
+        LiquidFuel diesel = new LiquidFuel(360e6, true);
+        h.assertTrue(Math.abs(diesel.heatOf(1000) - 360e6 * scale) < 1, "liquid fuel scaled too");
+        h.succeed();
+    }
+
     /**
      * Recipes take common tags: insulation is kelp or any mod's rubber or plastic, and recipes for other mods' dusts
      * only load if some mod has such dusts.

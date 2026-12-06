@@ -1,6 +1,6 @@
 {
   "type": "kilovolt:electrolysis",
-  "energy": 100000.0,
+  "energy": 300000.0,
   "ingredients": [
     {
       "count": 3,

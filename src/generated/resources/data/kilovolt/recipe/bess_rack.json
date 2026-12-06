@@ -2,17 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "I": {
-      "tag": "c:ingots/iron"
+    "K": {
+      "tag": "kilovolt:circuits"
     },
     "L": {
       "item": "kilovolt:lfp_battery"
     }
   },
   "pattern": [
-    "ILI",
-    "LIL",
-    "ILI"
+    "LLL",
+    "LKL",
+    "LLL"
   ],
   "result": {
     "count": 1,

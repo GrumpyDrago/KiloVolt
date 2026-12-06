@@ -23,7 +23,8 @@ public final class KVDataMaps {
     /**
      * A burnable fluid.
      *
-     * @param joulesPerBucket heat in 1000 mB (a bucket is counted as 10 litres: diesel, 36 MJ/L, is 360 MJ)
+     * @param joulesPerBucket real heat in 1000 mB (a bucket is counted as 10 litres: diesel, 36 MJ/L, is 360 MJ);
+     *                        what burning it gives is scaled by the {@code fuelEnergyScale} config
      * @param engine          whether a diesel engine runs on it; false: boilers only (crude oil, creosote...)
      */
     public record LiquidFuel(double joulesPerBucket, boolean engine) {
@@ -32,9 +33,9 @@ public final class KVDataMaps {
                 Codec.BOOL.optionalFieldOf("engine", true).forGetter(LiquidFuel::engine)
         ).apply(i, LiquidFuel::new));
 
-        /** Heat in {@code mb} millibuckets, J. */
+        /** Heat in {@code mb} millibuckets, J, after the server's fuel energy scale. */
         public double heatOf(int mb) {
-            return joulesPerBucket * mb / 1000.0;
+            return joulesPerBucket * mb / 1000.0 * io.github.grumpydrago.kilovolt.sim.renewables.FuelBurner.scale();
         }
 
         /** The fuel entry for a fluid, or null if it doesn't burn. */

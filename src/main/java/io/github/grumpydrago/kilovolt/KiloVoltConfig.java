@@ -11,6 +11,14 @@ public final class KiloVoltConfig {
                     "Default 1.0 means 1 FE/t = 20 W. Lower it if large power stations overpower other mods.")
             .defineInRange("fePerJoule", 1.0, 0.0001, 1000.0);
 
+    public static final ModConfigSpec.DoubleValue FUEL_ENERGY_SCALE = BUILDER
+            .comment("Scales the heat every fuel gives (furnace fuels in generators and boilers, and liquid fuels).",
+                    "1.0 is the real heating value: a piece of coal is 24 MJ, millions of FE, far more than other",
+                    "mods give for it. The default 0.05 makes a coal about 1.2 MJ of heat (~360 kJ, 360k FE, from a",
+                    "biomass set). Renewables, batteries and storage are not affected.")
+            .defineInRange("fuelEnergyScale", io.github.grumpydrago.kilovolt.sim.renewables.FuelBurner.DEFAULT_SCALE,
+                    0.001, 1.0);
+
     public static final ModConfigSpec.IntValue SOLVER_INTERVAL_TICKS = BUILDER
             .comment("Ticks between full electrical solves when nothing changes (topology changes force a solve).")
             .defineInRange("solverIntervalTicks", 10, 1, 200);
@@ -34,4 +42,11 @@ public final class KiloVoltConfig {
     public enum RealismPreset { CASUAL, STANDARD, HARDCORE }
 
     private KiloVoltConfig() {}
+
+    /** Pushes config values that the pure simulation reads into it (on load, reload and client sync). */
+    public static void onConfig(net.neoforged.fml.event.config.ModConfigEvent event) {
+        if (event.getConfig().getSpec() == SPEC && SPEC.isLoaded()) {
+            io.github.grumpydrago.kilovolt.sim.renewables.FuelBurner.setScale(FUEL_ENERGY_SCALE.get());
+        }
+    }
 }

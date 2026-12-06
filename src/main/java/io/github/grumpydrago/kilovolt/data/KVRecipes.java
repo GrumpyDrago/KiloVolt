@@ -390,9 +390,10 @@ final class KVRecipes extends RecipeProvider {
         casing(out, KVItems.TURBINE_CASING.get(), Ingredient.of(KVTags.Items.INGOTS_STEEL), KVItems.COPPER_COIL.get());
         casing(out, KVItems.HYDRO_CASING.get(), Ingredient.of(KVTags.Items.INGOTS_STEEL), Items.SMOOTH_STONE);
         casing(out, KVItems.WIND_TOWER.get(), Ingredient.of(KVTags.Items.INGOTS_STEEL), Items.WHITE_CONCRETE);
+        // Eight 5 kWh LFP modules make a 40 kWh rack: storage isn't created by crafting.
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.BESS_RACK.get())
-                .pattern("ILI").pattern("LIL").pattern("ILI")
-                .define('I', Tags.Items.INGOTS_IRON).define('L', KVItems.LFP_BATTERY.get())
+                .pattern("LLL").pattern("LKL").pattern("LLL")
+                .define('K', KVTags.Items.CIRCUITS).define('L', KVItems.LFP_BATTERY.get())
                 .unlockedBy("has_lfp", has(KVItems.LFP_BATTERY.get())).save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FIREBOX_HATCH.get())
                 .pattern("B").pattern("F").pattern("H")
@@ -482,25 +483,25 @@ final class KVRecipes extends RecipeProvider {
                 .define('P', Tags.Items.DYES_GREEN).define('C', Tags.Items.INGOTS_COPPER)
                 .unlockedBy("has_silicon", has(KVTags.Items.SILICON)).save(out);
 
-        // Arc furnace (10 kW): carbothermic reduction and steelmaking.
-        machine(out, "silicon", Machine.ARC_FURNACE, 120_000, new ItemStack(KVItems.SILICON.get()),
+        // Arc furnace (20 kW): carbothermic reduction and steelmaking.
+        machine(out, "silicon", Machine.ARC_FURNACE, 360_000, new ItemStack(KVItems.SILICON.get()),
                 sized(Ingredient.of(KVTags.Items.SILICA), 1), sized(Ingredient.of(KVTags.Items.REDUCTANTS), 1));
-        machine(out, "steel_ingot", Machine.ARC_FURNACE, 80_000, new ItemStack(KVItems.STEEL_INGOT.get()),
+        machine(out, "steel_ingot", Machine.ARC_FURNACE, 240_000, new ItemStack(KVItems.STEEL_INGOT.get()),
                 sized(Ingredient.of(Tags.Items.INGOTS_IRON), 1), sized(Ingredient.of(KVTags.Items.REDUCTANTS), 1));
-        machine(out, "steel_ingot_from_scrap", Machine.ARC_FURNACE, 60_000, new ItemStack(KVItems.STEEL_INGOT.get()),
+        machine(out, "steel_ingot_from_scrap", Machine.ARC_FURNACE, 180_000, new ItemStack(KVItems.STEEL_INGOT.get()),
                 sized(Ingredient.of(Tags.Items.NUGGETS_IRON), 9), sized(Ingredient.of(KVTags.Items.REDUCTANTS), 1));
-        machine(ifAny(out, KVTags.Items.DUSTS_IRON), "steel_ingot_from_dust", Machine.ARC_FURNACE, 70_000,
+        machine(ifAny(out, KVTags.Items.DUSTS_IRON), "steel_ingot_from_dust", Machine.ARC_FURNACE, 210_000,
                 new ItemStack(KVItems.STEEL_INGOT.get()),
                 sized(Ingredient.of(KVTags.Items.DUSTS_IRON), 1), sized(Ingredient.of(KVTags.Items.REDUCTANTS), 1));
-        machine(out, "electrical_steel", Machine.ARC_FURNACE, 60_000, new ItemStack(KVItems.ELECTRICAL_STEEL.get(), 2),
+        machine(out, "electrical_steel", Machine.ARC_FURNACE, 180_000, new ItemStack(KVItems.ELECTRICAL_STEEL.get(), 2),
                 sized(Ingredient.of(KVTags.Items.INGOTS_STEEL), 2), sized(Ingredient.of(KVTags.Items.SILICON), 1));
         // Electrolysis (20 kW): Hall–Héroult aluminium, and copper electrowinning (a better yield than smelting).
-        machine(out, "aluminium_ingot", Machine.ELECTROLYTIC_CELL, 200_000,
+        machine(out, "aluminium_ingot", Machine.ELECTROLYTIC_CELL, 800_000,
                 new ItemStack(KVItems.ALUMINIUM_INGOT.get()),
                 sized(Ingredient.of(KVTags.Items.DUSTS_ALUMINA), 2), sized(Ingredient.of(KVTags.Items.REDUCTANTS), 1));
-        machine(out, "copper_ingot", Machine.ELECTROLYTIC_CELL, 100_000, new ItemStack(Items.COPPER_INGOT, 4),
+        machine(out, "copper_ingot", Machine.ELECTROLYTIC_CELL, 300_000, new ItemStack(Items.COPPER_INGOT, 4),
                 sized(Ingredient.of(Tags.Items.RAW_MATERIALS_COPPER), 3));
-        machine(out, "nickel_ingot", Machine.ELECTROLYTIC_CELL, 100_000,
+        machine(out, "nickel_ingot", Machine.ELECTROLYTIC_CELL, 300_000,
                 new ItemStack(KVItems.NICKEL_INGOT.get(), 4), sized(Ingredient.of(KVTags.Items.RAW_NICKEL), 3));
     }
 

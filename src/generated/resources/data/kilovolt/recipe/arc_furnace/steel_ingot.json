@@ -1,6 +1,6 @@
 {
   "type": "kilovolt:arc_furnace",
-  "energy": 80000.0,
+  "energy": 240000.0,
   "ingredients": [
     {
       "count": 1,

@@ -46,7 +46,7 @@ powers machines from any tech mod.
 - Off-grid: a hybrid inverter forming the grid soaks up surplus solar and wind into its batteries
 - **Power stations** (multiblocks, 11 kV output): a 1 MW coal / biomass / oil **Steam Plant** (raises steam, needs
   feed water; its firebox also burns liquid fuel, crude oil and creosote included), **Hydro Plant** (head from the water above it), **Pumped Storage**, a 2 MW **Wind Turbine** on
-  a tower, and a **Battery Energy Storage System** (2 MW, 100 kWh per rack). Right-click an unbuilt
+  a tower, and a **Battery Energy Storage System** (2 MW, 40 kWh per rack, made from eight LFP modules). Right-click an unbuilt
   controller to see ghost blocks of what's missing and where it goes (red where something is in the way)
 - **Grid frequency**: generators have inertia and governors, so a big load step dips the frequency and an
   overloaded island sags until something gives. **Under-Frequency Relays** (LV / MV) shed feeders in stages
@@ -64,7 +64,7 @@ powers machines from any tech mod.
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
 - **Ores and refining**: bauxite, galena (lead), nickel and spodumene (lithium) ores. An **Electric Arc
-  Furnace** (10 kW) makes silicon, steel and electrical steel; an **Electrolytic Cell** (20 kW) makes aluminium
+  Furnace** (20 kW) makes silicon, steel and electrical steel; an **Electrolytic Cell** (20 kW) makes aluminium
   and electrowins copper and nickel. Both run on grid power and slow down on a weak supply; right-click with
   an empty hand for their screen
 - **Tech tree**: LV gear is vanilla copper and iron; electronics need silicon circuit boards, transformers and
@@ -102,8 +102,10 @@ powers machines from any tech mod.
     the server. If one is nearly always busy, power readings update late, but TPS doesn't drop.
 
   It also shows each dimension's grid size.
-- Other options in the same file: `fePerJoule` (FE value of power), `solverIntervalTicks`, `threadedSolver`
-  and `realism` (casual / standard / hardcore).
+- Other options in the same file: `fePerJoule` (FE value of power), `fuelEnergyScale` (how much heat fuel
+  gives: 1.0 is the real heating value, where a coal is 24 MJ; the default 0.05 brings fuel in line with other
+  mods, about 360k FE per coal from a biomass set), `solverIntervalTicks`, `threadedSolver` and `realism`
+  (casual / standard / hardcore).
 
 ## Building
 Requires JDK 21.

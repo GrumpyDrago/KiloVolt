@@ -34,6 +34,14 @@
 - Junction boxes take the class of the cable in the slot they tap, so MV route slots can be broken out to MV
   cable.
 
+- **Fuel energy scale** (`fuelEnergyScale` server config, default 0.05): fuel gives 1/20 of its real heating
+  value, so a coal is about 360k FE from a biomass set instead of 7.2 M, in line with other mods. Renewables and
+  storage are unchanged. Generators and boilers burn fuel 20× faster for the same power; 1.0 restores real values.
+- Electric machines cost more: the arc furnace now draws 20 kW (87 A, still heavy LV cable) and recipes take
+  about three times the energy (steel 240 kJ, silicon 360 kJ, aluminium 800 kJ, copper/nickel 300 kJ).
+- **BESS racks** are made from eight LFP modules and a circuit board and hold 40 kWh (what the modules held),
+  instead of four modules making 100 kWh. Existing racks shrink to 40 kWh.
+
 ### Fixed
 - Distribution board MCBs now post the protection event when they trip, trip in lightning surges like other
   breakers, and refuse to close between two live islands that are out of step.

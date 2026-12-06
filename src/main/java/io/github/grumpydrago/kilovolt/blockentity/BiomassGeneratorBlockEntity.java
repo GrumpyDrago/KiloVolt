@@ -73,8 +73,7 @@ public class BiomassGeneratorBlockEntity extends GeneratorBlockEntity {
         }
         double out = Math.max(outputWatts(), 0);
         double seconds = burner.secondsLeft(out)
-                + stack.getCount() * stack.getBurnTime(RecipeType.SMELTING) * FuelBurner.JOULES_PER_BURN_TICK
-                / burner.heatRate(out);
+                + stack.getCount() * FuelBurner.heatOf(stack.getBurnTime(RecipeType.SMELTING)) / burner.heatRate(out);
         return Survey.of(burner.ratedWatts(), "fuel", Integer.toString(stack.getCount()), Units.seconds(seconds));
     }
 

@@ -96,7 +96,8 @@ public final class PowerStationGameTests {
                 'G', KVBlocks.GENERATOR_TERMINAL.get()));
         // Firebox at (1,1,5); water intake at (3,1,4) with a contained water source beside it at (3,1,3).
         FireboxHatchBlockEntity hatch = h.getBlockEntity(p(1, 1));
-        hatch.fuel().insertItem(0, new ItemStack(Items.COAL, 16), false);
+        // A stack of coal blocks: at the default fuel scale, raising steam alone burns ~170 MJ (a dozen blocks).
+        hatch.fuel().insertItem(0, new ItemStack(Items.COAL_BLOCK, 64), false);
         for (BlockPos g : new BlockPos[] {new BlockPos(2, 1, 3), new BlockPos(4, 1, 3), new BlockPos(3, 1, 2),
                 new BlockPos(3, 2, 3), new BlockPos(3, 0, 3)}) {
             h.setBlock(g, Blocks.GLASS);
@@ -126,7 +127,7 @@ public final class PowerStationGameTests {
                     h.assertTrue(Math.abs(plant.outputWatts() - 2000) < 100, "≈ 2 kW out, got " + plant.outputWatts());
                 })
                 .thenExecute(() -> {
-                    h.assertTrue(hatch.fuel().getStackInSlot(0).getCount() < 16, "coal burnt");
+                    h.assertTrue(hatch.fuel().getStackInSlot(0).getCount() < 64, "coal burnt");
                     h.assertTrue(intake.sources() == 1, "intake sees the water");
                     h.assertTrue(read(h, p(6, 2)).volts() > 10_000, "11 kV side");
                 })
@@ -254,7 +255,7 @@ public final class PowerStationGameTests {
 
     // ---- BESS -------------------------------------------------------------------------------
 
-    /** 2×2 racks (400 kWh): forms an island for a heater, then charges once a generator appears. */
+    /** 2×2 racks (160 kWh): forms an island for a heater, then charges once a generator appears. */
     @GameTest(template = BIG, timeoutTicks = 400)
     public static void bessFormsThenCharges(GameTestHelper h) {
         for (int x = 4; x <= 5; x++) {
@@ -265,25 +266,25 @@ public final class PowerStationGameTests {
         h.setBlock(p(3, 2), KVBlocks.BESS_CONTROLLER.get().defaultBlockState()
                 .setValue(PlantControllerBlock.FACING, Direction.EAST));
         BessBlockEntity bess = h.getBlockEntity(p(3, 2));
-        bess.setEnergy(200_000);
+        bess.setEnergy(80_000); // half full
         stepDown(h, 2, 2, Direction.WEST); // MV cable (2), transformer (1), LV side facing west
         heater(h, p(0, 2), 2);
         double[] mark = new double[1];
         h.startSequence()
                 .thenWaitUntil(() -> {
                     h.assertTrue(bess.racks() == 4, "4 racks, got " + bess.racks());
-                    h.assertTrue(Math.abs(bess.battery().capacityWh() - 400_000) < 1, "400 kWh");
+                    h.assertTrue(Math.abs(bess.battery().capacityWh() - 4 * BessBlockEntity.RACK_WH) < 1, "160 kWh");
                     h.assertTrue(bess.mode() == BessBlockEntity.Mode.FORMING, "forming: " + bess.mode());
                     h.assertTrue(read(h, p(0, 2)).servedWatts() > 1999, "heater on the BESS");
                 })
                 .thenExecute(() -> h.setBlock(new BlockPos(0, 2, 4), KVBlocks.CREATIVE_GENERATOR.get()))
                 .thenWaitUntil(() -> {
                     h.assertTrue(bess.mode() == BessBlockEntity.Mode.CHARGING, "charging: " + bess.mode());
-                    h.assertTrue(bess.outputWatts() < -150_000, "≈ 200 kW in, got " + bess.outputWatts());
+                    h.assertTrue(bess.outputWatts() < -60_000, "≈ 80 kW in (0.5 C), got " + bess.outputWatts());
                     mark[0] = bess.battery().energyWh();
                 })
                 .thenIdle(20)
-                .thenExecute(() -> h.assertTrue(bess.battery().energyWh() > mark[0] + 40, "filling: "
+                .thenExecute(() -> h.assertTrue(bess.battery().energyWh() > mark[0] + 15, "filling: "
                         + (bess.battery().energyWh() - mark[0]) + " Wh"))
                 .thenSucceed();
     }

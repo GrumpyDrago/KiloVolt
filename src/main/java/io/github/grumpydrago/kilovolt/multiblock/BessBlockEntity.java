@@ -34,7 +34,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * </ul>
  */
 public class BessBlockEntity extends PlantControllerBlockEntity {
-    public static final double RACK_WH = 100_000;
+    /** Eight 5 kWh LFP modules go into a rack (its recipe), so a rack holds what they did. */
+    public static final double RACK_WH = 40_000;
     public static final int MAX_RACKS = 256;
     public static final double PCS_WATTS = 2_000_000;
     public static final double EFFICIENCY = 0.98;

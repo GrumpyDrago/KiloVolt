@@ -41,8 +41,8 @@ public final class MaterialsGameTests {
         return h.getBlockEntity(at(x));
     }
 
-    /** On a stiff supply the arc furnace draws its full 10 kW and makes silicon in 12 s; it refuses dirt. */
-    @GameTest(template = ROW, timeoutTicks = 400)
+    /** On a stiff supply the arc furnace draws its full 20 kW and makes silicon (360 kJ) in 18 s; it refuses dirt. */
+    @GameTest(template = ROW, timeoutTicks = 500)
     public static void arcFurnaceMakesSilicon(GameTestHelper h) {
         h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
         h.setBlock(at(1), KVBlocks.HEAVY_LV_CABLE.get());
@@ -53,7 +53,7 @@ public final class MaterialsGameTests {
         h.assertTrue(f.insert(new ItemStack(Items.IRON_INGOT)).getCount() == 1, "no third input");
         long[] start = new long[1];
         h.startSequence()
-                .thenWaitUntil(() -> h.assertTrue(f.drawnWatts() > 9_900, "full power, got " + f.drawnWatts()))
+                .thenWaitUntil(() -> h.assertTrue(f.drawnWatts() > 19_800, "full power, got " + f.drawnWatts()))
                 .thenExecute(() -> {
                     start[0] = h.getTick();
                     h.assertTrue(h.getBlockState(at(2)).getValue(MachineBlock.ACTIVE), "lit while working");
@@ -63,7 +63,7 @@ public final class MaterialsGameTests {
                         "silicon made"))
                 .thenExecute(() -> {
                     long ticks = h.getTick() - start[0];
-                    h.assertTrue(ticks > 200 && ticks < 260, "≈ 12 s at 10 kW, took " + ticks + " ticks");
+                    h.assertTrue(ticks > 340 && ticks < 400, "≈ 18 s at 20 kW, took " + ticks + " ticks");
                     h.assertTrue(f.items().getStackInSlot(0).getCount() + f.items().getStackInSlot(1).getCount() == 2,
                             "one quartz and one coal used");
                     h.assertTrue(f.io().extractItem(ElectricMachineBlockEntity.OUTPUT, 1, false)
@@ -73,7 +73,7 @@ public final class MaterialsGameTests {
                 .thenSucceed();
     }
 
-    /** A 5 kW biomass set can't give a 10 kW furnace all it wants: it runs, slower, on what it gets. */
+    /** A 5 kW biomass set can't give a 20 kW furnace all it wants: it runs, slower, on what it gets. */
     @GameTest(template = ROW, timeoutTicks = 400)
     public static void arcFurnaceSlowsOnWeakSupply(GameTestHelper h) {
         h.setBlock(at(0), KVBlocks.BIOMASS_GENERATOR.get().defaultBlockState()
@@ -94,9 +94,9 @@ public final class MaterialsGameTests {
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
-                    // 80 kJ steel: 1 s at ≤ 5 kW is at most 1/16 of the way, at full power it'd be 1/8.
+                    // 240 kJ steel: 1 s at ≤ 5 kW is at most 1/48 of the way, at full power it'd be 1/12.
                     double step = f.progress() - progress[0];
-                    h.assertTrue(step > 0.005 && step < 0.07, "slow progress, " + step + " per second");
+                    h.assertTrue(step > 0.004 && step < 0.025, "slow progress, " + step + " per second");
                 })
                 .thenSucceed();
     }

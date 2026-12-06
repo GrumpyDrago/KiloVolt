@@ -36,8 +36,8 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
 
     /** The machines and their rated draw. */
     public enum Machine {
-        /** Silicon, steel and electrical steel: a small electric arc furnace, 10 kW. */
-        ARC_FURNACE(10_000),
+        /** Silicon, steel and electrical steel: a small electric arc furnace, 20 kW. */
+        ARC_FURNACE(20_000),
         /** Aluminium from alumina (Hall–Héroult): an electrolytic reduction cell, 20 kW. */
         ELECTROLYTIC_CELL(20_000);
 

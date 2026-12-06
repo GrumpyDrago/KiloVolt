@@ -40,7 +40,7 @@ public record FuelGuide(Fluid fluid, LiquidFuel fuel) {
 
     /** The page's text, one line each. */
     public List<Component> lines() {
-        double heat = fuel.joulesPerBucket();
+        double heat = fuel.heatOf(1000);
         List<Component> lines = new ArrayList<>();
         lines.add(Component.translatable("info.kilovolt.fuel.heat", Units.energy(heat)));
         if (fuel.engine()) {
