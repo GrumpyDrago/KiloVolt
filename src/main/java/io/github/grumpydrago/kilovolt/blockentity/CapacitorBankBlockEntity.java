@@ -21,7 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * A three-phase capacitor bank in switched steps. In automatic mode (the default) it watches its island every
  * second and switches in the steps that cancel what the generators are supplying in vars, without going
- * leading; otherwise it holds a fixed number of steps. Redstone switches it out.
+ * leading; otherwise it holds a fixed number of steps. Several automatic banks on one island take turns (see
+ * {@link GridManager#claimReactiveSwitch}). Redstone switches it out.
  */
 public class CapacitorBankBlockEntity extends ElectricalBlockEntity implements ServerTicking {
     /** Steps in the bank. */
@@ -129,8 +130,9 @@ public class CapacitorBankBlockEntity extends ElectricalBlockEntity implements S
         double step = size().varsPerStep;
         double own = -grid.servedVars(key); // what this bank supplies now
         double wanted = island.generationVars() + own; // what the generators would supply without it
-        int n = (int) Math.floor(wanted / step + 0.5);
-        return Math.max(0, Math.min(STEPS, n));
+        int n = Math.max(0, Math.min(STEPS, (int) Math.floor(wanted / step + 0.5)));
+        // One controller per island at a time, each acting on a solution that shows the others' last move.
+        return n == steps || grid.claimReactiveSwitch(key) ? n : steps;
     }
 
     @Override

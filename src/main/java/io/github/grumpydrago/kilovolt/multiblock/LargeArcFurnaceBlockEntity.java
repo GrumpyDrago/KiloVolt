@@ -242,7 +242,7 @@ public class LargeArcFurnaceBlockEntity extends PlantControllerBlockEntity imple
         if (working) {
             progress += drawn * TICK_SECONDS;
             if (progress >= batchJoules()) {
-                finish();
+                finish(level);
             }
         }
         grid.setDemand(key, working ? RATED_WATTS : 0, ARC_POWER_FACTOR);
@@ -269,25 +269,49 @@ public class LargeArcFurnaceBlockEntity extends PlantControllerBlockEntity imple
         batch = recipe == null ? 0 : batchSize(recipe.value());
     }
 
-    /** As many as the inputs and the output stack allow, up to {@link #BATCH}. */
+    /**
+     * As many as the inputs, the output stack and the byproduct stack (if every roll comes up) allow, up to
+     * {@link #BATCH}. A recipe with a fluid product can't run here: the furnace has no tank to put it in.
+     */
     private int batchSize(ElectricRecipe r) {
         int[] slots = r.slotsFor(input());
-        if (slots == null) {
+        if (slots == null || !r.fluidResult().isEmpty()) {
             return 0;
         }
         int n = BATCH;
         for (int i = 0; i < slots.length; i++) {
             n = Math.min(n, items.getStackInSlot(slots[i]).getCount() / r.ingredients().get(i).count());
         }
-        ItemStack out = items.getStackInSlot(OUTPUT);
-        if (!out.isEmpty() && !ItemStack.isSameItemSameComponents(out, r.result())) {
-            return 0;
+        n = Math.min(n, room(OUTPUT, r.result()));
+        if (r.byproduct().isPresent()) {
+            n = Math.min(n, room(BYPRODUCT, r.byproduct().get().item()));
         }
-        int room = r.result().getMaxStackSize() - out.getCount();
-        return Math.max(0, Math.min(n, room / Math.max(1, r.result().getCount())));
+        return Math.max(0, n);
     }
 
-    private void finish() {
+    /** How many lots of {@code add} fit in {@code slot}. */
+    private int room(int slot, ItemStack add) {
+        if (add.isEmpty()) {
+            return BATCH;
+        }
+        ItemStack there = items.getStackInSlot(slot);
+        if (!there.isEmpty() && !ItemStack.isSameItemSameComponents(there, add)) {
+            return 0;
+        }
+        return (add.getMaxStackSize() - there.getCount()) / Math.max(1, add.getCount());
+    }
+
+    private void add(int slot, ItemStack add, int lots) {
+        if (add.isEmpty() || lots <= 0) {
+            return;
+        }
+        ItemStack there = items.getStackInSlot(slot);
+        int count = add.getCount() * lots;
+        items.setStackInSlot(slot, there.isEmpty() ? add.copyWithCount(count)
+                : there.copyWithCount(there.getCount() + count));
+    }
+
+    private void finish(ServerLevel level) {
         ElectricRecipe r = recipe.value();
         int[] slots = r.slotsFor(input());
         if (slots == null || batch <= 0) {
@@ -297,10 +321,16 @@ public class LargeArcFurnaceBlockEntity extends PlantControllerBlockEntity imple
         for (int i = 0; i < slots.length; i++) {
             items.extractItem(slots[i], r.ingredients().get(i).count() * batch, false);
         }
-        ItemStack out = items.getStackInSlot(OUTPUT);
-        int made = r.result().getCount() * batch;
-        items.setStackInSlot(OUTPUT, out.isEmpty() ? r.result().copyWithCount(made)
-                : out.copyWithCount(out.getCount() + made));
+        add(OUTPUT, r.result(), batch);
+        if (r.byproduct().isPresent()) {
+            int rolled = 0;
+            for (int i = 0; i < batch; i++) {
+                if (!r.rollByproduct(level.random).isEmpty()) {
+                    rolled++;
+                }
+            }
+            add(BYPRODUCT, r.byproduct().get().item(), rolled);
+        }
         progress = 0;
         dirty = true;
     }

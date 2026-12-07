@@ -167,6 +167,49 @@ public final class PowerFactorGameTests {
                 .thenSucceed();
     }
 
+    /**
+     * Two automatic banks on one island take turns: between them they switch in the two steps the arc furnace
+     * needs, then hold still (rather than both switching in on the same picture, overcorrecting, and both
+     * switching out again, every second).
+     */
+    @GameTest(template = ROW, timeoutTicks = 400)
+    public static void twoAutomaticBanksSettleTogether(GameTestHelper h) {
+        ElectricMachineBlockEntity furnace = arcFurnace(h);
+        h.setBlock(new BlockPos(2, 1, 0), KVBlocks.LV_CAPACITOR_BANK.get());
+        h.setBlock(new BlockPos(2, 1, 2), KVBlocks.LV_CAPACITOR_BANK.get());
+        CapacitorBankBlockEntity a = h.getBlockEntity(new BlockPos(2, 1, 0));
+        CapacitorBankBlockEntity b = h.getBlockEntity(new BlockPos(2, 1, 2));
+        h.startSequence()
+                .thenWaitUntil(() -> {
+                    h.assertTrue(furnace.drawnWatts() > 19_500, "furnace running");
+                    h.assertTrue(a.steps() + b.steps() == 2, "two steps in between them, got "
+                            + a.steps() + " + " + b.steps());
+                })
+                .thenExecuteFor(80, () -> h.assertTrue(a.steps() + b.steps() == 2,
+                        "and they stay in, got " + a.steps() + " + " + b.steps()))
+                .thenSucceed();
+    }
+
+    /** Only one automatic switch per island until a solution shows it. */
+    @GameTest(template = ROW, timeoutTicks = 100)
+    public static void reactiveSwitchClaimsAreOnePerSolve(GameTestHelper h) {
+        h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
+        h.setBlock(at(1), KVBlocks.STANDARD_LV_CABLE.get());
+        h.setBlock(at(2), KVBlocks.STANDARD_LV_CABLE.get());
+        GridManager grid = GridManager.get(h.getLevel());
+        GridManager.NodeKey one = GridManager.NodeKey.block(h.absolutePos(at(1)));
+        GridManager.NodeKey two = GridManager.NodeKey.block(h.absolutePos(at(2)));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(grid.isEnergised(one), "solved"))
+                .thenExecute(() -> {
+                    h.assertTrue(grid.claimReactiveSwitch(one), "first claim granted");
+                    h.assertTrue(!grid.claimReactiveSwitch(two), "second on the same island refused this tick");
+                })
+                .thenWaitUntil(() -> h.assertTrue(grid.claimReactiveSwitch(two),
+                        "granted once a solution includes the first"))
+                .thenSucceed();
+    }
+
     /** A power factor corrector in the arc furnace brings it to 0.95: 6.6 kvar instead of 17.6. */
     @GameTest(template = ROW, timeoutTicks = 200)
     public static void correctorUpgradeRaisesPowerFactor(GameTestHelper h) {

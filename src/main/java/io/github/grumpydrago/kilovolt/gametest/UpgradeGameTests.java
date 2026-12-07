@@ -5,7 +5,9 @@ import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.MachineBlock;
 import io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
+import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.item.UpgradeItem;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
@@ -123,8 +125,16 @@ public final class UpgradeGameTests {
         h.assertTrue(m.factor(6) < 1.04, "still turning through a short dip");
         m.tick(true, 0);
         h.assertTrue(m.factor(6) == 6, "run down after a longer outage: starts again at 6×");
+        // Idle between items (nothing to do, not a power failure): a short gap doesn't restart the motor.
+        for (int i = 0; i < 40; i++) {
+            m.tick(true, 1);
+        }
+        for (int i = 0; i < MotorStart.RUN_DOWN_TICKS; i++) {
+            m.tick(false, 0);
+        }
+        h.assertTrue(m.factor(6) < 1.04, "still turning through a short idle gap: " + m.factor(6));
         m.tick(false, 0);
-        h.assertTrue(m.runningTicks() == 0, "stopped when not wanted");
+        h.assertTrue(m.runningTicks() == 0, "stopped after idling longer than the run-down");
         h.succeed();
     }
 
@@ -153,6 +163,59 @@ public final class UpgradeGameTests {
         h.assertTrue(furnace.inrushMultiple() == 1, "induction furnace has no inrush");
         h.assertTrue(crusher.fitUpgrade(new ItemStack(Items.DIRT)) == false, "dirt is no upgrade");
         h.succeed();
+    }
+
+    /**
+     * A speed upgrade takes the 5 kW crusher to 7.5 kW, over the 7.4 kW single-phase limit: it moves onto all
+     * three phases, and back onto one when the upgrades come out.
+     */
+    @GameTest(template = ROW, timeoutTicks = 40)
+    public static void speedUpgradesMakeAMachineThreePhase(GameTestHelper h) {
+        h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
+        ElectricMachineBlockEntity crusher = place(h, at(1), KVBlocks.JAW_CRUSHER.get());
+        GridManager grid = GridManager.get(h.getLevel());
+        GridManager.NodeKey key = GridManager.NodeKey.block(h.absolutePos(at(1)));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(grid.loadPhase(key) != null && grid.loadPhase(key).single(),
+                        "plain crusher is single-phase, got " + grid.loadPhase(key)))
+                .thenExecute(() -> {
+                    crusher.fitUpgrade(new ItemStack(KVItems.SPEED_UPGRADE.get()));
+                    crusher.fitUpgrade(new ItemStack(KVItems.SPEED_UPGRADE.get()));
+                    h.assertTrue(crusher.threePhase(), "11.25 kW is three-phase");
+                    h.assertTrue(grid.loadPhase(key) == Phase.THREE, "and the grid has it on three phases, got "
+                            + grid.loadPhase(key));
+                })
+                .thenExecute(() -> {
+                    crusher.upgrades().setStackInSlot(0, ItemStack.EMPTY);
+                    crusher.upgrades().setStackInSlot(1, ItemStack.EMPTY);
+                    h.assertTrue(grid.loadPhase(key).single(), "back on one phase, got " + grid.loadPhase(key));
+                })
+                .thenSucceed();
+    }
+
+    /**
+     * Upgrades fitted mid-item keep the item's progress as a fraction: running fast on speed upgrades, then
+     * switching to efficiency upgrades for the end, finishes nothing sooner.
+     */
+    @GameTest(template = ROW, timeoutTicks = 200)
+    public static void swappingUpgradesKeepsProgressFraction(GameTestHelper h) {
+        h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
+        h.setBlock(at(1), KVBlocks.HEAVY_LV_CABLE.get());
+        ElectricMachineBlockEntity crusher = place(h, at(2), KVBlocks.JAW_CRUSHER.get());
+        crusher.fitUpgrade(new ItemStack(KVItems.SOFT_STARTER.get()));
+        crusher.insert(new ItemStack(Items.RAW_IRON, 4));
+        double[] before = {0};
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(crusher.progress() > 0.3, "running, " + crusher.progress()))
+                .thenExecute(() -> {
+                    before[0] = crusher.progress();
+                    crusher.upgrades().setStackInSlot(0, new ItemStack(KVItems.EFFICIENCY_UPGRADE.get()));
+                    crusher.upgrades().setStackInSlot(1, new ItemStack(KVItems.EFFICIENCY_UPGRADE.get()));
+                    double after = crusher.progress();
+                    h.assertTrue(Math.abs(after - before[0]) < 1e-9,
+                            "progress " + before[0] + " stays put when the energy per item drops, got " + after);
+                })
+                .thenSucceed();
     }
 
     /** A yield upgrade lifts the byproduct chance: 1.5× per upgrade, never past certain. */

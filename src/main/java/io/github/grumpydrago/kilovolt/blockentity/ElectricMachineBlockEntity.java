@@ -102,6 +102,10 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     private @Nullable FluidStack wanted; // fluid the loaded items need but the tank lacks
     private ItemStackHandler upgrades = newUpgrades();
     private final MotorStart motor = new MotorStart();
+    /** {@link #energyFactor()} when the progress was last scaled to it. */
+    private double lastEnergyFactor = 1;
+    /** Whether the node in the grid is three-phase (see {@link #describe()}). */
+    private boolean registeredThreePhase;
 
     public ElectricMachineBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.ELECTRIC_MACHINE.get(), pos, state);
@@ -147,9 +151,35 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
             @Override
             protected void onContentsChanged(int slot) {
+                upgradesChanged();
                 setChanged();
             }
         };
+    }
+
+    /**
+     * Keeps the item's progress as a fraction when the energy per item changes (so swapping upgrades mid-item gains
+     * nothing), and rejoins the grid if the new rating moves the machine between single- and three-phase.
+     */
+    private void upgradesChanged() {
+        double factor = energyFactor();
+        if (factor != lastEnergyFactor) {
+            progress *= factor / lastEnergyFactor;
+            lastEnergyFactor = factor;
+        }
+        boolean three = threePhase();
+        if (three != registeredThreePhase && level instanceof ServerLevel server
+                && GridManager.get(server).isRegistered(worldPosition)) {
+            rejoinGrid(); // describe() records the new phase arrangement
+        }
+    }
+
+    /**
+     * Takes all three phases: the machine's class says so, or the upgrades take its running power over the
+     * single-phase limit ({@link ElectricRecipe#THREE_PHASE_ABOVE_WATTS}).
+     */
+    public boolean threePhase() {
+        return machine.threePhase() || ratedWatts() > ElectricRecipe.THREE_PHASE_ABOVE_WATTS;
     }
 
     @Override
@@ -187,13 +217,13 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         return f;
     }
 
-    /** Starting current as a multiple of the running current, with a soft starter if one is fitted. */
     /** Lagging power factor: the machine's own, or 0.95 with a correction upgrade. */
     public double powerFactor() {
         double pf = machine.powerFactor();
         return count(UpgradeItem.Kind.POWER_FACTOR) > 0 ? Math.max(pf, UpgradeItem.CORRECTED_POWER_FACTOR) : pf;
     }
 
+    /** Starting current as a multiple of the running current, with a soft starter if one is fitted. */
     public double inrushMultiple() {
         double k = machine.inrushMultiple();
         return count(UpgradeItem.Kind.SOFT_STARTER) > 0 ? Math.min(k, UpgradeItem.SOFT_START_MULTIPLE) : k;
@@ -246,8 +276,9 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     @Override
     protected ElectricalNode describe() {
+        registeredThreePhase = threePhase();
         return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, machine.volts(),
-                machine.threePhase() ? Phase.THREE : null, machine.powerFactor());
+                registeredThreePhase ? Phase.THREE : null, machine.powerFactor());
     }
 
     @Override
@@ -576,6 +607,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         if (tag.contains("upgrades")) {
             upgrades.deserializeNBT(registries, tag.getCompound("upgrades"));
         }
+        lastEnergyFactor = energyFactor();
         progress = tag.getDouble("progress");
         if (inputTank != null) {
             inputTank.readFromNBT(registries, tag.getCompound("in"));

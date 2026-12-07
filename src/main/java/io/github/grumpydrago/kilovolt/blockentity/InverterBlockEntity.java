@@ -160,7 +160,7 @@ public class InverterBlockEntity extends ElectricalBlockEntity implements Server
         mode = next;
         modeAge = 0;
         if (grid.isRegistered(worldPosition)) {
-            grid.register(worldPosition, describe()); // replaces the node: new role
+            grid.register(worldPosition, described()); // replaces the node: new role (keeps the phase choice)
         }
         boolean active = next == Mode.FORMING || next == Mode.EXPORTING;
         BlockState state = getBlockState();

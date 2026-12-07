@@ -12,7 +12,10 @@ public final class MotorStart {
     public static final double TAU_TICKS = 8;
     /** Below this fraction of its rating the motor is not being driven. */
     public static final double POWERED_FRACTION = 0.05;
-    /** Ticks without power after which the motor has run down. */
+    /**
+     * Ticks without drive after which the motor has run down, whether the power failed or the machine simply had
+     * nothing to do (a hopper-fed machine waiting a few ticks for its next item keeps turning).
+     */
     public static final int RUN_DOWN_TICKS = 10;
 
     private int runningTicks;
@@ -25,10 +28,7 @@ public final class MotorStart {
      * @param fraction  served power as a fraction of the running rating, from the last solution
      */
     public void tick(boolean wanted, double fraction) {
-        if (!wanted) {
-            runningTicks = 0;
-            unpoweredTicks = 0;
-        } else if (fraction > POWERED_FRACTION) {
+        if (wanted && fraction > POWERED_FRACTION) {
             runningTicks++;
             unpoweredTicks = 0;
         } else if (++unpoweredTicks > RUN_DOWN_TICKS) {

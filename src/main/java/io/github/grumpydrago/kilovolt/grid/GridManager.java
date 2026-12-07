@@ -1099,6 +1099,29 @@ public final class GridManager {
         return entry == null ? null : result.islandOfNode(entry.id);
     }
 
+    /** Per island id: game tick of the last automatic reactive-power switch on it. */
+    private final Map<Integer, Long> reactiveSwitches = new HashMap<>();
+
+    /**
+     * Asks to switch reactive compensation (an automatic capacitor bank) on {@code key}'s island. Granted only if
+     * the latest solution already includes the island's previous switch, so two controllers never act on the same
+     * picture of the grid (which would make them overcorrect, then both back off, forever).
+     *
+     * @return whether the caller may switch now
+     */
+    public boolean claimReactiveSwitch(NodeKey key) {
+        IslandSummary island = island(key);
+        if (island == null) {
+            return false;
+        }
+        Long last = reactiveSwitches.get(island.id());
+        if (last != null && result.tick() < last) {
+            return false; // the solver hasn't seen the last switch yet
+        }
+        reactiveSwitches.put(island.id(), level.getGameTime());
+        return true;
+    }
+
     /** System frequency at {@code key}, 0 if dead. */
     public double frequency(NodeKey key) {
         IslandSummary island = island(key);

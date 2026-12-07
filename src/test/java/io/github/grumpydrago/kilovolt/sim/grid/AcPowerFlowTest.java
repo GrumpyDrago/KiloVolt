@@ -188,4 +188,25 @@ class AcPowerFlowTest {
         assertEquals(3 * before, onePhase.branchAmps(1), 0.1 * before, "one phase: three times the loading (a little more: it sags further)");
         assertTrue(onePhase.branchLoadFraction(1) > 1.5, "30 kW on one phase of a 50 kVA transformer overloads it");
     }
+
+    /**
+     * Two generators share the island's vars by their headroom, not all on the slack: both report some, and
+     * together they make up the island's total.
+     */
+    @Test
+    void reactivePowerIsSharedAmongGenerators() {
+        step(at().edits(List.of(new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230),
+                        line(1, 1, 2, 0.01, 0.005, 1000),
+                        new GridEdit.AddSource(1, 1, FORMING, 200_000, 230),
+                        new GridEdit.AddSource(2, 2, FORMING, 100_000, 230),
+                        new GridEdit.AddLoad(1, 2, 0)))
+                .loadDemand(1, 60_000, 45_000));
+        SimResult r = step(at());
+        IslandSummary island = r.islands().getFirst();
+        double q1 = r.sourceOutputVars(1);
+        double q2 = r.sourceOutputVars(2);
+        assertTrue(q1 > 0 && q2 > 0, "both supply vars: " + q1 + ", " + q2);
+        assertEquals(island.generationVars(), q1 + q2, 1e-6 * Math.abs(island.generationVars()), "they add up");
+        assertTrue(q1 > q2, "the bigger machine (more headroom) takes more: " + q1 + " vs " + q2);
+    }
 }

@@ -29,7 +29,8 @@ import java.util.List;
  *   <li>The slack source absorbs the remaining mismatch (losses, and all the reactive power). Dispatch is
  *       repeated with the measured losses until they agree. If the grid-forming sources can't supply the
  *       reactive power (each can give up to {@code √(S² − P²)} with S = {@link #RATED_KVA_PER_KW} × its rating),
- *       their voltage regulators hit the limit and the island's voltage sags.</li>
+ *       their voltage regulators hit the limit and the island's voltage sags. The reactive power is reported
+ *       shared among them in proportion to that headroom.</li>
  *   <li><b>Frequency</b> (on top of the quasi-static solution): every grid-forming source is a machine with
  *       inertia H, a droop governor (R) and a prime-mover lag (Tg), see {@link SourceDynamics}. The swing
  *       equation integrates the gap between their mechanical power and the electrical demand on them
@@ -415,11 +416,43 @@ public final class GridEngine {
             }
         }
         out.sourceOut[is.slackSource] = slack[0];
-        out.sourceQ[is.slackSource] = slack[1];
+        shareVars(is, avail, slack, out);
 
         double hz = frequency(is, demand, avail, sink, out.loadTarget, out.sourceOut, dtSeconds);
         return new IslandSummary(is.id, true, is.nodes.length, totalDemand, served, generation, losses,
                 shortage, converged, hz, capacity, totalVars, slack[1], reactiveLimited);
+    }
+
+    /**
+     * Shares the island's reactive power ({@code slack[1]}, which the power flow puts all on the slack) among the
+     * running grid-forming sources, as their voltage regulators would: in proportion to the vars each has room
+     * for at its real output, or to their kVA if none has room left. Only the reported split changes; the island
+     * total, and the voltage it sags to when that runs out, were settled by the power flow.
+     */
+    private void shareVars(CompiledGrid.Island is, double[] avail, double[] slack, Out out) {
+        CompiledGrid g = grid;
+        double roomSum = 0;
+        double kvaSum = 0;
+        for (int s : is.sources) {
+            if (g.sourceForming[s] && avail[s] > 0) {
+                double kva = RATED_KVA_PER_KW * g.sourceMax[s];
+                double p = out.sourceOut[s];
+                roomSum += Math.sqrt(Math.max(0, kva * kva - p * p));
+                kvaSum += kva;
+            }
+        }
+        if (kvaSum <= 0) {
+            out.sourceQ[is.slackSource] = slack[1]; // only the slack is up (out of fuel, still holding voltage)
+            return;
+        }
+        for (int s : is.sources) {
+            if (g.sourceForming[s] && avail[s] > 0) {
+                double kva = RATED_KVA_PER_KW * g.sourceMax[s];
+                double p = out.sourceOut[s];
+                double share = roomSum > 0 ? Math.sqrt(Math.max(0, kva * kva - p * p)) / roomSum : kva / kvaSum;
+                out.sourceQ[s] = slack[1] * share;
+            }
+        }
     }
 
     /** A shed load gives up its reactive demand in the same proportion as its real demand. */
