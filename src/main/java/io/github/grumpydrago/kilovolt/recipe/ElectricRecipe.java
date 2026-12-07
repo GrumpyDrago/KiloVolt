@@ -65,7 +65,9 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
 
     /**
      * The machines: block name, recipe type, rated draw, supply class, and the tanks they have (mB, 0 = none).
-     * Machines above about 23 kW are more than heavy LV cable can carry (100 A at 230 V), so they take 11 kV.
+     * Machines above about 23 kW are more than heavy LV cable can carry on one phase (100 A at 230 V), so they take
+     * 11 kV. On three phases heavy LV would carry 69 kW, but the 50 kW machines stay at 11 kV: worlds can run with
+     * the phases turned off (one 230 V phase), and they are the polymer and silicon tier's step up to 11 kV.
      */
     public enum Machine {
         /** Silicon, steel, electrical steel, calcium carbide: a small electric arc furnace. */

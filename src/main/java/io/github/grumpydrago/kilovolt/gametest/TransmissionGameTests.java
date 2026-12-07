@@ -74,9 +74,9 @@ public final class TransmissionGameTests {
 
     /**
      * Hand calculation: the MV cable sits at 230 V × 11000/230 = 11 kV (its current is only 0.45 A).
-     * The pole transformer's winding resistance is 2 % of 230²/50 kVA = 21.2 mΩ; at 5 kW (21.7 A) it drops
-     * about 0.46 V, so the heater sees ≈ 229.5 V. With the three phases modelled the single-phase heater loads one
-     * phase, a third of the transformer: three times the drop (≈ 228.6 V) and three times the equivalent current.
+     * The pole transformer's winding resistance is 2 % of 230²/100 kVA = 10.6 mΩ; at 5 kW (21.7 A) it drops
+     * about 0.23 V, so the heater sees ≈ 229.75 V. With the three phases modelled the single-phase heater loads one
+     * phase, a third of the transformer: three times the drop (≈ 229.25 V) and three times the equivalent current.
      */
     @GameTest(template = WIDE, timeoutTicks = 200)
     public static void stepUpThenDownDeliversPower(GameTestHelper h) {
@@ -90,7 +90,7 @@ public final class TransmissionGameTests {
                     h.assertTrue(Math.abs(mv.amps() - 5000 / 11_000.0) < 0.05, "MV current ≈ 0.45 A, got " + mv.amps());
                     double v = read(h, at(10)).volts();
                     boolean phases = io.github.grumpydrago.kilovolt.grid.GridManager.get(h.getLevel()).threePhase();
-                    double expected = phases ? 228.6 : 229.5;
+                    double expected = phases ? 229.25 : 229.75;
                     h.assertTrue(Math.abs(v - expected) < 0.35, "heater at ≈ " + expected + " V, got " + v);
                     TransformerBlockEntity pole = h.getBlockEntity(at(9));
                     double amps = (phases ? 3 : 1) * 5000 / v;
@@ -101,7 +101,7 @@ public final class TransmissionGameTests {
 
     /**
      * Off-circuit taps: refused while live, then +2 taps (+5 %) once set lifts the heater to about
-     * 229.5 × 1.05 ≈ 241 V.
+     * 229.75 × 1.05 ≈ 241 V.
      */
     @GameTest(template = WIDE, timeoutTicks = 300)
     public static void tapChangerRaisesSecondary(GameTestHelper h) {

@@ -223,7 +223,9 @@ public final class KVGuideBook implements DataProvider {
         e.add(new Entry("wiring", "cables", "Cables", "kilovolt:standard_lv_cable", List.of(
                 text("The cable chart", "$(l)Light LV$(): 16 A, about 3.7 kW at 230 V. Lighting and small "
                         + "loads.$(br)$(l)Standard LV$(): 32 A, about 7.4 kW. Sockets and most machines."
-                        + "$(br)$(l)Heavy LV$(): 100 A, about 23 kW. Feeders and big loads.$(br)$(l)MV$(): "
+                        + "$(br)$(l)Heavy LV$(): 100 A, about 23 kW. Feeders and big loads.$(br2)Those are "
+                        + "per phase: a balanced three-phase load gets three times as much (Heavy LV about "
+                        + "69 kW).$(br)$(l)MV$(): "
                         + "200 A at 11 kV, about 2.2 MW.$(br2)A cable's tooltip says how far it can run "
                         + "before the voltage drop gets too large; sneak for its real size."),
                 text("Voltage classes", "Insulation is rated for a voltage class. Connect an LV cable to "
@@ -277,9 +279,10 @@ public final class KVGuideBook implements DataProvider {
                         + "and top; the low-voltage side is the front. They work both ways: feed the low "
                         + "side to step up.$(br2)Power is the same on both sides, so the current goes down "
                         + "as the voltage goes up, and so do the losses."),
-                spotlight("pole_transformer", "11 kV / 230 V, 50 kVA, for the end of a rural line. "
+                spotlight("pole_transformer", "11 kV / 230 V, 100 kVA, for the end of a rural line or a workshop. "
                         + "Off-circuit taps ±5 %."),
-                spotlight("pad_transformer", "11 kV / 230 V, 500 kVA, for a neighbourhood or a factory."),
+                spotlight("pad_transformer", "11 kV / 230 V, 1000 kVA, for a neighbourhood or a factory. "
+                        + "Its rating is shared by the three phases: balance them to get it all."),
                 spotlight("power_transformer", "132 kV / 11 kV, 30 MVA, with an automatic on-load tap "
                         + "changer that holds the 11 kV side steady as the load changes."))));
         // -- storage

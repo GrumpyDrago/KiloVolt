@@ -43,10 +43,10 @@ public class TransformerBlock extends TickingEntityBlock implements ElectricalBl
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     public enum Kind implements StringRepresentable {
-        /** Pole-mounted 11 kV / 230 V, 50 kVA: a few houses. */
-        POLE("pole", 11_000, 230, 50_000, 0.02, 0.04, 2, 0.025, false),
-        /** Pad-mounted 11 kV / 230 V, 500 kVA: a street, a workshop, a small factory. */
-        PAD("pad", 11_000, 230, 500_000, 0.012, 0.05, 2, 0.025, false),
+        /** Pole-mounted 11 kV / 230 V, 100 kVA (145 A a phase): a farm, a few houses, a workshop. */
+        POLE("pole", 11_000, 230, 100_000, 0.02, 0.04, 2, 0.025, false),
+        /** Pad-mounted 11 kV / 230 V, 1000 kVA (1450 A a phase): a street, a factory. */
+        PAD("pad", 11_000, 230, 1_000_000, 0.012, 0.05, 2, 0.025, false),
         /** Substation 132 kV / 11 kV, 30 MVA, on-load tap changer with automatic voltage regulation. */
         POWER("power", 132_000, 11_000, 30_000_000, 0.005, 0.10, 8, 0.0125, true);
 
