@@ -6,10 +6,12 @@ import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Units;
+import io.github.grumpydrago.kilovolt.item.UpgradeItem;
 import io.github.grumpydrago.kilovolt.menu.MachineMenu;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
 import io.github.grumpydrago.kilovolt.recipe.MachineInput;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
+import io.github.grumpydrago.kilovolt.sim.MotorStart;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
@@ -45,7 +47,8 @@ import org.jetbrains.annotations.Nullable;
  * big ones) that draws its rated power while it has something to make, and makes it once the recipe's energy has
  * gone in. Short supply only slows it down. Two input slots, an output and a byproduct slot; machines that use
  * fluids have an input tank (filled by pipes, buckets or a pump) and an output tank, which pushes into any fluid
- * handler next to it and can be emptied with a bucket.
+ * handler next to it and can be emptied with a bucket. Two upgrade slots (see {@link UpgradeItem}); motor-driven
+ * machines draw a starting current several times their rating for a moment (see {@link MotorStart}).
  */
 public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements ServerTicking, ComparatorSource,
         MachineHost {
@@ -96,6 +99,8 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     private double progress; // joules in
     private double drawn; // watts last tick
     private @Nullable FluidStack wanted; // fluid the loaded items need but the tank lacks
+    private ItemStackHandler upgrades = newUpgrades();
+    private final MotorStart motor = new MotorStart();
 
     public ElectricMachineBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.ELECTRIC_MACHINE.get(), pos, state);
@@ -127,6 +132,82 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         };
     }
 
+    private ItemStackHandler newUpgrades() {
+        return new ItemStackHandler(UPGRADE_SLOTS) {
+            @Override
+            public int getSlotLimit(int slot) {
+                return 1;
+            }
+
+            @Override
+            public boolean isItemValid(int slot, ItemStack stack) {
+                return stack.getItem() instanceof UpgradeItem u && u.fits(machine, level);
+            }
+
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+            }
+        };
+    }
+
+    @Override
+    public ItemStackHandler upgrades() {
+        return upgrades;
+    }
+
+    /** How many of this kind are fitted. */
+    public int count(UpgradeItem.Kind kind) {
+        int n = 0;
+        for (int i = 0; i < upgrades.getSlots(); i++) {
+            if (UpgradeItem.kindOf(upgrades.getStackInSlot(i)) == kind) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    /** Running power with the upgrades fitted, W. */
+    @Override
+    public double ratedWatts() {
+        double w = machine.ratedWatts;
+        for (UpgradeItem.Kind k : UpgradeItem.Kind.values()) {
+            w *= Math.pow(k.power, count(k));
+        }
+        return w;
+    }
+
+    /** Energy per item as a multiple of the recipe's. */
+    public double energyFactor() {
+        double f = 1;
+        for (UpgradeItem.Kind k : UpgradeItem.Kind.values()) {
+            f *= Math.pow(k.energy, count(k));
+        }
+        return f;
+    }
+
+    /** Starting current as a multiple of the running current, with a soft starter if one is fitted. */
+    public double inrushMultiple() {
+        double k = machine.inrushMultiple();
+        return count(UpgradeItem.Kind.SOFT_STARTER) > 0 ? Math.min(k, UpgradeItem.SOFT_START_MULTIPLE) : k;
+    }
+
+    /** Energy one item of the current recipe takes, J. */
+    private double joules(ElectricRecipe r) {
+        return r.joules() * energyFactor();
+    }
+
+    /** Puts an upgrade in a free slot. @return whether it went in */
+    public boolean fitUpgrade(ItemStack stack) {
+        for (int i = 0; i < upgrades.getSlots(); i++) {
+            if (upgrades.getStackInSlot(i).isEmpty() && upgrades.isItemValid(i, stack)) {
+                upgrades.setStackInSlot(i, stack.copyWithCount(1));
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     public ElectricRecipe.Machine machine() {
         return machine;
@@ -154,11 +235,6 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     /** The fluid capability (null for machines without tanks). */
     public @Nullable IFluidHandler fluids() {
         return machine.hasFluids() ? fluids : null;
-    }
-
-    @Override
-    public double ratedWatts() {
-        return machine.ratedWatts;
     }
 
     @Override
@@ -258,13 +334,13 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         if (!outputFits(recipe.value())) {
             return MachineMenu.Status.OUTPUT_FULL;
         }
-        return drawn > 0.1 * machine.ratedWatts ? MachineMenu.Status.WORKING : MachineMenu.Status.NO_POWER;
+        return drawn > 0.1 * ratedWatts() ? MachineMenu.Status.WORKING : MachineMenu.Status.NO_POWER;
     }
 
     /** 0–1 through the current item. */
     @Override
     public double progress() {
-        return recipe == null ? 0 : Math.min(1, progress / recipe.value().joules());
+        return recipe == null ? 0 : Math.min(1, progress / joules(recipe.value()));
     }
 
     @Override
@@ -281,14 +357,17 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
             refreshRecipe(level);
         }
         boolean working = recipe != null && outputFits(recipe.value());
+        double rated = ratedWatts();
+        motor.tick(working, drawn / rated);
         if (working) {
-            progress += drawn * TICK_SECONDS;
-            if (progress >= recipe.value().joules()) {
+            // What a starting motor draws over its rating only spins it up.
+            progress += Math.min(drawn, rated) * TICK_SECONDS;
+            if (progress >= joules(recipe.value())) {
                 finish(level, recipe.value());
             }
         }
-        grid.setDemand(worldPosition, working ? machine.ratedWatts : 0);
-        boolean active = working && drawn > 0.1 * machine.ratedWatts;
+        grid.setDemand(worldPosition, working ? rated * motor.factor(inrushMultiple()) : 0);
+        boolean active = working && drawn > 0.1 * rated;
         BlockState state = getBlockState();
         if (state.getValue(MachineBlock.ACTIVE) != active) {
             level.setBlock(worldPosition, state.setValue(MachineBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
@@ -412,12 +491,13 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
             inputTank.drain(r.fluidAmount(), IFluidHandler.FluidAction.EXECUTE);
         }
         put(OUTPUT, r.result());
-        put(BYPRODUCT, r.rollByproduct(level.random));
+        put(BYPRODUCT, r.rollByproduct(level.random,
+                Math.pow(UpgradeItem.YIELD_FACTOR, count(UpgradeItem.Kind.YIELD))));
         if (outputTank != null && !r.fluidResult().isEmpty()) {
             outputTank.fill(r.fluidResult().copy(), IFluidHandler.FluidAction.EXECUTE);
         }
-        progress -= r.joules();
-        progress = Math.max(0, Math.min(progress, r.joules()));
+        progress -= joules(r);
+        progress = Math.max(0, Math.min(progress, joules(r)));
         dirty = true;
     }
 
@@ -439,7 +519,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         }
         return name.copy().append(": ").append(Component.translatable("message.kilovolt.machine.making",
                 productName(recipe.value()), Units.percent(progress()), Units.watts(drawn),
-                Units.watts(machine.ratedWatts)));
+                Units.watts(ratedWatts())));
     }
 
     /** The item made, or the fluid if it makes only a fluid. */
@@ -464,6 +544,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("items", items.serializeNBT(registries));
+        tag.put("upgrades", upgrades.serializeNBT(registries));
         tag.putDouble("progress", progress);
         if (inputTank != null) {
             tag.put("in", inputTank.writeToNBT(registries, new CompoundTag()));
@@ -482,6 +563,10 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         items = newItems();
         for (int i = 0; i < Math.min(loaded.getSlots(), SLOTS); i++) {
             items.setStackInSlot(i, loaded.getStackInSlot(i));
+        }
+        upgrades = newUpgrades();
+        if (tag.contains("upgrades")) {
+            upgrades.deserializeNBT(registries, tag.getCompound("upgrades"));
         }
         progress = tag.getDouble("progress");
         if (inputTank != null) {

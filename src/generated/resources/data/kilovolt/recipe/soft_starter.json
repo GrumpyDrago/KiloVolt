@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "K": {
+      "item": "kilovolt:standard_lv_cable"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "T": {
+      "tag": "c:silicon"
+    }
+  },
+  "pattern": [
+    "SKS",
+    "TQT",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:soft_starter"
+  }
+}

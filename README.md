@@ -22,6 +22,8 @@ powers machines from any tech mod.
   fits (green) or not (red, with the reason). **Wire Cutters** take down the span you aim at and give the
   cable back; sneak-right-click a device with them to turn it
 - **Circuit Breaker / Fuse**: real MCB (types B, C, D) and gG fuse trip curves; set the rating in hand
+- **Machine upgrades** (Speed, Efficiency, Yield, Soft Starter) in two slots per machine; motor-driven machines
+  draw an **inrush current** of 3–7× when they start, which can trip a B-type breaker
 - **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit. Click a
   way to switch it, or the board's frame to open its screen (fit, remove and switch breakers, live currents).
   A breaker rated above the cable it feeds is flagged
@@ -135,8 +137,8 @@ No GPU? Point `mesaDir` in `~/.gradle/gradle.properties` at Mesa's x64 folder
 
 ## Optional integrations
 - **Jade**: live readings on hover
-- **JEI / EMI**: a 3D page for each power station (blocks needed, what it does), the cable chart, the arc
-  furnace and electrolysis recipes, and every liquid fuel (from any mod) with its heat and diesel-set runtime
+- **JEI / EMI**: a 3D page for each power station (blocks needed, what it does), the cable chart, every
+  machine's recipes (fluids, byproduct chances), and every liquid fuel (from any mod) with its heat and diesel-set runtime
 - **Patchouli**: the *KiloVolt Field Guide* (book + copper ingot), with in-world previews of every power station
 - **CC: Tweaked**: KiloVolt blocks are peripherals, for SCADA:
   ```lua
@@ -149,6 +151,15 @@ No GPU? Point `mesaDir` in `~/.gradle/gradle.properties` at Mesa's x64 folder
   ```js
   KiloVoltEvents.protectionOperated(e => e.server.tell(`${e.device} ${e.cause} at ${e.amps.toFixed(0)} A`))
   KiloVoltEvents.electricShock(e => { if (e.player && e.player.creative) e.cancel() })
+  ```
+  and recipe schemas for every machine (result, ingredients, energy in joules; then optional extras):
+  ```js
+  ServerEvents.recipes(e => {
+    e.recipes.kilovolt.crushing('2x kilovolt:crushed_iron_ore', ['minecraft:raw_iron'], 40000)
+      .byproduct({item: 'minecraft:flint', chance: 0.25})
+    e.recipes.kilovolt.water_electrolysis('', [], 200000)
+      .fluid(Fluid.of('minecraft:water', 500)).fluidResult(Fluid.of('kilovolt:hydrogen', 500))
+  })
   ```
 - Other mods: listen to `io.github.grumpydrago.kilovolt.api.event.*` on the NeoForge bus, or use
   `io.github.grumpydrago.kilovolt.api.Scada`

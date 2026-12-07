@@ -40,6 +40,12 @@ public final class KiloVoltEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
+        registry.addExclusionArea(io.github.grumpydrago.kilovolt.client.screen.MachineScreen.class, (screen, add) -> {
+            var tab = screen.upgradeTab();
+            if (tab != null) {
+                add.accept(new dev.emi.emi.api.widget.Bounds(tab.getX(), tab.getY(), tab.getWidth(), tab.getHeight()));
+            }
+        });
         for (Machine m : Machine.values()) {
             EmiRecipeCategory category = new EmiRecipeCategory(KiloVolt.id(m.recipeId), EmiStack.of(m.item()));
             registry.addCategory(category);

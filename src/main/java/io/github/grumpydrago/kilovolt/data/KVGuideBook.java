@@ -185,6 +185,24 @@ public final class KVGuideBook implements DataProvider {
                 spotlight("battery_assembler", "20 kW. Lead-acid and nickel-iron batteries two at a time; "
                         + "LFP cells from lithium and aluminium sheet; LFP modules from four cells; BESS racks "
                         + "from 32 cells and an advanced circuit."))));
+        e.add(new Entry("materials", "upgrades", "Upgrades and Inrush", "kilovolt:speed_upgrade", List.of(
+                text("Two slots", "Every single-block machine has two upgrade slots, on the tab at the right of "
+                        + "its screen (or use the upgrade on the machine). Two of a kind stack.$(br2)$(item)Speed$(): "
+                        + "1.5× the power for 1.1× the energy per item, about 27 % faster. Mind the cable and "
+                        + "breaker: a 10 kW machine becomes 15 kW, or 22.5 kW with two."),
+                spotlight("efficiency_upgrade", "0.75× the power, 0.8× the energy per item: a little slower, "
+                        + "but 20 % less to pay for, and the circuit has room to spare."),
+                spotlight("yield_upgrade", "1.5× the chance of a recipe's byproduct (gold from copper "
+                        + "concentrate, and so on). Two make it 2.25×."),
+                text("Motor starts", "A motor at rest is nearly a short circuit until it turns: the crusher, "
+                        + "rolling mill, wire drawer, extruder, flotation cell, coil winder, wafer saw, battery "
+                        + "assembler and the pump draw 3–7× their running current when they start, dying away "
+                        + "over about a second. The tooltip gives the figure.$(br2)A $(item)B-type$() breaker trips "
+                        + "instantly at 4× its rating, so a crusher on a B32 trips each time it starts. Use a "
+                        + "C-type (7.5×), a bigger breaker, or..."),
+                spotlight("soft_starter", "...a $(item)Soft Starter$(): it ramps the motor up and holds the "
+                        + "start to 2× its running current. A motor that loses power for more than half a second "
+                        + "has run down, so after an outage every motor starts again at once."))));
         e.add(new Entry("materials", "tech_tree", "What Needs What", "kilovolt:circuit_board", List.of(
                 text("Tiers", "$(l)LV$(): copper, iron and dried kelp. Cables, breakers, outlets, the arc "
                         + "furnace, crusher and induction furnace.$(br)$(l)Steel$(): the rolling mill, "

@@ -3,6 +3,7 @@ package io.github.grumpydrago.kilovolt.registry;
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.item.CableBlockItem;
 import io.github.grumpydrago.kilovolt.item.MultimeterItem;
+import io.github.grumpydrago.kilovolt.item.UpgradeItem;
 import io.github.grumpydrago.kilovolt.item.ProtectionItem;
 import io.github.grumpydrago.kilovolt.item.WireCoilItem;
 import io.github.grumpydrago.kilovolt.sim.Cables;
@@ -254,6 +255,18 @@ public final class KVItems {
             CAUSTIC_SODA, LATEX, RUBBER, PVC, COPPER_WIRE, ALUMINIUM_WIRE, STEEL_SHEET, COPPER_SHEET, ALUMINIUM_SHEET,
             LEAD_SHEET, LAMINATION, TRANSFORMER_CORE, SILICON_BOULE, SILICON_WAFER, SOLAR_CELL,
             ADVANCED_CIRCUIT_BOARD, LFP_CELL);
+
+    public static final DeferredItem<UpgradeItem> SPEED_UPGRADE = upgrade(UpgradeItem.Kind.SPEED);
+    public static final DeferredItem<UpgradeItem> EFFICIENCY_UPGRADE = upgrade(UpgradeItem.Kind.EFFICIENCY);
+    public static final DeferredItem<UpgradeItem> YIELD_UPGRADE = upgrade(UpgradeItem.Kind.YIELD);
+    public static final DeferredItem<UpgradeItem> SOFT_STARTER = ITEMS.register("soft_starter",
+            () -> new UpgradeItem(UpgradeItem.Kind.SOFT_STARTER, new Item.Properties().stacksTo(16)));
+    public static final List<DeferredItem<UpgradeItem>> UPGRADES = List.of(SPEED_UPGRADE, EFFICIENCY_UPGRADE,
+            YIELD_UPGRADE, SOFT_STARTER);
+
+    private static DeferredItem<UpgradeItem> upgrade(UpgradeItem.Kind kind) {
+        return ITEMS.register(kind.id() + "_upgrade", () -> new UpgradeItem(kind, new Item.Properties().stacksTo(16)));
+    }
 
     public static final DeferredItem<io.github.grumpydrago.kilovolt.item.WireCuttersItem> WIRE_CUTTERS =
             ITEMS.register("wire_cutters", () -> new io.github.grumpydrago.kilovolt.item.WireCuttersItem(

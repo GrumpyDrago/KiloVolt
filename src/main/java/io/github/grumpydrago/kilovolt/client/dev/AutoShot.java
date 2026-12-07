@@ -169,6 +169,7 @@ public final class AutoShot {
             Shot.screen("jei_chlor_alkali", () -> DevScreens.jei("chlor_alkali")),
             Shot.screen("guide_ore_processing", () -> DevScreens.guide("materials/ore_processing")),
             Shot.screen("guide_tech_tree", () -> DevScreens.guide("materials/tech_tree")),
+            Shot.screen("guide_upgrades", () -> DevScreens.guide("materials/upgrades")),
             Shot.screen("jei_power_station", () -> DevScreens.jei("power_station")),
             Shot.screen("jei_conductors", () -> DevScreens.jei("conductors")),
             Shot.screen("guide_landing", () -> DevScreens.guide(null)),

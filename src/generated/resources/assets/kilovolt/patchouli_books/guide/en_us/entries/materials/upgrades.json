@@ -1,0 +1,33 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:speed_upgrade",
+  "name": "book.kilovolt.guide.materials.upgrades",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.upgrades.0.text",
+      "title": "book.kilovolt.guide.materials.upgrades.0.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:efficiency_upgrade",
+      "text": "book.kilovolt.guide.materials.upgrades.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:yield_upgrade",
+      "text": "book.kilovolt.guide.materials.upgrades.2.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.upgrades.3.text",
+      "title": "book.kilovolt.guide.materials.upgrades.3.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:soft_starter",
+      "text": "book.kilovolt.guide.materials.upgrades.4.text"
+    }
+  ],
+  "sortnum": 8
+}

@@ -2,6 +2,7 @@ package io.github.grumpydrago.kilovolt.menu;
 
 import io.github.grumpydrago.kilovolt.block.MachineBlock;
 import io.github.grumpydrago.kilovolt.blockentity.MachineHost;
+import io.github.grumpydrago.kilovolt.item.UpgradeItem;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -28,10 +29,13 @@ import org.jetbrains.annotations.Nullable;
 /**
  * An electric machine's screen: two inputs, the output and byproduct, progress, power draw, and its tanks. Inputs
  * only take items some recipe of this machine uses (the server also checks they go together); outputs are
- * take-only.
+ * take-only. Single-block machines also have two upgrade slots on a tab to the right.
  */
 public class MachineMenu extends AbstractContainerMenu {
     public static final int OWN_SLOTS = MachineHost.SLOTS;
+    /** The upgrade slots sit on a tab out to the right of the panel. */
+    public static final int UPGRADE_X = 182;
+    public static final int UPGRADE_Y = 12;
     /** Data: progress ‰, draw (2 shorts), rating (2 shorts), status, input fluid + mB, output fluid + mB. */
     public static final int DATA = 10;
 
@@ -41,10 +45,13 @@ public class MachineMenu extends AbstractContainerMenu {
     private final ElectricRecipe.Machine machine;
     private final ContainerData data;
     private final Level level;
+    /** Item, byproduct and (if it takes them) upgrade slots, before the player's inventory. */
+    private final int ownSlots;
 
     /** Server side, over the machine. */
     public MachineMenu(int id, Inventory inv, MachineHost host) {
-        this(id, inv, host.getBlockPos(), host.machine(), host.items(), host::accepts, new ContainerData() {
+        this(id, inv, host.getBlockPos(), host.machine(), host.items(), host.upgrades(), host::accepts,
+                new ContainerData() {
             @Override
             public int get(int i) {
                 return switch (i) {
@@ -87,10 +94,11 @@ public class MachineMenu extends AbstractContainerMenu {
     /** Client side, from the opening packet. */
     static MachineMenu client(int id, Inventory inv, RegistryFriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
+        boolean single = inv.player.level().getBlockState(pos).getBlock() instanceof MachineBlock;
         ElectricRecipe.Machine machine = inv.player.level().getBlockState(pos).getBlock() instanceof MachineBlock m
                 ? m.machine() : ElectricRecipe.Machine.ARC_FURNACE;
-        return new MachineMenu(id, inv, pos, machine, new ItemStackHandler(OWN_SLOTS), null,
-                new SimpleContainerData(DATA));
+        return new MachineMenu(id, inv, pos, machine, new ItemStackHandler(OWN_SLOTS),
+                single ? new ItemStackHandler(MachineHost.UPGRADE_SLOTS) : null, null, new SimpleContainerData(DATA));
     }
 
     public static void writeOpening(FriendlyByteBuf buf, BlockPos pos) {
@@ -99,6 +107,7 @@ public class MachineMenu extends AbstractContainerMenu {
 
     /** @param accepts the server's full check (slot, stack); null on the client: any recipe input will do */
     private MachineMenu(int id, Inventory inv, BlockPos pos, ElectricRecipe.Machine machine, IItemHandler items,
+                        @Nullable IItemHandler upgrades,
                         java.util.function.@Nullable BiPredicate<Integer, ItemStack> accepts, ContainerData data) {
         super(KVMenus.MACHINE.get(), id);
         this.pos = pos;
@@ -122,6 +131,27 @@ public class MachineMenu extends AbstractContainerMenu {
                 }
             });
         }
+        if (upgrades != null) {
+            for (int i = 0; i < upgrades.getSlots(); i++) {
+                addSlot(new SlotItemHandler(upgrades, i, UPGRADE_X, UPGRADE_Y + i * 18) {
+                    @Override
+                    public boolean mayPlace(ItemStack stack) {
+                        return stack.getItem() instanceof UpgradeItem u && u.fits(machine, level);
+                    }
+
+                    @Override
+                    public int getMaxStackSize() {
+                        return 1;
+                    }
+
+                    @Override
+                    public int getMaxStackSize(ItemStack stack) {
+                        return 1;
+                    }
+                });
+            }
+        }
+        ownSlots = slots.size();
         MenuLayout.playerInventory(this::addSlot, inv, 8, 84);
         addDataSlots(data);
     }
@@ -138,6 +168,11 @@ public class MachineMenu extends AbstractContainerMenu {
 
     public ElectricRecipe.Machine machine() {
         return machine;
+    }
+
+    /** Whether it has the upgrade tab. */
+    public boolean hasUpgrades() {
+        return ownSlots > OWN_SLOTS;
     }
 
     public BlockPos pos() {
@@ -181,7 +216,7 @@ public class MachineMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return MenuLayout.quickMove(this, player, this::moveItemStackTo, index, OWN_SLOTS);
+        return MenuLayout.quickMove(this, player, this::moveItemStackTo, index, ownSlots);
     }
 
     @Override

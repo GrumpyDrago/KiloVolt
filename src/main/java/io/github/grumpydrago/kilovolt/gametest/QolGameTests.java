@@ -216,10 +216,15 @@ public final class QolGameTests {
         Player player = h.makeMockPlayer(GameType.SURVIVAL);
         player.getInventory().setItem(0, new ItemStack(Items.IRON_INGOT, 4));
         player.getInventory().setItem(1, new ItemStack(Items.DIRT, 4));
+        player.getInventory().setItem(2, new ItemStack(KVItems.SPEED_UPGRADE.get()));
         MachineMenu menu = new MachineMenu(1, player.getInventory(), furnace);
-        int hotbar0 = MachineMenu.OWN_SLOTS + 27;
+        h.assertTrue(menu.hasUpgrades(), "a single-block machine has the upgrade tab");
+        int hotbar0 = menu.slots.size() - 9;
         menu.quickMoveStack(player, hotbar0);
         menu.quickMoveStack(player, hotbar0 + 1);
+        menu.quickMoveStack(player, hotbar0 + 2);
+        h.assertTrue(furnace.count(io.github.grumpydrago.kilovolt.item.UpgradeItem.Kind.SPEED) == 1
+                && player.getInventory().getItem(2).isEmpty(), "shift-click fits the upgrade");
         h.assertTrue(furnace.items().getStackInSlot(0).is(Items.IRON_INGOT)
                 || furnace.items().getStackInSlot(1).is(Items.IRON_INGOT), "iron went in");
         h.assertTrue(player.getInventory().getItem(1).getCount() == 4, "dirt stayed out");

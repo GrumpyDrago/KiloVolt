@@ -173,6 +173,9 @@ final class ScreenshotScene {
                 && f.fluids() != null) {
             f.fluids().fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 8000),
                     net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+            // Upgrades for the screen's tab (15 kW with the speed upgrade, still within the heavy cable).
+            f.fitUpgrade(new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.YIELD_UPGRADE.get()));
+            f.fitUpgrade(new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.SPEED_UPGRADE.get()));
         }
 
         BlockPos mv = r.east(x + 4);

@@ -433,6 +433,7 @@ final class KVRecipes extends RecipeProvider {
         materials(out);
         processing(out);
         machines(out);
+        upgrades(out);
     }
 
     // ---- Phase 12: refining ----
@@ -883,5 +884,34 @@ final class KVRecipes extends RecipeProvider {
             out.accept(KiloVolt.id(machine.id() + "/" + name), new ElectricRecipe(machine, in, fluid, result,
                     byproduct, fluidOut, joules, fuelScaled), null);
         }
+    }
+
+    /** Machine upgrades: steel-plate cases with a control board. */
+    private void upgrades(RecipeOutput out) {
+        upgrade(out, KVItems.SPEED_UPGRADE.get(), "SRS", "CQC", "SRS", 'R', Tags.Items.DUSTS_REDSTONE,
+                'C', KVItems.COPPER_COIL.get());
+        upgrade(out, KVItems.EFFICIENCY_UPGRADE.get(), "SGS", "LQL", "SGS", 'G', Tags.Items.INGOTS_GOLD,
+                'L', KVItems.LAMINATION.get());
+        upgrade(out, KVItems.YIELD_UPGRADE.get(), "SDS", "PQP", "SDS", 'D', Tags.Items.GEMS_DIAMOND,
+                'P', Items.PISTON);
+        upgrade(out, KVItems.SOFT_STARTER.get(), "SKS", "TQT", "SSS", 'K', KVItems.STANDARD_LV_CABLE.get(),
+                'T', KVTags.Items.SILICON);
+    }
+
+    private static void upgrade(RecipeOutput out, net.minecraft.world.item.Item result, String top, String mid,
+                                String bottom, char a, Object aItem, char b, Object bItem) {
+        var r = ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, result).pattern(top).pattern(mid).pattern(bottom)
+                .define('S', KVTags.Items.PLATES_STEEL).define('Q', KVTags.Items.CIRCUITS);
+        for (Object[] d : new Object[][] {{a, aItem}, {b, bItem}}) {
+            char key = (Character) d[0];
+            if (d[1] instanceof TagKey<?> tag) {
+                @SuppressWarnings("unchecked")
+                TagKey<net.minecraft.world.item.Item> itemTag = (TagKey<net.minecraft.world.item.Item>) tag;
+                r.define(key, itemTag);
+            } else {
+                r.define(key, (net.minecraft.world.level.ItemLike) d[1]);
+            }
+        }
+        r.unlockedBy("has_circuit", has(KVTags.Items.CIRCUITS)).save(out);
     }
 }

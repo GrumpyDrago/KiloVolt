@@ -52,6 +52,20 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
         return UID;
     }
 
+    /** Keeps JEI's item list off the machine screen's upgrade tab. */
+    @Override
+    public void registerGuiHandlers(mezz.jei.api.registration.IGuiHandlerRegistration registration) {
+        registration.addGuiContainerHandler(io.github.grumpydrago.kilovolt.client.screen.MachineScreen.class,
+                new mezz.jei.api.gui.handlers.IGuiContainerHandler<>() {
+                    @Override
+                    public List<net.minecraft.client.renderer.Rect2i> getGuiExtraAreas(
+                            io.github.grumpydrago.kilovolt.client.screen.MachineScreen screen) {
+                        var tab = screen.upgradeTab();
+                        return tab == null ? List.of() : List.of(tab);
+                    }
+                });
+    }
+
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();

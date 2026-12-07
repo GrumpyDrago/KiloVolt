@@ -290,6 +290,39 @@ public final class IntegrationGameTests {
                 net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK, new BlockPos(2, 2, 2))));
     }
 
+    /** Recipes a KubeJS script adds through our schemas load as machine recipes with every field in place. */
+    @GameTest(template = "empty_3x3", timeoutTicks = 20)
+    public static void kubeJsRecipes(GameTestHelper h) {
+        if (!ModList.get().isLoaded("kubejs")) {
+            h.succeed();
+            return;
+        }
+        var recipes = h.getLevel().getRecipeManager();
+        var diamond = recipes.byKey(KiloVolt.id("kubejs_test/diamond"));
+        h.assertTrue(diamond.isPresent() && diamond.get().value()
+                instanceof io.github.grumpydrago.kilovolt.recipe.ElectricRecipe, "crushing recipe from the script");
+        var d = (io.github.grumpydrago.kilovolt.recipe.ElectricRecipe) diamond.get().value();
+        h.assertTrue(d.machine() == io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine.JAW_CRUSHER,
+                "a crusher recipe");
+        h.assertTrue(d.result().is(net.minecraft.world.item.Items.DIAMOND), "makes a diamond");
+        h.assertTrue(d.ingredients().size() == 1 && d.ingredients().getFirst().count() == 2
+                && d.ingredients().getFirst().ingredient().test(new net.minecraft.world.item.ItemStack(
+                        net.minecraft.world.item.Items.COAL_BLOCK)), "from 2 coal blocks");
+        h.assertTrue(d.energy() == 10000, "10 kJ, got " + d.energy());
+        h.assertTrue(d.byproduct().isPresent() && d.byproduct().get().item().is(net.minecraft.world.item.Items.EMERALD)
+                && Math.abs(d.byproduct().get().chance() - 0.25f) < 1e-6, "emerald byproduct at 25 %");
+
+        var hydrogen = recipes.byKey(KiloVolt.id("kubejs_test/hydrogen"));
+        h.assertTrue(hydrogen.isPresent(), "fluid-only electrolysis recipe from the script");
+        var e = (io.github.grumpydrago.kilovolt.recipe.ElectricRecipe) hydrogen.get().value();
+        h.assertTrue(e.result().isEmpty() && e.ingredients().isEmpty(), "no items in or out");
+        h.assertTrue(e.fluidOrNull() != null && e.fluidAmount() == 100, "100 mB of fluid in");
+        h.assertTrue(e.fluidResult().getAmount() == 100
+                && e.fluidResult().is(io.github.grumpydrago.kilovolt.registry.KVFluids.HYDROGEN.fluid().get()),
+                "100 mB of hydrogen out");
+        h.succeed();
+    }
+
     /**
      * The guide book's multiblock (Patchouli's layout: top layer first, rows north to south, '0' the controller)
      * built as Patchouli would preview it forms a working steam plant.

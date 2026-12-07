@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "tag": "c:ingots/gold"
+    },
+    "L": {
+      "item": "kilovolt:lamination"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "SGS",
+    "LQL",
+    "SGS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:efficiency_upgrade"
+  }
+}

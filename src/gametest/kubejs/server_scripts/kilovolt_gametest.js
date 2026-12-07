@@ -24,3 +24,14 @@ KiloVoltEvents.protectionOperated(e => {
 ServerEvents.tags('fluid', e => {
   e.add('c:diesel', ['minecraft:lava', 'minecraft:flowing_lava'])
 })
+
+// Recipe schemas: IntegrationGameTests.kubeJsRecipes reads these back from the recipe manager.
+ServerEvents.recipes(e => {
+  e.recipes.kilovolt.crushing('minecraft:diamond', ['2x minecraft:coal_block'], 10000)
+    .byproduct({item: 'minecraft:emerald', chance: 0.25})
+    .id('kilovolt:kubejs_test/diamond')
+  e.recipes.kilovolt.water_electrolysis('', [], 50000)
+    .fluid(Fluid.of('minecraft:lava', 100))
+    .fluidResult(Fluid.of('kilovolt:hydrogen', 100))
+    .id('kilovolt:kubejs_test/hydrogen')
+})

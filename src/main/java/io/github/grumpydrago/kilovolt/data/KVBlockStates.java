@@ -301,6 +301,9 @@ final class KVBlockStates extends BlockStateProvider {
         controller(KVBlocks.GAS_TURBINE_CONTROLLER.get(), "gas_turbine_controller", "compressor_casing");
         controller(KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get(), "large_arc_furnace_controller", "refractory_casing");
 
+        for (var item : KVItems.UPGRADES) {
+            itemModels().basicItem(item.get());
+        }
         for (var item : KVItems.PROCESSED) {
             itemModels().basicItem(item.get());
         }

@@ -148,6 +148,21 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
             return voltageClass.systemVolts();
         }
 
+        /**
+         * Starting current as a multiple of the running current: motor-driven machines draw several times their
+         * rating for a moment while they spin up (1 = no inrush).
+         */
+        public double inrushMultiple() {
+            return switch (this) {
+                case ROLLING_MILL -> 7;
+                case JAW_CRUSHER -> 6;
+                case WIRE_DRAWING_MACHINE, CABLE_EXTRUDER -> 5;
+                case FLOTATION_CELL, COIL_WINDER, WAFER_SAW -> 4;
+                case BATTERY_ASSEMBLER -> 3;
+                default -> 1;
+            };
+        }
+
         /** The machine's block item. */
         public net.minecraft.world.item.Item item() {
             return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
@@ -198,6 +213,13 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
     }
 
     /** Rolls the byproduct: a copy of its stack, or empty. */
+    public ItemStack rollByproduct(RandomSource random, double chanceFactor) {
+        if (byproduct.isEmpty() || random.nextFloat() >= Math.min(1, byproduct.get().chance() * chanceFactor)) {
+            return ItemStack.EMPTY;
+        }
+        return byproduct.get().item().copy();
+    }
+
     public ItemStack rollByproduct(RandomSource random) {
         return byproduct.filter(b -> random.nextFloat() < b.chance()).map(b -> b.item().copy()).orElse(ItemStack.EMPTY);
     }
@@ -317,6 +339,11 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
         private record Raw(List<SizedIngredient> ingredients, Optional<SizedFluidIngredient> fluid,
                            Optional<ItemStack> result, Optional<Byproduct> byproduct,
                            Optional<FluidStack> fluidResult, double energy, boolean fuelScaled) {
+            Raw withoutEmpties() {
+                return new Raw(ingredients, fluid, result.filter(s -> !s.isEmpty()), byproduct,
+                        fluidResult.filter(f -> !f.isEmpty()), energy, fuelScaled);
+            }
+
             static Raw of(ElectricRecipe r) {
                 return new Raw(r.ingredients(), r.fluid(),
                         r.result().isEmpty() ? Optional.empty() : Optional.of(r.result()), r.byproduct(),
@@ -330,14 +357,15 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
                     SizedIngredient.FLAT_CODEC.listOf(0, MAX_INPUTS).optionalFieldOf("ingredients", List.of())
                             .forGetter(Raw::ingredients),
                     SizedFluidIngredient.FLAT_CODEC.optionalFieldOf("fluid").forGetter(Raw::fluid),
-                    ItemStack.STRICT_CODEC.optionalFieldOf("result").forGetter(Raw::result),
+                    // Empty ({} or air) reads as absent, which is what script tools write for "no item".
+                    ItemStack.OPTIONAL_CODEC.optionalFieldOf("result").forGetter(Raw::result),
                     Byproduct.CODEC.optionalFieldOf("byproduct").forGetter(Raw::byproduct),
-                    FluidStack.CODEC.optionalFieldOf("fluid_result").forGetter(Raw::fluidResult),
+                    FluidStack.OPTIONAL_CODEC.optionalFieldOf("fluid_result").forGetter(Raw::fluidResult),
                     Codec.doubleRange(1, 1e12).fieldOf("energy").forGetter(Raw::energy),
                     Codec.BOOL.optionalFieldOf("fuel_scaled", false).forGetter(Raw::fuelScaled)
             ).apply(i, Raw::new));
             // A recipe with nothing in or nothing out is refused with a message rather than an exception.
-            this.codec = fields.flatXmap(raw -> {
+            this.codec = fields.xmap(Raw::withoutEmpties, raw -> raw).flatXmap(raw -> {
                 if (raw.ingredients().isEmpty() && raw.fluid().isEmpty()) {
                     return DataResult.error(() -> "needs ingredients or a fluid");
                 }

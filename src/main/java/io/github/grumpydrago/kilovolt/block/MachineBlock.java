@@ -75,6 +75,19 @@ public class MachineBlock extends DeviceBlock {
                 && net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, machine.fluids())) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
+        if (stack.getItem() instanceof io.github.grumpydrago.kilovolt.item.UpgradeItem) {
+            if (!level.isClientSide) {
+                if (machine.fitUpgrade(stack)) {
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                } else {
+                    player.displayClientMessage(Component.translatable("message.kilovolt.machine.upgrade_no_room")
+                            .withStyle(ChatFormatting.GOLD), true);
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!machine.accepts(0, stack) && !machine.accepts(1, stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -121,6 +134,9 @@ public class MachineBlock extends DeviceBlock {
             for (int i = 0; i < m.items().getSlots(); i++) {
                 Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), m.items().getStackInSlot(i));
             }
+            for (int i = 0; i < m.upgrades().getSlots(); i++) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), m.upgrades().getStackInSlot(i));
+            }
         }
         super.onRemove(state, level, pos, newState, moved);
     }
@@ -138,6 +154,11 @@ public class MachineBlock extends DeviceBlock {
         tooltip.add(Component.translatable("tooltip.kilovolt." + machine.block + ".0").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(supplyKey(machine),
                 io.github.grumpydrago.kilovolt.grid.Units.watts(machine.ratedWatts)).withStyle(ChatFormatting.GRAY));
+        if (machine.inrushMultiple() > 1) {
+            tooltip.add(Component.translatable("tooltip.kilovolt.machine.inrush",
+                    String.format(java.util.Locale.ROOT, "%.0f", machine.inrushMultiple()))
+                    .withStyle(ChatFormatting.GRAY));
+        }
         tooltip.add(Component.translatable("tooltip.kilovolt.machine.use").withStyle(ChatFormatting.DARK_GRAY));
     }
 

@@ -3,6 +3,17 @@
 ## [Unreleased]
 
 ### Added
+- **Machine upgrades**: every single-block machine has two upgrade slots (a tab on the right of its screen, or
+  use the upgrade on the machine). **Speed** (1.5× power, 1.1× energy per item), **Efficiency** (0.75× power,
+  0.8× energy), **Yield** (1.5× byproduct chance) and **Soft Starter**; two of a kind stack. Dropped when the
+  machine is broken.
+- **Inrush current**: motor-driven machines (jaw crusher 6×, rolling mill 7×, wire drawer and cable extruder 5×,
+  flotation cell, coil winder and wafer saw 4×, battery assembler 3×) and the electric pump (5×) draw that many
+  times their running current when they start, dying away over about a second. A B-type breaker can trip on it
+  (as in real life): use a C-type, a bigger breaker, or a soft starter (holds the start to 2×). A motor that has
+  been without power for over half a second starts again from rest. The machine tooltip gives the multiple.
+- **KubeJS recipe schemas** for every machine: `event.recipes.kilovolt.crushing(result, ingredients, joules)`,
+  with `.fluid(...)`, `.fluidResult(...)`, `.byproduct({item, chance})` and `.fuelScaled(true)`.
 - **Processing machines**: Jaw Crusher, Induction Furnace, Wire Drawing Machine, Froth Flotation Cell, Rolling
   Mill, Coil Winder, Cable Extruder, Hydrogen Electrolyser, Wafer Saw, PCB Etcher and Battery Assembler (LV), and
   Chlor-Alkali Cell, Polymer Reactor and Crystal Puller (11 kV, fed by MV cable). Machines can have an input and

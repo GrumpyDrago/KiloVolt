@@ -24,6 +24,11 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     private static final int TANK_H = 24;
     private static final int IN_TANK_X = 16;
     private static final int OUT_TANK_X = 155;
+    /** The upgrade tab, relative to the panel. */
+    private static final int TAB_X = 172;
+    private static final int TAB_Y = 4;
+    private static final int TAB_W = 32;
+    private static final int TAB_H = 46;
 
     public MachineScreen(MachineMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -36,6 +41,9 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos;
         int y = topPos;
+        if (menu.hasUpgrades()) {
+            Panels.panel(g, x + TAB_X, y + TAB_Y, TAB_W, TAB_H);
+        }
         Panels.panel(g, x, y, imageWidth, imageHeight);
         Panels.slots(g, menu, x, y);
         // progress arrow: a bar between the inputs and the output
@@ -50,6 +58,21 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         if (menu.machine().outputTank > 0 && !isLargeFurnace()) {
             tank(g, x + OUT_TANK_X, y + TANK_Y, menu.outputFluid(), menu.machine().outputTank);
         }
+    }
+
+    /** The upgrade tab on screen, or null if there is none (for recipe viewers to keep clear of). */
+    public net.minecraft.client.renderer.Rect2i upgradeTab() {
+        return menu.hasUpgrades() ? new net.minecraft.client.renderer.Rect2i(leftPos + TAB_X, topPos + TAB_Y, TAB_W,
+                TAB_H) : null;
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
+        var tab = upgradeTab();
+        if (tab != null && tab.contains((int) mouseX, (int) mouseY)) {
+            return false;
+        }
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button);
     }
 
     /** The large arc furnace shares the arc furnace's recipes but has no tanks. */
@@ -94,6 +117,12 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
+        if (hoveredSlot != null && !hoveredSlot.hasItem() && hoveredSlot.index >= MachineMenu.OWN_SLOTS
+                && hoveredSlot.index < MachineMenu.OWN_SLOTS + 2 && menu.hasUpgrades()) {
+            g.renderComponentTooltip(font, List.of(Component.translatable("gui.kilovolt.machine.upgrade"),
+                    Component.translatable("gui.kilovolt.machine.upgrade.hint")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+        }
         if (isLargeFurnace()) {
             return;
         }

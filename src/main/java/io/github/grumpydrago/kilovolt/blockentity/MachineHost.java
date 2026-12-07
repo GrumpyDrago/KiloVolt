@@ -17,6 +17,8 @@ public interface MachineHost {
     int OUTPUT = INPUTS;
     int BYPRODUCT = INPUTS + 1;
     int SLOTS = INPUTS + 2;
+    /** Upgrade slots, for machines that take upgrades. */
+    int UPGRADE_SLOTS = 2;
 
     /** Which machine's recipes it runs. */
     ElectricRecipe.Machine machine();
@@ -40,4 +42,9 @@ public interface MachineHost {
     @Nullable FluidTank outputTank();
 
     BlockPos getBlockPos();
+
+    /** Its {@link #UPGRADE_SLOTS} upgrades, or null if it takes none. */
+    default @Nullable ItemStackHandler upgrades() {
+        return null;
+    }
 }

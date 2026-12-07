@@ -45,6 +45,9 @@ public class ElectricPumpBlockEntity extends ElectricalBlockEntity implements Se
     private boolean stopped;
     private int rescan;
     private double drawn;
+    private final io.github.grumpydrago.kilovolt.sim.MotorStart motor = new io.github.grumpydrago.kilovolt.sim.MotorStart();
+    /** A pump motor's direct-on-line start. */
+    public static final double INRUSH_MULTIPLE = 5;
     private double owedMb;
 
     public ElectricPumpBlockEntity(BlockPos pos, BlockState state) {
@@ -109,7 +112,8 @@ public class ElectricPumpBlockEntity extends ElectricalBlockEntity implements Se
                 owedMb = Math.min(owedMb, 1);
             }
         }
-        grid.setDemand(worldPosition, running ? RATED_WATTS : 0);
+        motor.tick(running, drawn / RATED_WATTS);
+        grid.setDemand(worldPosition, running ? RATED_WATTS * motor.factor(INRUSH_MULTIPLE) : 0);
         for (Direction side : Direction.values()) {
             if (side == Direction.DOWN || tank.isEmpty()) {
                 continue;
