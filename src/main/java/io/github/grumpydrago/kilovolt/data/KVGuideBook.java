@@ -261,6 +261,11 @@ public final class KVGuideBook implements DataProvider {
                         + "takes seconds or minutes to trip; a short circuit trips at once. Right-click in the "
                         + "air to change the rating; sneak-right-click for the curve (B, C or D).$(br2)Rate the breaker at or "
                         + "below the cable it protects."),
+                text("Poles", "A $(l)three-pole$() breaker switches all three phases. A $(l)single-pole$() "
+                        + "one (1P) is much cheaper but carries one phase: everything it feeds is on that "
+                        + "phase, and a three-phase machine behind it won't run.$(br2)On a board, single-pole "
+                        + "ways take L1, L2, L3 in turn; in a cable run, by position. $(l)Sneak-use a "
+                        + "multimeter$() on one to move it to the next phase."),
                 spotlight("fuse", "Like a breaker but slower to start and it blows: replace it by using a "
                         + "new fuse on the holder."),
                 spotlight("mv_circuit_breaker", "MV and HV breakers have an adjustable overcurrent relay. "
@@ -446,7 +451,11 @@ public final class KVGuideBook implements DataProvider {
                 text("Choosing a phase", "Single-phase consumers take L1, L2, L3 in turn along a row. "
                         + "$(l)Sneak-use a multimeter$() on one to move it to the next phase. The multimeter "
                         + "and Jade show L1/L2/L3/N amps in a cable, and which phase a consumer is on.$(br2)"
-                        + "Server owners can turn phases or power factor off in the config."))));
+                        + "Server owners can turn phases or power factor off in the config."),
+                text("Single-phase circuits", "Behind a $(l:kilovolt:protection/breakers)single-pole "
+                        + "breaker$() there is only one phase: every consumer there is on it, whatever it "
+                        + "asks for, and three-phase machines get nothing. A cheap way to wire light loads; "
+                        + "balance them by putting circuits on different phases."))));
         e.add(new Entry("safety", "shock", "Electric Shock", "kilovolt:class_0_gloves", List.of(
                 text("What hurts", "Cutting into live gear, or touching (or getting close to) bare MV and "
                         + "HV conductors, sends current through you. 230 V hurts; 11 kV kills, and sets you "

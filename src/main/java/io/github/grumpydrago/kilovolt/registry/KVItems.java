@@ -283,8 +283,20 @@ public final class KVItems {
             () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.kilovolt"))
                     .icon(() -> new ItemStack(MULTIMETER.get()))
-                    .displayItems((params, output) -> ITEMS.getEntries().forEach(e -> output.accept(e.get())))
+                    .displayItems((params, output) -> ITEMS.getEntries().forEach(e -> {
+                        output.accept(e.get());
+                        if (e.get() == CIRCUIT_BREAKER.get()) { // and its single-pole version
+                            output.accept(singlePoleBreaker(1));
+                        }
+                    }))
                     .build());
+
+    /** {@code count} single-pole circuit breakers (16 A B). */
+    public static ItemStack singlePoleBreaker(int count) {
+        ItemStack stack = new ItemStack(CIRCUIT_BREAKER.get(), count);
+        stack.set(KVDataComponents.PROTECTION.get(), io.github.grumpydrago.kilovolt.grid.ProtectionSpec.DEFAULT_SINGLE_POLE);
+        return stack;
+    }
 
     private KVItems() {}
 }

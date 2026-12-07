@@ -287,6 +287,9 @@ public final class Readings {
                     .withStyle(ChatFormatting.GOLD)
                     : Component.translatable("readout.kilovolt.machine.making",
                     Component.translatable(m.getString("item")), Units.percent(m.getDouble("progress"))));
+            if (m.getBoolean("noPhase")) {
+                out.add(Component.translatable("readout.kilovolt.machine.no_phase").withStyle(ChatFormatting.RED));
+            }
             if (m.contains("needs3ph")) {
                 out.add(Component.translatable("message.kilovolt.machine.needs_three_phase",
                         Units.watts(m.getDouble("needs3ph"))).withStyle(ChatFormatting.RED));
@@ -505,7 +508,7 @@ public final class Readings {
             ProtectionSpec spec = ProtectionSpec.fromTag(t.getCompound("spec"), ProtectionSpec.DEFAULT_MCB);
             double f = t.getDouble("amps") / spec.amps();
             out.add(Component.translatable("readout.kilovolt.protected_current", Units.amps(t.getDouble("amps")),
-                    spec.label(), coloured(Units.percent(f), loadColour(f))));
+                    poleLabel(spec, t), coloured(Units.percent(f), loadColour(f))));
             Component oversized = oversized(spec, t.getDouble("cableAmps"));
             if (oversized != null) {
                 out.add(oversized);
@@ -571,12 +574,18 @@ public final class Readings {
                 case TRIPPED -> Component.translatable("readout.kilovolt.state.tripped").withStyle(ChatFormatting.RED);
                 default -> Component.translatable("readout.kilovolt.state.off").withStyle(ChatFormatting.GOLD);
             };
-            out.add(Component.translatable("readout.kilovolt.way", i + 1, spec.label(), status));
+            out.add(Component.translatable("readout.kilovolt.way", i + 1, poleLabel(spec, w), status));
             Component oversized = oversized(spec, w.getDouble("cableAmps"));
             if (oversized != null) {
                 out.add(Component.literal("  ").append(oversized));
             }
         }
+    }
+
+    /** The device's rating, and for a single-pole breaker the phase it's on: "16 A B 1P L2". */
+    private static String poleLabel(ProtectionSpec spec, CompoundTag t) {
+        return spec.label() + (spec.singlePole() && t.contains("phase")
+                ? " " + io.github.grumpydrago.kilovolt.sim.Phase.byOrdinal(t.getByte("phase")).label() : "");
     }
 
     /**

@@ -74,6 +74,8 @@ public final class GridManager {
     private final Set<Entry> formers = new HashSet<>();
     /** Switch branches that are open (all others closed). */
     private final Set<Long> openSwitches = new HashSet<>();
+    /** Switches carrying fewer than all three phases (single-pole breakers), by branch id: their phase mask. */
+    private final Map<Long, Integer> switchPhases = new HashMap<>();
     /** Sources whose frequency protection tripped, waiting for their block entity to notice. */
     private final Set<NodeKey> trips = new HashSet<>();
     private long nextNodeId = 1;
@@ -462,7 +464,8 @@ public final class GridManager {
             }
             long id = e.getValue();
             if (link.type() == LinkType.SWITCH) {
-                branches.add(GridTopology.SavedBranch.ofSwitch(a, b, !openSwitches.contains(id)));
+                branches.add(GridTopology.SavedBranch.ofSwitch(a, b, !openSwitches.contains(id),
+                        switchPhases.getOrDefault(id, Phase.ALL)));
             } else {
                 GridEdit.AddBranch t = transformers.get(id);
                 if (t != null) {
@@ -495,7 +498,7 @@ public final class GridManager {
             if (b.transformer()) {
                 addTransformer(b.a(), b.b(), b.ratio(), b.ohms(), b.reactance(), b.ratedAmps());
             } else {
-                addSwitch(b.a(), b.b(), b.closed());
+                addSwitch(b.a(), b.b(), b.closed(), b.phases());
             }
         }
         guards.restore(snapshot.guards());
@@ -645,6 +648,7 @@ public final class GridManager {
             if (branch != null) {
                 linkById.remove(branch);
                 openSwitches.remove(branch);
+                switchPhases.remove(branch);
                 hotBranches.remove(branch);
                 criticalSince.remove(branch);
                 transformers.remove(branch);
@@ -734,6 +738,11 @@ public final class GridManager {
     /** @return the branch id (existing one if already linked) */
     private long addBranch(Entry a, Entry b, LinkType type, BranchKind kind, double ohms, double reactance,
                            double rated, boolean closed) {
+        return addBranch(a, b, type, kind, ohms, reactance, rated, closed, Phase.ALL);
+    }
+
+    private long addBranch(Entry a, Entry b, LinkType type, BranchKind kind, double ohms, double reactance,
+                           double rated, boolean closed, int phases) {
         Link link = Link.of(a.id, b.id, type);
         Long existing = links.get(link);
         if (existing != null) {
@@ -745,7 +754,7 @@ public final class GridManager {
         a.links.add(link);
         b.links.add(link);
         sim.queueEdit(new GridEdit.AddBranch(branchId, a.id, b.id, kind, CIRCUIT, ohms, 1.0, rated, closed,
-                reactance));
+                reactance, phases));
         return branchId;
     }
 
@@ -758,12 +767,34 @@ public final class GridManager {
      * @return the branch id, or -1 if either node is missing
      */
     public long addSwitch(NodeKey a, NodeKey b, boolean closed) {
+        return addSwitch(a, b, closed, Phase.ALL);
+    }
+
+    /**
+     * {@link #addSwitch(NodeKey, NodeKey, boolean)} for a switch carrying only the phases in {@code phases} (a
+     * {@link Phase#mask()}): a single-pole breaker. Called again with another mask, it changes the switch's.
+     */
+    public long addSwitch(NodeKey a, NodeKey b, boolean closed, int phases) {
         Entry ea = nodes.get(a);
         Entry eb = nodes.get(b);
         if (closed() || ea == null || eb == null) {
             return -1;
         }
-        long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, 0, closed);
+        phases &= Phase.ALL;
+        if (phases == 0) {
+            phases = Phase.ALL;
+        }
+        long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, 0, closed, phases);
+        int had = switchPhases.getOrDefault(id, Phase.ALL);
+        if (had != phases) { // re-send it with the new phases (an AddBranch with the same id replaces it)
+            sim.queueEdit(new GridEdit.AddBranch(id, ea.id, eb.id, BranchKind.SWITCH, CIRCUIT, CONTACT_OHMS, 1.0, 0,
+                    closed, 0, phases));
+        }
+        if (phases == Phase.ALL) {
+            switchPhases.remove(id);
+        } else {
+            switchPhases.put(id, phases);
+        }
         sim.queueEdit(new GridEdit.SetBranchClosed(id, closed));
         topologyChanged = true;
         if (closed) {
@@ -1003,6 +1034,22 @@ public final class GridManager {
     public @Nullable Phase loadPhase(NodeKey key) {
         Entry entry = nodes.get(key);
         return entry == null ? null : effectivePhase(entry);
+    }
+
+    /**
+     * False if the last solve found no phase the load at {@code key} can use reaches it (a three-phase machine on
+     * a single-pole circuit); true if it can, or isn't known.
+     */
+    public boolean loadServable(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null || entry.phase == null || result.loadRequestedPhase(entry.id) != entry.phase
+                || result.loadServable(entry.id);
+    }
+
+    /** The phase the load at {@code key} asked for (its block's choice, or by position), or null if none. */
+    public @Nullable Phase requestedLoadPhase(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null ? null : entry.phase;
     }
 
     private @Nullable Phase effectivePhase(Entry entry) {

@@ -5,6 +5,9 @@
     "C": {
       "tag": "c:ingots/copper"
     },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
     "L": {
       "item": "minecraft:lever"
     },
@@ -17,10 +20,11 @@
   },
   "pattern": [
     "SLS",
-    "CRC"
+    "CRC",
+    "CIC"
   ],
   "result": {
-    "count": 2,
+    "count": 3,
     "id": "kilovolt:circuit_breaker"
   }
 }

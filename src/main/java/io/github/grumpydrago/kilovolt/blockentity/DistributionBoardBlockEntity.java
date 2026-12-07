@@ -8,6 +8,7 @@ import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.GridManager.NodeKey;
 import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
 import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
@@ -41,6 +42,8 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
 
     private static final class Way {
         @Nullable ProtectionSpec spec;
+        /** The phase a single-pole MCB here is on (the busbar it clips to); ignored for a three-pole one. */
+        Phase phase;
         boolean closed;
         boolean tripped;
         final ProtectionState protection = new ProtectionState();
@@ -61,6 +64,7 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
         super(KVBlockEntities.DISTRIBUTION_BOARD.get(), pos, state);
         for (int i = 0; i < ways.length; i++) {
             ways[i] = new Way();
+            ways[i].phase = defaultPhase(i);
         }
     }
 
@@ -104,7 +108,7 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
                         syncAfterLoad = true;
                     }
                 }
-                way.branchId = grid.addSwitch(busKey(), wayKey(i), way.closed);
+                way.branchId = grid.addSwitch(busKey(), wayKey(i), way.closed, way.spec.phaseMask(way.phase));
             }
         }
     }
@@ -200,6 +204,32 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
         }
         return Component.translatable("message.kilovolt.device.sync_fail", Units.hertz(fa), Units.hertz(fb),
                 Units.percent(dv)).withStyle(ChatFormatting.RED);
+    }
+
+    /** Single-pole ways take the phases in turn, as a real board's busbar does: way 1 L1, way 2 L2... */
+    public static Phase defaultPhase(int way) {
+        return Phase.SINGLE[way % 3];
+    }
+
+    /** The phase of the single-pole MCB in {@code way}, or null if it holds none (empty, or three-pole). */
+    public @Nullable Phase wayPhase(int way) {
+        Way w = ways[way];
+        return w.spec != null && w.spec.singlePole() ? w.phase : null;
+    }
+
+    /**
+     * Moves the single-pole MCB in {@code way} to the next phase (multimeter). @return its new phase, or null if
+     * the way holds no single-pole MCB
+     */
+    public @Nullable Phase cycleWayPhase(int way) {
+        if (wayPhase(way) == null) {
+            return null;
+        }
+        Way w = ways[way];
+        w.phase = w.phase.next();
+        setChanged();
+        rejoin();
+        return w.phase;
     }
 
     /** Fits an MCB into an empty way (switched on). @return true if it was fitted */
@@ -428,6 +458,7 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             CompoundTag t = new CompoundTag();
             if (w.spec != null) {
                 t.put("spec", w.spec.toTag());
+                t.putByte("phase", (byte) w.phase.ordinal());
                 t.putBoolean("closed", w.closed);
                 t.putBoolean("tripped", w.tripped);
                 t.putDouble("progress", w.protection.progress());
@@ -445,6 +476,9 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             CompoundTag t = list.getCompound(i);
             Way w = ways[i];
             w.spec = t.contains("spec") ? ProtectionSpec.fromTag(t.getCompound("spec"), ProtectionSpec.DEFAULT_MCB) : null;
+            w.phase = t.contains("phase")
+                    ? Phase.SINGLE[Math.floorMod(t.getByte("phase"), 3)]
+                    : defaultPhase(i);
             w.closed = t.getBoolean("closed");
             w.tripped = t.getBoolean("tripped");
             w.protection.setProgress(t.getDouble("progress"));
@@ -465,6 +499,9 @@ public class DistributionBoardBlockEntity extends ElectricalBlockEntity implemen
             t.putByte("state", (byte) w.state().ordinal());
             if (w.spec != null) {
                 t.put("spec", w.spec.toTag());
+                if (w.spec.singlePole()) {
+                    t.putByte("phase", (byte) w.phase.ordinal());
+                }
                 t.putDouble("amps", w.amps);
                 t.putDouble("progress", w.protection.progress());
                 if (grid != null) {

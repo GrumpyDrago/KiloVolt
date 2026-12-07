@@ -12,6 +12,7 @@ import io.github.grumpydrago.kilovolt.grid.ProtectionSpec;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Units;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.registry.KVDataComponents;
 import io.github.grumpydrago.kilovolt.sim.protection.ProtectionState;
@@ -59,6 +60,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     public static final double SYNC_VOLTS = 0.10;
 
     private ProtectionSpec spec;
+    /** The phase a single-pole breaker is on; null: by position (see {@link GridManager#autoPhase}). */
+    private @Nullable Phase polePhase;
     private boolean closed;
     private boolean tripped;
     private boolean blown;
@@ -127,7 +130,29 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 syncAfterLoad = true;
             }
         }
-        branchId = grid.addSwitch(lineKey(), loadKey(), closed);
+        branchId = grid.addSwitch(lineKey(), loadKey(), closed,
+                singlePole() ? spec.phaseMask(polePhase()) : Phase.ALL);
+    }
+
+    /** An LV circuit breaker with a single-pole MCB: it carries one phase, {@link #polePhase()}. */
+    public boolean singlePole() {
+        return type() == InlineDeviceBlock.Type.BREAKER && voltageClass() == VoltageClass.LV && spec.singlePole();
+    }
+
+    /** The phase a single-pole breaker is on. */
+    public Phase polePhase() {
+        return polePhase != null ? polePhase : GridManager.autoPhase(worldPosition);
+    }
+
+    /** Moves a single-pole breaker to the next phase (multimeter). @return the new phase, or null if not one */
+    public @Nullable Phase cyclePolePhase() {
+        if (!singlePole()) {
+            return null;
+        }
+        polePhase = polePhase().next();
+        setChanged();
+        rejoinGrid();
+        return polePhase;
     }
 
     /** Tripped while unloaded: the block's ON property is put right on the first tick (not during loading). */
@@ -620,6 +645,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("spec", spec.toTag());
+        if (polePhase != null) {
+            tag.putByte("polePhase", (byte) polePhase.ordinal());
+        }
         tag.putBoolean("closed", closed);
         tag.putBoolean("tripped", tripped);
         tag.putBoolean("blown", blown);
@@ -638,6 +666,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         spec = ProtectionSpec.fromTag(tag.getCompound("spec"), spec);
+        polePhase = tag.contains("polePhase")
+                ? Phase.SINGLE[Math.floorMod(tag.getByte("polePhase"), 3)] : null;
         if (tag.contains("closed")) {
             closed = tag.getBoolean("closed");
         }
@@ -664,6 +694,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         t.putDouble("amps", lastAmps);
         if (type().protective) {
             t.put("spec", spec.toTag());
+            if (singlePole()) {
+                t.putByte("phase", (byte) polePhase().ordinal());
+            }
             t.putDouble("progress", protection.progress());
         }
         if (grid != null) {

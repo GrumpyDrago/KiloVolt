@@ -624,7 +624,21 @@ final class KVLanguage extends LanguageProvider {
         add("message.kilovolt.capacitor_fixed", "%s steps fixed (%s)");
         add("message.kilovolt.multimeter.phase", "Load moved to phase %s");
         add("message.kilovolt.multimeter.phase_off", "Load moved to phase %s (phases are not modelled in this world)");
-        add("message.kilovolt.multimeter.phase_none", "Only a single-phase LV consumer can be moved to another phase");
+        add("message.kilovolt.multimeter.phase_none",
+                "Only a single-phase LV consumer or a single-pole breaker can be moved to another phase");
+        add("message.kilovolt.multimeter.phase_fixed",
+                "On %s: its circuit only carries that phase (a single-pole breaker). Move the breaker instead");
+        add("message.kilovolt.multimeter.way_phase", "Way %s moved to phase %s");
+        add("message.kilovolt.multimeter.way_phase_off",
+                "Way %s moved to phase %s (phases are not modelled in this world)");
+        add("message.kilovolt.multimeter.way_phase_none",
+                "Only a way with a single-pole breaker can be moved to another phase");
+        add("message.kilovolt.multimeter.pole_phase", "Breaker moved to phase %s");
+        add("message.kilovolt.multimeter.pole_phase_off", "Breaker moved to phase %s (phases are not modelled in this world)");
+        add("readout.kilovolt.machine.no_phase", "No supply: needs all three phases, its circuit carries one");
+        add("tooltip.kilovolt.protection.single_pole",
+                "Single-pole: carries one phase (sneak-use a multimeter on it to choose which)");
+        add("tooltip.kilovolt.protection.three_pole", "Three-pole: switches all three phases");
         add("tooltip.kilovolt.upgrade.use", "Fits a machine's upgrade slots: use it on the machine, or place it in its screen. Two of a kind stack");
         add("tooltip.kilovolt.machine.inrush", "Motor start: %s× its current for a moment (a B-type breaker may trip)");
         add("gui.kilovolt.machine.upgrade", "Upgrade slot");

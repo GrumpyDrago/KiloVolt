@@ -17,6 +17,11 @@
       "type": "patchouli:text",
       "text": "book.kilovolt.guide.grid.three_phase.2.text",
       "title": "book.kilovolt.guide.grid.three_phase.2.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.grid.three_phase.3.text",
+      "title": "book.kilovolt.guide.grid.three_phase.3.title"
     }
   ],
   "sortnum": 5

@@ -9,14 +9,19 @@
       "title": "book.kilovolt.guide.protection.breakers.0.title"
     },
     {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.protection.breakers.1.text",
+      "title": "book.kilovolt.guide.protection.breakers.1.title"
+    },
+    {
       "type": "patchouli:spotlight",
       "item": "kilovolt:fuse",
-      "text": "book.kilovolt.guide.protection.breakers.1.text"
+      "text": "book.kilovolt.guide.protection.breakers.2.text"
     },
     {
       "type": "patchouli:spotlight",
       "item": "kilovolt:mv_circuit_breaker",
-      "text": "book.kilovolt.guide.protection.breakers.2.text"
+      "text": "book.kilovolt.guide.protection.breakers.3.text"
     }
   ],
   "sortnum": 1

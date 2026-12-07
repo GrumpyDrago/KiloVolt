@@ -76,6 +76,10 @@ public class ProtectionItem extends BlockItem {
         }
         tooltip.add(Component.translatable("tooltip.kilovolt.protection.thermal",
                 Units.amps(2 * spec.amps()), Units.seconds(spec.curve().tripSeconds(2))).withStyle(ChatFormatting.GRAY));
+        if (!fuse && !relay) {
+            tooltip.add(Component.translatable(spec.singlePole() ? "tooltip.kilovolt.protection.single_pole"
+                    : "tooltip.kilovolt.protection.three_pole").withStyle(ChatFormatting.GRAY));
+        }
         tooltip.add(Component.translatable(fuse ? "tooltip.kilovolt.protection.use_fuse"
                 : relay ? "tooltip.kilovolt.protection.use_relay" : "tooltip.kilovolt.protection.use_mcb")
                 .withStyle(ChatFormatting.DARK_GRAY));

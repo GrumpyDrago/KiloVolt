@@ -131,9 +131,16 @@ final class KVRecipes extends RecipeProvider {
                 .unlockedBy("has_tray", has(KVItems.CABLE_TRAY.get())).save(out);
 
         // ---- Phase 4: distribution and protection ----
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.CIRCUIT_BREAKER.get(), 2)
+        // Single-pole MCBs are cheap (one phase); three-pole ones switch all three, about 2.7 × the copper.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.singlePoleBreaker(4))
                 .pattern("SLS").pattern("CRC")
                 .define('S', Items.SMOOTH_STONE_SLAB).define('L', Items.LEVER)
+                .define('C', Tags.Items.INGOTS_COPPER).define('R', Tags.Items.DUSTS_REDSTONE)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT))
+                .save(out, KiloVolt.id("circuit_breaker_single_pole"));
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.CIRCUIT_BREAKER.get(), 3)
+                .pattern("SLS").pattern("CRC").pattern("CIC")
+                .define('S', Items.SMOOTH_STONE_SLAB).define('L', Items.LEVER).define('I', Tags.Items.INGOTS_IRON)
                 .define('C', Tags.Items.INGOTS_COPPER).define('R', Tags.Items.DUSTS_REDSTONE)
                 .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
 

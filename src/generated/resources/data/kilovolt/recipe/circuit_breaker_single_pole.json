@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "L": {
+      "item": "minecraft:lever"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    },
+    "S": {
+      "item": "minecraft:smooth_stone_slab"
+    }
+  },
+  "pattern": [
+    "SLS",
+    "CRC"
+  ],
+  "result": {
+    "components": {
+      "kilovolt:protection": {
+        "amps": 16,
+        "curve": "B",
+        "poles": 1
+      }
+    },
+    "count": 4,
+    "id": "kilovolt:circuit_breaker"
+  }
+}

@@ -36,15 +36,17 @@ public final class GridTopology extends SavedData {
     public record SavedNode(GridManager.NodeKey key, ElectricalNode node) {}
 
     /** A switch (closed or open) or a transformer (a = primary, b = secondary) between two saved nodes. */
+    /** @param phases the phases a switch carries, as a {@link io.github.grumpydrago.kilovolt.sim.Phase#mask()} */
     public record SavedBranch(GridManager.NodeKey a, GridManager.NodeKey b, boolean transformer, boolean closed,
-                              double ratio, double ohms, double reactance, double ratedAmps) {
-        static SavedBranch ofSwitch(GridManager.NodeKey a, GridManager.NodeKey b, boolean closed) {
-            return new SavedBranch(a, b, false, closed, 1, 0, 0, 0);
+                              double ratio, double ohms, double reactance, double ratedAmps, int phases) {
+        static SavedBranch ofSwitch(GridManager.NodeKey a, GridManager.NodeKey b, boolean closed, int phases) {
+            return new SavedBranch(a, b, false, closed, 1, 0, 0, 0, phases);
         }
 
         static SavedBranch ofTransformer(GridManager.NodeKey primary, GridManager.NodeKey secondary, double ratio,
                                          double ohms, double reactance, double ratedAmps) {
-            return new SavedBranch(primary, secondary, true, true, ratio, ohms, reactance, ratedAmps);
+            return new SavedBranch(primary, secondary, true, true, ratio, ohms, reactance, ratedAmps,
+                    io.github.grumpydrago.kilovolt.sim.Phase.ALL);
         }
     }
 
@@ -152,6 +154,9 @@ public final class GridTopology extends SavedData {
                 t.putDouble("rated", b.ratedAmps());
             } else {
                 t.putBoolean("closed", b.closed());
+                if (b.phases() != io.github.grumpydrago.kilovolt.sim.Phase.ALL) {
+                    t.putInt("phases", b.phases());
+                }
             }
             branches.add(t);
         }
@@ -244,7 +249,9 @@ public final class GridTopology extends SavedData {
                         ? SavedBranch.ofTransformer(a, b, c.getDouble("ratio"), c.getDouble("ohms"),
                                 // "x" added within format 1: older saves get a typical X/R of 3
                                 c.contains("x") ? c.getDouble("x") : 3 * c.getDouble("ohms"), c.getDouble("rated"))
-                        : SavedBranch.ofSwitch(a, b, c.getBoolean("closed")));
+                        // "phases" added within format 1: absent means all three
+                        : SavedBranch.ofSwitch(a, b, c.getBoolean("closed"),
+                                c.contains("phases") ? c.getInt("phases") : io.github.grumpydrago.kilovolt.sim.Phase.ALL));
             }
             // Added within format 1 (absent in older saves: nothing to restore).
             List<DormantGuards.Saved> guards = new ArrayList<>();

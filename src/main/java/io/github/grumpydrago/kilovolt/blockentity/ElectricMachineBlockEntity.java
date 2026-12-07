@@ -616,6 +616,9 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
             t.putDouble("progress", progress());
             t.putBoolean("full", !outputFits(r));
         }
+        if (level instanceof ServerLevel server && !GridManager.get(server).loadServable(GridManager.NodeKey.block(worldPosition))) {
+            t.putBoolean("noPhase", true);
+        }
         if (needsThreePhase()) {
             t.putDouble("needs3ph", watts(true));
         }

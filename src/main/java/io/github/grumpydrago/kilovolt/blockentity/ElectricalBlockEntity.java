@@ -68,6 +68,21 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
     }
 
     /**
+     * The phase this block's load is held to by its circuit (a single-pole breaker, two-core cable), or null if it
+     * gets the phase it asks for (or phases aren't modelled).
+     */
+    public @Nullable Phase circuitPhase() {
+        if (!(level instanceof ServerLevel server)) {
+            return null;
+        }
+        GridManager grid = GridManager.get(server);
+        GridManager.NodeKey key = GridManager.NodeKey.block(worldPosition);
+        Phase asked = grid.requestedLoadPhase(key);
+        Phase got = grid.loadPhase(key);
+        return grid.threePhase() && asked != null && got != null && got != asked && got.single() ? got : null;
+    }
+
+    /**
      * Puts this block's load on {@code phase} (null: the grid's choice; three-phase only if it
      * {@link #takesThreePhase() takes it}) and rejoins the grid.
      */
