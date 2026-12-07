@@ -262,7 +262,8 @@ public final class GridEngine {
         double[] avail = new double[nS];
         double[] sink = new double[nS];
         for (int s = 0; s < nS; s++) {
-            avail[s] = model.sourceAvailable(g.sourceIds[s]);
+            // A source that only some phases reach can only put out their share.
+            avail[s] = model.sourceAvailable(g.sourceIds[s]) * g.sourceReach[s];
             sink[s] = model.sourceSink(g.sourceIds[s]);
         }
         Out out = new Out(nL, nS, nB);
@@ -274,11 +275,21 @@ public final class GridEngine {
         Arrays.fill(ini, 0);
         Arrays.fill(neutralSolved, false);
 
+        // A load no usable phase reaches asks for nothing (it is reported as demanding, and unserved).
+        double[] wanted = demand.clone();
+        double[] wantedVars = vars.clone();
+        for (int l = 0; l < nL; l++) {
+            if (!g.loadServable[l]) {
+                wanted[l] = 0;
+                wantedVars[l] = 0;
+            }
+        }
+
         events.clear();
         dynamicsActive = false;
         List<IslandSummary> summaries = new ArrayList<>(g.islands.length);
         for (CompiledGrid.Island island : g.islands) {
-            summaries.add(solveIsland(island, demand, vars, avail, sink, out, dtSeconds));
+            summaries.add(solveIsland(island, wanted, wantedVars, avail, sink, out, dtSeconds));
         }
         machines.keySet().removeIf(id -> g.sourceIndex.get(id) < 0); // removed sources
 
@@ -290,7 +301,7 @@ public final class GridEngine {
             double sum = 0;
             for (int p = 0; p < ph; p++) {
                 loadVolts(n, p); // phase to neutral
-                phaseVolts[p][n] = Math.hypot(lx, ly);
+                phaseVolts[p][n] = g.nodeReached[p][n] ? Math.hypot(lx, ly) : 0;
                 sum += phaseVolts[p][n];
             }
             volts[n] = sum / ph;
@@ -390,7 +401,10 @@ public final class GridEngine {
 
         for (int p = 0; p < phases(); p++) {
             for (int n : is.nodes) {
-                if (!(Math.hypot(vr[p][n], vi[p][n]) > 0.1 * g.nodeNominal[n])) {
+                if (!g.nodeReached[p][n]) { // this phase isn't connected here
+                    vr[p][n] = 0;
+                    vi[p][n] = 0;
+                } else if (!(Math.hypot(vr[p][n], vi[p][n]) > 0.1 * g.nodeNominal[n])) {
                     vr[p][n] = g.nodeNominal[n]; // cold start
                     vi[p][n] = 0;
                 }
@@ -496,8 +510,11 @@ public final class GridEngine {
         }
     }
 
-    /** Share of a load's power on phase {@code p}. */
+    /** Share of a load's power on phase {@code p} (its effective phase: see {@link CompiledGrid#loadPhase}). */
     private double loadShare(int l, int p) {
+        if (!grid.loadServable[l]) {
+            return 0;
+        }
         if (!settings.threePhase()) {
             return p == 0 ? 1 : 0;
         }
@@ -505,9 +522,9 @@ public final class GridEngine {
         return phase == Phase.THREE ? 1.0 / 3 : (phase.ordinal() == p ? 1 : 0);
     }
 
-    /** Share of a source's power on each phase. */
-    private double sourceShare() {
-        return settings.threePhase() ? 1.0 / 3 : 1;
+    /** Share of a source's power on each phase that reaches it. */
+    private double sourceShare(int s) {
+        return settings.threePhase() ? 1.0 / Math.max(1, Math.round(3 * grid.sourceReach[s])) : 1;
     }
 
     /**
@@ -580,7 +597,9 @@ public final class GridEngine {
             double pSum = 0;
             for (int p = 0; p < ph; p++) {
                 double v = Math.hypot(vr[p][n], vi[p][n]);
-                pSum += out.sourceTarget[s] * sourceShare() * (v / Math.max(v, lowVolts(n)));
+                if (g.nodeReached[p][n]) {
+                    pSum += out.sourceTarget[s] * sourceShare(s) * (v / Math.max(v, lowVolts(n)));
+                }
             }
             out.sourceOut[s] = pSum;
             out.sourceQ[s] = 0;
@@ -824,7 +843,8 @@ public final class GridEngine {
      * @return true if converged
      */
     private boolean iterate(CompiledGrid.Island is, int p, double vSlack, Out out) {
-        int m = is.reducedNodes.length;
+        CompiledGrid.PhaseSystem sys = is.systems[p];
+        int m = sys.reducedNodes.length;
         if (m == 0) {
             return true;
         }
@@ -832,12 +852,12 @@ public final class GridEngine {
         double[] startRe = new double[m];
         double[] startIm = new double[m];
         for (int r = 0; r < m; r++) {
-            startRe[r] = vr[p][is.reducedNodes[r]];
-            startIm[r] = vi[p][is.reducedNodes[r]];
+            startRe[r] = vr[p][sys.reducedNodes[r]];
+            startIm[r] = vi[p][sys.reducedNodes[r]];
         }
         for (int iter = 0; iter < fast; iter++) {
             fillInjections(is, p, vSlack, out, true);
-            is.ldl.solve(is.workRe, is.workIm);
+            sys.ldl.solve(sys.workRe, sys.workIm);
             if (applyVoltages(is, p) < settings.tolerance()) {
                 return true;
             }
@@ -845,8 +865,8 @@ public final class GridEngine {
 
         // Fallback: impedance iteration from the pre-solve voltages.
         for (int r = 0; r < m; r++) {
-            vr[p][is.reducedNodes[r]] = startRe[r];
-            vi[p][is.reducedNodes[r]] = startIm[r];
+            vr[p][sys.reducedNodes[r]] = startRe[r];
+            vi[p][sys.reducedNodes[r]] = startIm[r];
         }
         CompiledGrid g = grid;
         double[] shuntRe = new double[m];
@@ -859,7 +879,7 @@ public final class GridEngine {
             for (int k = 0; k < is.loads.length; k++) {
                 int l = is.loads[k];
                 int n = g.loadNode[l];
-                int r = g.reducedOf[n];
+                int r = g.reducedOf[p][n];
                 double share = loadShare(l, p);
                 yRe[k] = 0;
                 yIm[k] = 0;
@@ -877,15 +897,15 @@ public final class GridEngine {
             // A load hangs between its phase and the neutral: y·(V − Vn), so y·Vn goes on the right-hand side.
             for (int k = 0; k < is.loads.length; k++) {
                 int n = g.loadNode[is.loads[k]];
-                int r = g.reducedOf[n];
+                int r = g.reducedOf[p][n];
                 if (r >= 0 && (yRe[k] != 0 || yIm[k] != 0) && (vnr[n] != 0 || vni[n] != 0)) {
                     double nx = vr[p][n] - lxAt(n, p);
                     double ny = vi[p][n] - lyAt(n, p);
-                    is.workRe[r] += yRe[k] * nx - yIm[k] * ny;
-                    is.workIm[r] += yRe[k] * ny + yIm[k] * nx;
+                    sys.workRe[r] += yRe[k] * nx - yIm[k] * ny;
+                    sys.workIm[r] += yRe[k] * ny + yIm[k] * nx;
                 }
             }
-            g.factorWithShunts(is, shuntRe, shuntIm).solve(is.workRe, is.workIm);
+            g.factorWithShunts(is, p, shuntRe, shuntIm).solve(sys.workRe, sys.workIm);
             if (applyVoltages(is, p) < settings.tolerance()) {
                 return true;
             }
@@ -896,16 +916,17 @@ public final class GridEngine {
     /** Right-hand side for phase {@code p}: slack coupling + source injections (+ load currents if {@code withLoads}). */
     private void fillInjections(CompiledGrid.Island is, int p, double vSlack, Out out, boolean withLoads) {
         CompiledGrid g = grid;
-        double[] br = is.workRe;
-        double[] bi = is.workIm;
+        CompiledGrid.PhaseSystem sys = is.systems[p];
+        double[] br = sys.workRe;
+        double[] bi = sys.workIm;
         for (int r = 0; r < br.length; r++) {
-            br[r] = is.couplingRe[r] * vSlack;
-            bi[r] = is.couplingIm[r] * vSlack;
+            br[r] = sys.couplingRe[r] * vSlack;
+            bi[r] = sys.couplingIm[r] * vSlack;
         }
         if (withLoads) {
             for (int l : is.loads) {
                 int n = g.loadNode[l];
-                int r = g.reducedOf[n];
+                int r = g.reducedOf[p][n];
                 double share = loadShare(l, p);
                 if (r < 0 || share <= 0) {
                     continue;
@@ -925,13 +946,13 @@ public final class GridEngine {
                 bi[r] -= (pw * y - q * x) / den;
             }
         }
-        double share = sourceShare();
         for (int s : is.sources) {
             if (s == is.slackSource) {
                 continue;
             }
+            double share = sourceShare(s);
             int n = g.sourceNode[s];
-            int r = g.reducedOf[n];
+            int r = g.reducedOf[p][n];
             double pw = out.sourceTarget[s] * share;
             if (r < 0 || pw <= 0) {
                 continue;
@@ -953,11 +974,12 @@ public final class GridEngine {
     /** Copies the solved voltages back. @return largest change as a fraction of nominal. */
     private double applyVoltages(CompiledGrid.Island is, int p) {
         CompiledGrid g = grid;
+        CompiledGrid.PhaseSystem sys = is.systems[p];
         double maxDelta = 0;
-        for (int r = 0; r < is.reducedNodes.length; r++) {
-            int n = is.reducedNodes[r];
-            double nr = is.workRe[r];
-            double ni = is.workIm[r];
+        for (int r = 0; r < sys.reducedNodes.length; r++) {
+            int n = sys.reducedNodes[r];
+            double nr = sys.workRe[r];
+            double ni = sys.workIm[r];
             if (!Double.isFinite(nr) || !Double.isFinite(ni)) {
                 nr = 0;
                 ni = 0;
@@ -982,6 +1004,11 @@ public final class GridEngine {
             double rPhase = g.branchZ[b] * g.branchOhms[b];
             loss[b] = 0;
             for (int p = 0; p < ph; p++) {
+                if ((g.branchPhases[b] & (1 << p)) == 0) { // this phase isn't carried (a single-pole breaker)
+                    ir[p][b] = 0;
+                    ii[p][b] = 0;
+                    continue;
+                }
                 double dr = vr[p][f] / a - vr[p][t];
                 double di = vi[p][f] / a - vi[p][t];
                 double cr = dr * g.branchYRe[b] - di * g.branchYIm[b];

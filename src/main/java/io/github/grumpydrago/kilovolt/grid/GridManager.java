@@ -584,7 +584,8 @@ public final class GridManager {
         }
         if (node.load() != null) {
             entry.phase = phaseFor(key, node);
-            sim.queueEdit(new GridEdit.AddLoad(entry.id, entry.id, node.load().priority(), entry.phase));
+            sim.queueEdit(new GridEdit.AddLoad(entry.id, entry.id, node.load().priority(), entry.phase,
+                    node.load().singleFallback()));
         }
 
         BlockPos pos = BlockPos.of(key.pos());
@@ -995,10 +996,21 @@ public final class GridManager {
         }
     }
 
-    /** The phase the load at {@code key} is on, or null if there is none. */
+    /**
+     * The phase the load at {@code key} is on, or null if there is none: the one it asked for, unless the last
+     * solve found that phase doesn't reach it (a single-pole breaker on another phase) and put it on one that does.
+     */
     public @Nullable Phase loadPhase(NodeKey key) {
         Entry entry = nodes.get(key);
-        return entry == null ? null : entry.phase;
+        return entry == null ? null : effectivePhase(entry);
+    }
+
+    private @Nullable Phase effectivePhase(Entry entry) {
+        if (entry.phase == null || result.loadRequestedPhase(entry.id) != entry.phase) {
+            return entry.phase; // not solved since it (re)registered
+        }
+        Phase now = result.loadPhase(entry.id);
+        return now == null ? entry.phase : now;
     }
 
     /** Whether the three phases are modelled in this level. */
@@ -1301,7 +1313,7 @@ public final class GridManager {
                     orZero(r.branchPhaseAmps(busiest, 2))};
             neutral = orZero(r.branchNeutralAmps(busiest));
         }
-        Phase phase = entry.phase;
+        Phase phase = effectivePhase(entry);
         double volts = phases && phase != null && phase != Phase.THREE
                 ? orZero(r.nodePhaseVolts(id, phase.ordinal())) : orZero(r.nodeVolts(id));
         double vars = node.load() != null ? orZero(r.loadServedVars(id))

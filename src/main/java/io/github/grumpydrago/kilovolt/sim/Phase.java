@@ -24,6 +24,14 @@ public enum Phase {
         return this == THREE ? THREE : SINGLE[(ordinal() + 1) % 3];
     }
 
+    /** As a bit mask of the single phases: L1 = 1, L2 = 2, L3 = 4, THREE = 7. */
+    public int mask() {
+        return this == THREE ? ALL : 1 << ordinal();
+    }
+
+    /** The mask of all three phases. */
+    public static final int ALL = 7;
+
     public String label() {
         return this == THREE ? "3φ" : name();
     }

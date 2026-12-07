@@ -14,9 +14,9 @@ final class GridModel {
     record Node(long id, double nominalVolts) {}
 
     record Branch(long id, long from, long to, BranchKind kind, CircuitType circuit,
-                  double ohms, double ratio, double ratedAmps, boolean closed, double reactance) {}
+                  double ohms, double ratio, double ratedAmps, boolean closed, double reactance, int phases) {}
 
-    record Load(long id, long node, int priority, Phase phase) {}
+    record Load(long id, long node, int priority, Phase phase, boolean singleFallback) {}
 
     record Source(long id, long node, SourceKind kind, double maxWatts, double setpointVolts) {}
 
@@ -85,11 +85,11 @@ final class GridModel {
         if (!nodes.containsKey(e.from()) || !nodes.containsKey(e.to()) || e.from() == e.to()
                 || !(e.ohms() >= 0) || !(e.ratio() > 0) || !(e.ratedAmps() >= 0)
                 || !Double.isFinite(e.ohms()) || !Double.isFinite(e.ratio())
-                || !(e.reactance() >= 0) || !Double.isFinite(e.reactance())) {
+                || !(e.reactance() >= 0) || !Double.isFinite(e.reactance()) || (e.phases() & Phase.ALL) == 0) {
             return false;
         }
         branches.put(e.id(), new Branch(e.id(), e.from(), e.to(), e.kind(), e.circuit(),
-                e.ohms(), e.ratio(), e.ratedAmps(), e.closed(), e.reactance()));
+                e.ohms(), e.ratio(), e.ratedAmps(), e.closed(), e.reactance(), e.phases() & Phase.ALL));
         return true;
     }
 
@@ -99,7 +99,7 @@ final class GridModel {
             return false;
         }
         branches.put(b.id(), new Branch(b.id(), b.from(), b.to(), b.kind(), b.circuit(),
-                b.ohms(), b.ratio(), b.ratedAmps(), e.closed(), b.reactance()));
+                b.ohms(), b.ratio(), b.ratedAmps(), e.closed(), b.reactance(), b.phases()));
         return true;
     }
 
@@ -107,7 +107,8 @@ final class GridModel {
         if (!nodes.containsKey(e.node())) {
             return false;
         }
-        loads.put(e.id(), new Load(e.id(), e.node(), e.priority(), e.phase() == null ? Phase.L1 : e.phase()));
+        loads.put(e.id(), new Load(e.id(), e.node(), e.priority(), e.phase() == null ? Phase.L1 : e.phase(),
+                e.singleFallback()));
         loadDemand.putIfAbsent(e.id(), 0.0);
         return true;
     }

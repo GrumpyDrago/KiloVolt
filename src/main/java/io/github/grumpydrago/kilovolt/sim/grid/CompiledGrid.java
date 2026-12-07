@@ -21,13 +21,23 @@ import java.util.List;
  * impedance scaled by {@link #branchScale} = 3 per phase: a balanced load then gives exactly the drop and the
  * (equivalent) current it always did. LV conductors keep scale 1: a single-phase load on one of them is unchanged,
  * and three of them spread over the phases share the cable, as a four-core cable carries three circuits.
+ *
+ * <p>An LV branch can carry fewer than all three phases ({@link #branchPhases}: a single-pole breaker, a two-core
+ * cable). Then each phase has its own reduced system, of the nodes that phase reaches from the slack, and each load
+ * is put on a phase that reaches it ({@link #loadPhase}, {@link #loadServable}).
  */
 final class CompiledGrid {
     // Nodes
     final long[] nodeIds;
     final double[] nodeNominal;
     final int[] nodeIsland;
-    final int[] reducedOf; // index in its island's reduced system, -1 for the slack node or a dead island
+    /**
+     * Per phase: index in its island's reduced system for that phase; -1 for the slack node, a dead island, or a
+     * node that phase doesn't reach.
+     */
+    final int[][] reducedOf;
+    /** Per phase: whether the node is connected to its island's slack on that phase (false in a dead island). */
+    final boolean[][] nodeReached;
     final LongIntMap nodeIndex;
 
     // Branches (open ones included, with branchIsland == -1)
@@ -39,6 +49,8 @@ final class CompiledGrid {
     final double[] branchRated;
     final double[] branchLineFactor;
     final double[] branchX;
+    /** The phases it carries, as a {@link Phase#mask()}: all three except some LV branches in three-phase mode. */
+    final int[] branchPhases;
     /** Per-phase impedance multiplier (and current multiplier back to the equivalent basis): 1 or 3. */
     final double[] branchScale;
     /**
@@ -68,7 +80,15 @@ final class CompiledGrid {
     final long[] loadIds;
     final int[] loadNode;
     final int[] loadPriority;
+    /**
+     * The phase a load actually draws from: the one it asked for if that reaches it, else one that does; a
+     * three-phase load that may fall back runs on one phase if not all three reach it.
+     */
     final Phase[] loadPhase;
+    /** The phase a load asked for. */
+    final Phase[] loadRequested;
+    /** False if no phase the load can use reaches it (it gets nothing). */
+    final boolean[] loadServable;
     final LongIntMap loadIndex;
 
     // Sources
@@ -77,6 +97,8 @@ final class CompiledGrid {
     final boolean[] sourceForming;
     final double[] sourceMax;
     final double[] sourceSetpoint;
+    /** Share of the phases that reach a source's node (it can only put out that much of its rating). */
+    final double[] sourceReach;
     final LongIntMap sourceIndex;
 
     final Island[] islands;
@@ -97,8 +119,34 @@ final class CompiledGrid {
 
     private record Factored(MatrixKey key, double[] couplingRe, double[] couplingIm, ComplexLdl ldl) {}
 
-    /** Factorisations by slack node id, for the next compile. */
-    private final java.util.Map<Long, Factored> factored = new java.util.HashMap<>();
+    private record FactorKey(long slackNode, int phase) {}
+
+    /** Factorisations by slack node id and phase, for the next compile. */
+    private final java.util.Map<FactorKey, Factored> factored = new java.util.HashMap<>();
+
+    /** One phase's network in an island: the nodes it reaches (less the slack) and the branches carrying it. */
+    static final class PhaseSystem {
+        final int[] reducedNodes;
+        final int[] branches;
+        /** Coupling of each reduced node to the slack: the right-hand side gets coupling · V_slack. */
+        final double[] couplingRe;
+        final double[] couplingIm;
+        final ComplexLdl ldl;
+        final double[] workRe;
+        final double[] workIm;
+
+        PhaseSystem(int[] reducedNodes, int[] branches, double[] couplingRe, double[] couplingIm, ComplexLdl ldl) {
+            this.reducedNodes = reducedNodes;
+            this.branches = branches;
+            this.couplingRe = couplingRe;
+            this.couplingIm = couplingIm;
+            this.ldl = ldl;
+            this.workRe = new double[reducedNodes.length];
+            this.workIm = new double[reducedNodes.length];
+        }
+
+        static final PhaseSystem EMPTY = new PhaseSystem(new int[0], new int[0], new double[0], new double[0], null);
+    }
 
     /** One electrically connected part of the grid. */
     static final class Island {
@@ -111,14 +159,14 @@ final class CompiledGrid {
         final int[] sources;
         final int slackSource; // -1 if the island has no grid-forming source (dead)
         final int slackNode;
-        final int[] reducedNodes;
-        /** Coupling of each reduced node to the slack: the right-hand side gets coupling · V_slack. */
-        final double[] couplingRe;
-        final double[] couplingIm;
-        final ComplexLdl ldl;
-        final double[] workRe;
-        final double[] workIm;
-        /** Every load draws from all three phases equally: the phases solve alike, so one solve does. */
+        /** Per phase; the same object three times when every branch carries all three phases. */
+        final PhaseSystem[] systems;
+        /** Every branch carries all three phases. */
+        final boolean allPhases;
+        /**
+         * Every branch carries all three phases and every load draws from all three equally: the phases solve
+         * alike, so one solve does.
+         */
         final boolean balanced;
         /** Nodes of the neutral system (three-phase mode), in its order; see {@link CompiledGrid#neutralOf}. */
         int[] neutralNodes = new int[0];
@@ -133,8 +181,7 @@ final class CompiledGrid {
         double[] neutralIm = new double[0];
 
         Island(int id, int[] nodes, int[] branches, int[] loads, int[] loadsByPriority, int[] sources,
-               int slackSource, int slackNode, int[] reducedNodes, double[] couplingRe, double[] couplingIm,
-               ComplexLdl ldl, boolean balanced) {
+               int slackSource, int slackNode, PhaseSystem[] systems, boolean allPhases, boolean balanced) {
             this.id = id;
             this.nodes = nodes;
             this.branches = branches;
@@ -143,12 +190,8 @@ final class CompiledGrid {
             this.sources = sources;
             this.slackSource = slackSource;
             this.slackNode = slackNode;
-            this.reducedNodes = reducedNodes;
-            this.couplingRe = couplingRe;
-            this.couplingIm = couplingIm;
-            this.ldl = ldl;
-            this.workRe = new double[reducedNodes.length];
-            this.workIm = new double[reducedNodes.length];
+            this.systems = systems;
+            this.allPhases = allPhases;
             this.balanced = balanced;
         }
 
@@ -182,6 +225,7 @@ final class CompiledGrid {
         branchRated = new double[nB];
         branchLineFactor = new double[nB];
         branchX = new double[nB];
+        branchPhases = new int[nB];
         branchScale = new double[nB];
         branchBalanced = new boolean[nB];
         branchZ = new double[nB];
@@ -207,6 +251,7 @@ final class CompiledGrid {
             branchScale[i] = threePhase && (aboveLv || b.kind() == BranchKind.TRANSFORMER) ? 3 : 1;
             branchBalanced[i] = threePhase && aboveLv && b.kind() != BranchKind.TRANSFORMER;
             branchNeutral[i] = threePhase && !aboveLv && b.kind() != BranchKind.TRANSFORMER;
+            branchPhases[i] = branchNeutral[i] ? b.phases() : Phase.ALL;
             branchZ[i] = branchNeutral[i] ? 0.5 : branchScale[i];
             double zr = branchZ[i] * branchOhms[i];
             double zx = branchZ[i] * branchX[i];
@@ -225,13 +270,20 @@ final class CompiledGrid {
         loadNode = new int[nL];
         loadPriority = new int[nL];
         loadPhase = new Phase[nL];
+        loadServable = new boolean[nL];
+        loadRequested = new Phase[nL];
+        Phase[] loadWants = loadRequested;
+        boolean[] loadFallback = new boolean[nL];
         loadIndex = new LongIntMap(nL);
         i = 0;
         for (GridModel.Load l : m.loads.values()) {
             loadIds[i] = l.id();
             loadNode[i] = nodeIndex.get(l.node());
             loadPriority[i] = l.priority();
+            loadWants[i] = l.phase();
+            loadFallback[i] = l.singleFallback();
             loadPhase[i] = l.phase();
+            loadServable[i] = true;
             loadIndex.put(l.id(), i);
             i++;
         }
@@ -243,6 +295,7 @@ final class CompiledGrid {
         sourceForming = new boolean[nS];
         sourceMax = new double[nS];
         sourceSetpoint = new double[nS];
+        sourceReach = new double[nS];
         sourceIndex = new LongIntMap(nS);
         i = 0;
         for (GridModel.Source s : m.sources.values()) {
@@ -316,12 +369,17 @@ final class CompiledGrid {
             islandSources.get(nodeIsland[sourceNode[s]]).add(s);
         }
 
-        reducedOf = new int[nN];
-        Arrays.fill(reducedOf, -1);
+        reducedOf = new int[3][nN];
+        nodeReached = new boolean[3][nN];
+        for (int p = 0; p < 3; p++) {
+            Arrays.fill(reducedOf[p], -1);
+        }
+        int[] scratch = new int[nN];
         islands = new Island[islandCount];
         for (int k = 0; k < islandCount; k++) {
             islands[k] = buildIsland(k, islandNodes.get(k).toArray(), islandBranches.get(k).toArray(),
-                    islandLoads.get(k).toArray(), islandSources.get(k).toArray(), previous);
+                    islandLoads.get(k).toArray(), islandSources.get(k).toArray(), previous, scratch, loadWants,
+                    loadFallback);
             if (threePhase && islands[k].energised()) {
                 buildNeutral(islands[k]);
             }
@@ -419,7 +477,7 @@ final class CompiledGrid {
     }
 
     private Island buildIsland(int id, int[] nodes, int[] branches, int[] loads, int[] sources,
-                               CompiledGrid previous) {
+                               CompiledGrid previous, int[] scratch, Phase[] loadWants, boolean[] loadFallback) {
         // Shedding order: priority desc, then id asc (loads[] is already in id order).
         Integer[] boxed = new Integer[loads.length];
         for (int t = 0; t < loads.length; t++) {
@@ -441,43 +499,118 @@ final class CompiledGrid {
                 slack = s;
             }
         }
-        boolean balanced = true;
-        for (int l : loads) {
-            balanced &= loadPhase[l] == Phase.THREE;
+        boolean allPhases = true;
+        for (int b : branches) {
+            allPhases &= branchPhases[b] == Phase.ALL;
         }
         if (slack < 0) {
-            return new Island(id, nodes, branches, loads, byPriority, sources, -1, -1, new int[0], new double[0],
-                    new double[0], null, balanced);
+            boolean balanced = allPhases;
+            for (int l : loads) {
+                balanced &= loadPhase[l] == Phase.THREE;
+            }
+            PhaseSystem[] none = {PhaseSystem.EMPTY, PhaseSystem.EMPTY, PhaseSystem.EMPTY};
+            return new Island(id, nodes, branches, loads, byPriority, sources, -1, -1, none, allPhases, balanced);
         }
         int slackNode = sourceNode[slack];
 
-        int[] reducedNodes = new int[nodes.length - 1];
-        int r = 0;
-        for (int n : nodes) {
-            if (n != slackNode) {
-                reducedOf[n] = r;
-                reducedNodes[r++] = n;
+        // Which nodes each phase reaches from the slack.
+        for (int p = 0; p < 3; p++) {
+            if (allPhases) {
+                for (int n : nodes) {
+                    nodeReached[p][n] = true;
+                }
+                continue;
+            }
+            for (int n : nodes) {
+                scratch[n] = n;
+            }
+            for (int b : branches) {
+                if ((branchPhases[b] & (1 << p)) != 0) {
+                    union(scratch, branchFrom[b], branchTo[b]);
+                }
+            }
+            int root = find(scratch, slackNode);
+            for (int n : nodes) {
+                nodeReached[p][n] = find(scratch, n) == root;
             }
         }
 
-        MatrixKey key = matrixKey(slackNode, reducedNodes, branches);
-        Factored old = previous == null ? null : previous.factored.get(key.slackNode());
-        double[] couplingRe;
-        double[] couplingIm;
-        ComplexLdl ldl;
-        if (old != null && old.key().sameAs(key)) {
-            couplingRe = old.couplingRe();
-            couplingIm = old.couplingIm();
-            ldl = old.ldl();
-            reusedIslands++;
-        } else {
-            couplingRe = new double[reducedNodes.length];
-            couplingIm = new double[reducedNodes.length];
-            ldl = assemble(branches, reducedNodes.length, couplingRe, couplingIm, null, null).factor();
+        // The phase each load draws from, and how much of each source's phases are there.
+        boolean balanced = allPhases;
+        for (int l : loads) {
+            int reach = reachMask(loadNode[l]);
+            Phase want = loadWants[l];
+            if (!threePhase) {
+                loadPhase[l] = want;
+            } else if (want == Phase.THREE) {
+                loadPhase[l] = reach == Phase.ALL || reach == 0 || !loadFallback[l] ? Phase.THREE : lowest(reach);
+                loadServable[l] = reach == Phase.ALL || (reach != 0 && loadFallback[l]);
+            } else {
+                loadPhase[l] = (reach & want.mask()) != 0 || reach == 0 ? want : lowest(reach);
+                loadServable[l] = reach != 0;
+            }
+            balanced &= loadPhase[l] == Phase.THREE;
         }
-        factored.put(key.slackNode(), new Factored(key, couplingRe, couplingIm, ldl));
-        return new Island(id, nodes, branches, loads, byPriority, sources, slack, slackNode,
-                reducedNodes, couplingRe, couplingIm, ldl, balanced);
+        for (int s : sources) {
+            sourceReach[s] = threePhase ? Integer.bitCount(reachMask(sourceNode[s])) / 3.0 : 1;
+        }
+
+        PhaseSystem[] systems = new PhaseSystem[3];
+        boolean reused = true;
+        for (int p = 0; p < 3; p++) {
+            if (allPhases && p > 0) {
+                systems[p] = systems[0];
+                for (int n : nodes) {
+                    reducedOf[p][n] = reducedOf[0][n];
+                }
+                continue;
+            }
+            IntList reduced = new IntList();
+            for (int n : nodes) {
+                if (n != slackNode && nodeReached[p][n]) {
+                    reducedOf[p][n] = reduced.size;
+                    reduced.add(n);
+                }
+            }
+            IntList carried = new IntList();
+            for (int b : branches) {
+                if ((branchPhases[b] & (1 << p)) != 0 && nodeReached[p][branchFrom[b]]) {
+                    carried.add(b);
+                }
+            }
+            int[] reducedNodes = reduced.toArray();
+            int[] phaseBranches = carried.toArray();
+            MatrixKey key = matrixKey(slackNode, reducedNodes, phaseBranches);
+            FactorKey at = new FactorKey(key.slackNode(), p);
+            Factored old = previous == null ? null : previous.factored.get(at);
+            Factored now;
+            if (old != null && old.key().sameAs(key)) {
+                now = old;
+            } else {
+                reused = false;
+                double[] couplingRe = new double[reducedNodes.length];
+                double[] couplingIm = new double[reducedNodes.length];
+                ComplexLdl ldl = assemble(p, phaseBranches, reducedNodes.length, couplingRe, couplingIm, null, null)
+                        .factor();
+                now = new Factored(key, couplingRe, couplingIm, ldl);
+            }
+            factored.put(at, now);
+            systems[p] = new PhaseSystem(reducedNodes, phaseBranches, now.couplingRe(), now.couplingIm(), now.ldl());
+        }
+        if (reused) {
+            reusedIslands++;
+        }
+        return new Island(id, nodes, branches, loads, byPriority, sources, slack, slackNode, systems, allPhases,
+                balanced);
+    }
+
+    /** The phases that reach node {@code n}, as a {@link Phase#mask()}. */
+    int reachMask(int n) {
+        return (nodeReached[0][n] ? 1 : 0) | (nodeReached[1][n] ? 2 : 0) | (nodeReached[2][n] ? 4 : 0);
+    }
+
+    private static Phase lowest(int mask) {
+        return Phase.SINGLE[Integer.numberOfTrailingZeros(mask)];
     }
 
     private MatrixKey matrixKey(int slackNode, int[] reducedNodes, int[] branches) {
@@ -501,11 +634,12 @@ final class CompiledGrid {
     }
 
     /**
-     * Factorises an island's matrix with extra shunt admittance on each reduced node. Used by the
+     * Factorises an island's matrix for phase {@code p} with extra shunt admittance on each reduced node. Used by the
      * heavy-load fallback, where loads are modelled as impedances inside the matrix.
      */
-    ComplexLdl factorWithShunts(Island is, double[] shuntRe, double[] shuntIm) {
-        return assemble(is.branches, is.reducedNodes.length, null, null, shuntRe, shuntIm).factor();
+    ComplexLdl factorWithShunts(Island is, int p, double[] shuntRe, double[] shuntIm) {
+        PhaseSystem sys = is.systems[p];
+        return assemble(p, sys.branches, sys.reducedNodes.length, null, null, shuntRe, shuntIm).factor();
     }
 
     /**
@@ -513,15 +647,15 @@ final class CompiledGrid {
      * admittance y referred to its {@code to} side:
      * {@code Y_ff += y/a², Y_tt += y, Y_ft = Y_tf -= y/a} (a = 1 for plain conductors).
      */
-    private ComplexLdl.Builder assemble(int[] branches, int size, double[] couplingRe, double[] couplingIm,
+    private ComplexLdl.Builder assemble(int p, int[] branches, int size, double[] couplingRe, double[] couplingIm,
                                         double[] shuntRe, double[] shuntIm) {
         ComplexLdl.Builder builder = ComplexLdl.builder(size);
         for (int b : branches) {
             double gr = branchYRe[b];
             double gi = branchYIm[b];
             double a = branchRatio[b];
-            int rf = reducedOf[branchFrom[b]];
-            int rt = reducedOf[branchTo[b]];
+            int rf = reducedOf[p][branchFrom[b]];
+            int rt = reducedOf[p][branchTo[b]];
             if (rf >= 0) {
                 builder.addDiagonal(rf, gr / (a * a), gi / (a * a));
             }

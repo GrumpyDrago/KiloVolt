@@ -175,7 +175,19 @@ public final class SimResult {
         return i < 0 ? Double.NaN : loadServedVars[i];
     }
 
-    /** The phase a load is on, or null if unknown. */
+    /** The phase a load asked for, or null if unknown. */
+    public io.github.grumpydrago.kilovolt.sim.Phase loadRequestedPhase(long loadId) {
+        int i = grid == null ? -1 : grid.loadIndex.get(loadId);
+        return i < 0 ? null : grid.loadRequested[i];
+    }
+
+    /** Whether any phase the load can use reaches it (false: it gets nothing); true if unknown. */
+    public boolean loadServable(long loadId) {
+        int i = grid == null ? -1 : grid.loadIndex.get(loadId);
+        return i < 0 || grid.loadServable[i];
+    }
+
+    /** The phase a load is on (where it asked for one its supply doesn't carry, the one it got), or null if unknown. */
     public io.github.grumpydrago.kilovolt.sim.Phase loadPhase(long loadId) {
         int i = index(grid == null ? null : grid.loadIndex, loadId);
         return i < 0 ? null : grid.loadPhase[i];

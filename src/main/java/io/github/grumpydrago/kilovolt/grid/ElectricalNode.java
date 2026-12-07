@@ -46,8 +46,14 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
      * @param phase       the LV phase a single-phase load hangs on ({@link Phase#THREE} for a balanced three-phase
      *                    load); null: chosen by the grid (the block's choice, else spread by position)
      * @param powerFactor watts / volt-amperes at full load, lagging (motors ≈ 0.8, heaters 1)
+     * @param singleFallback a three-phase load that also runs on one phase (a single-phase machine wired to 3φ):
+     *                    it takes one phase if not all three reach it
      */
-    public record Load(int priority, @Nullable Phase phase, double powerFactor) {
+    public record Load(int priority, @Nullable Phase phase, double powerFactor, boolean singleFallback) {
+        public Load(int priority, @Nullable Phase phase, double powerFactor) {
+            this(priority, phase, powerFactor, false);
+        }
+
         public Load(int priority) {
             this(priority, null, 1.0);
         }
@@ -123,13 +129,16 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
                 new Load(priority, phase, powerFactor));
     }
 
-    /** The same node with its load moved to {@code phase} (no-op without a load, or for a three-phase load). */
+    /**
+     * The same node with its load moved to {@code phase} (no-op without a load, or for a three-phase load). A
+     * single-phase load moved to {@link Phase#THREE} still runs on one phase when that is all it gets.
+     */
     public ElectricalNode withPhase(@Nullable Phase phase) {
         if (load == null || load.phase() == Phase.THREE || phase == null) {
             return this;
         }
         return new ElectricalNode(kind, nominalVolts, cable, ratingFactor, channel, tapSlot, faces, source,
-                new Load(load.priority(), phase, load.powerFactor()));
+                new Load(load.priority(), phase, load.powerFactor(), phase == Phase.THREE));
     }
 
     /** A device terminal that only connects through the given faces. */

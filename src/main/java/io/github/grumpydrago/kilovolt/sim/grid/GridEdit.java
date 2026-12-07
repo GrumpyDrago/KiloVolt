@@ -25,10 +25,19 @@ public sealed interface GridEdit {
      * @param ratio     voltage ratio from/to (1 for conductors and switches; primary/secondary for transformers)
      * @param ratedAmps continuous physical current rating on the {@code to} side, 0 for "no thermal limit"
      * @param reactance series reactance at 50 Hz, ohms, on the same basis as {@code ohms}
+     * @param phases    which phases it carries, as a {@link Phase#mask()} (a single-pole breaker, a two-core
+     *                  cable); only LV conductors and switches can carry fewer than all three, and only with
+     *                  {@link SimSettings#threePhase()}. The neutral always goes through.
      */
     record AddBranch(long id, long from, long to, BranchKind kind, CircuitType circuit,
-                     double ohms, double ratio, double ratedAmps, boolean closed, double reactance)
+                     double ohms, double ratio, double ratedAmps, boolean closed, double reactance, int phases)
             implements GridEdit {
+        /** A branch carrying all three phases. */
+        public AddBranch(long id, long from, long to, BranchKind kind, CircuitType circuit,
+                         double ohms, double ratio, double ratedAmps, boolean closed, double reactance) {
+            this(id, from, to, kind, circuit, ohms, ratio, ratedAmps, closed, reactance, Phase.ALL);
+        }
+
         /** A purely resistive branch. */
         public AddBranch(long id, long from, long to, BranchKind kind, CircuitType circuit,
                          double ohms, double ratio, double ratedAmps, boolean closed) {
@@ -43,9 +52,15 @@ public sealed interface GridEdit {
 
     /**
      * A consumer. Higher {@code priority} is served first when supply is short. {@code phase} is the phase it
-     * draws from (or all three); it only matters with {@link SimSettings#threePhase()}.
+     * draws from (or all three); it only matters with {@link SimSettings#threePhase()}. A single-phase load whose
+     * phase doesn't reach it takes one that does. A three-phase load needs all three, unless
+     * {@code singleFallback}: then it runs on one phase when that is all it has.
      */
-    record AddLoad(long id, long node, int priority, Phase phase) implements GridEdit {
+    record AddLoad(long id, long node, int priority, Phase phase, boolean singleFallback) implements GridEdit {
+        public AddLoad(long id, long node, int priority, Phase phase) {
+            this(id, node, priority, phase, false);
+        }
+
         public AddLoad(long id, long node, int priority) {
             this(id, node, priority, Phase.L1);
         }
