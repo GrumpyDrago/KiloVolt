@@ -178,6 +178,8 @@ public final class UpgradeGameTests {
             h.succeed(); // phases turned off in this world's config: no single-phase limit
             return;
         }
+        h.assertTrue(!io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine.COIL_WINDER.canNeedThreePhase(),
+                "a 3 kW coil winder never passes 7.4 kW, so it isn't offered 3φ");
         h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
         ElectricMachineBlockEntity crusher = place(h, at(1), KVBlocks.JAW_CRUSHER.get());
         GridManager.NodeKey key = GridManager.NodeKey.block(h.absolutePos(at(1)));
@@ -195,6 +197,7 @@ public final class UpgradeGameTests {
                             "so they do nothing: " + crusher.ratedWatts());
                     h.assertTrue(crusher.statusMessage().getString().contains("3φ"), "and it says why: "
                             + crusher.statusMessage().getString());
+                    h.assertTrue(crusher.snapshot().contains("needs3ph"), "the readouts warn too");
                     Phase phase = null;
                     for (int i = 0; i < 4 && phase != Phase.THREE; i++) {
                         phase = crusher.cyclePhase();

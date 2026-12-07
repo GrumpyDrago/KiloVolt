@@ -287,6 +287,10 @@ public final class Readings {
                     .withStyle(ChatFormatting.GOLD)
                     : Component.translatable("readout.kilovolt.machine.making",
                     Component.translatable(m.getString("item")), Units.percent(m.getDouble("progress"))));
+            if (m.contains("needs3ph")) {
+                out.add(Component.translatable("message.kilovolt.machine.needs_three_phase",
+                        Units.watts(m.getDouble("needs3ph"))).withStyle(ChatFormatting.RED));
+            }
         }
         if (tag.contains("wires")) {
             out.add(Component.translatable("readout.kilovolt.wires", tag.getByte("wires"),

@@ -611,7 +611,8 @@ final class KVLanguage extends LanguageProvider {
         add("tooltip.kilovolt.upgrade.soft_starter", "Ramps a motor up gently: starting current held to 2× instead of 5–7×");
         add(KVItems.POWER_FACTOR_CORRECTOR.get(), "Power Factor Corrector");
         add("tooltip.kilovolt.upgrade.power_factor", "Capacitors at the motor: the machine draws at 0.95 power factor, so less current for the same work");
-        add("tooltip.kilovolt.machine.pf_single", "Power factor %s · single-phase, or 3φ for speed upgrades (sneak-use a multimeter to change)");
+        add("tooltip.kilovolt.machine.pf_single", "Power factor %s · single-phase (sneak-use a multimeter to change phase)");
+        add("tooltip.kilovolt.machine.pf_single_or_three", "Power factor %s · single-phase, or 3φ for speed upgrades (sneak-use a multimeter to change)");
         add("tooltip.kilovolt.machine.pf_three", "Power factor %s · three-phase, balanced");
         add(KVBlocks.LV_CAPACITOR_BANK.get(), "LV Capacitor Bank");
         add(KVBlocks.MV_CAPACITOR_BANK.get(), "MV Capacitor Bank");

@@ -167,10 +167,10 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         }
     }
 
-    /** A single-phase machine can be wired to all three phases, for upgrades past the single-phase limit. */
+    /** A single-phase machine that speed upgrades can take past the single-phase limit can be wired to 3φ. */
     @Override
     protected boolean takesThreePhase() {
-        return !machine.threePhase();
+        return machine.canNeedThreePhase();
     }
 
     /**
@@ -615,6 +615,9 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
                     : r.result().getDescriptionId());
             t.putDouble("progress", progress());
             t.putBoolean("full", !outputFits(r));
+        }
+        if (needsThreePhase()) {
+            t.putDouble("needs3ph", watts(true));
         }
         return t;
     }

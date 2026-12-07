@@ -182,6 +182,15 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
             return ratedWatts > THREE_PHASE_ABOVE_WATTS || voltageClass != VoltageClass.LV;
         }
 
+        /**
+         * A single-phase machine that a full set of speed upgrades takes past the single-phase limit: it can be wired
+         * to all three phases, and needs to be for those upgrades to work.
+         */
+        public boolean canNeedThreePhase() {
+            return !threePhase() && ratedWatts * Math.pow(io.github.grumpydrago.kilovolt.item.UpgradeItem.Kind.SPEED.power,
+                    io.github.grumpydrago.kilovolt.blockentity.MachineHost.UPGRADE_SLOTS) > THREE_PHASE_ABOVE_WATTS;
+        }
+
         /** The machine's block item. */
         public net.minecraft.world.item.Item item() {
             return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
