@@ -23,6 +23,14 @@ public final class KVRecipeTypes {
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, KiloVolt.MOD_ID);
 
+    public static final DeferredRegister<net.neoforged.neoforge.common.crafting.IngredientType<?>> INGREDIENT_TYPES =
+            DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.Keys.INGREDIENT_TYPES,
+                    KiloVolt.MOD_ID);
+    public static final Supplier<net.neoforged.neoforge.common.crafting.IngredientType<
+            io.github.grumpydrago.kilovolt.recipe.ThreePoleBreakerIngredient>> THREE_POLE_BREAKER =
+            INGREDIENT_TYPES.register("three_pole_breaker", () -> new net.neoforged.neoforge.common.crafting.IngredientType<>(
+                    io.github.grumpydrago.kilovolt.recipe.ThreePoleBreakerIngredient.CODEC));
+
     private static final Map<Machine, Supplier<RecipeType<ElectricRecipe>>> RECIPE_TYPES = new EnumMap<>(Machine.class);
     private static final Map<Machine, Supplier<RecipeSerializer<ElectricRecipe>>> RECIPE_SERIALIZERS =
             new EnumMap<>(Machine.class);

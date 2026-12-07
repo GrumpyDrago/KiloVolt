@@ -259,4 +259,22 @@ public final class UpgradeGameTests {
         h.assertTrue(doubled == 4000, "capped at certain, got " + doubled);
         h.succeed();
     }
+
+    /**
+     * Yield costs energy (1.3 × per item) and only fits machines with a byproduct; the RCD and frequency relay take
+     * only a three-pole breaker.
+     */
+    @GameTest(template = "empty_3x3", timeoutTicks = 20)
+    public static void yieldCostsEnergyAndNeedsAByproduct(GameTestHelper h) {
+        ElectricMachineBlockEntity crusher = place(h, new BlockPos(0, 1, 0), KVBlocks.JAW_CRUSHER.get());
+        h.assertTrue(crusher.fitUpgrade(new ItemStack(KVItems.YIELD_UPGRADE.get())), "fits a crusher");
+        h.assertTrue(Math.abs(crusher.energyFactor() - 1.3) < 1e-9, "1.3 × the energy: " + crusher.energyFactor());
+        h.assertTrue(crusher.ratedWatts() == CRUSHER_W, "at the same power");
+        ElectricMachineBlockEntity extruder = place(h, new BlockPos(2, 1, 0), KVBlocks.CABLE_EXTRUDER.get());
+        h.assertTrue(!extruder.fitUpgrade(new ItemStack(KVItems.YIELD_UPGRADE.get())), "no byproduct: refused");
+        var threePole = io.github.grumpydrago.kilovolt.recipe.ThreePoleBreakerIngredient.of();
+        h.assertTrue(threePole.test(new ItemStack(KVItems.CIRCUIT_BREAKER.get())), "a three-pole breaker counts");
+        h.assertTrue(!threePole.test(KVItems.singlePoleBreaker(1)), "a single-pole one doesn't");
+        h.succeed();
+    }
 }

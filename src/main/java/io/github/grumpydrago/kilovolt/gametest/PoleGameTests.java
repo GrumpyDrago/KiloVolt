@@ -179,6 +179,12 @@ public final class PoleGameTests {
         heater(h, new BlockPos(4, 1, 0), Phase.L3);
         BlockPos furnacePos = new BlockPos(4, 1, 2);
         h.setBlock(furnacePos, KVBlocks.ARC_FURNACE.get());
+        BlockPos crusherPos = new BlockPos(3, 1, 2);
+        h.setBlock(crusherPos, KVBlocks.JAW_CRUSHER.get());
+        ElectricMachineBlockEntity crusher = h.getBlockEntity(crusherPos);
+        crusher.fitUpgrade(new net.minecraft.world.item.ItemStack(KVItems.SPEED_UPGRADE.get()));
+        crusher.fitUpgrade(new net.minecraft.world.item.ItemStack(KVItems.SPEED_UPGRADE.get()));
+        crusher.setPhase(Phase.THREE);
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(served(h, at(5)) > 999 && served(h, new BlockPos(4, 1, 0)) > 999,
                         "both heaters run"))
@@ -191,6 +197,10 @@ public final class PoleGameTests {
                     h.assertTrue(a == b && a.single(), "one phase for the run: " + a + ", " + b);
                     h.assertTrue(!GridManager.get(h.getLevel())
                             .loadServable(GridManager.NodeKey.block(h.absolutePos(furnacePos))), "no 3φ on twin");
+                    h.assertTrue(crusher.needsThreePhase(), "speed upgrades idle on one phase");
+                    String why = crusher.statusMessage().getString();
+                    h.assertTrue(why.contains("three-pole"), "and it says to feed it three-phase, not to use a "
+                            + "multimeter: " + why);
                 })
                 .thenSucceed();
     }

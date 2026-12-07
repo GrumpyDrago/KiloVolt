@@ -33,6 +33,7 @@ public final class KiloVolt {
         KVBlockEntities.BLOCK_ENTITIES.register(modBus);
         io.github.grumpydrago.kilovolt.registry.KVRecipeTypes.TYPES.register(modBus);
         io.github.grumpydrago.kilovolt.registry.KVRecipeTypes.SERIALIZERS.register(modBus);
+        io.github.grumpydrago.kilovolt.registry.KVRecipeTypes.INGREDIENT_TYPES.register(modBus);
         io.github.grumpydrago.kilovolt.progression.KVTriggers.TRIGGERS.register(modBus);
         KVDataComponents.COMPONENTS.register(modBus);
         io.github.grumpydrago.kilovolt.menu.KVMenus.MENUS.register(modBus);

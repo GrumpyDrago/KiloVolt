@@ -23,7 +23,7 @@ class PhaseMaskTest {
     /** Source at node 1, the given branches, the given loads, each drawing {@code watts}. */
     private SimResult run(List<GridEdit> branches, List<GridEdit.AddLoad> loads, double watts) {
         List<GridEdit> edits = new ArrayList<>(List.of(new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230),
-                new GridEdit.AddNode(3, 230), new GridEdit.AddSource(1, 1, FORMING, 1e7, 230)));
+                new GridEdit.AddNode(3, 230), new GridEdit.AddNode(4, 230), new GridEdit.AddSource(1, 1, FORMING, 1e7, 230)));
         edits.addAll(branches);
         edits.addAll(loads);
         SimInputs.Builder b = SimInputs.builder(++tick).edits(edits);
@@ -106,12 +106,13 @@ class PhaseMaskTest {
     }
 
     /**
-     * A run of two-core cable carries one phase: every load on it is on that phase, the one its lowest node id
-     * picks (node 1: L2) when that reaches it.
+     * A run of two-core cable carries one phase: every load on it is on that phase, the one most of its pieces
+     * prefer (here L2, two to one) when that reaches it.
      */
     @Test
     void twoCoreRunCarriesOnePhase() {
-        SimResult r = run(List.of(line(1, 1, 2, 0.05, Phase.ANY_ONE), line(2, 2, 3, 0.05, Phase.ANY_ONE)),
+        SimResult r = run(List.of(line(1, 1, 2, 0.05, Phase.anyOne(Phase.L2)), line(2, 2, 3, 0.05, Phase.anyOne(Phase.L2)),
+                        line(3, 3, 4, 0.05, Phase.anyOne(Phase.L3))),
                 List.of(new GridEdit.AddLoad(1, 2, 0, Phase.L1), new GridEdit.AddLoad(2, 3, 0, Phase.L3)), 1_000);
         assertEquals(Phase.L2, r.loadPhase(1));
         assertEquals(Phase.L2, r.loadPhase(2));
@@ -124,11 +125,22 @@ class PhaseMaskTest {
     /** Behind a single-pole L1 breaker a two-core run takes L1, whatever it would have picked. */
     @Test
     void twoCoreRunTakesThePhaseThatReachesIt() {
-        SimResult r = run(List.of(line(1, 1, 2, 0.05, Phase.L1.mask()), line(2, 2, 3, 0.05, Phase.ANY_ONE)),
+        SimResult r = run(List.of(line(1, 1, 2, 0.05, Phase.L1.mask()), line(2, 2, 3, 0.05, Phase.anyOne(Phase.L3))),
                 List.of(new GridEdit.AddLoad(1, 3, 0, Phase.L3)), 1_000);
         assertEquals(Phase.L1, r.loadPhase(1));
         assertEquals(1_000, r.loadServedWatts(1), 1e-3);
         assertTrue(r.branchPhaseAmps(2, 0) > 4, "on L1");
+        assertBalanced(r);
+    }
+
+    /** A 3 kW inverter on a single-phase circuit puts all 3 kW on that phase, not a third of it. */
+    @Test
+    void sourceOnOnePhaseGivesItsWholeOutput() {
+        List<GridEdit> net = List.of(line(1, 1, 2, 0.05, Phase.L2.mask()),
+                new GridEdit.AddSource(2, 2, SourceKind.GRID_FOLLOWING, 3_000, 230));
+        SimResult r = run(net, List.of(new GridEdit.AddLoad(1, 1, 0, Phase.L1)), 5_000);
+        assertEquals(3_000, r.sourceOutputWatts(2), 30, "all of it");
+        assertTrue(r.branchPhaseAmps(1, 1) > 12, "13 A back along L2: " + r.branchPhaseAmps(1, 1));
         assertBalanced(r);
     }
 

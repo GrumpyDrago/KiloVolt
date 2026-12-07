@@ -237,7 +237,8 @@ final class KVRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FREQUENCY_RELAY.get())
                 .pattern("IKI").pattern("PBP")
                 .define('I', Tags.Items.INGOTS_IRON).define('K', Items.CLOCK)
-                .define('P', KVTags.Items.CIRCUITS).define('B', KVItems.CIRCUIT_BREAKER.get())
+                .define('P', KVTags.Items.CIRCUITS)
+                .define('B', io.github.grumpydrago.kilovolt.recipe.ThreePoleBreakerIngredient.of())
                 .unlockedBy("has_breaker", has(KVItems.CIRCUIT_BREAKER.get())).save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_FREQUENCY_RELAY.get())
                 .pattern("K").pattern("B")
@@ -246,7 +247,7 @@ final class KVRecipes extends RecipeProvider {
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.RCD.get())
                 .pattern("IRI").pattern("CBC")
                 .define('I', Tags.Items.INGOTS_IRON).define('R', Tags.Items.DUSTS_REDSTONE).define('C', Tags.Items.INGOTS_COPPER)
-                .define('B', KVItems.CIRCUIT_BREAKER.get())
+                .define('B', io.github.grumpydrago.kilovolt.recipe.ThreePoleBreakerIngredient.of())
                 .unlockedBy("has_breaker", has(KVItems.CIRCUIT_BREAKER.get())).save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.SURGE_ARRESTER.get())
                 .pattern("P").pattern("Z").pattern("C")
@@ -715,7 +716,8 @@ final class KVRecipes extends RecipeProvider {
     private static void crush(RecipeOutput out, String metal, TagKey<Item> raw, TagKey<Item> ore, ItemLike crushed) {
         m(Machine.JAW_CRUSHER, "crushed_" + metal + "_ore", 40_000).in(raw, 1).out(crushed, 1).by(crushed, 1, 0.5f)
                 .save(out);
-        m(Machine.JAW_CRUSHER, "crushed_" + metal + "_ore_from_ore", 60_000).in(ore, 1).out(crushed, 2)
+        // A whole ore block (silk touch) rewards processing: 3.5 crushed on average, against Fortune III's 2.2 raw.
+        m(Machine.JAW_CRUSHER, "crushed_" + metal + "_ore_from_ore", 60_000).in(ore, 1).out(crushed, 3)
                 .by(crushed, 1, 0.5f).save(out);
     }
 

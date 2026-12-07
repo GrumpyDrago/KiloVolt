@@ -148,12 +148,13 @@ public final class KVGuideBook implements DataProvider {
                         + "process.$(br)$(l)Copper$() and $(l)nickel$(): three raw ore electrowon into four "
                         + "ingots, a better yield than smelting."))));
         e.add(new Entry("materials", "ore_processing", "Ore Processing", "kilovolt:jaw_crusher", List.of(
-                spotlight("jaw_crusher", "5 kW. Crushes raw ore (or ore blocks) into crushed ore: half as much "
-                        + "again on average. Also rock salt into salt, cobble to gravel to sand, bones to bone "
+                spotlight("jaw_crusher", "5 kW. Crushes raw ore into crushed ore, half as much again on "
+                        + "average; a whole ore block (silk touch) gives three and a half. Also rock salt into salt, cobble to gravel to sand, bones to bone "
                         + "meal, and four dandelions into a lump of $(item)latex$()."),
                 spotlight("flotation_cell", "10 kW, needs water (bucket, pump or pipe). Two crushed ore and "
                         + "250 mB of water make three concentrate, plus a chance of gold from copper and sulfur "
-                        + "from galena and nickel. Concentrate smelts like raw ore: 2.25 ingots per raw ore."),
+                        + "from galena and nickel. Concentrate smelts like raw ore: 2.25 ingots per raw ore, 5.25 per "
+                        + "ore block."),
                 spotlight("electric_pump", "2 kW. Stand it on a water source block (it never runs dry) and it "
                         + "pushes 100 mB a tick into whatever is beside it. Redstone stops it."),
                 spotlight("induction_furnace", "10 kW. Runs every furnace recipe in 5 s, plus vulcanising "
@@ -196,7 +197,8 @@ public final class KVGuideBook implements DataProvider {
                 spotlight("efficiency_upgrade", "0.75× the power, 0.8× the energy per item: a little slower, "
                         + "but 20 % less to pay for, and the circuit has room to spare."),
                 spotlight("yield_upgrade", "1.5× the chance of a recipe's byproduct (gold from copper "
-                        + "concentrate, and so on). Two make it 2.25×."),
+                        + "concentrate, and so on), for 1.3× the energy per item: grinding finer costs. Two in "
+                        + "a jaw crusher take raw ore to 3 ingots each. Only fits machines with a byproduct."),
                 text("Motor starts", "A motor at rest is nearly a short circuit until it turns: the crusher, "
                         + "rolling mill, wire drawer, extruder, flotation cell, coil winder, wafer saw, battery "
                         + "assembler and the pump draw 3–7× their running current when they start, dying away "

@@ -20,8 +20,11 @@ public class UpgradeItem extends Item {
         SPEED(1.5, 1.1),
         /** Better drive and heat recovery: 0.75 × the power, 0.8 × the energy per item. */
         EFFICIENCY(0.75, 0.8),
-        /** Finer separation: 1.5 × the byproduct's chance. */
-        YIELD(1, 1),
+        /**
+         * Finer grinding and separation: 1.5 × the byproduct's chance, for 1.3 × the energy per item (grinding finer
+         * costs disproportionately more energy).
+         */
+        YIELD(1, 1.3),
         /** Soft starter: the motor's starting current is held to 2 × its running current. */
         SOFT_STARTER(1, 1),
         /** Power factor correction capacitors: the machine draws at 0.95 PF. */

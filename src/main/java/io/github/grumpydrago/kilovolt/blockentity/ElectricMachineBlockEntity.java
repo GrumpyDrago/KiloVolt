@@ -575,10 +575,13 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         return needsThreePhase() ? status.copy().append(" ").append(threePhaseWarning()) : status;
     }
 
-    /** "Speed upgrades off: X kW needs a three-phase supply", for the status and readouts. */
+    /**
+     * "Speed upgrades off: X kW needs a three-phase supply", for the status and readouts: switch it to 3φ with a
+     * multimeter, or, if its circuit only carries one phase, feed it from a three-phase one.
+     */
     public Component threePhaseWarning() {
-        return Component.translatable("message.kilovolt.machine.needs_three_phase", Units.watts(watts(true)))
-                .withStyle(ChatFormatting.RED);
+        return Component.translatable(circuitPhase() != null ? "message.kilovolt.machine.needs_three_phase_circuit"
+                : "message.kilovolt.machine.needs_three_phase", Units.watts(watts(true))).withStyle(ChatFormatting.RED);
     }
 
     private Component workStatusMessage() {
@@ -621,6 +624,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         }
         if (needsThreePhase()) {
             t.putDouble("needs3ph", watts(true));
+            t.putBoolean("needs3phCircuit", circuitPhase() != null);
         }
         return t;
     }

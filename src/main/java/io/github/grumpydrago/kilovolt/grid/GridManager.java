@@ -600,7 +600,7 @@ public final class GridManager {
             for (NodeKey otherKey : neighbours) {
                 Entry other = nodes.get(otherKey);
                 if (canLink(node, dir, other.node)) {
-                    linkAdjacent(entry, other);
+                    linkAdjacent(entry, other, pos, pos.relative(dir));
                 }
             }
         }
@@ -699,17 +699,20 @@ public final class GridManager {
         return true;
     }
 
-    private void linkAdjacent(Entry a, Entry b) {
+    private void linkAdjacent(Entry a, Entry b, BlockPos aPos, BlockPos bPos) {
         double ohmsPerMetre = 0.5 * (ohmsPerMetre(a.node) + ohmsPerMetre(b.node)); // half a block of each
         double ohms = ohmsPerMetre > 0 ? ohmsPerMetre * CIRCUIT.nodalOhmsFactor() : CONTACT_OHMS;
         // Reactance: half a block of each side's cable; device contacts have none to speak of
         double metres = 0.5 * ((a.node.cable() != null ? 1 : 0) + (b.node.cable() != null ? 1 : 0));
         double x = CableSpec.CABLE_REACTANCE_PER_METRE * metres * CIRCUIT.nodalOhmsFactor();
         // A two-core cable carries one phase (and the neutral): the grid picks which, for the whole run.
-        boolean twin = (a.node.cable() != null && a.node.cable().twoCore())
-                || (b.node.cable() != null && b.node.cable().twoCore());
+        // It prefers a phase by position (as single-phase loads do), so the run keeps its phase through a reload.
+        boolean aTwin = a.node.cable() != null && a.node.cable().twoCore();
+        boolean bTwin = b.node.cable() != null && b.node.cable().twoCore();
+        BlockPos at = aTwin && bTwin ? (aPos.asLong() < bPos.asLong() ? aPos : bPos) : aTwin ? aPos : bPos;
         addBranch(a, b, LinkType.ADJACENT, BranchKind.CONDUCTOR, ohms, x,
-                minRating(a.node.ratedAmps(), b.node.ratedAmps()), true, twin ? Phase.ANY_ONE : Phase.ALL);
+                minRating(a.node.ratedAmps(), b.node.ratedAmps()), true,
+                aTwin || bTwin ? Phase.anyOne(autoPhase(at)) : Phase.ALL);
     }
 
     private void linkWire(Entry a, Entry b, OverheadWires.Wire wire) {
@@ -787,9 +790,10 @@ public final class GridManager {
         if (phases == 0) {
             phases = Phase.ALL;
         }
+        boolean existed = links.containsKey(Link.of(ea.id, eb.id, LinkType.SWITCH));
         long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, 0, closed, phases);
         int had = switchPhases.getOrDefault(id, Phase.ALL);
-        if (had != phases) { // re-send it with the new phases (an AddBranch with the same id replaces it)
+        if (existed && had != phases) { // re-send it with the new phases (an AddBranch with the same id replaces it)
             sim.queueEdit(new GridEdit.AddBranch(id, ea.id, eb.id, BranchKind.SWITCH, CIRCUIT, CONTACT_OHMS, 1.0, 0,
                     closed, 0, phases));
         }

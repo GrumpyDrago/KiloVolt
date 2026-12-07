@@ -291,7 +291,8 @@ public final class Readings {
                 out.add(Component.translatable("readout.kilovolt.machine.no_phase").withStyle(ChatFormatting.RED));
             }
             if (m.contains("needs3ph")) {
-                out.add(Component.translatable("message.kilovolt.machine.needs_three_phase",
+                out.add(Component.translatable(m.getBoolean("needs3phCircuit")
+                        ? "message.kilovolt.machine.needs_three_phase_circuit" : "message.kilovolt.machine.needs_three_phase",
                         Units.watts(m.getDouble("needs3ph"))).withStyle(ChatFormatting.RED));
             }
         }

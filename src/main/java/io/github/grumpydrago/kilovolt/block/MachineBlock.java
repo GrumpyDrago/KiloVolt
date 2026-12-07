@@ -85,7 +85,10 @@ public class MachineBlock extends DeviceBlock {
                         player.displayClientMessage(machine.threePhaseWarning(), true);
                     }
                 } else {
-                    player.displayClientMessage(Component.translatable("message.kilovolt.machine.upgrade_no_room")
+                    var upgrade = (io.github.grumpydrago.kilovolt.item.UpgradeItem) stack.getItem();
+                    player.displayClientMessage(Component.translatable(upgrade.fits(this.machine, level)
+                            ? "message.kilovolt.machine.upgrade_no_room"
+                            : "message.kilovolt.machine.upgrade_useless." + upgrade.kind().id())
                             .withStyle(ChatFormatting.GOLD), true);
                 }
             }

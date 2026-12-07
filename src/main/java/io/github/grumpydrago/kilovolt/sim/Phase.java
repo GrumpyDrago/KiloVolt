@@ -32,10 +32,24 @@ public enum Phase {
     /** The mask of all three phases. */
     public static final int ALL = 7;
     /**
-     * Not a mask: one phase, whichever the grid gives it (a two-core cable). Branches joined by such branches
-     * share a phase: one that reaches them, preferring the one by the run's lowest node id.
+     * Not a mask: one phase, whichever the grid gives it (a two-core cable); see {@link #anyOne(Phase)}. Branches
+     * joined by such branches share a phase: one that reaches them, the one most of them prefer if it can.
      */
     public static final int ANY_ONE = 8;
+
+    /** {@link #ANY_ONE}, preferring {@code preferred} (by position, so it is the same after a reload). */
+    public static int anyOne(Phase preferred) {
+        return ANY_ONE | (preferred.single() ? preferred.ordinal() : 0) << 4;
+    }
+
+    public static boolean isAnyOne(int phases) {
+        return (phases & ANY_ONE) != 0;
+    }
+
+    /** The phase an {@link #anyOne(Phase)} value prefers. */
+    public static Phase preferredOf(int phases) {
+        return SINGLE[Math.floorMod(phases >> 4, 3)];
+    }
 
     public String label() {
         return this == THREE ? "3φ" : name();

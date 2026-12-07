@@ -100,7 +100,7 @@ final class CompiledGrid {
     final boolean[] sourceForming;
     final double[] sourceMax;
     final double[] sourceSetpoint;
-    /** Share of the phases that reach a source's node (it can only put out that much of its rating). */
+    /** Share of the phases that reach a source's node: it splits its output evenly over them. */
     final double[] sourceReach;
     final LongIntMap sourceIndex;
 
@@ -504,7 +504,7 @@ final class CompiledGrid {
         }
         boolean twin = false;
         for (int b : branches) {
-            twin |= branchPhases[b] == Phase.ANY_ONE;
+            twin |= Phase.isAnyOne(branchPhases[b]);
         }
         if (twin) {
             resolveTwoCore(nodes, branches, slack < 0 ? -1 : sourceNode[slack], scratch);
@@ -615,9 +615,10 @@ final class CompiledGrid {
     }
 
     /**
-     * Gives each run of two-core cable ({@link Phase#ANY_ONE} branches joined together) one phase: one that reaches
-     * it from the slack (counting two-core cable as carrying all three), preferring the one its lowest node id
-     * picks, so runs spread over the phases. In a dead island, L1.
+     * Gives each run of two-core cable ({@link Phase#ANY_ONE} branches joined together) one phase: of those that
+     * reach it from the slack (counting two-core cable as carrying all three), the one most of its branches prefer
+     * (they prefer by position, so runs spread over the phases and keep theirs through a reload); ties go to the
+     * lower phase.
      */
     private void resolveTwoCore(int[] nodes, int[] branches, int slackNode, int[] scratch) {
         if (slackNode >= 0) {
@@ -626,7 +627,7 @@ final class CompiledGrid {
                     scratch[n] = n;
                 }
                 for (int b : branches) {
-                    if (branchPhases[b] == Phase.ANY_ONE || (branchPhases[b] & (1 << p)) != 0) {
+                    if (Phase.isAnyOne(branchPhases[b]) || (branchPhases[b] & (1 << p)) != 0) {
                         union(scratch, branchFrom[b], branchTo[b]);
                     }
                 }
@@ -640,26 +641,35 @@ final class CompiledGrid {
             scratch[n] = n;
         }
         for (int b : branches) {
-            if (branchPhases[b] == Phase.ANY_ONE) {
+            if (Phase.isAnyOne(branchPhases[b])) {
                 union(scratch, branchFrom[b], branchTo[b]);
             }
         }
-        // Per run (by its root, which union() keeps as the lowest node index): the phases reaching it.
+        // Per run (by its root): the phases reaching it, and its branches' votes for a phase.
         java.util.Map<Integer, Integer> reach = new java.util.HashMap<>();
+        java.util.Map<Integer, int[]> votes = new java.util.HashMap<>();
         for (int b : branches) {
-            if (branchPhases[b] == Phase.ANY_ONE) {
+            if (Phase.isAnyOne(branchPhases[b])) {
                 int root = find(scratch, branchFrom[b]);
                 int mask = slackNode >= 0 ? reachMask(branchFrom[b]) | reachMask(branchTo[b]) : 0;
                 reach.merge(root, mask, (x, y) -> x | y);
+                votes.computeIfAbsent(root, r -> new int[3])[Phase.preferredOf(branchPhases[b]).ordinal()]++;
             }
         }
         java.util.Map<Integer, Integer> chosen = new java.util.HashMap<>();
         reach.forEach((root, mask) -> {
-            Phase preferred = Phase.SINGLE[(int) Math.floorMod(nodeIds[root], 3L)];
-            chosen.put(root, (mask & preferred.mask()) != 0 || mask == 0 ? preferred.mask() : lowest(mask).mask());
+            int[] v = votes.get(root);
+            int usable = mask == 0 ? Phase.ALL : mask;
+            int best = -1;
+            for (int p = 0; p < 3; p++) {
+                if ((usable & (1 << p)) != 0 && (best < 0 || v[p] > v[best])) {
+                    best = p;
+                }
+            }
+            chosen.put(root, 1 << best);
         });
         for (int b : branches) {
-            if (branchPhases[b] == Phase.ANY_ONE) {
+            if (Phase.isAnyOne(branchPhases[b])) {
                 branchPhases[b] = chosen.get(find(scratch, branchFrom[b]));
             }
         }

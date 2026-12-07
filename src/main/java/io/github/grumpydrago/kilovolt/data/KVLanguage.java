@@ -611,7 +611,11 @@ final class KVLanguage extends LanguageProvider {
         add(KVItems.SOFT_STARTER.get(), "Soft Starter");
         add("tooltip.kilovolt.upgrade.speed", "Bigger drive: 1.5× the power, 1.1× the energy per item (about 27% faster). Past 7.4 kW the machine needs a three-phase supply");
         add("tooltip.kilovolt.upgrade.efficiency", "Better drive: 0.75× the power, 0.8× the energy per item (a little slower)");
-        add("tooltip.kilovolt.upgrade.yield", "Finer separation: 1.5× the byproduct chance");
+        add("tooltip.kilovolt.upgrade.yield",
+                "Finer separation: 1.5× the byproduct chance, 1.3× the energy per item. Only in machines with a byproduct");
+        add("message.kilovolt.machine.upgrade_useless.yield", "This machine has no byproduct to recover");
+        add("message.kilovolt.machine.upgrade_useless.soft_starter", "This machine has no motor to soft-start");
+        add("message.kilovolt.machine.upgrade_useless.power_factor", "This machine's power factor is already good");
         add("tooltip.kilovolt.upgrade.soft_starter", "Ramps a motor up gently: starting current held to 2× instead of 5–7×");
         add(KVItems.POWER_FACTOR_CORRECTOR.get(), "Power Factor Corrector");
         add("tooltip.kilovolt.upgrade.power_factor", "Capacitors at the motor: the machine draws at 0.95 power factor, so less current for the same work");
@@ -649,8 +653,9 @@ final class KVLanguage extends LanguageProvider {
         add("gui.kilovolt.machine.upgrade.hint", "Speed, efficiency, yield, soft starter or power factor corrector");
         add("message.kilovolt.machine.upgrade_no_room", "No free upgrade slot that takes this");
         add("message.kilovolt.machine.needs_three_phase", "Speed upgrades off: %s is over the 7.4 kW single-phase limit. Sneak-use a multimeter to wire it to 3φ");
+        add("message.kilovolt.machine.needs_three_phase_circuit", "Speed upgrades off: %s is over the 7.4 kW single-phase limit, and its circuit carries one phase. Feed it through a three-pole breaker and four-core cable");
         add("gui.kilovolt.machine.needs_three_phase", "Speed upgrades off: needs 3φ");
-        add("gui.kilovolt.machine.needs_three_phase.hint", "With its upgrades this machine draws more than one phase can give (7.4 kW, 32 A). Sneak-use a multimeter on it until it's on 3φ; the speed upgrades work from then on");
+        add("gui.kilovolt.machine.needs_three_phase.hint", "With its upgrades this machine draws more than one phase can give (7.4 kW, 32 A). Sneak-use a multimeter on it until it's on 3φ; the speed upgrades work from then on. On a single-phase circuit (a single-pole breaker, twin cable) feed it from a three-pole breaker and four-core cable first");
         add("message.kilovolt.machine.no_recipe", "Nothing it can make from that");
         add("message.kilovolt.machine.output_full", "Output full");
         add("message.kilovolt.machine.making", "Making %s: %s (drawing %s of %s)");

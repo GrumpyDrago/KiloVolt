@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "B": {
-      "item": "kilovolt:circuit_breaker"
+      "type": "kilovolt:three_pole_breaker"
     },
     "I": {
       "tag": "c:ingots/iron"

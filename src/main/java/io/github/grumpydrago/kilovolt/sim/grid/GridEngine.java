@@ -262,8 +262,9 @@ public final class GridEngine {
         double[] avail = new double[nS];
         double[] sink = new double[nS];
         for (int s = 0; s < nS; s++) {
-            // A source that only some phases reach can only put out their share.
-            avail[s] = model.sourceAvailable(g.sourceIds[s]) * g.sourceReach[s];
+            // A source puts its whole output on the phases that reach it (a small inverter on a single-phase
+            // circuit is a single-phase inverter); one no phase reaches puts out nothing.
+            avail[s] = g.sourceReach[s] > 0 ? model.sourceAvailable(g.sourceIds[s]) : 0;
             sink[s] = model.sourceSink(g.sourceIds[s]);
         }
         Out out = new Out(nL, nS, nB);
