@@ -144,6 +144,15 @@ class PhaseMaskTest {
         assertBalanced(r);
     }
 
+    /** A dead island (nothing grid-forming) still reports what its sources could give. */
+    @Test
+    void deadIslandKeepsItsCapacity() {
+        SimResult r = engine.step(SimInputs.builder(++tick).edits(List.of(new GridEdit.AddNode(1, 230),
+                new GridEdit.AddSource(1, 1, SourceKind.GRID_FOLLOWING, 2_000, 230))).build());
+        assertFalse(r.islands().getFirst().energised());
+        assertEquals(2_000, r.islands().getFirst().capacityWatts(), 1e-9);
+    }
+
     /** Phases off: masks mean nothing, everything is one 230 V circuit. */
     @Test
     void masksAreIgnoredWithoutPhases() {

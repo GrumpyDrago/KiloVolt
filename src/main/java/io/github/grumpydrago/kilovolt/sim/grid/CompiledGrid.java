@@ -518,6 +518,9 @@ final class CompiledGrid {
             for (int l : loads) {
                 balanced &= loadPhase[l] == Phase.THREE;
             }
+            for (int s : sources) {
+                sourceReach[s] = 1; // nothing to reach it from: its capacity still counts (readouts, SCADA)
+            }
             PhaseSystem[] none = {PhaseSystem.EMPTY, PhaseSystem.EMPTY, PhaseSystem.EMPTY};
             return new Island(id, nodes, branches, loads, byPriority, sources, -1, -1, none, allPhases, balanced);
         }
