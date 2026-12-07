@@ -50,6 +50,10 @@ public final class KVBlocks {
 
     public static final DeferredBlock<CableBlock> LIGHT_LV_CABLE = cable(Cables.LIGHT_LV, 2, MapColor.COLOR_LIGHT_GRAY);
     public static final DeferredBlock<CableBlock> STANDARD_LV_CABLE = cable(Cables.STANDARD_LV, 3, MapColor.COLOR_BLACK);
+    public static final DeferredBlock<CableBlock> LIGHT_LV_TWIN_CABLE =
+            cable(Cables.LIGHT_LV_TWIN, 2, MapColor.COLOR_LIGHT_GRAY);
+    public static final DeferredBlock<CableBlock> STANDARD_LV_TWIN_CABLE =
+            cable(Cables.STANDARD_LV_TWIN, 3, MapColor.COLOR_GRAY);
     public static final DeferredBlock<CableBlock> HEAVY_LV_CABLE = cable(Cables.HEAVY_LV, 4, MapColor.COLOR_ORANGE);
     public static final DeferredBlock<CableBlock> MV_CABLE = cable(Cables.MV, 4, MapColor.COLOR_RED);
 
@@ -312,7 +316,8 @@ public final class KVBlocks {
                     KVBlockEntities.LARGE_ARC_FURNACE));
 
     public static final List<DeferredBlock<CableBlock>> CABLES =
-            List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
+            List.of(LIGHT_LV_CABLE, LIGHT_LV_TWIN_CABLE, STANDARD_LV_CABLE, STANDARD_LV_TWIN_CABLE, HEAVY_LV_CABLE,
+                    MV_CABLE);
 
     private static DeferredBlock<InlineDeviceBlock> inline(String name, InlineDeviceBlock.Type type, MapColor color) {
         return inline(name, type, VoltageClass.LV, color);

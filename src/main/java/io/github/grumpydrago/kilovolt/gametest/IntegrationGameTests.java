@@ -372,7 +372,8 @@ public final class IntegrationGameTests {
         h.runAfterDelay(2, () -> {
             plant.recheck();
             h.assertTrue(plant.isFormed(), "the book's structure forms: " + plant.statusMessage().getString());
-            h.assertTrue(ConductorGuide.all().size() == 7, "the cable chart lists 4 cables and 3 lines");
+            h.assertTrue(ConductorGuide.all().size() == 9,
+                    "the cable chart lists 6 cables (2 of them twin) and 3 lines");
             h.succeed();
         });
     }

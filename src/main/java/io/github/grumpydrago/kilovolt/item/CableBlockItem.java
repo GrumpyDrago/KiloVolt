@@ -45,6 +45,9 @@ public class CableBlockItem extends BlockItem {
         CircuitType circuit = CircuitType.SINGLE_PHASE;
         tooltip.add(Component.translatable("tooltip.kilovolt.cable.rating", Units.amps(spec.ratedAmps()),
                 Units.watts(spec.ratedWatts(volts, circuit)), Units.volts(volts)).withStyle(ChatFormatting.GRAY));
+        if (spec.twoCore()) {
+            tooltip.add(Component.translatable("tooltip.kilovolt.cable.two_core").withStyle(ChatFormatting.GRAY));
+        }
         tooltip.add(Component.translatable("tooltip.kilovolt.cable.run",
                 String.format(Locale.ROOT, "%.0f", spec.maxRunMetres(volts, 0.05, circuit)))
                 .withStyle(ChatFormatting.GRAY));

@@ -43,8 +43,9 @@ public final class KVBlockEntities {
 
     @SuppressWarnings("DataFlowIssue") // the datafixer type may be null
     public static final Supplier<BlockEntityType<CableBlockEntity>> CABLE = BLOCK_ENTITIES.register("cable",
-            () -> BlockEntityType.Builder.of(CableBlockEntity::new, KVBlocks.LIGHT_LV_CABLE.get(),
-                    KVBlocks.STANDARD_LV_CABLE.get(), KVBlocks.HEAVY_LV_CABLE.get(), KVBlocks.MV_CABLE.get()).build(null));
+            () -> BlockEntityType.Builder.of(CableBlockEntity::new,
+                    KVBlocks.CABLES.stream().map(b -> b.get()).toArray(net.minecraft.world.level.block.Block[]::new))
+                    .build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<CreativeGeneratorBlockEntity>> CREATIVE_GENERATOR =

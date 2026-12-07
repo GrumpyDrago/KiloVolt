@@ -705,8 +705,11 @@ public final class GridManager {
         // Reactance: half a block of each side's cable; device contacts have none to speak of
         double metres = 0.5 * ((a.node.cable() != null ? 1 : 0) + (b.node.cable() != null ? 1 : 0));
         double x = CableSpec.CABLE_REACTANCE_PER_METRE * metres * CIRCUIT.nodalOhmsFactor();
+        // A two-core cable carries one phase (and the neutral): the grid picks which, for the whole run.
+        boolean twin = (a.node.cable() != null && a.node.cable().twoCore())
+                || (b.node.cable() != null && b.node.cable().twoCore());
         addBranch(a, b, LinkType.ADJACENT, BranchKind.CONDUCTOR, ohms, x,
-                minRating(a.node.ratedAmps(), b.node.ratedAmps()), true);
+                minRating(a.node.ratedAmps(), b.node.ratedAmps()), true, twin ? Phase.ANY_ONE : Phase.ALL);
     }
 
     private void linkWire(Entry a, Entry b, OverheadWires.Wire wire) {

@@ -9,6 +9,11 @@ public final class Cables {
             new CableSpec("light_lv", VoltageClass.LV, 16, Conductor.COPPER, 1.5);
     public static final CableSpec STANDARD_LV =
             new CableSpec("standard_lv", VoltageClass.LV, 32, Conductor.COPPER, 6);
+    /** Twin (two-core) versions: one phase and the neutral, for single-phase circuits; half the copper. */
+    public static final CableSpec LIGHT_LV_TWIN =
+            new CableSpec("light_lv_twin", VoltageClass.LV, 16, Conductor.COPPER, 1.5, 2);
+    public static final CableSpec STANDARD_LV_TWIN =
+            new CableSpec("standard_lv_twin", VoltageClass.LV, 32, Conductor.COPPER, 6, 2);
     public static final CableSpec HEAVY_LV =
             new CableSpec("heavy_lv", VoltageClass.LV, 100, Conductor.COPPER, 25);
     /** LV aerial bundled cable for overhead runs between poles. */
@@ -22,7 +27,7 @@ public final class Cables {
             new CableSpec("busbar", VoltageClass.LV, 2000, Conductor.COPPER, 1000);
 
     public static final List<CableSpec> ALL =
-            List.of(LIGHT_LV, STANDARD_LV, HEAVY_LV, LV_OVERHEAD, MV, HV, BUSBAR);
+            List.of(LIGHT_LV, LIGHT_LV_TWIN, STANDARD_LV, STANDARD_LV_TWIN, HEAVY_LV, LV_OVERHEAD, MV, HV, BUSBAR);
 
     public static Optional<CableSpec> byId(String id) {
         return ALL.stream().filter(c -> c.id().equals(id)).findFirst();

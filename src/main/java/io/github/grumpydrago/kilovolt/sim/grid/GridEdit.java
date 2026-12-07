@@ -27,7 +27,8 @@ public sealed interface GridEdit {
      * @param reactance series reactance at 50 Hz, ohms, on the same basis as {@code ohms}
      * @param phases    which phases it carries, as a {@link Phase#mask()} (a single-pole breaker, a two-core
      *                  cable); only LV conductors and switches can carry fewer than all three, and only with
-     *                  {@link SimSettings#threePhase()}. The neutral always goes through.
+     *                  {@link SimSettings#threePhase()}. The neutral always goes through. {@link Phase#ANY_ONE}:
+     *                  one phase, chosen by the grid for the whole run (two-core cable).
      */
     record AddBranch(long id, long from, long to, BranchKind kind, CircuitType circuit,
                      double ohms, double ratio, double ratedAmps, boolean closed, double reactance, int phases)

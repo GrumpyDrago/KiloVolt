@@ -85,11 +85,12 @@ final class GridModel {
         if (!nodes.containsKey(e.from()) || !nodes.containsKey(e.to()) || e.from() == e.to()
                 || !(e.ohms() >= 0) || !(e.ratio() > 0) || !(e.ratedAmps() >= 0)
                 || !Double.isFinite(e.ohms()) || !Double.isFinite(e.ratio())
-                || !(e.reactance() >= 0) || !Double.isFinite(e.reactance()) || (e.phases() & Phase.ALL) == 0) {
+                || !(e.reactance() >= 0) || !Double.isFinite(e.reactance()) || ((e.phases() & Phase.ALL) == 0 && e.phases() != Phase.ANY_ONE)) {
             return false;
         }
         branches.put(e.id(), new Branch(e.id(), e.from(), e.to(), e.kind(), e.circuit(),
-                e.ohms(), e.ratio(), e.ratedAmps(), e.closed(), e.reactance(), e.phases() & Phase.ALL));
+                e.ohms(), e.ratio(), e.ratedAmps(), e.closed(), e.reactance(),
+                e.phases() == Phase.ANY_ONE ? Phase.ANY_ONE : e.phases() & Phase.ALL));
         return true;
     }
 

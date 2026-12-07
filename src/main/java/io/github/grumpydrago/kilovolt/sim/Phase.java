@@ -31,6 +31,11 @@ public enum Phase {
 
     /** The mask of all three phases. */
     public static final int ALL = 7;
+    /**
+     * Not a mask: one phase, whichever the grid gives it (a two-core cable). Branches joined by such branches
+     * share a phase: one that reaches them, preferring the one by the run's lowest node id.
+     */
+    public static final int ANY_ONE = 8;
 
     public String label() {
         return this == THREE ? "3φ" : name();

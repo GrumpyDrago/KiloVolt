@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "tag": "c:ingots/copper"
+    },
+    "K": {
+      "tag": "kilovolt:insulation"
+    }
+  },
+  "pattern": [
+    "KCK",
+    "KCK"
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:standard_lv_twin_cable"
+  }
+}

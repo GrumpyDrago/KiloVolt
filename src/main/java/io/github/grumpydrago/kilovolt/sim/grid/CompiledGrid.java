@@ -49,7 +49,10 @@ final class CompiledGrid {
     final double[] branchRated;
     final double[] branchLineFactor;
     final double[] branchX;
-    /** The phases it carries, as a {@link Phase#mask()}: all three except some LV branches in three-phase mode. */
+    /**
+     * The phases it carries, as a {@link Phase#mask()}: all three except some LV branches in three-phase mode. Two-core
+     * cable ({@link Phase#ANY_ONE}) is given its run's phase as the islands are built.
+     */
     final int[] branchPhases;
     /** Per-phase impedance multiplier (and current multiplier back to the equivalent basis): 1 or 3. */
     final double[] branchScale;
@@ -499,6 +502,13 @@ final class CompiledGrid {
                 slack = s;
             }
         }
+        boolean twin = false;
+        for (int b : branches) {
+            twin |= branchPhases[b] == Phase.ANY_ONE;
+        }
+        if (twin) {
+            resolveTwoCore(nodes, branches, slack < 0 ? -1 : sourceNode[slack], scratch);
+        }
         boolean allPhases = true;
         for (int b : branches) {
             allPhases &= branchPhases[b] == Phase.ALL;
@@ -602,6 +612,57 @@ final class CompiledGrid {
         }
         return new Island(id, nodes, branches, loads, byPriority, sources, slack, slackNode, systems, allPhases,
                 balanced);
+    }
+
+    /**
+     * Gives each run of two-core cable ({@link Phase#ANY_ONE} branches joined together) one phase: one that reaches
+     * it from the slack (counting two-core cable as carrying all three), preferring the one its lowest node id
+     * picks, so runs spread over the phases. In a dead island, L1.
+     */
+    private void resolveTwoCore(int[] nodes, int[] branches, int slackNode, int[] scratch) {
+        if (slackNode >= 0) {
+            for (int p = 0; p < 3; p++) {
+                for (int n : nodes) {
+                    scratch[n] = n;
+                }
+                for (int b : branches) {
+                    if (branchPhases[b] == Phase.ANY_ONE || (branchPhases[b] & (1 << p)) != 0) {
+                        union(scratch, branchFrom[b], branchTo[b]);
+                    }
+                }
+                int root = find(scratch, slackNode);
+                for (int n : nodes) {
+                    nodeReached[p][n] = find(scratch, n) == root;
+                }
+            }
+        }
+        for (int n : nodes) {
+            scratch[n] = n;
+        }
+        for (int b : branches) {
+            if (branchPhases[b] == Phase.ANY_ONE) {
+                union(scratch, branchFrom[b], branchTo[b]);
+            }
+        }
+        // Per run (by its root, which union() keeps as the lowest node index): the phases reaching it.
+        java.util.Map<Integer, Integer> reach = new java.util.HashMap<>();
+        for (int b : branches) {
+            if (branchPhases[b] == Phase.ANY_ONE) {
+                int root = find(scratch, branchFrom[b]);
+                int mask = slackNode >= 0 ? reachMask(branchFrom[b]) | reachMask(branchTo[b]) : 0;
+                reach.merge(root, mask, (x, y) -> x | y);
+            }
+        }
+        java.util.Map<Integer, Integer> chosen = new java.util.HashMap<>();
+        reach.forEach((root, mask) -> {
+            Phase preferred = Phase.SINGLE[(int) Math.floorMod(nodeIds[root], 3L)];
+            chosen.put(root, (mask & preferred.mask()) != 0 || mask == 0 ? preferred.mask() : lowest(mask).mask());
+        });
+        for (int b : branches) {
+            if (branchPhases[b] == Phase.ANY_ONE) {
+                branchPhases[b] = chosen.get(find(scratch, branchFrom[b]));
+            }
+        }
     }
 
     /** The phases that reach node {@code n}, as a {@link Phase#mask()}. */

@@ -105,6 +105,33 @@ class PhaseMaskTest {
         assertBalanced(split);
     }
 
+    /**
+     * A run of two-core cable carries one phase: every load on it is on that phase, the one its lowest node id
+     * picks (node 1: L2) when that reaches it.
+     */
+    @Test
+    void twoCoreRunCarriesOnePhase() {
+        SimResult r = run(List.of(line(1, 1, 2, 0.05, Phase.ANY_ONE), line(2, 2, 3, 0.05, Phase.ANY_ONE)),
+                List.of(new GridEdit.AddLoad(1, 2, 0, Phase.L1), new GridEdit.AddLoad(2, 3, 0, Phase.L3)), 1_000);
+        assertEquals(Phase.L2, r.loadPhase(1));
+        assertEquals(Phase.L2, r.loadPhase(2));
+        assertEquals(0, r.branchPhaseAmps(1, 0), 1e-9);
+        assertTrue(r.branchPhaseAmps(1, 1) > 8, "both loads on L2: " + r.branchPhaseAmps(1, 1));
+        assertEquals(1_000, r.loadServedWatts(2), 1e-3);
+        assertBalanced(r);
+    }
+
+    /** Behind a single-pole L1 breaker a two-core run takes L1, whatever it would have picked. */
+    @Test
+    void twoCoreRunTakesThePhaseThatReachesIt() {
+        SimResult r = run(List.of(line(1, 1, 2, 0.05, Phase.L1.mask()), line(2, 2, 3, 0.05, Phase.ANY_ONE)),
+                List.of(new GridEdit.AddLoad(1, 3, 0, Phase.L3)), 1_000);
+        assertEquals(Phase.L1, r.loadPhase(1));
+        assertEquals(1_000, r.loadServedWatts(1), 1e-3);
+        assertTrue(r.branchPhaseAmps(2, 0) > 4, "on L1");
+        assertBalanced(r);
+    }
+
     /** Phases off: masks mean nothing, everything is one 230 V circuit. */
     @Test
     void masksAreIgnoredWithoutPhases() {

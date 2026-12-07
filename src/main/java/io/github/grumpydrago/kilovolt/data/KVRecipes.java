@@ -57,6 +57,16 @@ final class KVRecipes extends RecipeProvider {
                 .define('K', KVTags.Items.INSULATION).define('C', Tags.Items.INGOTS_COPPER)
                 .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
 
+        // Twin cable: one phase and the neutral, half the copper of the four-core.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LIGHT_LV_TWIN_CABLE.get(), 4)
+                .pattern("KCK")
+                .define('K', KVTags.Items.INSULATION).define('C', Tags.Items.INGOTS_COPPER)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.STANDARD_LV_TWIN_CABLE.get(), 4)
+                .pattern("KCK").pattern("KCK")
+                .define('K', KVTags.Items.INSULATION).define('C', Tags.Items.INGOTS_COPPER)
+                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.HEAVY_LV_CABLE.get(), 2)
                 .pattern("KKK").pattern("KBK").pattern("KKK")
                 .define('K', KVTags.Items.INSULATION).define('B', Tags.Items.STORAGE_BLOCKS_COPPER)
@@ -657,6 +667,10 @@ final class KVRecipes extends RecipeProvider {
         // Cable extruder (10 kW): rubber, or PVC (which goes further).
         extrude(out, "light_lv_cable", KVTags.Items.WIRES_COPPER, 1, 1, 8, 1, 12, KVItems.LIGHT_LV_CABLE.get());
         extrude(out, "standard_lv_cable", KVTags.Items.WIRES_COPPER, 2, 1, 6, 1, 8, KVItems.STANDARD_LV_CABLE.get());
+        extrude(out, "light_lv_twin_cable", KVTags.Items.WIRES_COPPER, 1, 1, 16, 1, 24,
+                KVItems.LIGHT_LV_TWIN_CABLE.get());
+        extrude(out, "standard_lv_twin_cable", KVTags.Items.WIRES_COPPER, 2, 1, 12, 1, 16,
+                KVItems.STANDARD_LV_TWIN_CABLE.get());
         extrude(out, "heavy_lv_cable", KVTags.Items.WIRES_COPPER, 6, 2, 4, 1, 6, KVItems.HEAVY_LV_CABLE.get());
         extrude(out, "mv_cable", KVTags.Items.WIRES_ALUMINUM, 3, 2, 4, 1, 6, KVItems.MV_CABLE.get());
         ShapedRecipeBuilder.shaped(RecipeCategory.BUILDING_BLOCKS, KVItems.CONDUIT.get(), 16)

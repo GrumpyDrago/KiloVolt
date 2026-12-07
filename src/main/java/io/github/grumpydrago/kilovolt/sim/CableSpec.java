@@ -9,9 +9,20 @@ package io.github.grumpydrago.kilovolt.sim;
  * @param ratedAmps        continuous current rating before the cable starts to overheat
  * @param conductor        conductor metal
  * @param crossSectionMm2  real-world equivalent cross-section
+ * @param cores            4 for three phases and the neutral; 2 for a twin LV cable (one phase and the neutral)
  */
 public record CableSpec(String id, VoltageClass voltageClass, double ratedAmps,
-                        Conductor conductor, double crossSectionMm2) {
+                        Conductor conductor, double crossSectionMm2, int cores) {
+
+    public CableSpec(String id, VoltageClass voltageClass, double ratedAmps, Conductor conductor,
+                     double crossSectionMm2) {
+        this(id, voltageClass, ratedAmps, conductor, crossSectionMm2, 4);
+    }
+
+    /** One phase and the neutral: a run of it carries whichever single phase the grid gives it. */
+    public boolean twoCore() {
+        return cores == 2;
+    }
 
     /**
      * Series reactance of one conductor at 50 Hz, ohms per metre: about 0.08 Ω/km for a multicore cable, whose

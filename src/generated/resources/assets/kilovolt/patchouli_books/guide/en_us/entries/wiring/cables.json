@@ -12,6 +12,11 @@
       "type": "patchouli:text",
       "text": "book.kilovolt.guide.wiring.cables.1.text",
       "title": "book.kilovolt.guide.wiring.cables.1.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.wiring.cables.2.text",
+      "title": "book.kilovolt.guide.wiring.cables.2.title"
     }
   ],
   "sortnum": 1

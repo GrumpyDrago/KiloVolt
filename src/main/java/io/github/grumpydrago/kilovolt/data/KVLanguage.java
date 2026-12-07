@@ -17,6 +17,10 @@ final class KVLanguage extends LanguageProvider {
 
         add(KVBlocks.LIGHT_LV_CABLE.get(), "Light LV Cable");
         add(KVBlocks.STANDARD_LV_CABLE.get(), "Standard LV Cable");
+        add(KVBlocks.LIGHT_LV_TWIN_CABLE.get(), "Light LV Twin Cable");
+        add(KVBlocks.STANDARD_LV_TWIN_CABLE.get(), "Standard LV Twin Cable");
+        add("tooltip.kilovolt.cable.two_core",
+                "Two-core: one phase and the neutral. A run carries one phase; three-phase machines won't run on it");
         add(KVBlocks.HEAVY_LV_CABLE.get(), "Heavy LV Cable");
         add(KVBlocks.CREATIVE_GENERATOR.get(), "Creative Generator");
         add(KVBlocks.RESISTIVE_HEATER.get(), "Resistive Heater");

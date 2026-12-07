@@ -228,6 +228,11 @@ public final class KVGuideBook implements DataProvider {
                         + "69 kW).$(br)$(l)MV$(): "
                         + "200 A at 11 kV, about 2.2 MW.$(br2)A cable's tooltip says how far it can run "
                         + "before the voltage drop gets too large; sneak for its real size."),
+                text("Twin cable", "$(l)Twin$() Light and Standard cable is two-core: one phase and "
+                        + "the neutral, for half the copper. A run of it carries one phase (the grid spreads runs "
+                        + "over L1, L2 and L3), so it suits lights and small machines; three-phase machines won't "
+                        + "run on it. It doesn't fit in trays: there, a "
+                        + "$(l:kilovolt:protection/breakers)single-pole breaker$() makes a circuit single-phase."),
                 text("Voltage classes", "Insulation is rated for a voltage class. Connect an LV cable to "
                         + "11 kV and it $(l)flashes over$(). Match the cable to the system, and use a "
                         + "transformer between classes.$(br2)JEI and EMI show the whole chart under "

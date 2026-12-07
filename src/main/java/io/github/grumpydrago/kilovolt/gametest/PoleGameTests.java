@@ -163,4 +163,35 @@ public final class PoleGameTests {
                 })
                 .thenSucceed();
     }
+
+    /**
+     * Twin cable carries one phase: two heaters asking for different phases both run on the run's phase, and a
+     * three-phase furnace on it gets nothing.
+     */
+    @GameTest(template = WIDE, timeoutTicks = 300)
+    public static void twinCableCarriesOnePhase(GameTestHelper h) {
+        h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
+        h.setBlock(at(1), KVBlocks.HEAVY_LV_CABLE.get());
+        for (int x = 2; x <= 4; x++) {
+            h.setBlock(at(x), KVBlocks.STANDARD_LV_TWIN_CABLE.get());
+        }
+        heater(h, at(5), Phase.L1);
+        heater(h, new BlockPos(4, 1, 0), Phase.L3);
+        BlockPos furnacePos = new BlockPos(4, 1, 2);
+        h.setBlock(furnacePos, KVBlocks.ARC_FURNACE.get());
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(served(h, at(5)) > 999 && served(h, new BlockPos(4, 1, 0)) > 999,
+                        "both heaters run"))
+                .thenExecute(() -> {
+                    if (!phases(h)) {
+                        return;
+                    }
+                    Phase a = phaseAt(h, at(5));
+                    Phase b = phaseAt(h, new BlockPos(4, 1, 0));
+                    h.assertTrue(a == b && a.single(), "one phase for the run: " + a + ", " + b);
+                    h.assertTrue(!GridManager.get(h.getLevel())
+                            .loadServable(GridManager.NodeKey.block(h.absolutePos(furnacePos))), "no 3φ on twin");
+                })
+                .thenSucceed();
+    }
 }

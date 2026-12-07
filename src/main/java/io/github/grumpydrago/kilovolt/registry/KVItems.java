@@ -27,6 +27,12 @@ public final class KVItems {
             () -> new CableBlockItem(KVBlocks.LIGHT_LV_CABLE.get(), new Item.Properties()));
     public static final DeferredItem<CableBlockItem> STANDARD_LV_CABLE = ITEMS.register("standard_lv_cable",
             () -> new CableBlockItem(KVBlocks.STANDARD_LV_CABLE.get(), new Item.Properties()));
+    public static final DeferredItem<CableBlockItem> LIGHT_LV_TWIN_CABLE = ITEMS.register("light_lv_twin_cable",
+            () -> new CableBlockItem(KVBlocks.LIGHT_LV_TWIN_CABLE.get(), new Item.Properties()));
+
+    public static final DeferredItem<CableBlockItem> STANDARD_LV_TWIN_CABLE = ITEMS.register("standard_lv_twin_cable",
+            () -> new CableBlockItem(KVBlocks.STANDARD_LV_TWIN_CABLE.get(), new Item.Properties()));
+
     public static final DeferredItem<CableBlockItem> HEAVY_LV_CABLE = ITEMS.register("heavy_lv_cable",
             () -> new CableBlockItem(KVBlocks.HEAVY_LV_CABLE.get(), new Item.Properties()));
 
@@ -34,7 +40,8 @@ public final class KVItems {
             () -> new CableBlockItem(KVBlocks.MV_CABLE.get(), new Item.Properties()));
 
     public static final List<DeferredItem<CableBlockItem>> CABLE_ITEMS =
-            List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
+            List.of(LIGHT_LV_CABLE, LIGHT_LV_TWIN_CABLE, STANDARD_LV_CABLE, STANDARD_LV_TWIN_CABLE, HEAVY_LV_CABLE,
+                    MV_CABLE);
 
     public static final DeferredItem<?> CREATIVE_GENERATOR = ITEMS.registerSimpleBlockItem(
             KVBlocks.CREATIVE_GENERATOR, new Item.Properties().rarity(Rarity.EPIC));
