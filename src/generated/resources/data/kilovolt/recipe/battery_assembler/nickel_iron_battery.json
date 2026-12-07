@@ -1,0 +1,22 @@
+{
+  "type": "kilovolt:battery_assembly",
+  "energy": 200000.0,
+  "fluid": {
+    "amount": 1000,
+    "tag": "minecraft:water"
+  },
+  "ingredients": [
+    {
+      "count": 3,
+      "tag": "c:ingots/nickel"
+    },
+    {
+      "count": 1,
+      "item": "kilovolt:caustic_soda"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "kilovolt:nickel_iron_battery"
+  }
+}

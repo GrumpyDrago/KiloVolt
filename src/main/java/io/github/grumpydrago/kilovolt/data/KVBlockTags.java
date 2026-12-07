@@ -52,10 +52,24 @@ final class KVBlockTags extends BlockTagsProvider {
         var pickaxe = tag(BlockTags.MINEABLE_WITH_PICKAXE);
         KVBlocks.ORES.forEach(b -> pickaxe.add(b.get()));
         KVBlocks.METAL_BLOCKS.forEach(b -> pickaxe.add(b.get()));
-        pickaxe.add(KVBlocks.ARC_FURNACE.get(), KVBlocks.ELECTROLYTIC_CELL.get());
+        KVBlocks.MACHINES.forEach(b -> pickaxe.add(b.get()));
+        pickaxe.add(KVBlocks.ROCK_SALT_ORE.get(), KVBlocks.ELECTRIC_PUMP.get(), KVBlocks.COMPRESSOR_CASING.get(),
+                KVBlocks.COMBUSTION_CHAMBER.get(), KVBlocks.FUEL_INTAKE.get(), KVBlocks.GAS_TURBINE_CONTROLLER.get(),
+                KVBlocks.REFRACTORY_CASING.get(), KVBlocks.GRAPHITE_ELECTRODE.get(), KVBlocks.FURNACE_TRANSFORMER.get(),
+                KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get());
+        var stoneTool = tag(BlockTags.NEEDS_STONE_TOOL);
+        KVBlocks.MACHINES.forEach(b -> stoneTool.add(b.get()));
+        stoneTool.add(KVBlocks.ELECTRIC_PUMP.get());
+        tag(BlockTags.NEEDS_IRON_TOOL).add(KVBlocks.COMPRESSOR_CASING.get(), KVBlocks.COMBUSTION_CHAMBER.get(),
+                KVBlocks.FUEL_INTAKE.get(), KVBlocks.GAS_TURBINE_CONTROLLER.get(), KVBlocks.REFRACTORY_CASING.get(),
+                KVBlocks.GRAPHITE_ELECTRODE.get(), KVBlocks.FURNACE_TRANSFORMER.get(),
+                KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get());
+        tag(KVTags.Blocks.ORES_SALT).add(KVBlocks.ROCK_SALT_ORE.get());
+        tag(Tags.Blocks.ORES).addTag(KVTags.Blocks.ORES_SALT);
+        tag(Tags.Blocks.ORES_IN_GROUND_STONE).add(KVBlocks.ROCK_SALT_ORE.get());
         tag(BlockTags.NEEDS_STONE_TOOL).add(KVBlocks.BAUXITE_ORE.get(), KVBlocks.DEEPSLATE_BAUXITE_ORE.get(),
                 KVBlocks.GALENA_ORE.get(), KVBlocks.DEEPSLATE_GALENA_ORE.get(), KVBlocks.LEAD_BLOCK.get(),
-                KVBlocks.ALUMINIUM_BLOCK.get(), KVBlocks.ARC_FURNACE.get(), KVBlocks.ELECTROLYTIC_CELL.get());
+                KVBlocks.ALUMINIUM_BLOCK.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(KVBlocks.NICKEL_ORE.get(), KVBlocks.DEEPSLATE_NICKEL_ORE.get(),
                 KVBlocks.SPODUMENE_ORE.get(), KVBlocks.DEEPSLATE_SPODUMENE_ORE.get(), KVBlocks.NICKEL_BLOCK.get(),
                 KVBlocks.STEEL_BLOCK.get());

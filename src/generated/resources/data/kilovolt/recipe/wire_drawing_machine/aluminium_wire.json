@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:wire_drawing",
+  "energy": 25000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ingots/aluminum"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "kilovolt:aluminium_wire"
+  }
+}

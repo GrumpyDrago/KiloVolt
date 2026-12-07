@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "K": {
+      "item": "kilovolt:standard_lv_cable"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "DPD",
+    "IQI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:wafer_saw"
+  }
+}

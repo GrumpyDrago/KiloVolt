@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "front": "kilovolt:block/flotation_cell_front_active",
+    "side": "kilovolt:block/flotation_cell_side",
+    "top": "kilovolt:block/flotation_cell_top"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:chlor_alkali_cell",
+  "name": "book.kilovolt.guide.materials.chemistry",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:hydrogen_electrolyser",
+      "text": "book.kilovolt.guide.materials.chemistry.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:chlor_alkali_cell",
+      "text": "book.kilovolt.guide.materials.chemistry.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:polymer_reactor",
+      "text": "book.kilovolt.guide.materials.chemistry.2.text"
+    }
+  ],
+  "sortnum": 6
+}

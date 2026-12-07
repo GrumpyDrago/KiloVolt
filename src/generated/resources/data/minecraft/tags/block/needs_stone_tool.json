@@ -1,12 +1,27 @@
 {
   "values": [
+    "kilovolt:arc_furnace",
+    "kilovolt:electrolytic_cell",
+    "kilovolt:jaw_crusher",
+    "kilovolt:induction_furnace",
+    "kilovolt:wire_drawing_machine",
+    "kilovolt:flotation_cell",
+    "kilovolt:rolling_mill",
+    "kilovolt:coil_winder",
+    "kilovolt:cable_extruder",
+    "kilovolt:hydrogen_electrolyser",
+    "kilovolt:chlor_alkali_cell",
+    "kilovolt:polymer_reactor",
+    "kilovolt:crystal_puller",
+    "kilovolt:wafer_saw",
+    "kilovolt:pcb_etcher",
+    "kilovolt:battery_assembler",
+    "kilovolt:electric_pump",
     "kilovolt:bauxite_ore",
     "kilovolt:deepslate_bauxite_ore",
     "kilovolt:galena_ore",
     "kilovolt:deepslate_galena_ore",
     "kilovolt:lead_block",
-    "kilovolt:aluminium_block",
-    "kilovolt:arc_furnace",
-    "kilovolt:electrolytic_cell"
+    "kilovolt:aluminium_block"
   ]
 }

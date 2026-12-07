@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:crystal_growing",
+  "energy": 2400000.0,
+  "ingredients": [
+    {
+      "count": 4,
+      "tag": "c:silicon"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:silicon_boule"
+  }
+}

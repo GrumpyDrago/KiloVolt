@@ -32,6 +32,9 @@ import io.github.grumpydrago.kilovolt.sim.Cables;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.sim.storage.BatteryChemistry;
 import io.github.grumpydrago.kilovolt.block.MachineBlock;
+import io.github.grumpydrago.kilovolt.block.FurnaceControllerBlock;
+import io.github.grumpydrago.kilovolt.block.PumpBlock;
+import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.world.level.block.SoundType;
@@ -249,13 +252,58 @@ public final class KVBlocks {
     public static final List<DeferredBlock<Block>> METAL_BLOCKS =
             List.of(ALUMINIUM_BLOCK, LEAD_BLOCK, NICKEL_BLOCK, STEEL_BLOCK);
 
-    public static final DeferredBlock<MachineBlock> ARC_FURNACE = BLOCKS.register("arc_furnace",
-            () -> new MachineBlock(io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine.ARC_FURNACE,
-                    heavy(MapColor.COLOR_GRAY).lightLevel(s -> s.getValue(MachineBlock.ACTIVE) ? 9 : 0),
-                    KVBlockEntities.ELECTRIC_MACHINE));
-    public static final DeferredBlock<MachineBlock> ELECTROLYTIC_CELL = BLOCKS.register("electrolytic_cell",
-            () -> new MachineBlock(io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine.ELECTROLYTIC_CELL,
-                    heavy(MapColor.COLOR_LIGHT_GRAY), KVBlockEntities.ELECTRIC_MACHINE));
+    public static final DeferredBlock<MachineBlock> ARC_FURNACE = machine(Machine.ARC_FURNACE, MapColor.COLOR_GRAY, 9);
+    public static final DeferredBlock<MachineBlock> ELECTROLYTIC_CELL = machine(Machine.ELECTROLYTIC_CELL,
+            MapColor.COLOR_LIGHT_GRAY, 0);
+
+    // ---- Processing machines ----
+    public static final DeferredBlock<Block> ROCK_SALT_ORE = ore("rock_salt_ore", false, 0, 1);
+    public static final DeferredBlock<MachineBlock> JAW_CRUSHER = machine(Machine.JAW_CRUSHER, MapColor.COLOR_YELLOW, 0);
+    public static final DeferredBlock<MachineBlock> INDUCTION_FURNACE = machine(Machine.INDUCTION_FURNACE,
+            MapColor.COLOR_GRAY, 11);
+    public static final DeferredBlock<MachineBlock> WIRE_DRAWING_MACHINE = machine(Machine.WIRE_DRAWING_MACHINE,
+            MapColor.COLOR_ORANGE, 0);
+    public static final DeferredBlock<PumpBlock> ELECTRIC_PUMP = BLOCKS.register("electric_pump",
+            () -> new PumpBlock(heavy(MapColor.COLOR_BLUE), KVBlockEntities.ELECTRIC_PUMP));
+    public static final DeferredBlock<MachineBlock> FLOTATION_CELL = machine(Machine.FLOTATION_CELL,
+            MapColor.COLOR_CYAN, 0);
+    public static final DeferredBlock<MachineBlock> ROLLING_MILL = machine(Machine.ROLLING_MILL, MapColor.METAL, 0);
+    public static final DeferredBlock<MachineBlock> COIL_WINDER = machine(Machine.COIL_WINDER, MapColor.COLOR_ORANGE, 0);
+    public static final DeferredBlock<MachineBlock> CABLE_EXTRUDER = machine(Machine.CABLE_EXTRUDER,
+            MapColor.COLOR_BLACK, 0);
+    public static final DeferredBlock<MachineBlock> HYDROGEN_ELECTROLYSER = machine(Machine.HYDROGEN_ELECTROLYSER,
+            MapColor.SNOW, 0);
+    public static final DeferredBlock<MachineBlock> CHLOR_ALKALI_CELL = machine(Machine.CHLOR_ALKALI_CELL,
+            MapColor.COLOR_LIGHT_GREEN, 0);
+    public static final DeferredBlock<MachineBlock> POLYMER_REACTOR = machine(Machine.POLYMER_REACTOR,
+            MapColor.COLOR_LIGHT_GRAY, 0);
+    public static final DeferredBlock<MachineBlock> CRYSTAL_PULLER = machine(Machine.CRYSTAL_PULLER,
+            MapColor.COLOR_LIGHT_GRAY, 7);
+    public static final DeferredBlock<MachineBlock> WAFER_SAW = machine(Machine.WAFER_SAW, MapColor.METAL, 0);
+    public static final DeferredBlock<MachineBlock> PCB_ETCHER = machine(Machine.PCB_ETCHER, MapColor.COLOR_GREEN, 0);
+    public static final DeferredBlock<MachineBlock> BATTERY_ASSEMBLER = machine(Machine.BATTERY_ASSEMBLER,
+            MapColor.COLOR_LIGHT_BLUE, 0);
+    /** Every single-block electric machine, in tier order. */
+    public static final List<DeferredBlock<MachineBlock>> MACHINES = List.of(ARC_FURNACE, ELECTROLYTIC_CELL,
+            JAW_CRUSHER, INDUCTION_FURNACE, WIRE_DRAWING_MACHINE, FLOTATION_CELL, ROLLING_MILL, COIL_WINDER,
+            CABLE_EXTRUDER, HYDROGEN_ELECTROLYSER, CHLOR_ALKALI_CELL, POLYMER_REACTOR, CRYSTAL_PULLER, WAFER_SAW,
+            PCB_ETCHER, BATTERY_ASSEMBLER);
+
+    // ---- Gas turbine station and large arc furnace ----
+    public static final DeferredBlock<Block> COMPRESSOR_CASING = casing("compressor_casing", MapColor.COLOR_LIGHT_GRAY);
+    public static final DeferredBlock<Block> COMBUSTION_CHAMBER = casing("combustion_chamber", MapColor.COLOR_ORANGE);
+    public static final DeferredBlock<PortBlock> FUEL_INTAKE = BLOCKS.register("fuel_intake",
+            () -> new PortBlock("fuel_intake", heavy(MapColor.COLOR_YELLOW), KVBlockEntities.FUEL_INTAKE));
+    public static final DeferredBlock<PlantControllerBlock> GAS_TURBINE_CONTROLLER = controller(
+            "gas_turbine_controller", 3, MapColor.COLOR_LIGHT_GRAY, KVBlockEntities.GAS_TURBINE);
+    public static final DeferredBlock<Block> REFRACTORY_CASING = casing("refractory_casing", MapColor.TERRACOTTA_WHITE);
+    public static final DeferredBlock<Block> GRAPHITE_ELECTRODE = casing("graphite_electrode", MapColor.COLOR_BLACK);
+    public static final DeferredBlock<GeneratorTerminalBlock> FURNACE_TRANSFORMER = BLOCKS.register(
+            "furnace_transformer", () -> new GeneratorTerminalBlock(heavy(MapColor.COLOR_GRAY), "furnace_transformer"));
+    public static final DeferredBlock<FurnaceControllerBlock> LARGE_ARC_FURNACE_CONTROLLER = BLOCKS.register(
+            "large_arc_furnace_controller", () -> new FurnaceControllerBlock("large_arc_furnace_controller", 3,
+                    heavy(MapColor.COLOR_GRAY).lightLevel(s -> s.getValue(PlantControllerBlock.FORMED) ? 4 : 0),
+                    KVBlockEntities.LARGE_ARC_FURNACE));
 
     public static final List<DeferredBlock<CableBlock>> CABLES =
             List.of(LIGHT_LV_CABLE, STANDARD_LV_CABLE, HEAVY_LV_CABLE, MV_CABLE);
@@ -278,6 +326,11 @@ public final class KVBlocks {
                 .instrument(net.minecraft.world.level.block.state.properties.NoteBlockInstrument.BASEDRUM)
                 .requiresCorrectToolForDrops().strength(deepslate ? 4.5f : 3f, 3f)
                 .sound(deepslate ? SoundType.DEEPSLATE : SoundType.STONE)));
+    }
+
+    private static DeferredBlock<MachineBlock> machine(Machine machine, MapColor color, int light) {
+        return BLOCKS.register(machine.block, () -> new MachineBlock(machine, heavy(color)
+                .lightLevel(s -> s.getValue(MachineBlock.ACTIVE) ? light : 0), KVBlockEntities.ELECTRIC_MACHINE));
     }
 
     private static DeferredBlock<Block> metal(String name, MapColor color) {

@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:crushing",
+  "energy": 30000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ores/salt"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:salt"
+  }
+}

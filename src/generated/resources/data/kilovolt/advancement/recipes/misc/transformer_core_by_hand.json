@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_electrical_steel": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#c:ingots/electrical_steel"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:transformer_core_by_hand"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_electrical_steel"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:transformer_core_by_hand"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:rolling",
+  "energy": 20000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ingots/lead"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:lead_sheet"
+  }
+}

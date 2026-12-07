@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "K": {
+      "item": "kilovolt:heavy_lv_cable"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "FPF",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:cable_extruder"
+  }
+}

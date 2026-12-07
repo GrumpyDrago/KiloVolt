@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/refractory_casing",
+    "side": "kilovolt:block/furnace_transformer_side",
+    "top": "kilovolt:block/furnace_transformer_top"
+  }
+}

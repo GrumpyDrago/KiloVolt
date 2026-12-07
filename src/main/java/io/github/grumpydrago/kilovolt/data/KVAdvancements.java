@@ -30,7 +30,8 @@ final class KVAdvancements implements AdvancementProvider.AdvancementGenerator {
     static final String[] IDS = {"root", "safety", "shocked", "lockout", "dressed", "outlet", "arc_furnace",
             "silicon", "solar", "steel", "electrical_steel", "transformer", "electrolysis", "aluminium", "mv_cable",
             "hv_line", "batteries", "powerhouse", "black_start", "megawatt", "synchronised", "load_shed",
-            "plant_tripped", "lightning_clamped"};
+            "plant_tripped", "lightning_clamped", "crusher", "flotation", "rubber", "pvc", "wafer",
+            "advanced_circuit", "gas_turbine", "large_arc_furnace"};
 
     private static final ResourceLocation BACKGROUND =
             ResourceLocation.withDefaultNamespace("textures/block/smooth_stone.png");
@@ -75,12 +76,20 @@ final class KVAdvancements implements AdvancementProvider.AdvancementGenerator {
         AdvancementHolder aluminium = item(cell, "aluminium", KVItems.ALUMINIUM_INGOT.get(), AdvancementType.TASK);
         AdvancementHolder mv = item(aluminium, "mv_cable", KVItems.MV_CABLE.get(), AdvancementType.TASK);
         item(mv, "hv_line", KVItems.HV_OVERHEAD_LINE.get(), AdvancementType.GOAL);
+        AdvancementHolder crusher = item(root, "crusher", KVItems.JAW_CRUSHER.get(), AdvancementType.TASK);
+        item(crusher, "flotation", KVItems.COPPER_CONCENTRATE.get(), AdvancementType.TASK);
+        AdvancementHolder rubber = item(crusher, "rubber", KVItems.RUBBER.get(), AdvancementType.TASK);
+        item(rubber, "pvc", KVItems.PVC.get(), AdvancementType.GOAL);
+        AdvancementHolder wafer = item(silicon, "wafer", KVItems.SILICON_WAFER.get(), AdvancementType.TASK);
+        item(wafer, "advanced_circuit", KVItems.ADVANCED_CIRCUIT_BOARD.get(), AdvancementType.GOAL);
+        item(furnace, "large_arc_furnace", KVItems.LARGE_ARC_FURNACE_CONTROLLER.get(), AdvancementType.GOAL);
         save(root, "batteries", KVItems.LEAD_ACID_BATTERY.get(), AdvancementType.TASK, false,
                 has(KVItems.LEAD_ACID_BATTERY.get()), has(KVItems.NICKEL_IRON_BATTERY.get()),
                 has(KVItems.LFP_BATTERY.get()));
 
         AdvancementHolder plant = milestone(root, "powerhouse", KVItems.STEAM_PLANT_CONTROLLER.get(),
                 Milestone.PLANT_FORMED, AdvancementType.GOAL);
+        item(plant, "gas_turbine", KVItems.GAS_TURBINE_CONTROLLER.get(), AdvancementType.GOAL);
         milestone(plant, "black_start", KVItems.FIREBOX_HATCH.get(), Milestone.BLACK_START, AdvancementType.TASK);
         milestone(plant, "megawatt", KVItems.GRID_MONITOR.get(), Milestone.MEGAWATT, AdvancementType.CHALLENGE);
         milestone(plant, "synchronised", KVItems.MV_CIRCUIT_BREAKER.get(), Milestone.SYNCHRONISED,

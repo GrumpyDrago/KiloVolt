@@ -1,0 +1,13 @@
+{
+  "type": "kilovolt:water_electrolysis",
+  "energy": 900000.0,
+  "fluid": {
+    "amount": 100,
+    "tag": "minecraft:water"
+  },
+  "fluid_result": {
+    "amount": 100,
+    "id": "kilovolt:hydrogen"
+  },
+  "fuel_scaled": true
+}

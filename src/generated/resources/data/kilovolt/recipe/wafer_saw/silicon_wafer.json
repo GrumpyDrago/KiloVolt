@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:wafer_sawing",
+  "energy": 120000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "kilovolt:silicon_boule"
+    }
+  ],
+  "result": {
+    "count": 8,
+    "id": "kilovolt:silicon_wafer"
+  }
+}

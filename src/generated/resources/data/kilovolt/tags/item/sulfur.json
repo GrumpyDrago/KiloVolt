@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#c:dusts/sulfur",
+    "minecraft:gunpowder",
+    {
+      "id": "#c:gems/sulfur",
+      "required": false
+    }
+  ]
+}

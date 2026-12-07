@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "front": "kilovolt:block/battery_assembler_front",
+    "side": "kilovolt:block/battery_assembler_side",
+    "top": "kilovolt:block/battery_assembler_top"
+  }
+}

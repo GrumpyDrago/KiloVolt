@@ -252,6 +252,61 @@ final class KVBlockStates extends BlockStateProvider {
         for (var item : KVItems.MATERIALS) {
             itemModels().basicItem(item.get());
         }
+        processing();
+    }
+
+    /**
+     * The processing machines (a front that lights up when working, a top, sides and the shared machine base),
+     * the pump, rock salt, and the gas turbine and large arc furnace parts.
+     */
+    private void processing() {
+        ResourceLocation stone = mcLoc("block/stone");
+        BlockModelBuilder salt = models().getBuilder("rock_salt_ore")
+                .parent(models().getExistingFile(mcLoc("block/block"))).renderType("cutout")
+                .texture("particle", stone).texture("base", stone).texture("overlay", tex("rock_salt_ore_overlay"))
+                .element().allFaces((d, f) -> f.texture("#base").cullface(d)).end()
+                .element().allFaces((d, f) -> f.texture("#overlay").cullface(d)).end();
+        simpleBlock(KVBlocks.ROCK_SALT_ORE.get(), salt);
+        simpleBlockItem(KVBlocks.ROCK_SALT_ORE.get(), salt);
+
+        for (var machine : KVBlocks.MACHINES) {
+            String name = machine.getId().getPath();
+            if (machine == KVBlocks.ARC_FURNACE || machine == KVBlocks.ELECTROLYTIC_CELL) {
+                continue;
+            }
+            ModelFile idle = models().orientableWithBottom(name, tex(name + "_side"), tex(name + "_front"),
+                    tex("machine_bottom"), tex(name + "_top"));
+            ModelFile active = models().orientableWithBottom(name + "_active", tex(name + "_side"),
+                    tex(name + "_front_active"), tex("machine_bottom"), tex(name + "_top"));
+            facingWithActive(machine.get(), io.github.grumpydrago.kilovolt.block.MachineBlock.FACING,
+                    io.github.grumpydrago.kilovolt.block.MachineBlock.ACTIVE, idle, active);
+        }
+        ModelFile pump = models().cubeBottomTop("electric_pump", tex("electric_pump_side"), tex("machine_bottom"),
+                tex("electric_pump_top"));
+        simpleBlock(KVBlocks.ELECTRIC_PUMP.get(), pump);
+        simpleBlockItem(KVBlocks.ELECTRIC_PUMP.get(), pump);
+
+        for (var casing : java.util.List.of(KVBlocks.COMPRESSOR_CASING, KVBlocks.COMBUSTION_CHAMBER,
+                KVBlocks.FUEL_INTAKE, KVBlocks.REFRACTORY_CASING)) {
+            cubeWithItem(casing.get(), casing.getId().getPath());
+        }
+        ModelFile electrode = models().cubeColumn("graphite_electrode", tex("graphite_electrode_side"),
+                tex("graphite_electrode_top"));
+        simpleBlock(KVBlocks.GRAPHITE_ELECTRODE.get(), electrode);
+        simpleBlockItem(KVBlocks.GRAPHITE_ELECTRODE.get(), electrode);
+        ModelFile transformer = models().cubeBottomTop("furnace_transformer", tex("furnace_transformer_side"),
+                tex("refractory_casing"), tex("furnace_transformer_top"));
+        simpleBlock(KVBlocks.FURNACE_TRANSFORMER.get(), transformer);
+        simpleBlockItem(KVBlocks.FURNACE_TRANSFORMER.get(), transformer);
+        controller(KVBlocks.GAS_TURBINE_CONTROLLER.get(), "gas_turbine_controller", "compressor_casing");
+        controller(KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get(), "large_arc_furnace_controller", "refractory_casing");
+
+        for (var item : KVItems.PROCESSED) {
+            itemModels().basicItem(item.get());
+        }
+        for (var gas : io.github.grumpydrago.kilovolt.registry.KVFluids.GASES) {
+            itemModels().basicItem(gas.bucket().get());
+        }
     }
 
     /** Phase 8: casings, ports, and controllers (front faces the player, i.e. away from FACING). */

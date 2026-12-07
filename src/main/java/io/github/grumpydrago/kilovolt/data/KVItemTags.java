@@ -56,7 +56,7 @@ final class KVItemTags extends ItemTagsProvider {
 
         // Accepted in recipes: ours or vanilla's, plus other mods' equivalents (optional: fine if absent).
         tag(KVTags.Items.INSULATION).add(net.minecraft.world.item.Items.DRIED_KELP)
-                .addOptionalTag(c("rubbers")).addOptionalTag(c("rubber")).addOptionalTag(c("plastics"))
+                .add(KVItems.RUBBER.get(), KVItems.PVC.get()).addOptionalTag(c("rubbers")).addOptionalTag(c("rubber")).addOptionalTag(c("plastics"))
                 .addOptionalTag(c("plastic")).addOptionalTag(c("plates/plastic")).addOptionalTag(c("sheets/plastic"));
         tag(KVTags.Items.REDUCTANTS).addTag(ItemTags.COALS)
                 .addOptionalTag(c("coal_coke")).addOptionalTag(c("gems/coal_coke")).addOptionalTag(c("dusts/coal_coke"))
@@ -65,6 +65,27 @@ final class KVItemTags extends ItemTagsProvider {
         tag(KVTags.Items.LITHIUM).addTag(KVTags.Items.DUSTS_LITHIUM_CARBONATE)
                 .addOptionalTag(c("dusts/lithium")).addOptionalTag(c("ingots/lithium"));
         tag(KVTags.Items.CIRCUITS).add(KVItems.CIRCUIT_BOARD.get()).addOptionalTag(c("circuits/basic"));
+        tag(KVTags.Items.ADVANCED_CIRCUITS).add(KVItems.ADVANCED_CIRCUIT_BOARD.get())
+                .addOptionalTag(c("circuits/advanced"));
+        tag(KVTags.Items.RUBBER).add(KVItems.RUBBER.get()).addOptionalTag(c("rubbers")).addOptionalTag(c("rubber"));
+        tag(KVTags.Items.PVC).add(KVItems.PVC.get()).addOptionalTag(c("plastics/pvc")).addOptionalTag(c("plastics"))
+                .addOptionalTag(c("plastic")).addOptionalTag(c("plates/plastic")).addOptionalTag(c("sheets/plastic"));
+        tag(KVTags.Items.DUSTS_SULFUR).add(KVItems.SULFUR.get());
+        tag(KVTags.Items.SULFUR).addTag(KVTags.Items.DUSTS_SULFUR).add(net.minecraft.world.item.Items.GUNPOWDER)
+                .addOptionalTag(c("gems/sulfur"));
+        tag(KVTags.Items.LIMESTONE).add(net.minecraft.world.item.Items.CALCITE,
+                net.minecraft.world.item.Items.DRIPSTONE_BLOCK).addOptionalTag(c("stones/limestone"))
+                .addOptionalTag(c("limestone"));
+        tag(KVTags.Items.LATEX_PLANTS).add(net.minecraft.world.item.Items.DANDELION);
+        tag(KVTags.Items.DUSTS_SALT).add(KVItems.SALT.get());
+        tag(KVTags.Items.WIRES_COPPER).add(KVItems.COPPER_WIRE.get());
+        tag(KVTags.Items.WIRES_ALUMINUM).add(KVItems.ALUMINIUM_WIRE.get());
+        tag(KVTags.Items.PLATES_STEEL).add(KVItems.STEEL_SHEET.get());
+        tag(KVTags.Items.PLATES_COPPER).add(KVItems.COPPER_SHEET.get());
+        tag(KVTags.Items.PLATES_ALUMINUM).add(KVItems.ALUMINIUM_SHEET.get());
+        tag(KVTags.Items.PLATES_LEAD).add(KVItems.LEAD_SHEET.get());
+        tag(Tags.Items.DUSTS).addTags(KVTags.Items.DUSTS_SALT, KVTags.Items.DUSTS_SULFUR);
+        copy(KVTags.Blocks.ORES_SALT, KVTags.Items.ORES_SALT);
 
         tag(ItemTags.BEACON_PAYMENT_ITEMS).add(KVItems.ALUMINIUM_INGOT.get(), KVItems.LEAD_INGOT.get(),
                 KVItems.NICKEL_INGOT.get(), KVItems.STEEL_INGOT.get());

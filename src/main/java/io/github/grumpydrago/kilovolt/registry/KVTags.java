@@ -54,6 +54,28 @@ public final class KVTags {
         public static final TagKey<Item> LITHIUM = kv("lithium");
         /** Control electronics: our circuit board, or another mod's basic circuit. */
         public static final TagKey<Item> CIRCUITS = kv("circuits");
+        /** Advanced electronics: our advanced circuit board, or another mod's advanced circuit. */
+        public static final TagKey<Item> ADVANCED_CIRCUITS = kv("advanced_circuits");
+        /** Vulcanised rubber: ours or any mod's. */
+        public static final TagKey<Item> RUBBER = kv("rubber");
+        /** PVC: ours or any mod's plastic. */
+        public static final TagKey<Item> PVC = kv("pvc");
+        /** Sulfur for vulcanising and batteries: ours, other mods' sulfur dust, or gunpowder. */
+        public static final TagKey<Item> SULFUR = kv("sulfur");
+        /** Limestone for quicklime: calcite or dripstone, or other mods' limestone. */
+        public static final TagKey<Item> LIMESTONE = kv("limestone");
+        /** Plants the jaw crusher presses for latex. */
+        public static final TagKey<Item> LATEX_PLANTS = kv("latex_plants");
+
+        public static final TagKey<Item> DUSTS_SALT = c("dusts/salt");
+        public static final TagKey<Item> DUSTS_SULFUR = c("dusts/sulfur");
+        public static final TagKey<Item> ORES_SALT = c("ores/salt");
+        public static final TagKey<Item> WIRES_COPPER = c("wires/copper");
+        public static final TagKey<Item> WIRES_ALUMINUM = c("wires/aluminum");
+        public static final TagKey<Item> PLATES_STEEL = c("plates/steel");
+        public static final TagKey<Item> PLATES_COPPER = c("plates/copper");
+        public static final TagKey<Item> PLATES_ALUMINUM = c("plates/aluminum");
+        public static final TagKey<Item> PLATES_LEAD = c("plates/lead");
 
         private static TagKey<Item> c(String path) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("c", path));
@@ -61,6 +83,17 @@ public final class KVTags {
 
         private static TagKey<Item> kv(String path) {
             return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath("kilovolt", path));
+        }
+    }
+
+    public static final class Fluids {
+        private Fluids() {}
+
+        public static final TagKey<net.minecraft.world.level.material.Fluid> HYDROGEN = c("hydrogen");
+        public static final TagKey<net.minecraft.world.level.material.Fluid> CHLORINE = c("chlorine");
+
+        private static TagKey<net.minecraft.world.level.material.Fluid> c(String path) {
+            return TagKey.create(Registries.FLUID, ResourceLocation.fromNamespaceAndPath("c", path));
         }
     }
 
@@ -75,6 +108,7 @@ public final class KVTags {
         public static final TagKey<Block> STORAGE_LEAD = c("storage_blocks/lead");
         public static final TagKey<Block> STORAGE_NICKEL = c("storage_blocks/nickel");
         public static final TagKey<Block> STORAGE_STEEL = c("storage_blocks/steel");
+        public static final TagKey<Block> ORES_SALT = c("ores/salt");
 
         private static TagKey<Block> c(String path) {
             return TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("c", path));

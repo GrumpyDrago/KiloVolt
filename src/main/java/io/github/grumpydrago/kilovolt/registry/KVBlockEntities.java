@@ -189,7 +189,28 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity>>
             ELECTRIC_MACHINE = BLOCK_ENTITIES.register("electric_machine", () -> BlockEntityType.Builder.of(
                     io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity::new,
-                    KVBlocks.ARC_FURNACE.get(), KVBlocks.ELECTROLYTIC_CELL.get()).build(null));
+                    KVBlocks.MACHINES.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.ElectricPumpBlockEntity>>
+            ELECTRIC_PUMP = BLOCK_ENTITIES.register("electric_pump", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.ElectricPumpBlockEntity::new,
+                    KVBlocks.ELECTRIC_PUMP.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.multiblock.FuelIntakeBlockEntity>>
+            FUEL_INTAKE = BLOCK_ENTITIES.register("fuel_intake", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.multiblock.FuelIntakeBlockEntity::new,
+                    KVBlocks.FUEL_INTAKE.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.multiblock.GasTurbineBlockEntity>>
+            GAS_TURBINE = BLOCK_ENTITIES.register("gas_turbine", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.multiblock.GasTurbineBlockEntity::new,
+                    KVBlocks.GAS_TURBINE_CONTROLLER.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.multiblock.LargeArcFurnaceBlockEntity>>
+            LARGE_ARC_FURNACE = BLOCK_ENTITIES.register("large_arc_furnace", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.multiblock.LargeArcFurnaceBlockEntity::new,
+                    KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get()).build(null));
 
     /**
      * FE capabilities: the outlet offers leftover energy for extraction; the load bank accepts.
@@ -208,6 +229,12 @@ public final class KVBlockEntities {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FIREBOX_HATCH.get(),
                 (be, side) -> fillOnly(be.tank()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ELECTRIC_MACHINE.get(), (be, side) -> be.io());
+        // Machines with tanks: pipes fill the input tank and drain the output tank.
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ELECTRIC_MACHINE.get(), (be, side) -> be.fluids());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ELECTRIC_PUMP.get(), (be, side) -> be.output());
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FUEL_INTAKE.get(),
+                (be, side) -> fillOnly(be.tank()));
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, LARGE_ARC_FURNACE.get(), (be, side) -> be.io());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
                 (be, side) -> be.energyPort());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),
@@ -252,6 +279,48 @@ public final class KVBlockEntities {
             @Override
             public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
                 return net.neoforged.neoforge.fluids.FluidStack.EMPTY;
+            }
+        };
+    }
+
+    /** A view of {@code tank} that gives fluid out but takes none in. */
+    public static net.neoforged.neoforge.fluids.capability.IFluidHandler drainOnly(
+            net.neoforged.neoforge.fluids.capability.IFluidHandler tank) {
+        return new net.neoforged.neoforge.fluids.capability.IFluidHandler() {
+            @Override
+            public int getTanks() {
+                return tank.getTanks();
+            }
+
+            @Override
+            public net.neoforged.neoforge.fluids.FluidStack getFluidInTank(int i) {
+                return tank.getFluidInTank(i);
+            }
+
+            @Override
+            public int getTankCapacity(int i) {
+                return tank.getTankCapacity(i);
+            }
+
+            @Override
+            public boolean isFluidValid(int i, net.neoforged.neoforge.fluids.FluidStack stack) {
+                return false;
+            }
+
+            @Override
+            public int fill(net.neoforged.neoforge.fluids.FluidStack resource, FluidAction action) {
+                return 0;
+            }
+
+            @Override
+            public net.neoforged.neoforge.fluids.FluidStack drain(net.neoforged.neoforge.fluids.FluidStack resource,
+                                                                  FluidAction action) {
+                return tank.drain(resource, action);
+            }
+
+            @Override
+            public net.neoforged.neoforge.fluids.FluidStack drain(int maxDrain, FluidAction action) {
+                return tank.drain(maxDrain, action);
             }
         };
     }

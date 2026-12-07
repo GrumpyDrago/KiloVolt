@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "E": {
+      "tag": "c:ingots/electrical_steel"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "EIE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:transformer_core"
+  }
+}

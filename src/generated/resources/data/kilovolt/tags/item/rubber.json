@@ -1,0 +1,13 @@
+{
+  "values": [
+    "kilovolt:rubber",
+    {
+      "id": "#c:rubbers",
+      "required": false
+    },
+    {
+      "id": "#c:rubber",
+      "required": false
+    }
+  ]
+}

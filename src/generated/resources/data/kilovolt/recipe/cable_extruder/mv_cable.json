@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:cable_extrusion",
+  "energy": 30000.0,
+  "ingredients": [
+    {
+      "count": 3,
+      "tag": "c:wires/aluminum"
+    },
+    {
+      "count": 2,
+      "tag": "kilovolt:rubber"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:mv_cable"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:jaw_crusher",
+  "name": "book.kilovolt.guide.materials.ore_processing",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:jaw_crusher",
+      "text": "book.kilovolt.guide.materials.ore_processing.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:flotation_cell",
+      "text": "book.kilovolt.guide.materials.ore_processing.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:electric_pump",
+      "text": "book.kilovolt.guide.materials.ore_processing.2.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:induction_furnace",
+      "text": "book.kilovolt.guide.materials.ore_processing.3.text"
+    }
+  ],
+  "sortnum": 4
+}

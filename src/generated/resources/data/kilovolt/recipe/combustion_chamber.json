@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:blast_furnace"
+    },
+    "N": {
+      "tag": "c:ingots/nickel"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "NPN",
+    "PBP",
+    "NPN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:combustion_chamber"
+  }
+}

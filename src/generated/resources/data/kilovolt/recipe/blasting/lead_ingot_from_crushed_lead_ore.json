@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:blasting",
+  "category": "misc",
+  "cookingtime": 100,
+  "experience": 0.3,
+  "ingredient": {
+    "item": "kilovolt:crushed_lead_ore"
+  },
+  "result": {
+    "count": 1,
+    "id": "kilovolt:lead_ingot"
+  }
+}

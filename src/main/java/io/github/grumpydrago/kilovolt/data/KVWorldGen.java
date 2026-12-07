@@ -35,7 +35,8 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
  * Ore generation, roughly where the real minerals turn up: bauxite (a weathering deposit) high and common;
- * galena in mid-depth veins; nickel deep; spodumene (pegmatite) small, deep and scarce.
+ * galena in mid-depth veins; nickel deep; spodumene (pegmatite) small, deep and scarce; rock salt (an evaporite)
+ * in big beds in the stone layers.
  */
 public final class KVWorldGen extends DatapackBuiltinEntriesProvider {
     /** One ore: its configured and placed features and the biome modifier that adds it. */
@@ -52,7 +53,8 @@ public final class KVWorldGen extends DatapackBuiltinEntriesProvider {
     public static final Ore GALENA = Ore.of("galena");
     public static final Ore NICKEL = Ore.of("nickel");
     public static final Ore SPODUMENE = Ore.of("spodumene");
-    public static final List<Ore> ORES = List.of(BAUXITE, GALENA, NICKEL, SPODUMENE);
+    public static final Ore ROCK_SALT = Ore.of("rock_salt");
+    public static final List<Ore> ORES = List.of(BAUXITE, GALENA, NICKEL, SPODUMENE, ROCK_SALT);
 
     static final RegistrySetBuilder BUILDER = new RegistrySetBuilder()
             .add(Registries.CONFIGURED_FEATURE, KVWorldGen::configured)
@@ -68,6 +70,9 @@ public final class KVWorldGen extends DatapackBuiltinEntriesProvider {
         ore(ctx, GALENA, KVBlocks.GALENA_ORE.get(), KVBlocks.DEEPSLATE_GALENA_ORE.get(), 9, 0);
         ore(ctx, NICKEL, KVBlocks.NICKEL_ORE.get(), KVBlocks.DEEPSLATE_NICKEL_ORE.get(), 7, 0);
         ore(ctx, SPODUMENE, KVBlocks.SPODUMENE_ORE.get(), KVBlocks.DEEPSLATE_SPODUMENE_ORE.get(), 5, 0.3f);
+        ctx.register(ROCK_SALT.configured(), new ConfiguredFeature<>(Feature.ORE, new OreConfiguration(
+                List.of(OreConfiguration.target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES),
+                        KVBlocks.ROCK_SALT_ORE.get().defaultBlockState())), 12, 0)));
     }
 
     private static void ore(BootstrapContext<ConfiguredFeature<?, ?>> ctx, Ore ore, Block stone, Block deepslate,
@@ -84,6 +89,7 @@ public final class KVWorldGen extends DatapackBuiltinEntriesProvider {
         place(ctx, BAUXITE, 8, HeightRangePlacement.triangle(VerticalAnchor.absolute(16), VerticalAnchor.absolute(112)));
         place(ctx, GALENA, 8, HeightRangePlacement.triangle(VerticalAnchor.absolute(-24), VerticalAnchor.absolute(56)));
         place(ctx, NICKEL, 5, HeightRangePlacement.triangle(VerticalAnchor.absolute(-64), VerticalAnchor.absolute(24)));
+        place(ctx, ROCK_SALT, 4, HeightRangePlacement.uniform(VerticalAnchor.absolute(0), VerticalAnchor.absolute(64)));
         place(ctx, SPODUMENE, 3, HeightRangePlacement.uniform(VerticalAnchor.absolute(-48), VerticalAnchor.absolute(32)));
     }
 

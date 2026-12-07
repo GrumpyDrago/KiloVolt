@@ -3,6 +3,27 @@
 ## [Unreleased]
 
 ### Added
+- **Processing machines**: Jaw Crusher, Induction Furnace, Wire Drawing Machine, Froth Flotation Cell, Rolling
+  Mill, Coil Winder, Cable Extruder, Hydrogen Electrolyser, Wafer Saw, PCB Etcher and Battery Assembler (LV), and
+  Chlor-Alkali Cell, Polymer Reactor and Crystal Puller (11 kV, fed by MV cable). Machines can have an input and
+  output tank (buckets, pipes; output is pushed into neighbouring tanks) and a chance byproduct.
+- **Electric Pump**: 2 kW, pumps 100 mB/t from a water source block underneath without draining it.
+- **Gas Turbine** power station: 1.5 MW at 11 kV, grid-forming, 33 % efficient, burns engine fuels (or hydrogen)
+  from its fuel intake, full output 15 s after a start; needs station supply for a cold start.
+- **Large Arc Furnace** multiblock: 1 MW on 11 kV through its furnace transformer, runs arc-furnace recipes 16 at
+  a time for 20 % less energy each; loaded and opened at the controller.
+- **Hydrogen** and **chlorine** gases (tanks, pipes and buckets only), tagged `c:hydrogen` / `c:chlorine`;
+  hydrogen, natural gas and methane are engine fuels.
+- **Rock salt ore** (stone, Y 0–64) and new materials: crushed ores, concentrates, sulfur, salt, quicklime,
+  calcium carbide, caustic soda, latex, rubber, PVC, copper and aluminium wire, steel/copper/aluminium/lead
+  sheet, laminations, transformer cores, silicon boules and wafers, solar cells, advanced circuit boards, LFP
+  cells. New tags: `kilovolt:rubber`, `kilovolt:pvc`, `kilovolt:sulfur`, `kilovolt:limestone`,
+  `kilovolt:advanced_circuits`, `c:wires/*`, `c:plates/*`, `c:dusts/salt`, `c:dusts/sulfur`, `c:ores/salt`.
+- JEI and EMI pages for every machine (fluids and byproduct chances shown); the induction furnace is a catalyst
+  for smelting and the large arc furnace for arc-furnace recipes. Guide book pages and advancements for the new
+  machines.
+- A GameTest that walks every recipe from vanilla items and checks each KiloVolt item can be made in survival,
+  and that the 11 kV supply never needs an 11 kV machine first.
 - **Diesel Generator**: a 20 kW grid-forming gen set that burns liquid fuel from any mod (diesel, biodiesel,
   gasoline, kerosene, ethanol, plant oil...). 10 B tank, filled by bucket or pipe (pipes can't drain it); keeps
   its fuel when picked up.
@@ -39,8 +60,13 @@
   storage are unchanged. Generators and boilers burn fuel 20× faster for the same power; 1.0 restores real values.
 - Electric machines cost more: the arc furnace now draws 20 kW (87 A, still heavy LV cable) and recipes take
   about three times the energy (steel 240 kJ, silicon 360 kJ, aluminium 800 kJ, copper/nickel 300 kJ).
-- **BESS racks** are made from eight LFP modules and a circuit board and hold 40 kWh (what the modules held),
-  instead of four modules making 100 kWh. Existing racks shrink to 40 kWh.
+- **BESS racks** hold 40 kWh (eight LFP modules' worth) instead of 100 kWh, and are made in the battery
+  assembler from 32 LFP cells and an advanced circuit. Existing racks shrink to 40 kWh.
+- **Recipes reworked around the machines**: MV cable comes only from the cable extruder; LFP modules from the
+  battery assembler; MV/HV overhead lines use aluminium wire; transformers use transformer cores; casings use
+  steel sheet; the BESS controller needs advanced circuits; Class 2 gloves need rubber. Hand recipes for LV
+  cable (kelp), copper coils, circuit boards, solar panels, and lead-acid and nickel-iron batteries stay, so
+  nothing early depends on a machine; the machines make more from the same metal.
 
 ### Fixed
 - Distribution board MCBs now post the protection event when they trip, trip in lightning surges like other

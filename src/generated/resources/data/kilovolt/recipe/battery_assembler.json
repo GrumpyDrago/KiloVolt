@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "K": {
+      "item": "kilovolt:heavy_lv_cable"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "PQP",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:battery_assembler"
+  }
+}

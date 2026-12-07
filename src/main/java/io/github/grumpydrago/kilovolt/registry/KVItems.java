@@ -185,6 +185,76 @@ public final class KVItems {
     public static final DeferredItem<?> ARC_FURNACE = ITEMS.registerSimpleBlockItem(KVBlocks.ARC_FURNACE);
     public static final DeferredItem<?> ELECTROLYTIC_CELL = ITEMS.registerSimpleBlockItem(KVBlocks.ELECTROLYTIC_CELL);
 
+    // ---- Processing machines and their materials ----
+    public static final DeferredItem<?> JAW_CRUSHER = ITEMS.registerSimpleBlockItem(KVBlocks.JAW_CRUSHER);
+    public static final DeferredItem<?> INDUCTION_FURNACE = ITEMS.registerSimpleBlockItem(KVBlocks.INDUCTION_FURNACE);
+    public static final DeferredItem<?> WIRE_DRAWING_MACHINE =
+            ITEMS.registerSimpleBlockItem(KVBlocks.WIRE_DRAWING_MACHINE);
+    public static final DeferredItem<?> ELECTRIC_PUMP = ITEMS.registerSimpleBlockItem(KVBlocks.ELECTRIC_PUMP);
+    public static final DeferredItem<?> FLOTATION_CELL = ITEMS.registerSimpleBlockItem(KVBlocks.FLOTATION_CELL);
+    public static final DeferredItem<?> ROLLING_MILL = ITEMS.registerSimpleBlockItem(KVBlocks.ROLLING_MILL);
+    public static final DeferredItem<?> COIL_WINDER = ITEMS.registerSimpleBlockItem(KVBlocks.COIL_WINDER);
+    public static final DeferredItem<?> CABLE_EXTRUDER = ITEMS.registerSimpleBlockItem(KVBlocks.CABLE_EXTRUDER);
+    public static final DeferredItem<?> HYDROGEN_ELECTROLYSER =
+            ITEMS.registerSimpleBlockItem(KVBlocks.HYDROGEN_ELECTROLYSER);
+    public static final DeferredItem<?> CHLOR_ALKALI_CELL = ITEMS.registerSimpleBlockItem(KVBlocks.CHLOR_ALKALI_CELL);
+    public static final DeferredItem<?> POLYMER_REACTOR = ITEMS.registerSimpleBlockItem(KVBlocks.POLYMER_REACTOR);
+    public static final DeferredItem<?> CRYSTAL_PULLER = ITEMS.registerSimpleBlockItem(KVBlocks.CRYSTAL_PULLER);
+    public static final DeferredItem<?> WAFER_SAW = ITEMS.registerSimpleBlockItem(KVBlocks.WAFER_SAW);
+    public static final DeferredItem<?> PCB_ETCHER = ITEMS.registerSimpleBlockItem(KVBlocks.PCB_ETCHER);
+    public static final DeferredItem<?> BATTERY_ASSEMBLER = ITEMS.registerSimpleBlockItem(KVBlocks.BATTERY_ASSEMBLER);
+    public static final DeferredItem<?> ROCK_SALT_ORE = ITEMS.registerSimpleBlockItem(KVBlocks.ROCK_SALT_ORE);
+    public static final DeferredItem<?> COMPRESSOR_CASING = ITEMS.registerSimpleBlockItem(KVBlocks.COMPRESSOR_CASING);
+    public static final DeferredItem<?> COMBUSTION_CHAMBER = ITEMS.registerSimpleBlockItem(KVBlocks.COMBUSTION_CHAMBER);
+    public static final DeferredItem<?> FUEL_INTAKE = ITEMS.registerSimpleBlockItem(KVBlocks.FUEL_INTAKE);
+    public static final DeferredItem<?> GAS_TURBINE_CONTROLLER =
+            ITEMS.registerSimpleBlockItem(KVBlocks.GAS_TURBINE_CONTROLLER);
+    public static final DeferredItem<?> REFRACTORY_CASING = ITEMS.registerSimpleBlockItem(KVBlocks.REFRACTORY_CASING);
+    public static final DeferredItem<?> GRAPHITE_ELECTRODE = ITEMS.registerSimpleBlockItem(KVBlocks.GRAPHITE_ELECTRODE);
+    public static final DeferredItem<?> FURNACE_TRANSFORMER =
+            ITEMS.registerSimpleBlockItem(KVBlocks.FURNACE_TRANSFORMER);
+    public static final DeferredItem<?> LARGE_ARC_FURNACE_CONTROLLER =
+            ITEMS.registerSimpleBlockItem(KVBlocks.LARGE_ARC_FURNACE_CONTROLLER, new Item.Properties().rarity(Rarity.UNCOMMON));
+
+    public static final DeferredItem<Item> CRUSHED_IRON_ORE = ITEMS.registerSimpleItem("crushed_iron_ore");
+    public static final DeferredItem<Item> CRUSHED_COPPER_ORE = ITEMS.registerSimpleItem("crushed_copper_ore");
+    public static final DeferredItem<Item> CRUSHED_GOLD_ORE = ITEMS.registerSimpleItem("crushed_gold_ore");
+    public static final DeferredItem<Item> CRUSHED_LEAD_ORE = ITEMS.registerSimpleItem("crushed_lead_ore");
+    public static final DeferredItem<Item> CRUSHED_NICKEL_ORE = ITEMS.registerSimpleItem("crushed_nickel_ore");
+    public static final DeferredItem<Item> IRON_CONCENTRATE = ITEMS.registerSimpleItem("iron_concentrate");
+    public static final DeferredItem<Item> COPPER_CONCENTRATE = ITEMS.registerSimpleItem("copper_concentrate");
+    public static final DeferredItem<Item> GOLD_CONCENTRATE = ITEMS.registerSimpleItem("gold_concentrate");
+    public static final DeferredItem<Item> LEAD_CONCENTRATE = ITEMS.registerSimpleItem("lead_concentrate");
+    public static final DeferredItem<Item> NICKEL_CONCENTRATE = ITEMS.registerSimpleItem("nickel_concentrate");
+    public static final DeferredItem<Item> SULFUR = ITEMS.registerSimpleItem("sulfur");
+    public static final DeferredItem<Item> SALT = ITEMS.registerSimpleItem("salt");
+    public static final DeferredItem<Item> QUICKLIME = ITEMS.registerSimpleItem("quicklime");
+    public static final DeferredItem<Item> CALCIUM_CARBIDE = ITEMS.registerSimpleItem("calcium_carbide");
+    public static final DeferredItem<Item> CAUSTIC_SODA = ITEMS.registerSimpleItem("caustic_soda");
+    public static final DeferredItem<Item> LATEX = ITEMS.registerSimpleItem("latex");
+    public static final DeferredItem<Item> RUBBER = ITEMS.registerSimpleItem("rubber");
+    public static final DeferredItem<Item> PVC = ITEMS.registerSimpleItem("pvc");
+    public static final DeferredItem<Item> COPPER_WIRE = ITEMS.registerSimpleItem("copper_wire");
+    public static final DeferredItem<Item> ALUMINIUM_WIRE = ITEMS.registerSimpleItem("aluminium_wire");
+    public static final DeferredItem<Item> STEEL_SHEET = ITEMS.registerSimpleItem("steel_sheet");
+    public static final DeferredItem<Item> COPPER_SHEET = ITEMS.registerSimpleItem("copper_sheet");
+    public static final DeferredItem<Item> ALUMINIUM_SHEET = ITEMS.registerSimpleItem("aluminium_sheet");
+    public static final DeferredItem<Item> LEAD_SHEET = ITEMS.registerSimpleItem("lead_sheet");
+    public static final DeferredItem<Item> LAMINATION = ITEMS.registerSimpleItem("lamination");
+    public static final DeferredItem<Item> TRANSFORMER_CORE = ITEMS.registerSimpleItem("transformer_core");
+    public static final DeferredItem<Item> SILICON_BOULE = ITEMS.registerSimpleItem("silicon_boule");
+    public static final DeferredItem<Item> SILICON_WAFER = ITEMS.registerSimpleItem("silicon_wafer");
+    public static final DeferredItem<Item> SOLAR_CELL = ITEMS.registerSimpleItem("solar_cell");
+    public static final DeferredItem<Item> ADVANCED_CIRCUIT_BOARD = ITEMS.registerSimpleItem("advanced_circuit_board",
+            new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> LFP_CELL = ITEMS.registerSimpleItem("lfp_cell");
+    public static final List<DeferredItem<Item>> PROCESSED = List.of(CRUSHED_IRON_ORE, CRUSHED_COPPER_ORE,
+            CRUSHED_GOLD_ORE, CRUSHED_LEAD_ORE, CRUSHED_NICKEL_ORE, IRON_CONCENTRATE, COPPER_CONCENTRATE,
+            GOLD_CONCENTRATE, LEAD_CONCENTRATE, NICKEL_CONCENTRATE, SULFUR, SALT, QUICKLIME, CALCIUM_CARBIDE,
+            CAUSTIC_SODA, LATEX, RUBBER, PVC, COPPER_WIRE, ALUMINIUM_WIRE, STEEL_SHEET, COPPER_SHEET, ALUMINIUM_SHEET,
+            LEAD_SHEET, LAMINATION, TRANSFORMER_CORE, SILICON_BOULE, SILICON_WAFER, SOLAR_CELL,
+            ADVANCED_CIRCUIT_BOARD, LFP_CELL);
+
     public static final DeferredItem<io.github.grumpydrago.kilovolt.item.WireCuttersItem> WIRE_CUTTERS =
             ITEMS.register("wire_cutters", () -> new io.github.grumpydrago.kilovolt.item.WireCuttersItem(
                     new Item.Properties().durability(238)));

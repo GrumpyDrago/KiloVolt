@@ -67,7 +67,8 @@ final class KVBlockLoot extends BlockLootSubProvider {
             "nickel_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.RAW_NICKEL, 1, 1),
             "deepslate_nickel_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.RAW_NICKEL, 1, 1),
             "spodumene_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.SPODUMENE, 1, 2),
-            "deepslate_spodumene_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.SPODUMENE, 1, 2));
+            "deepslate_spodumene_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.SPODUMENE, 1, 2),
+            "rock_salt_ore", new OreDrop(io.github.grumpydrago.kilovolt.registry.KVItems.SALT, 2, 4));
 
     private LootTable.Builder ore(Block block, net.minecraft.world.item.Item item, float min, float max) {
         var enchantments = registries.lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT);

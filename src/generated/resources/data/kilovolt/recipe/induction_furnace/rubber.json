@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:induction_smelting",
+  "energy": 60000.0,
+  "ingredients": [
+    {
+      "count": 2,
+      "item": "kilovolt:latex"
+    },
+    {
+      "count": 1,
+      "tag": "kilovolt:sulfur"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "kilovolt:rubber"
+  }
+}

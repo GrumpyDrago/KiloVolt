@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:root",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:jaw_crusher"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.crusher.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:jaw_crusher"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.crusher.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

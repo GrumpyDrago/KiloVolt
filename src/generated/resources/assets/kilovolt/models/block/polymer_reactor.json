@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "front": "kilovolt:block/polymer_reactor_front",
+    "side": "kilovolt:block/polymer_reactor_side",
+    "top": "kilovolt:block/polymer_reactor_top"
+  }
+}

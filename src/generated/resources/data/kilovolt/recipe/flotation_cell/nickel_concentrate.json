@@ -1,0 +1,25 @@
+{
+  "type": "kilovolt:flotation",
+  "byproduct": {
+    "chance": 0.5,
+    "item": {
+      "count": 1,
+      "id": "kilovolt:sulfur"
+    }
+  },
+  "energy": 60000.0,
+  "fluid": {
+    "amount": 250,
+    "tag": "minecraft:water"
+  },
+  "ingredients": [
+    {
+      "count": 2,
+      "item": "kilovolt:crushed_nickel_ore"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "kilovolt:nickel_concentrate"
+  }
+}

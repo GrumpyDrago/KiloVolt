@@ -35,6 +35,7 @@ public final class KVDataGen {
         gen.addProvider(event.includeServer(), new KVRecipes(output, lookup));
         KVBlockTags blockTags = gen.addProvider(event.includeServer(), new KVBlockTags(output, lookup, files));
         gen.addProvider(event.includeServer(), new KVItemTags(output, lookup, blockTags.contentsGetter(), files));
+        gen.addProvider(event.includeServer(), new KVFluidTags(output, lookup, files));
         gen.addProvider(event.includeServer(), new KVWorldGen(output, lookup));
         gen.addProvider(event.includeServer(), new KVDataMapsProvider(output, lookup));
         gen.addProvider(event.includeServer(), new net.neoforged.neoforge.common.data.AdvancementProvider(output,

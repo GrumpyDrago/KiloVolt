@@ -24,7 +24,10 @@ public final class KiloVolt {
         container.registerConfig(ModConfig.Type.CLIENT, KiloVoltClientConfig.SPEC);
 
         KVBlocks.BLOCKS.register(modBus);
+        io.github.grumpydrago.kilovolt.registry.KVFluids.init(); // its buckets join the item register
         KVItems.ITEMS.register(modBus);
+        io.github.grumpydrago.kilovolt.registry.KVFluids.TYPES.register(modBus);
+        io.github.grumpydrago.kilovolt.registry.KVFluids.FLUIDS.register(modBus);
         io.github.grumpydrago.kilovolt.registry.KVArmorMaterials.MATERIALS.register(modBus);
         KVItems.TABS.register(modBus);
         KVBlockEntities.BLOCK_ENTITIES.register(modBus);

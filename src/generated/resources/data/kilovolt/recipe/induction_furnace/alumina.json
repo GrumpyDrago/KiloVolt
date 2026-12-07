@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:induction_smelting",
+  "energy": 120000.0,
+  "ingredients": [
+    {
+      "count": 2,
+      "tag": "c:gems/bauxite"
+    },
+    {
+      "count": 1,
+      "item": "kilovolt:caustic_soda"
+    }
+  ],
+  "result": {
+    "count": 3,
+    "id": "kilovolt:alumina"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "front": "kilovolt:block/coil_winder_front",
+    "side": "kilovolt:block/coil_winder_side",
+    "top": "kilovolt:block/coil_winder_top"
+  }
+}

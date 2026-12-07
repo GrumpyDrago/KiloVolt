@@ -1,12 +1,12 @@
 package io.github.grumpydrago.kilovolt.blockentity;
 
-import io.github.grumpydrago.kilovolt.menu.MachineMenu;
 import io.github.grumpydrago.kilovolt.block.MachineBlock;
 import io.github.grumpydrago.kilovolt.block.ServerTicking;
 import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Units;
+import io.github.grumpydrago.kilovolt.menu.MachineMenu;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
 import io.github.grumpydrago.kilovolt.recipe.MachineInput;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
@@ -14,7 +14,9 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -22,34 +24,41 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * An electric machine (arc furnace, electrolytic cell): a 230 V load that draws its rated power while it has
- * something to make, and makes it once the recipe's energy has gone in. Short supply only slows it down.
- * Two input slots and one output; hoppers and hands put things in, hoppers and sneak-use take the output.
+ * An electric machine (see {@link ElectricRecipe.Machine}): a load at its supply voltage (230 V, or 11 kV for the
+ * big ones) that draws its rated power while it has something to make, and makes it once the recipe's energy has
+ * gone in. Short supply only slows it down. Two input slots, an output and a byproduct slot; machines that use
+ * fluids have an input tank (filled by pipes, buckets or a pump) and an output tank, which pushes into any fluid
+ * handler next to it and can be emptied with a bucket.
  */
-public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements ServerTicking, ComparatorSource {
-    public static final int INPUTS = ElectricRecipe.MAX_INPUTS;
-    public static final int OUTPUT = INPUTS;
+public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements ServerTicking, ComparatorSource,
+        MachineHost {
+    /** Output fluid pushed into each neighbour per tick, mB. */
+    static final int PUSH_MB = 250;
 
-    private final ItemStackHandler items = new ItemStackHandler(INPUTS + 1) {
-        @Override
-        protected void onContentsChanged(int slot) {
-            dirty = true;
-            setChanged();
-        }
-    };
-    /** What hoppers and pipes see: insert into the inputs (recipe items only), extract from the output. */
+    private final ElectricRecipe.Machine machine;
+    private ItemStackHandler items = newItems();
+    /** What hoppers and pipes see: insert into the inputs (recipe items only), extract from the outputs. */
     private final IItemHandler io = new IItemHandler() {
         @Override
         public int getSlots() {
-            return INPUTS + 1;
+            return SLOTS;
         }
 
         @Override
@@ -64,7 +73,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
         @Override
         public ItemStack extractItem(int slot, int amount, boolean simulate) {
-            return slot == OUTPUT ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
+            return slot >= OUTPUT ? items.extractItem(slot, amount, simulate) : ItemStack.EMPTY;
         }
 
         @Override
@@ -77,20 +86,53 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
             return slot < INPUTS && accepts(slot, stack);
         }
     };
+    private final @Nullable FluidTank inputTank;
+    private final @Nullable FluidTank outputTank;
+    /** Pipes, pumps and buckets: fill the input tank, drain the output tank. */
+    private final IFluidHandler fluids;
 
     private @Nullable RecipeHolder<ElectricRecipe> recipe;
     private boolean dirty = true;
     private double progress; // joules in
     private double drawn; // watts last tick
+    private @Nullable FluidStack wanted; // fluid the loaded items need but the tank lacks
 
     public ElectricMachineBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.ELECTRIC_MACHINE.get(), pos, state);
+        machine = state.getBlock() instanceof MachineBlock m ? m.machine() : ElectricRecipe.Machine.ARC_FURNACE;
+        inputTank = machine.inputTank > 0 ? new FluidTank(machine.inputTank, this::fluidUsed) {
+            @Override
+            protected void onContentsChanged() {
+                dirty = true;
+                setChanged();
+            }
+        } : null;
+        outputTank = machine.outputTank > 0 ? new FluidTank(machine.outputTank) {
+            @Override
+            protected void onContentsChanged() {
+                dirty = true;
+                setChanged();
+            }
+        } : null;
+        fluids = new MachineFluids(inputTank, outputTank);
     }
 
+    private ItemStackHandler newItems() {
+        return new ItemStackHandler(SLOTS) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                dirty = true;
+                setChanged();
+            }
+        };
+    }
+
+    @Override
     public ElectricRecipe.Machine machine() {
-        return getBlockState().getBlock() instanceof MachineBlock m ? m.machine() : ElectricRecipe.Machine.ARC_FURNACE;
+        return machine;
     }
 
+    @Override
     public ItemStackHandler items() {
         return items;
     }
@@ -100,8 +142,28 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     }
 
     @Override
+    public @Nullable FluidTank inputTank() {
+        return inputTank;
+    }
+
+    @Override
+    public @Nullable FluidTank outputTank() {
+        return outputTank;
+    }
+
+    /** The fluid capability (null for machines without tanks). */
+    public @Nullable IFluidHandler fluids() {
+        return machine.hasFluids() ? fluids : null;
+    }
+
+    @Override
+    public double ratedWatts() {
+        return machine.ratedWatts;
+    }
+
+    @Override
     protected ElectricalNode describe() {
-        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0);
+        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, machine.volts());
     }
 
     @Override
@@ -110,13 +172,28 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     }
 
     private MachineInput input() {
-        return new MachineInput(List.of(items.getStackInSlot(0), items.getStackInSlot(1)));
+        return new MachineInput(List.of(items.getStackInSlot(0), items.getStackInSlot(1)),
+                inputTank == null ? FluidStack.EMPTY : inputTank.getFluid());
+    }
+
+    /** Whether some recipe of this machine takes {@code stack} as its fluid. */
+    private boolean fluidUsed(FluidStack stack) {
+        if (level == null) {
+            return true;
+        }
+        for (RecipeHolder<ElectricRecipe> r : level.getRecipeManager().getAllRecipesFor(machine.type())) {
+            if (r.value().fluid().isPresent() && r.value().fluid().get().ingredient().test(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
      * Whether {@code stack} may go into input {@code slot}: it belongs to some recipe, and goes with what's in the
      * other slot (one kind per slot).
      */
+    @Override
     public boolean accepts(int slot, ItemStack stack) {
         if (level == null || stack.isEmpty()) {
             return false;
@@ -129,12 +206,16 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         if (!other.isEmpty() && ItemStack.isSameItemSameComponents(other, stack)) {
             return false; // stack the same item in one slot
         }
-        for (RecipeHolder<ElectricRecipe> r : level.getRecipeManager().getAllRecipesFor(machine().type())) {
+        for (RecipeHolder<ElectricRecipe> r : level.getRecipeManager().getAllRecipesFor(machine.type())) {
             if (r.value().uses(stack) && (other.isEmpty() || r.value().uses(other))) {
                 return true;
             }
         }
-        return false;
+        return machine.smelts() && other.isEmpty() && smelting(level, stack).isPresent();
+    }
+
+    private static Optional<RecipeHolder<SmeltingRecipe>> smelting(Level level, ItemStack stack) {
+        return level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level);
     }
 
     /** Puts as much of {@code stack} as fits into the inputs. @return what's left */
@@ -169,22 +250,24 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     }
 
     /** What the machine is doing, for its screen. */
+    @Override
     public MachineMenu.Status status() {
         if (recipe == null) {
-            return MachineMenu.Status.IDLE;
+            return wanted != null ? MachineMenu.Status.NEEDS_FLUID : MachineMenu.Status.IDLE;
         }
         if (!outputFits(recipe.value())) {
             return MachineMenu.Status.OUTPUT_FULL;
         }
-        return drawn > 0.1 * machine().ratedWatts ? MachineMenu.Status.WORKING
-                : MachineMenu.Status.NO_POWER;
+        return drawn > 0.1 * machine.ratedWatts ? MachineMenu.Status.WORKING : MachineMenu.Status.NO_POWER;
     }
 
     /** 0–1 through the current item. */
+    @Override
     public double progress() {
-        return recipe == null ? 0 : Math.min(1, progress / recipe.value().energy());
+        return recipe == null ? 0 : Math.min(1, progress / recipe.value().joules());
     }
 
+    @Override
     public double drawnWatts() {
         return drawn;
     }
@@ -200,55 +283,141 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         boolean working = recipe != null && outputFits(recipe.value());
         if (working) {
             progress += drawn * TICK_SECONDS;
-            if (progress >= recipe.value().energy()) {
-                finish(recipe.value());
+            if (progress >= recipe.value().joules()) {
+                finish(level, recipe.value());
             }
         }
-        grid.setDemand(worldPosition, working ? machine().ratedWatts : 0);
-        boolean active = working && drawn > 0.1 * machine().ratedWatts;
+        grid.setDemand(worldPosition, working ? machine.ratedWatts : 0);
+        boolean active = working && drawn > 0.1 * machine.ratedWatts;
         BlockState state = getBlockState();
         if (state.getValue(MachineBlock.ACTIVE) != active) {
             level.setBlock(worldPosition, state.setValue(MachineBlock.ACTIVE, active), Block.UPDATE_CLIENTS);
         }
-        if (active && level.getGameTime() % 8 == 0) {
-            level.sendParticles(machine() == ElectricRecipe.Machine.ARC_FURNACE ? ParticleTypes.ELECTRIC_SPARK
-                    : ParticleTypes.BUBBLE_POP, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05,
+        ParticleOptions particle = switch (machine.effect) {
+            case SPARKS -> ParticleTypes.ELECTRIC_SPARK;
+            case BUBBLES -> ParticleTypes.BUBBLE_POP;
+            case SMOKE -> ParticleTypes.SMOKE;
+            case DUST -> ParticleTypes.WHITE_ASH;
+            case NONE -> null;
+        };
+        if (active && particle != null && level.getGameTime() % 8 == 0) {
+            level.sendParticles(particle, worldPosition.getX() + 0.5, worldPosition.getY() + 1.05,
                     worldPosition.getZ() + 0.5, 3, 0.2, 0.02, 0.2, 0.05);
+        }
+        if (outputTank != null && !outputTank.isEmpty()) {
+            pushFluid(level);
+        }
+    }
+
+    /** Offers the output tank's fluid to every fluid handler around it. */
+    private void pushFluid(ServerLevel level) {
+        for (Direction side : Direction.values()) {
+            if (outputTank.isEmpty()) {
+                return;
+            }
+            BlockPos there = worldPosition.relative(side);
+            if (!level.isLoaded(there)) {
+                continue;
+            }
+            IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, there, side.getOpposite());
+            if (target != null && target != fluids) {
+                FluidUtil.tryFluidTransfer(target, outputTank, PUSH_MB, true);
+            }
         }
     }
 
     private static final double TICK_SECONDS = 0.05;
 
     private void refreshRecipe(Level level) {
-        Optional<RecipeHolder<ElectricRecipe>> found = level.getRecipeManager()
-                .getRecipeFor(machine().type(), input(), level);
+        RecipeHolder<ElectricRecipe> found = find(level);
         ResourceLocation was = recipe == null ? null : recipe.id();
-        recipe = found.orElse(null);
+        recipe = found;
         if (recipe == null || !recipe.id().equals(was)) {
             progress = 0;
         }
+        wanted = null;
+        if (recipe == null && machine.inputTank > 0) {
+            // Items that some recipe takes, but its fluid isn't there (or not enough of it).
+            MachineInput in = input();
+            for (RecipeHolder<ElectricRecipe> r : level.getRecipeManager().getAllRecipesFor(machine.type())) {
+                var f = r.value().fluidOrNull();
+                if (f != null && r.value().slotsFor(in) != null && f.getFluids().length > 0) {
+                    wanted = f.getFluids()[0].copyWithAmount(f.amount());
+                    break;
+                }
+            }
+        }
+    }
+
+    /** This machine's recipe for what is loaded; for the induction furnace, else a vanilla furnace recipe. */
+    private @Nullable RecipeHolder<ElectricRecipe> find(Level level) {
+        Optional<RecipeHolder<ElectricRecipe>> own = level.getRecipeManager().getRecipeFor(machine.type(), input(),
+                level);
+        if (own.isPresent() || !machine.smelts()) {
+            return own.orElse(null);
+        }
+        ItemStack a = items.getStackInSlot(0);
+        ItemStack b = items.getStackInSlot(1);
+        if (a.isEmpty() == b.isEmpty()) {
+            return null; // one kind of thing to smelt at a time
+        }
+        ItemStack in = a.isEmpty() ? b : a;
+        return smelting(level, in).map(s -> new RecipeHolder<>(s.id(), new ElectricRecipe(machine,
+                List.of(new SizedIngredient(s.value().getIngredients().getFirst(), 1)),
+                s.value().getResultItem(level.registryAccess()).copy(), ElectricRecipe.SMELTING_JOULES)))
+                .filter(r -> !r.value().result().isEmpty()).orElse(null);
     }
 
     private boolean outputFits(ElectricRecipe r) {
-        ItemStack out = items.getStackInSlot(OUTPUT);
-        return out.isEmpty() || (ItemStack.isSameItemSameComponents(out, r.result())
-                && out.getCount() + r.result().getCount() <= out.getMaxStackSize());
+        if (!fits(OUTPUT, r.result())) {
+            return false;
+        }
+        if (r.byproduct().isPresent() && !fits(BYPRODUCT, r.byproduct().get().item())) {
+            return false;
+        }
+        if (!r.fluidResult().isEmpty()) {
+            return outputTank != null && outputTank.fill(r.fluidResult(), IFluidHandler.FluidAction.SIMULATE)
+                    == r.fluidResult().getAmount();
+        }
+        return true;
     }
 
-    private void finish(ElectricRecipe r) {
+    private boolean fits(int slot, ItemStack add) {
+        if (add.isEmpty()) {
+            return true;
+        }
+        ItemStack out = items.getStackInSlot(slot);
+        return out.isEmpty() || (ItemStack.isSameItemSameComponents(out, add)
+                && out.getCount() + add.getCount() <= out.getMaxStackSize());
+    }
+
+    private void put(int slot, ItemStack add) {
+        if (add.isEmpty()) {
+            return;
+        }
+        ItemStack out = items.getStackInSlot(slot);
+        items.setStackInSlot(slot, out.isEmpty() ? add.copy() : out.copyWithCount(out.getCount() + add.getCount()));
+    }
+
+    private void finish(Level level, ElectricRecipe r) {
         int[] slots = r.slotsFor(input());
-        if (slots == null) {
+        if (slots == null || !r.fluidMatches(inputTank == null ? FluidStack.EMPTY : inputTank.getFluid())) {
             dirty = true;
             return;
         }
         for (int i = 0; i < slots.length; i++) {
             items.extractItem(slots[i], r.ingredients().get(i).count(), false);
         }
-        ItemStack out = items.getStackInSlot(OUTPUT);
-        items.setStackInSlot(OUTPUT, out.isEmpty() ? r.result().copy() : out.copyWithCount(out.getCount()
-                + r.result().getCount()));
-        progress -= r.energy();
-        progress = Math.max(0, Math.min(progress, r.energy()));
+        if (inputTank != null && r.fluidAmount() > 0) {
+            inputTank.drain(r.fluidAmount(), IFluidHandler.FluidAction.EXECUTE);
+        }
+        put(OUTPUT, r.result());
+        put(BYPRODUCT, r.rollByproduct(level.random));
+        if (outputTank != null && !r.fluidResult().isEmpty()) {
+            outputTank.fill(r.fluidResult().copy(), IFluidHandler.FluidAction.EXECUTE);
+        }
+        progress -= r.joules();
+        progress = Math.max(0, Math.min(progress, r.joules()));
         dirty = true;
     }
 
@@ -256,6 +425,10 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     public Component statusMessage() {
         Component name = Component.translatable(getBlockState().getBlock().getDescriptionId());
         if (recipe == null) {
+            if (wanted != null) {
+                return name.copy().append(": ").append(Component.translatable("message.kilovolt.machine.needs_fluid",
+                        wanted.getAmount(), wanted.getHoverName()).withStyle(ChatFormatting.GOLD));
+            }
             boolean empty = items.getStackInSlot(0).isEmpty() && items.getStackInSlot(1).isEmpty();
             return name.copy().append(": ").append(Component.translatable(empty ? "message.kilovolt.machine.idle"
                     : "message.kilovolt.machine.no_recipe").withStyle(ChatFormatting.GOLD));
@@ -265,17 +438,24 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
                     .withStyle(ChatFormatting.GOLD));
         }
         return name.copy().append(": ").append(Component.translatable("message.kilovolt.machine.making",
-                recipe.value().result().getHoverName(), Units.percent(progress()), Units.watts(drawn),
-                Units.watts(machine().ratedWatts)));
+                productName(recipe.value()), Units.percent(progress()), Units.watts(drawn),
+                Units.watts(machine.ratedWatts)));
+    }
+
+    /** The item made, or the fluid if it makes only a fluid. */
+    public static Component productName(ElectricRecipe r) {
+        return r.result().isEmpty() ? r.fluidResult().getHoverName() : r.result().getHoverName();
     }
 
     /** For readouts (Jade, multimeter). */
     public CompoundTag snapshot() {
         CompoundTag t = new CompoundTag();
         if (recipe != null) {
-            t.putString("item", recipe.value().result().getDescriptionId());
+            ElectricRecipe r = recipe.value();
+            t.putString("item", r.result().isEmpty() ? r.fluidResult().getDescriptionId()
+                    : r.result().getDescriptionId());
             t.putDouble("progress", progress());
-            t.putBoolean("full", !outputFits(recipe.value()));
+            t.putBoolean("full", !outputFits(r));
         }
         return t;
     }
@@ -285,13 +465,31 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         super.saveAdditional(tag, registries);
         tag.put("items", items.serializeNBT(registries));
         tag.putDouble("progress", progress);
+        if (inputTank != null) {
+            tag.put("in", inputTank.writeToNBT(registries, new CompoundTag()));
+        }
+        if (outputTank != null) {
+            tag.put("out", outputTank.writeToNBT(registries, new CompoundTag()));
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        items.deserializeNBT(registries, tag.getCompound("items"));
+        // Older saves have three slots (no byproduct): load, then copy into the full set.
+        ItemStackHandler loaded = new ItemStackHandler();
+        loaded.deserializeNBT(registries, tag.getCompound("items"));
+        items = newItems();
+        for (int i = 0; i < Math.min(loaded.getSlots(), SLOTS); i++) {
+            items.setStackInSlot(i, loaded.getStackInSlot(i));
+        }
         progress = tag.getDouble("progress");
+        if (inputTank != null) {
+            inputTank.readFromNBT(registries, tag.getCompound("in"));
+        }
+        if (outputTank != null) {
+            outputTank.readFromNBT(registries, tag.getCompound("out"));
+        }
         dirty = true;
     }
 
@@ -304,6 +502,62 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
             refreshRecipe(server);
             dirty = false;
             progress = recipe == null ? 0 : saved;
+        }
+    }
+
+    /** Input tank first (fill only), then the output tank (drain only). */
+    static final class MachineFluids implements IFluidHandler {
+        private final @Nullable FluidTank in;
+        private final @Nullable FluidTank out;
+
+        MachineFluids(@Nullable FluidTank in, @Nullable FluidTank out) {
+            this.in = in;
+            this.out = out;
+        }
+
+        private @Nullable FluidTank tank(int i) {
+            if (in != null) {
+                return i == 0 ? in : i == 1 ? out : null;
+            }
+            return i == 0 ? out : null;
+        }
+
+        @Override
+        public int getTanks() {
+            return (in != null ? 1 : 0) + (out != null ? 1 : 0);
+        }
+
+        @Override
+        public FluidStack getFluidInTank(int i) {
+            FluidTank t = tank(i);
+            return t == null ? FluidStack.EMPTY : t.getFluid();
+        }
+
+        @Override
+        public int getTankCapacity(int i) {
+            FluidTank t = tank(i);
+            return t == null ? 0 : t.getCapacity();
+        }
+
+        @Override
+        public boolean isFluidValid(int i, FluidStack stack) {
+            FluidTank t = tank(i);
+            return t != null && t == in && in.isFluidValid(stack);
+        }
+
+        @Override
+        public int fill(FluidStack resource, FluidAction action) {
+            return in == null ? 0 : in.fill(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(FluidStack resource, FluidAction action) {
+            return out == null ? FluidStack.EMPTY : out.drain(resource, action);
+        }
+
+        @Override
+        public FluidStack drain(int maxDrain, FluidAction action) {
+            return out == null ? FluidStack.EMPTY : out.drain(maxDrain, action);
         }
     }
 }

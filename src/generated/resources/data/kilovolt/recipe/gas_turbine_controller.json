@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:compressor_casing"
+    },
+    "K": {
+      "item": "minecraft:comparator"
+    },
+    "Q": {
+      "tag": "kilovolt:advanced_circuits"
+    },
+    "R": {
+      "tag": "c:dusts/redstone"
+    }
+  },
+  "pattern": [
+    "QRQ",
+    "CKC",
+    "QRQ"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:gas_turbine_controller"
+  }
+}

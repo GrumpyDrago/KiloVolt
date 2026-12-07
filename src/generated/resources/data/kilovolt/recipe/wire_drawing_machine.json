@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "minecraft:iron_bars"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "K": {
+      "item": "kilovolt:standard_lv_cable"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "BPB",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:wire_drawing_machine"
+  }
+}

@@ -2,13 +2,19 @@ package io.github.grumpydrago.kilovolt.registry;
 
 import io.github.grumpydrago.kilovolt.KiloVolt;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
+import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe.Machine;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-/** Recipe types and serializers for the electric machines. */
+/**
+ * A recipe type and serializer for each electric machine, named by {@link Machine#recipeId}
+ * ({@code kilovolt:arc_furnace}, {@code kilovolt:electrolysis}, {@code kilovolt:crushing}...).
+ */
 public final class KVRecipeTypes {
     private KVRecipeTypes() {}
 
@@ -17,13 +23,22 @@ public final class KVRecipeTypes {
     public static final DeferredRegister<RecipeSerializer<?>> SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, KiloVolt.MOD_ID);
 
-    public static final Supplier<RecipeType<ElectricRecipe>> ARC_FURNACE =
-            TYPES.register("arc_furnace", () -> RecipeType.simple(KiloVolt.id("arc_furnace")));
-    public static final Supplier<RecipeType<ElectricRecipe>> ELECTROLYSIS =
-            TYPES.register("electrolysis", () -> RecipeType.simple(KiloVolt.id("electrolysis")));
+    private static final Map<Machine, Supplier<RecipeType<ElectricRecipe>>> RECIPE_TYPES = new EnumMap<>(Machine.class);
+    private static final Map<Machine, Supplier<RecipeSerializer<ElectricRecipe>>> RECIPE_SERIALIZERS =
+            new EnumMap<>(Machine.class);
 
-    public static final Supplier<RecipeSerializer<ElectricRecipe>> ARC_FURNACE_SERIALIZER = SERIALIZERS.register(
-            "arc_furnace", () -> new ElectricRecipe.Serializer(ElectricRecipe.Machine.ARC_FURNACE));
-    public static final Supplier<RecipeSerializer<ElectricRecipe>> ELECTROLYSIS_SERIALIZER = SERIALIZERS.register(
-            "electrolysis", () -> new ElectricRecipe.Serializer(ElectricRecipe.Machine.ELECTROLYTIC_CELL));
+    static {
+        for (Machine m : Machine.values()) {
+            RECIPE_TYPES.put(m, TYPES.register(m.recipeId, () -> RecipeType.simple(KiloVolt.id(m.recipeId))));
+            RECIPE_SERIALIZERS.put(m, SERIALIZERS.register(m.recipeId, () -> new ElectricRecipe.Serializer(m)));
+        }
+    }
+
+    public static RecipeType<ElectricRecipe> type(Machine machine) {
+        return RECIPE_TYPES.get(machine).get();
+    }
+
+    public static RecipeSerializer<ElectricRecipe> serializer(Machine machine) {
+        return RECIPE_SERIALIZERS.get(machine).get();
+    }
 }

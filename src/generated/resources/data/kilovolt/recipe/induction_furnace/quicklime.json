@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:induction_smelting",
+  "energy": 80000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "kilovolt:limestone"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:quicklime"
+  }
+}

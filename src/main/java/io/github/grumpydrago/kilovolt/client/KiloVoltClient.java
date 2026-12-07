@@ -18,6 +18,29 @@ public final class KiloVoltClient {
     public KiloVoltClient(IEventBus modBus, ModContainer container) {
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         modBus.addListener(KiloVoltClient::registerScreens);
+        modBus.addListener(KiloVoltClient::registerFluids);
+    }
+
+    /** The gases are drawn (in tanks, JEI, pipes) as tinted water. */
+    private static void registerFluids(net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) {
+        for (var gas : io.github.grumpydrago.kilovolt.registry.KVFluids.GASES) {
+            event.registerFluidType(new net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions() {
+                @Override
+                public net.minecraft.resources.ResourceLocation getStillTexture() {
+                    return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_still");
+                }
+
+                @Override
+                public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+                    return net.minecraft.resources.ResourceLocation.withDefaultNamespace("block/water_flow");
+                }
+
+                @Override
+                public int getTintColor() {
+                    return gas.tint();
+                }
+            }, gas.type().get());
+        }
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {

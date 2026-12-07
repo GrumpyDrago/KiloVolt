@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "F": {
+      "item": "kilovolt:induction_furnace"
+    },
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "I": {
+      "tag": "c:plates/steel"
+    },
+    "K": {
+      "item": "kilovolt:mv_cable"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "GFG",
+    "IQI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:crystal_puller"
+  }
+}

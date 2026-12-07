@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:crusher",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:rubber"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.rubber.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:rubber"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.rubber.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -1,0 +1,21 @@
+{
+  "type": "kilovolt:crushing",
+  "byproduct": {
+    "chance": 0.5,
+    "item": {
+      "count": 1,
+      "id": "kilovolt:crushed_gold_ore"
+    }
+  },
+  "energy": 60000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ores/gold"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "kilovolt:crushed_gold_ore"
+  }
+}

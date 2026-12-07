@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:powerhouse",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:gas_turbine_controller"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kilovolt.gas_turbine.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:gas_turbine_controller"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.gas_turbine.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

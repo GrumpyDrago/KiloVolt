@@ -482,8 +482,117 @@ final class KVLanguage extends LanguageProvider {
         add(KVItems.ELECTRICAL_STEEL.get(), "Electrical Steel");
         add(KVItems.COPPER_COIL.get(), "Copper Coil");
         add(KVItems.CIRCUIT_BOARD.get(), "Circuit Board");
-        add("tooltip.kilovolt.arc_furnace.0", "Draws %s at 230 V: needs heavy cable");
-        add("tooltip.kilovolt.electrolytic_cell.0", "Draws %s at 230 V: needs heavy cable");
+        add("tooltip.kilovolt.arc_furnace.0", "Silicon, steel, electrical steel and calcium carbide");
+        add("tooltip.kilovolt.electrolytic_cell.0", "Aluminium from alumina; copper and nickel by electrowinning");
+        add("tooltip.kilovolt.machine.supply_standard", "Draws %s at 230 V: standard cable will do");
+        add("tooltip.kilovolt.machine.supply_heavy", "Draws %s at 230 V: needs heavy cable");
+        add("tooltip.kilovolt.machine.supply_mv", "Draws %s at 11 kV: feed it with MV cable");
+        add("gui.kilovolt.machine.status.needs_fluid", "Needs fluid");
+        add("gui.kilovolt.machine.tank", "%s / %s mB");
+        add("gui.kilovolt.machine.tank_empty", "Empty");
+        add("gui.kilovolt.machine.chance", "%s %% chance");
+        add("message.kilovolt.machine.needs_fluid", "Needs %s mB of %s");
+
+        // Processing machines
+        String[][] machines = {
+                {"jaw_crusher", "Jaw Crusher", "crushing", "Crushing", "Ore to crushed ore (half again), rock salt, latex"},
+                {"induction_furnace", "Induction Furnace", "induction_smelting", "Induction Smelting",
+                        "Smelts anything a furnace does, plus vulcanising rubber and burning lime"},
+                {"wire_drawing_machine", "Wire Drawing Machine", "wire_drawing", "Wire Drawing",
+                        "Copper and aluminium ingots to wire"},
+                {"flotation_cell", "Froth Flotation Cell", "flotation", "Froth Flotation",
+                        "Crushed ore in water to concentrate, with byproducts"},
+                {"rolling_mill", "Rolling Mill", "rolling", "Rolling", "Ingots to sheet; electrical steel to laminations"},
+                {"coil_winder", "Coil Winder", "coil_winding", "Coil Winding", "Copper wire round laminations: coils"},
+                {"cable_extruder", "Cable Extruder", "cable_extrusion", "Cable Extrusion",
+                        "Wire sheathed in rubber or PVC: LV and MV cable"},
+                {"hydrogen_electrolyser", "Hydrogen Electrolyser", "water_electrolysis", "Water Electrolysis",
+                        "Water to hydrogen fuel (pushed into the next tank or pipe)"},
+                {"chlor_alkali_cell", "Chlor-Alkali Cell", "chlor_alkali", "Chlor-Alkali",
+                        "Salt and water to caustic soda and chlorine"},
+                {"polymer_reactor", "Polymer Reactor", "polymerisation", "Polymerisation",
+                        "Calcium carbide and chlorine to PVC"},
+                {"crystal_puller", "Crystal Puller", "crystal_growing", "Crystal Growing",
+                        "Grows single-crystal silicon boules"},
+                {"wafer_saw", "Wafer Saw", "wafer_sawing", "Wafer Sawing", "Slices boules into wafers"},
+                {"pcb_etcher", "PCB Etcher", "pcb_etching", "PCB Etching",
+                        "Circuit boards, advanced circuits and solar cells"},
+                {"battery_assembler", "Battery Assembler", "battery_assembly", "Battery Assembly",
+                        "Cells, battery modules and BESS racks"},
+        };
+        for (String[] m : machines) {
+            add("block.kilovolt." + m[0], m[1]);
+            add("tooltip.kilovolt." + m[0] + ".0", m[4]);
+            add("category.kilovolt." + m[2], m[3]);
+            add("emi.category.kilovolt." + m[2], m[3]);
+        }
+        add(KVBlocks.ELECTRIC_PUMP.get(), "Electric Pump");
+        add("tooltip.kilovolt.electric_pump.0", "Set on a water source: pumps 100 mB a tick into the tank or pipe beside it");
+        add("message.kilovolt.pump.no_water", "No water source block underneath");
+        add("message.kilovolt.pump.stopped", "Stopped by redstone");
+        add("message.kilovolt.pump.running", "Drawing %s of %s · tank %s / %s mB");
+        add(KVBlocks.ROCK_SALT_ORE.get(), "Rock Salt Ore");
+
+        add(KVItems.CRUSHED_IRON_ORE.get(), "Crushed Iron Ore");
+        add(KVItems.CRUSHED_COPPER_ORE.get(), "Crushed Copper Ore");
+        add(KVItems.CRUSHED_GOLD_ORE.get(), "Crushed Gold Ore");
+        add(KVItems.CRUSHED_LEAD_ORE.get(), "Crushed Galena");
+        add(KVItems.CRUSHED_NICKEL_ORE.get(), "Crushed Nickel Ore");
+        add(KVItems.IRON_CONCENTRATE.get(), "Iron Concentrate");
+        add(KVItems.COPPER_CONCENTRATE.get(), "Copper Concentrate");
+        add(KVItems.GOLD_CONCENTRATE.get(), "Gold Concentrate");
+        add(KVItems.LEAD_CONCENTRATE.get(), "Lead Concentrate");
+        add(KVItems.NICKEL_CONCENTRATE.get(), "Nickel Concentrate");
+        add(KVItems.SULFUR.get(), "Sulfur");
+        add(KVItems.SALT.get(), "Salt");
+        add(KVItems.QUICKLIME.get(), "Quicklime");
+        add(KVItems.CALCIUM_CARBIDE.get(), "Calcium Carbide");
+        add(KVItems.CAUSTIC_SODA.get(), "Caustic Soda");
+        add(KVItems.LATEX.get(), "Latex");
+        add(KVItems.RUBBER.get(), "Rubber");
+        add(KVItems.PVC.get(), "PVC");
+        add(KVItems.COPPER_WIRE.get(), "Copper Wire");
+        add(KVItems.ALUMINIUM_WIRE.get(), "Aluminium Wire");
+        add(KVItems.STEEL_SHEET.get(), "Steel Sheet");
+        add(KVItems.COPPER_SHEET.get(), "Copper Sheet");
+        add(KVItems.ALUMINIUM_SHEET.get(), "Aluminium Sheet");
+        add(KVItems.LEAD_SHEET.get(), "Lead Sheet");
+        add(KVItems.LAMINATION.get(), "Electrical Steel Lamination");
+        add(KVItems.TRANSFORMER_CORE.get(), "Transformer Core");
+        add(KVItems.SILICON_BOULE.get(), "Silicon Boule");
+        add(KVItems.SILICON_WAFER.get(), "Silicon Wafer");
+        add(KVItems.SOLAR_CELL.get(), "Solar Cell");
+        add(KVItems.ADVANCED_CIRCUIT_BOARD.get(), "Advanced Circuit Board");
+        add(KVItems.LFP_CELL.get(), "LFP Cell");
+        for (var gas : io.github.grumpydrago.kilovolt.registry.KVFluids.GASES) {
+            String name = Character.toUpperCase(gas.name().charAt(0)) + gas.name().substring(1);
+            add("fluid_type.kilovolt." + gas.name(), name);
+            add(gas.bucket().get(), "Bucket of " + name);
+        }
+
+        // Gas turbine station
+        add(KVBlocks.COMPRESSOR_CASING.get(), "Compressor Casing");
+        add(KVBlocks.COMBUSTION_CHAMBER.get(), "Combustion Chamber");
+        add(KVBlocks.FUEL_INTAKE.get(), "Fuel Intake");
+        add("tooltip.kilovolt.fuel_intake", "Takes engine fuels (diesel, kerosene, LPG, ethanol, hydrogen) by pipe or bucket");
+        add(KVBlocks.GAS_TURBINE_CONTROLLER.get(), "Gas Turbine Controller");
+        add("tooltip.kilovolt.gas_turbine_controller.0", "1.5 MW open-cycle gas turbine, 11 kV, grid-forming");
+        add("tooltip.kilovolt.gas_turbine_controller.1", "Up to full output in 15 s: the station to call on when demand jumps");
+        add("tooltip.kilovolt.gas_turbine_controller.2", "The starter needs a live terminal; redstone shuts it down");
+        add("readout.kilovolt.plant.turbine_speed", "Turbine speed %s");
+        add("readout.kilovolt.plant.shut_down", "Shut down by redstone");
+        add("readout.kilovolt.plant.spinning_up", "Spinning up: lights at half speed");
+        // Large arc furnace
+        add(KVBlocks.REFRACTORY_CASING.get(), "Refractory Casing");
+        add(KVBlocks.GRAPHITE_ELECTRODE.get(), "Graphite Electrode");
+        add(KVBlocks.FURNACE_TRANSFORMER.get(), "Furnace Transformer");
+        add("tooltip.kilovolt.furnace_transformer", "The large arc furnace's 11 kV supply: connect MV cable here");
+        add(KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get(), "Large Arc Furnace Controller");
+        add("tooltip.kilovolt.large_arc_furnace_controller.0", "1 MW arc furnace on 11 kV: 16 at a time, 20 % less energy each");
+        add("tooltip.kilovolt.large_arc_furnace_controller.1", "Runs every arc furnace recipe; load it through the controller or by hopper");
+        add("tooltip.kilovolt.large_arc_furnace_controller.2", "Use with an empty hand to open it; sneak-use for status");
+        add("message.kilovolt.large_arc_furnace.making", "Batch of %s %s: %s (drawing %s of %s)");
+        add("readout.kilovolt.plant.batch", "Batch of %s %s: %s");
         add("tooltip.kilovolt.machine.use", "Right-click with an item to load it, with an empty hand to open · sneak + empty hand to take · hoppers work");
         add("message.kilovolt.machine.idle", "Idle");
         add("message.kilovolt.machine.no_recipe", "Nothing it can make from that");
@@ -515,7 +624,7 @@ final class KVLanguage extends LanguageProvider {
         advancement("transformer", "More Than Meets the Eye", "Build a transformer");
         advancement("electrolysis", "Hall–Héroult", "Build an electrolytic cell");
         advancement("aluminium", "Once Worth More Than Gold", "Smelt aluminium out of alumina");
-        advancement("mv_cable", "Medium Voltage", "Make aluminium MV cable");
+        advancement("mv_cable", "Medium Voltage", "Extrude aluminium MV cable");
         advancement("hv_line", "High Tension", "Make a coil of HV overhead line");
         advancement("batteries", "Stored Energy", "Make a battery module");
         advancement("powerhouse", "Powerhouse", "Form a power station");
@@ -525,6 +634,14 @@ final class KVLanguage extends LanguageProvider {
         advancement("load_shed", "Shedding Load", "Have a frequency relay drop load to save the grid");
         advancement("plant_tripped", "Tripped Out", "Have a power station trip on under-frequency");
         advancement("lightning_clamped", "Ground Strike", "Have a surge arrester clamp a lightning surge");
+        advancement("crusher", "Rock Bottom", "Build a jaw crusher");
+        advancement("flotation", "Sink or Swim", "Float crushed ore into concentrate");
+        advancement("rubber", "Vulcanised", "Make rubber from dandelion latex and sulfur");
+        advancement("pvc", "Plastic Fantastic", "Make PVC from carbide and chlorine");
+        advancement("wafer", "Thin Slices", "Saw a silicon boule into wafers");
+        advancement("advanced_circuit", "Integrated", "Etch an advanced circuit board");
+        advancement("gas_turbine", "Peaker", "Build a gas turbine controller");
+        advancement("large_arc_furnace", "Melt Shop", "Build a large arc furnace controller");
 
         add("command.kilovolt.stats.header", "KiloVolt load over the last 5 seconds");
         add("command.kilovolt.stats.main", "Server thread: %s ms per tick on average, %s ms in the worst tick, %s "

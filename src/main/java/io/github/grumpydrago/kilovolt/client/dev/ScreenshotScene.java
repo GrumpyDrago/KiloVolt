@@ -142,6 +142,69 @@ final class ScreenshotScene {
         gridDynamics(level, o.offset(40, 0, -30));
         hazards(level, o.offset(40, 0, -38));
         materials(level, o.offset(60, 0, -30));
+        processing(level, o.offset(60, 0, -42));
+    }
+
+    /**
+     * The processing machines in a row facing north: the LV ones on a heavy cable (the crusher and flotation cell
+     * working), the 11 kV ones beyond on MV cable through a pad transformer (the crystal puller
+     * working); behind them a gas turbine station and a large arc furnace.
+     */
+    private static void processing(ServerLevel level, BlockPos r) {
+        BlockState heavy = KVBlocks.HEAVY_LV_CABLE.get().defaultBlockState();
+        BlockState mvCable = KVBlocks.MV_CABLE.get().defaultBlockState();
+        set(level, r, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        int x = 1;
+        for (var m : KVBlocks.MACHINES) {
+            var kind = m.get().machine();
+            if (kind.voltageClass != io.github.grumpydrago.kilovolt.sim.VoltageClass.LV
+                    || m == KVBlocks.ARC_FURNACE || m == KVBlocks.ELECTROLYTIC_CELL) {
+                continue;
+            }
+            set(level, r.east(x), heavy);
+            set(level, r.east(x + 1), heavy);
+            machine(level, r.offset(x + 1, 0, -1), m.get(), ItemStack.EMPTY, ItemStack.EMPTY);
+            x += 2;
+        }
+        set(level, r.offset(x + 1, 0, -1), KVBlocks.ELECTRIC_PUMP.get().defaultBlockState());
+        load(level, r.offset(2, 0, -1), new ItemStack(Items.RAW_IRON, 64));
+        load(level, r.offset(8, 0, -1), new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.CRUSHED_COPPER_ORE.get(), 64));
+        if (level.getBlockEntity(r.offset(8, 0, -1)) instanceof io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity f
+                && f.fluids() != null) {
+            f.fluids().fill(new net.neoforged.neoforge.fluids.FluidStack(net.minecraft.world.level.material.Fluids.WATER, 8000),
+                    net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+        }
+
+        BlockPos mv = r.east(x + 4);
+        set(level, mv, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        set(level, mv.east(1), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.WEST));
+        int m = 2;
+        for (var block : java.util.List.of(KVBlocks.CHLOR_ALKALI_CELL, KVBlocks.POLYMER_REACTOR, KVBlocks.CRYSTAL_PULLER)) {
+            set(level, mv.east(m), mvCable);
+            set(level, mv.east(m + 1), mvCable);
+            machine(level, mv.offset(m + 1, 0, -1), block.get(), ItemStack.EMPTY, ItemStack.EMPTY);
+            m += 2;
+        }
+        load(level, mv.offset(m - 1, 0, -1), new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.SILICON.get(), 64));
+
+        // Gas turbine and large arc furnace, controllers facing north, joined by MV cable.
+        BlockPos turbine = r.offset(2, 1, -16);
+        place(level, io.github.grumpydrago.kilovolt.multiblock.GasTurbineBlockEntity.PATTERN, turbine, Direction.SOUTH,
+                java.util.Map.of('A', KVBlocks.COMPRESSOR_CASING.get(), 'X', KVBlocks.COMBUSTION_CHAMBER.get(),
+                        'F', KVBlocks.FUEL_INTAKE.get(), 'T', KVBlocks.TURBINE_CASING.get(),
+                        'G', KVBlocks.GENERATOR_TERMINAL.get()));
+        set(level, turbine, controller(KVBlocks.GAS_TURBINE_CONTROLLER.get(), Direction.SOUTH));
+        BlockPos furnace = r.offset(8, 1, -16);
+        place(level, io.github.grumpydrago.kilovolt.multiblock.LargeArcFurnaceBlockEntity.PATTERN, furnace,
+                Direction.SOUTH, java.util.Map.of('R', KVBlocks.REFRACTORY_CASING.get(),
+                        'E', KVBlocks.GRAPHITE_ELECTRODE.get(), 'T', KVBlocks.FURNACE_TRANSFORMER.get()));
+        set(level, furnace, controller(KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get(), Direction.SOUTH));
+    }
+
+    private static void load(ServerLevel level, BlockPos pos, ItemStack stack) {
+        if (level.getBlockEntity(pos) instanceof io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity m) {
+            m.insert(stack);
+        }
     }
 
     /**

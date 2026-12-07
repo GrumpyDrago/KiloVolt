@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "side": "kilovolt:block/electric_pump_side",
+    "top": "kilovolt:block/electric_pump_top"
+  }
+}

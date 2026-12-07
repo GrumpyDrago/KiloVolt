@@ -1,0 +1,9 @@
+{
+  "values": [
+    "kilovolt:advanced_circuit_board",
+    {
+      "id": "#c:circuits/advanced",
+      "required": false
+    }
+  ]
+}

@@ -46,7 +46,8 @@ powers machines from any tech mod.
 - Off-grid: a hybrid inverter forming the grid soaks up surplus solar and wind into its batteries
 - **Power stations** (multiblocks, 11 kV output): a 1 MW coal / biomass / oil **Steam Plant** (raises steam, needs
   feed water; its firebox also burns liquid fuel, crude oil and creosote included), **Hydro Plant** (head from the water above it), **Pumped Storage**, a 2 MW **Wind Turbine** on
-  a tower, and a **Battery Energy Storage System** (2 MW, 40 kWh per rack, made from eight LFP modules). Right-click an unbuilt
+  a tower, a 1.5 MW **Gas Turbine** (engine fuels or hydrogen; full power 15 s after a start, so it covers
+  sudden demand), and a **Battery Energy Storage System** (2 MW, 40 kWh per rack). Right-click an unbuilt
   controller to see ghost blocks of what's missing and where it goes (red where something is in the way)
 - **Grid frequency**: generators have inertia and governors, so a big load step dips the frequency and an
   overloaded island sags until something gives. **Under-Frequency Relays** (LV / MV) shed feeders in stages
@@ -63,13 +64,23 @@ powers machines from any tech mod.
   frequency, loading, reserve or alarm
 - Wire something to a higher voltage than it's rated for and its insulation **flashes over**
 - Overloaded cables and transformers without protection **burn out** (configurable realism preset)
-- **Ores and refining**: bauxite, galena (lead), nickel and spodumene (lithium) ores. An **Electric Arc
-  Furnace** (20 kW) makes silicon, steel and electrical steel; an **Electrolytic Cell** (20 kW) makes aluminium
-  and electrowins copper and nickel. Both run on grid power and slow down on a weak supply; right-click with
-  an empty hand for their screen
+- **Ores and refining**: bauxite, galena (lead), nickel, spodumene (lithium) and rock salt ores. An **Electric
+  Arc Furnace** (20 kW) makes silicon, steel, electrical steel and calcium carbide; an **Electrolytic Cell**
+  (20 kW) makes aluminium and electrowins copper and nickel. All machines run on grid power and slow down on a
+  weak supply; right-click with an empty hand for their screen
+- **Processing machines** (LV unless marked): **Jaw Crusher** and **Froth Flotation Cell** (ore processing,
+  2.25 ingots per raw ore, with gold and sulfur byproducts), **Induction Furnace** (any furnace recipe, plus
+  rubber and quicklime), **Wire Drawing Machine**, **Rolling Mill** (sheet, laminations), **Coil Winder**,
+  **Cable Extruder** (the only source of MV cable), **Hydrogen Electrolyser**, **Wafer Saw**, **PCB Etcher**,
+  **Battery Assembler**, and on 11 kV the **Chlor-Alkali Cell**, **Polymer Reactor** (PVC) and **Crystal
+  Puller**. An **Electric Pump** supplies water. Machines with tanks take buckets and pipes and push their
+  fluid output into the next tank. A 1 MW **Large Arc Furnace** multiblock runs arc-furnace recipes 16 at a time
+- **Insulation**: dried kelp still makes LV cable by hand; rubber (dandelion latex + sulfur) and PVC (carbide +
+  chlorine) make more of it in the extruder
 - **Tech tree**: LV gear is vanilla copper and iron; electronics need silicon circuit boards, transformers and
-  generators need copper coils and electrical steel, towers and casings need steel, MV/HV conductors need
-  aluminium, and batteries need lead, nickel or lithium. Recipes take common `c:` tags (ingots, nuggets, dusts, gems,
+  generators need copper coils and transformer cores, towers need steel and casings steel sheet, MV/HV
+  conductors need aluminium wire, and batteries need lead, nickel or lithium. Nothing at 11 kV is needed to
+  build an 11 kV supply (a GameTest checks every item is reachable in survival). Recipes take common `c:` tags (ingots, nuggets, dusts, gems,
   glass, dyes...), so other mods' materials work: any mod's rubber or plastic insulates cables, coke and coal
   dust work as carbon, and other mods' lead / nickel / aluminium / steel dusts smelt into ingots
 - **Liquid fuels** come from the `kilovolt:liquid_fuels` data map, keyed by fluid tags (`c:diesel`, `c:ethanol`,

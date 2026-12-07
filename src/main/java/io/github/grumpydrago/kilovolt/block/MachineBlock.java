@@ -69,6 +69,12 @@ public class MachineBlock extends DeviceBlock {
         if (!(level.getBlockEntity(pos) instanceof ElectricMachineBlockEntity machine)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
+        // Buckets: fill the input tank (water...), or empty the output tank (hydrogen, chlorine).
+        if (machine.fluids() != null
+                && stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM) != null
+                && net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, machine.fluids())) {
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (!machine.accepts(0, stack) && !machine.accepts(1, stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -92,9 +98,12 @@ public class MachineBlock extends DeviceBlock {
                         buf -> io.github.grumpydrago.kilovolt.menu.MachineMenu.writeOpening(buf, pos));
                 return InteractionResult.CONSUME;
             }
-            // Sneak: take the output (or the inputs) straight out.
+            // Sneak: take the products (or else the inputs) straight out.
             var items = machine.items();
             ItemStack out = items.extractItem(ElectricMachineBlockEntity.OUTPUT, 64, false);
+            if (out.isEmpty()) {
+                out = items.extractItem(ElectricMachineBlockEntity.BYPRODUCT, 64, false);
+            }
             for (int slot = 0; out.isEmpty() && slot < ElectricMachineBlockEntity.INPUTS; slot++) {
                 out = items.extractItem(slot, 64, false);
             }
@@ -116,11 +125,28 @@ public class MachineBlock extends DeviceBlock {
         super.onRemove(state, level, pos, newState, moved);
     }
 
+    /** Big machines have 11 kV terminals: MV cable fits them. */
+    @Override
+    public io.github.grumpydrago.kilovolt.sim.VoltageClass terminalClass(net.minecraft.world.level.BlockGetter level,
+            BlockPos pos, BlockState state, Direction side) {
+        return machine.voltageClass;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip,
                                 TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.kilovolt." + machine.id() + ".0",
+        tooltip.add(Component.translatable("tooltip.kilovolt." + machine.block + ".0").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(supplyKey(machine),
                 io.github.grumpydrago.kilovolt.grid.Units.watts(machine.ratedWatts)).withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable("tooltip.kilovolt.machine.use").withStyle(ChatFormatting.DARK_GRAY));
+    }
+
+    /** What feeds it: standard LV cable up to 7.4 kW (32 A), heavy up to 23 kW (100 A), else 11 kV. */
+    public static String supplyKey(ElectricRecipe.Machine machine) {
+        if (machine.voltageClass != io.github.grumpydrago.kilovolt.sim.VoltageClass.LV) {
+            return "tooltip.kilovolt.machine.supply_mv";
+        }
+        return machine.ratedWatts <= 32 * 230 ? "tooltip.kilovolt.machine.supply_standard"
+                : "tooltip.kilovolt.machine.supply_heavy";
     }
 }

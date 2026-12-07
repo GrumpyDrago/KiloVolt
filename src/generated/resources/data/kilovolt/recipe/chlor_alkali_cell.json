@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:electrolytic_cell"
+    },
+    "I": {
+      "tag": "c:plates/steel"
+    },
+    "K": {
+      "item": "kilovolt:mv_cable"
+    },
+    "N": {
+      "tag": "c:ingots/nickel"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "NCN",
+    "IQI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:chlor_alkali_cell"
+  }
+}

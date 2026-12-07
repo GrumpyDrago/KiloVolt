@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:rubber",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:pvc"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "advancements.kilovolt.pvc.description"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:pvc"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.pvc.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

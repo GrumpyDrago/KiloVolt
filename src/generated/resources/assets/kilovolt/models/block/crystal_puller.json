@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "front": "kilovolt:block/crystal_puller_front",
+    "side": "kilovolt:block/crystal_puller_side",
+    "top": "kilovolt:block/crystal_puller_top"
+  }
+}

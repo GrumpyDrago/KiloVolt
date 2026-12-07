@@ -127,7 +127,8 @@ public final class KVGuideBook implements DataProvider {
                 text("Where to dig", "$(l)Bauxite$() (aluminium ore) is a weathered clay: common, and high up, "
                         + "from Y 16 to 112.$(br)$(l)Galena$() (lead) runs in veins around Y -24 to 56."
                         + "$(br)$(l)Nickel$() ore lies deep, below Y 24.$(br)$(l)Spodumene$() (lithium) forms "
-                        + "small, scarce crystals between Y -48 and 32.$(br2)Bauxite and galena need a stone "
+                        + "small, scarce crystals between Y -48 and 32.$(br)$(l)Rock salt$() lies in big beds in "
+                        + "stone between Y 0 and 64.$(br2)Bauxite and galena need a stone "
                         + "pickaxe; nickel and spodumene need iron."),
                 text("Smelting", "Raw lead and raw nickel smelt into ingots; bauxite roasts to $(item)alumina$(); "
                         + "spodumene roasts to $(item)lithium carbonate$().$(br2)Alumina won't smelt into "
@@ -146,11 +147,50 @@ public final class KVGuideBook implements DataProvider {
                 text("What it makes", "$(l)Aluminium$(): two alumina and a coal anode, the Hall–Héroult "
                         + "process.$(br)$(l)Copper$() and $(l)nickel$(): three raw ore electrowon into four "
                         + "ingots, a better yield than smelting."))));
+        e.add(new Entry("materials", "ore_processing", "Ore Processing", "kilovolt:jaw_crusher", List.of(
+                spotlight("jaw_crusher", "5 kW. Crushes raw ore (or ore blocks) into crushed ore: half as much "
+                        + "again on average. Also rock salt into salt, cobble to gravel to sand, bones to bone "
+                        + "meal, and four dandelions into a lump of $(item)latex$()."),
+                spotlight("flotation_cell", "10 kW, needs water (bucket, pump or pipe). Two crushed ore and "
+                        + "250 mB of water make three concentrate, plus a chance of gold from copper and sulfur "
+                        + "from galena and nickel. Concentrate smelts like raw ore: 2.25 ingots per raw ore."),
+                spotlight("electric_pump", "2 kW. Stand it on a water source block (it never runs dry) and it "
+                        + "pushes 100 mB a tick into whatever is beside it. Redstone stops it."),
+                spotlight("induction_furnace", "10 kW. Runs every furnace recipe in 5 s, plus vulcanising "
+                        + "rubber (two latex and a sulfur or gunpowder), burning limestone (calcite or "
+                        + "dripstone) to quicklime, and the Bayer process for alumina."))));
+        e.add(new Entry("materials", "metalwork", "Wire, Sheet and Coils", "kilovolt:rolling_mill", List.of(
+                spotlight("wire_drawing_machine", "5 kW. One copper or aluminium ingot draws into two wire."),
+                spotlight("rolling_mill", "15 kW. Ingots into sheet; electrical steel into three laminations. "
+                        + "Steel sheet frames every casing and the bigger machines."),
+                spotlight("coil_winder", "3 kW. Four copper wire round a lamination make two coils: half the "
+                        + "copper of winding them by hand. Four laminations stack into a transformer core."),
+                spotlight("cable_extruder", "10 kW. Sheathes wire in rubber or PVC. PVC goes further. The "
+                        + "only way to make $(item)MV cable$(): three aluminium wire and two rubber make four."))));
+        e.add(new Entry("materials", "chemistry", "Salt, Chlorine and PVC", "kilovolt:chlor_alkali_cell", List.of(
+                spotlight("hydrogen_electrolyser", "20 kW. Splits water into hydrogen, which it pushes into the "
+                        + "next tank or pipe (or a bucket). Hydrogen fuels gas turbines and diesel sets at about a "
+                        + "fifth of the power it took: a way to store energy, not make it."),
+                spotlight("chlor_alkali_cell", "100 kW on $(l)11 kV$(). Two salt and a bucket of water make "
+                        + "caustic soda and 500 mB of chlorine."),
+                spotlight("polymer_reactor", "50 kW on 11 kV. Calcium carbide (quicklime and coal in the arc "
+                        + "furnace) with 250 mB of chlorine makes two PVC. Pipe the chlorine across, or carry it "
+                        + "in buckets."))));
+        e.add(new Entry("materials", "electronics", "Semiconductors and Batteries", "kilovolt:pcb_etcher", List.of(
+                spotlight("crystal_puller", "50 kW on 11 kV. Four silicon grow one single-crystal boule."),
+                spotlight("wafer_saw", "5 kW. One boule slices into eight wafers."),
+                spotlight("pcb_etcher", "10 kW. A wafer and copper sheet make four circuit boards; a board and "
+                        + "two wafers make an $(item)advanced circuit$(); a wafer makes two solar cells (four "
+                        + "panels from three cells)."),
+                spotlight("battery_assembler", "20 kW. Lead-acid and nickel-iron batteries two at a time; "
+                        + "LFP cells from lithium and aluminium sheet; LFP modules from four cells; BESS racks "
+                        + "from 32 cells and an advanced circuit."))));
         e.add(new Entry("materials", "tech_tree", "What Needs What", "kilovolt:circuit_board", List.of(
-                text("Tiers", "$(l)LV$(): copper, iron and dried kelp. Cables, breakers, outlets.$(br)"
-                        + "$(l)Electronics$(): silicon circuit boards for inverters, UPSs, relays, monitors "
-                        + "and controllers. Solar panels need silicon.$(br)$(l)Machines$(): copper coils "
-                        + "and electrical steel for transformers and generators."),
+                text("Tiers", "$(l)LV$(): copper, iron and dried kelp. Cables, breakers, outlets, the arc "
+                        + "furnace, crusher and induction furnace.$(br)$(l)Steel$(): the rolling mill, "
+                        + "extruder, flotation cell and the other LV machines; rubber from dandelions.$(br)"
+                        + "$(l)MV$(): extruded MV cable and a transformer open the 11 kV machines: PVC, "
+                        + "crystal pulling and advanced circuits."),
                 text("More tiers", "$(l)MV and HV$(): aluminium conductors with a steel core.$(br)"
                         + "$(l)Structures$(): steel for masts, towers and power-station casings.$(br)"
                         + "$(l)Batteries$(): lead for lead-acid, nickel for nickel-iron, lithium carbonate "
@@ -296,6 +336,22 @@ public final class KVGuideBook implements DataProvider {
                         + "wind.$(br2)The rotor is 10 blocks across. Anything solid within 5 blocks of the "
                         + "hub, one block in front, shelters it."),
                 multiblock("large_wind", "The smallest working turbine: 8 tower sections."))));
+        e.add(new Entry("power_stations", "gas_turbine", "Gas Turbine", "kilovolt:gas_turbine_controller", List.of(
+                text("Fast power", "1.5 MW from engine fuels: diesel, kerosene, LPG, ethanol or hydrogen, fed "
+                        + "into the $(item)Fuel Intake$() by pipe or bucket. About 33 % efficient.$(br2)No "
+                        + "boiler to heat: the starter spins it up in 15 s, it lights at half speed, and it "
+                        + "gives full power at full speed. The starter needs a live terminal, like a steam plant. "
+                        + "Redstone on the controller shuts it down."),
+                multiblock("gas_turbine", "Compressor in front (fuel intake under the controller, combustion "
+                        + "chamber in the middle), turbine hall behind with the terminal at the back."))));
+        e.add(new Entry("power_stations", "large_arc_furnace", "Large Arc Furnace",
+                "kilovolt:large_arc_furnace_controller", List.of(
+                text("A melt shop", "A 1 MW arc furnace on 11 kV through its own $(item)Furnace "
+                        + "Transformer$(). It runs every arc furnace recipe 16 at a time, for 20 % less energy "
+                        + "each.$(br2)Load it at the controller (by hand or hopper) and use it with an empty hand "
+                        + "for its screen."),
+                multiblock("large_arc_furnace", "Refractory shell, graphite electrode in the roof, furnace "
+                        + "transformer at the bottom of the back."))));
         e.add(new Entry("power_stations", "bess", "Battery Storage (BESS)", "kilovolt:bess_controller", List.of(
                 text("Megawatt batteries", "The Power Conversion System with $(item)BESS Battery Racks$() "
                         + "behind it, 40 kWh each (eight LFP modules), up to 256. 2 MW either way.$(br2)Grid up: it charges. "

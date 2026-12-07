@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:copper_coil"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "K": {
+      "item": "kilovolt:heavy_lv_cable"
+    }
+  },
+  "pattern": [
+    "CKC",
+    "CFC",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:induction_furnace"
+  }
+}

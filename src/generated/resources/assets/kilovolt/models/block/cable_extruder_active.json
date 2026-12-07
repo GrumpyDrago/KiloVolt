@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "front": "kilovolt:block/cable_extruder_front_active",
+    "side": "kilovolt:block/cable_extruder_side",
+    "top": "kilovolt:block/cable_extruder_top"
+  }
+}

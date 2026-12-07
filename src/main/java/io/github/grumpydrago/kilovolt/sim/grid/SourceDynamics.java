@@ -18,6 +18,8 @@ public record SourceDynamics(double inertiaSeconds, double droop, double governo
     public static final SourceDynamics STEAM = new SourceDynamics(6.0, 0.05, 3.0, true);
     /** Hydro set: moderate inertia, gates limited by water hammer. */
     public static final SourceDynamics HYDRO = new SourceDynamics(3.0, 0.04, 2.0, true);
+    /** Open-cycle gas turbine: lighter rotor than steam, fast fuel valve. */
+    public static final SourceDynamics GAS_TURBINE = new SourceDynamics(4.0, 0.04, 1.0, true);
     /** Engine / biomass gen set. */
     public static final SourceDynamics GEN_SET = new SourceDynamics(1.5, 0.05, 1.0, false);
     /** Grid-forming inverter: synthetic inertia, very fast. */

@@ -90,7 +90,12 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     }
 
     public static ElectricalNode load(Kind kind, int priority) {
-        return new ElectricalNode(kind, LV_VOLTS, null, 1.0, -1, -1, ALL_FACES, null, new Load(priority));
+        return load(kind, priority, LV_VOLTS);
+    }
+
+    /** A consumer at a given system voltage (11 kV for big machines). */
+    public static ElectricalNode load(Kind kind, int priority, double nominalVolts) {
+        return new ElectricalNode(kind, nominalVolts, null, 1.0, -1, -1, ALL_FACES, null, new Load(priority));
     }
 
     /** A device terminal that only connects through the given faces. */

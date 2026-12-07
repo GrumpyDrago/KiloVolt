@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:rolling",
+  "energy": 30000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:ingots/aluminum"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:aluminium_sheet"
+  }
+}

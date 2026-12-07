@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:coil_winding",
+  "energy": 30000.0,
+  "ingredients": [
+    {
+      "count": 4,
+      "tag": "c:wires/copper"
+    },
+    {
+      "count": 1,
+      "item": "kilovolt:lamination"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "kilovolt:copper_coil"
+  }
+}

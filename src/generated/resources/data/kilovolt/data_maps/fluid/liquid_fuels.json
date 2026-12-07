@@ -30,11 +30,20 @@
       "energy": 3.9E8,
       "engine": false
     },
+    "#c:hydrogen": {
+      "energy": 1.2E8
+    },
     "#c:kerosene": {
       "energy": 3.5E8
     },
     "#c:lpg": {
       "energy": 2.5E8
+    },
+    "#c:methane": {
+      "energy": 2.2E8
+    },
+    "#c:natural_gas": {
+      "energy": 2.2E8
     },
     "#c:oil": {
       "energy": 3.8E8,

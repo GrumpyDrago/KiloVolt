@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:battery_assembly",
+  "energy": 100000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "kilovolt:lithium"
+    },
+    {
+      "count": 1,
+      "tag": "c:plates/aluminum"
+    }
+  ],
+  "result": {
+    "count": 2,
+    "id": "kilovolt:lfp_cell"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:battery_assembly",
+  "energy": 800000.0,
+  "ingredients": [
+    {
+      "count": 32,
+      "item": "kilovolt:lfp_cell"
+    },
+    {
+      "count": 1,
+      "tag": "kilovolt:advanced_circuits"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:bess_rack"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable_with_bottom",
+  "textures": {
+    "bottom": "kilovolt:block/machine_bottom",
+    "front": "kilovolt:block/wire_drawing_machine_front",
+    "side": "kilovolt:block/wire_drawing_machine_side",
+    "top": "kilovolt:block/wire_drawing_machine_top"
+  }
+}

@@ -42,7 +42,9 @@ public class PortBlock extends TickingEntityBlock {
         // Buckets and cans of liquid fuel (firebox) or water (feed-water intake).
         net.neoforged.neoforge.fluids.capability.IFluidHandler tank =
                 level.getBlockEntity(pos) instanceof FireboxHatchBlockEntity hatch ? hatch.tank()
-                : level.getBlockEntity(pos) instanceof WaterIntakeBlockEntity intake ? intake.tank() : null;
+                : level.getBlockEntity(pos) instanceof WaterIntakeBlockEntity intake ? intake.tank()
+                : level.getBlockEntity(pos) instanceof io.github.grumpydrago.kilovolt.multiblock.FuelIntakeBlockEntity f
+                ? f.tank() : null;
         if (tank != null && stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM) != null
                 && net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, tank)) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);

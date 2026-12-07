@@ -1,0 +1,14 @@
+{
+  "values": [
+    "minecraft:calcite",
+    "minecraft:dripstone_block",
+    {
+      "id": "#c:stones/limestone",
+      "required": false
+    },
+    {
+      "id": "#c:limestone",
+      "required": false
+    }
+  ]
+}

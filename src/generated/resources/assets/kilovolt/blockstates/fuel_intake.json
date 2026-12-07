@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "kilovolt:block/fuel_intake"
+    }
+  }
+}

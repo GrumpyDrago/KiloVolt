@@ -1,0 +1,21 @@
+{
+  "type": "kilovolt:crushing",
+  "byproduct": {
+    "chance": 0.5,
+    "item": {
+      "count": 1,
+      "id": "kilovolt:crushed_lead_ore"
+    }
+  },
+  "energy": 40000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:raw_materials/lead"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:crushed_lead_ore"
+  }
+}

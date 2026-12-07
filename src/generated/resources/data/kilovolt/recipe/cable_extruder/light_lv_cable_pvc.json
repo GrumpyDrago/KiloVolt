@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:cable_extrusion",
+  "energy": 10000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "tag": "c:wires/copper"
+    },
+    {
+      "count": 1,
+      "tag": "kilovolt:pvc"
+    }
+  ],
+  "result": {
+    "count": 12,
+    "id": "kilovolt:light_lv_cable"
+  }
+}

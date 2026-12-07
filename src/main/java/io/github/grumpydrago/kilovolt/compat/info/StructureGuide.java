@@ -38,6 +38,12 @@ public record StructureGuide(String id, Block controller, String[][] layers, Map
                 HydroPlantBlockEntity.RATED_WATTS));
         out.add(of("pumped_storage", KVBlocks.PUMPED_STORAGE_CONTROLLER.get(), HydroPlantBlockEntity.PATTERN,
                 HydroPlantBlockEntity.RATED_WATTS));
+        out.add(of("gas_turbine", KVBlocks.GAS_TURBINE_CONTROLLER.get(),
+                io.github.grumpydrago.kilovolt.multiblock.GasTurbineBlockEntity.PATTERN,
+                io.github.grumpydrago.kilovolt.multiblock.GasTurbineBlockEntity.RATED_WATTS));
+        out.add(of("large_arc_furnace", KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get(),
+                io.github.grumpydrago.kilovolt.multiblock.LargeArcFurnaceBlockEntity.PATTERN,
+                io.github.grumpydrago.kilovolt.multiblock.LargeArcFurnaceBlockEntity.RATED_WATTS));
         String[][] wind = new String[LargeWindBlockEntity.MIN_TOWER + 2][];
         wind[0] = new String[] {"G"};
         for (int y = 1; y <= LargeWindBlockEntity.MIN_TOWER; y++) {

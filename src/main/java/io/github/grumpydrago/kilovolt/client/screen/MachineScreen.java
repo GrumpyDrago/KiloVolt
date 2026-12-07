@@ -2,14 +2,29 @@ package io.github.grumpydrago.kilovolt.client.screen;
 
 import io.github.grumpydrago.kilovolt.grid.Units;
 import io.github.grumpydrago.kilovolt.menu.MachineMenu;
+import java.util.List;
 import java.util.Locale;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.fluids.FluidStack;
 
-/** Arc furnace / electrolytic cell screen: inputs → progress → output, and the power it draws. */
+/**
+ * An electric machine's screen: input tank, inputs → progress → output and byproduct, output tank, and the power
+ * it draws.
+ */
 public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
+    private static final int TANK_Y = 28;
+    private static final int TANK_W = 12;
+    private static final int TANK_H = 24;
+    private static final int IN_TANK_X = 16;
+    private static final int OUT_TANK_X = 155;
+
     public MachineScreen(MachineMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
         imageWidth = 176;
@@ -29,6 +44,37 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         double rated = menu.ratedWatts();
         double f = rated > 0 ? menu.drawnWatts() / rated : 0;
         Panels.bar(g, x + 8, y + 56, 160, 4, f, f >= 0.9 ? 0xFF4CC24C : 0xFFD0A020);
+        if (menu.machine().inputTank > 0 && !isLargeFurnace()) {
+            tank(g, x + IN_TANK_X, y + TANK_Y, menu.inputFluid(), menu.machine().inputTank);
+        }
+        if (menu.machine().outputTank > 0 && !isLargeFurnace()) {
+            tank(g, x + OUT_TANK_X, y + TANK_Y, menu.outputFluid(), menu.machine().outputTank);
+        }
+    }
+
+    /** The large arc furnace shares the arc furnace's recipes but has no tanks. */
+    private boolean isLargeFurnace() {
+        return !(Minecraft.getInstance().level != null && Minecraft.getInstance().level.getBlockState(menu.pos())
+                .getBlock() instanceof io.github.grumpydrago.kilovolt.block.MachineBlock);
+    }
+
+    /** A vertical tank gauge filled with the fluid's own texture. */
+    private static void tank(GuiGraphics g, int x, int y, FluidStack fluid, int capacity) {
+        Panels.inset(g, x, y, TANK_W, TANK_H);
+        if (fluid.isEmpty()) {
+            return;
+        }
+        int filled = (int) Math.ceil(Math.min(1.0, fluid.getAmount() / (double) capacity) * TANK_H);
+        IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(fluid.getFluid());
+        TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS)
+                .apply(ext.getStillTexture(fluid));
+        int tint = ext.getTintColor(fluid);
+        g.setColor((tint >> 16 & 255) / 255f, (tint >> 8 & 255) / 255f, (tint & 255) / 255f, 1f);
+        for (int drawn = 0; drawn < filled; drawn += 16) {
+            int h = Math.min(16, filled - drawn);
+            g.blit(x, y + TANK_H - drawn - h, 0, TANK_W, h, sprite);
+        }
+        g.setColor(1f, 1f, 1f, 1f);
     }
 
     @Override
@@ -48,5 +94,26 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         renderTooltip(g, mouseX, mouseY);
+        if (isLargeFurnace()) {
+            return;
+        }
+        if (menu.machine().inputTank > 0 && over(mouseX, mouseY, IN_TANK_X)) {
+            tankTooltip(g, mouseX, mouseY, menu.inputFluid(), menu.machine().inputTank);
+        } else if (menu.machine().outputTank > 0 && over(mouseX, mouseY, OUT_TANK_X)) {
+            tankTooltip(g, mouseX, mouseY, menu.outputFluid(), menu.machine().outputTank);
+        }
+    }
+
+    private boolean over(int mouseX, int mouseY, int tankX) {
+        int x = leftPos + tankX;
+        int y = topPos + TANK_Y;
+        return mouseX >= x && mouseX < x + TANK_W && mouseY >= y && mouseY < y + TANK_H;
+    }
+
+    private void tankTooltip(GuiGraphics g, int mouseX, int mouseY, FluidStack fluid, int capacity) {
+        Component name = fluid.isEmpty() ? Component.translatable("gui.kilovolt.machine.tank_empty")
+                : fluid.getHoverName();
+        g.renderComponentTooltip(font, List.of(name, Component.translatable("gui.kilovolt.machine.tank",
+                fluid.getAmount(), capacity)), mouseX, mouseY);
     }
 }

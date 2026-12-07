@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "minecraft:cauldron"
+    },
+    "G": {
+      "tag": "c:glass_blocks/colorless"
+    },
+    "I": {
+      "tag": "c:plates/steel"
+    },
+    "K": {
+      "item": "kilovolt:mv_cable"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "GCG",
+    "IQI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:polymer_reactor"
+  }
+}

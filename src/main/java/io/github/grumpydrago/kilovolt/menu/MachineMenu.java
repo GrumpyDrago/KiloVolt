@@ -1,9 +1,10 @@
 package io.github.grumpydrago.kilovolt.menu;
 
 import io.github.grumpydrago.kilovolt.block.MachineBlock;
-import io.github.grumpydrago.kilovolt.blockentity.ElectricMachineBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.MachineHost;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -13,37 +14,50 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * Arc furnace / electrolytic cell: two inputs, one output, progress and power draw. Inputs only take items some
- * recipe of this machine uses (the server also checks they go together); the output is take-only.
+ * An electric machine's screen: two inputs, the output and byproduct, progress, power draw, and its tanks. Inputs
+ * only take items some recipe of this machine uses (the server also checks they go together); outputs are
+ * take-only.
  */
 public class MachineMenu extends AbstractContainerMenu {
-    public static final int OWN_SLOTS = ElectricMachineBlockEntity.INPUTS + 1;
-    /** Data: progress ‰, draw (10 W), rating (10 W), status. */
-    public static final int DATA = 4;
+    public static final int OWN_SLOTS = MachineHost.SLOTS;
+    /** Data: progress ‰, draw (2 shorts), rating (2 shorts), status, input fluid + mB, output fluid + mB. */
+    public static final int DATA = 10;
 
-    public enum Status { IDLE, WORKING, NO_POWER, OUTPUT_FULL }
+    public enum Status { IDLE, WORKING, NO_POWER, OUTPUT_FULL, NEEDS_FLUID }
 
     private final BlockPos pos;
     private final ElectricRecipe.Machine machine;
     private final ContainerData data;
     private final Level level;
 
-    /** Server side, over the block entity. */
-    public MachineMenu(int id, Inventory inv, ElectricMachineBlockEntity be) {
-        this(id, inv, be.getBlockPos(), be.machine(), be.items(), be::accepts, new ContainerData() {
+    /** Server side, over the machine. */
+    public MachineMenu(int id, Inventory inv, MachineHost host) {
+        this(id, inv, host.getBlockPos(), host.machine(), host.items(), host::accepts, new ContainerData() {
             @Override
             public int get(int i) {
                 return switch (i) {
-                    case 0 -> (int) Math.round(be.progress() * 1000);
-                    case 1 -> (int) Math.round(be.drawnWatts() / 10);
-                    case 2 -> (int) Math.round(be.machine().ratedWatts / 10);
-                    default -> be.status().ordinal();
+                    case 0 -> (int) Math.round(host.progress() * 1000);
+                    case 1 -> high(host.drawnWatts());
+                    case 2 -> low(host.drawnWatts());
+                    case 3 -> high(host.ratedWatts());
+                    case 4 -> low(host.ratedWatts());
+                    case 5 -> host.status().ordinal();
+                    case 6 -> fluidId(host.inputTank());
+                    case 7 -> host.inputTank() == null ? 0 : host.inputTank().getFluidAmount();
+                    case 8 -> fluidId(host.outputTank());
+                    default -> host.outputTank() == null ? 0 : host.outputTank().getFluidAmount();
                 };
             }
 
@@ -55,6 +69,19 @@ public class MachineMenu extends AbstractContainerMenu {
                 return DATA;
             }
         });
+    }
+
+    // Data slots travel as shorts: watts go as two 15-bit halves, good to a gigawatt.
+    private static int high(double watts) {
+        return (int) (Math.max(0, Math.min(Math.round(watts), (1L << 30) - 1)) >>> 15);
+    }
+
+    private static int low(double watts) {
+        return (int) (Math.max(0, Math.min(Math.round(watts), (1L << 30) - 1)) & 0x7FFF);
+    }
+
+    private static int fluidId(@Nullable FluidTank tank) {
+        return tank == null ? 0 : BuiltInRegistries.FLUID.getId(tank.getFluid().getFluid());
     }
 
     /** Client side, from the opening packet. */
@@ -72,14 +99,13 @@ public class MachineMenu extends AbstractContainerMenu {
 
     /** @param accepts the server's full check (slot, stack); null on the client: any recipe input will do */
     private MachineMenu(int id, Inventory inv, BlockPos pos, ElectricRecipe.Machine machine, IItemHandler items,
-                        java.util.function.@org.jetbrains.annotations.Nullable BiPredicate<Integer, ItemStack> accepts,
-                        ContainerData data) {
+                        java.util.function.@Nullable BiPredicate<Integer, ItemStack> accepts, ContainerData data) {
         super(KVMenus.MACHINE.get(), id);
         this.pos = pos;
         this.machine = machine;
         this.data = data;
         this.level = inv.player.level();
-        for (int i = 0; i < ElectricMachineBlockEntity.INPUTS; i++) {
+        for (int i = 0; i < MachineHost.INPUTS; i++) {
             int slot = i;
             addSlot(new SlotItemHandler(items, i, 38 + i * 18, 35) {
                 @Override
@@ -88,12 +114,14 @@ public class MachineMenu extends AbstractContainerMenu {
                 }
             });
         }
-        addSlot(new SlotItemHandler(items, ElectricMachineBlockEntity.OUTPUT, 116, 35) {
-            @Override
-            public boolean mayPlace(ItemStack stack) {
-                return false;
-            }
-        });
+        for (int i = MachineHost.OUTPUT; i < MachineHost.SLOTS; i++) {
+            addSlot(new SlotItemHandler(items, i, 116 + (i - MachineHost.OUTPUT) * 18, 35) {
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return false;
+                }
+            });
+        }
         MenuLayout.playerInventory(this::addSlot, inv, 8, 84);
         addDataSlots(data);
     }
@@ -104,27 +132,51 @@ public class MachineMenu extends AbstractContainerMenu {
                 return true;
             }
         }
-        return false;
+        return machine.smelts() && level.getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(stack), level).isPresent();
     }
 
     public ElectricRecipe.Machine machine() {
         return machine;
     }
 
+    public BlockPos pos() {
+        return pos;
+    }
+
     public double progress() {
         return data.get(0) / 1000.0;
     }
 
+    private double watts(int hi, int lo) {
+        return ((long) data.get(hi) << 15) | (data.get(lo) & 0x7FFF);
+    }
+
     public double drawnWatts() {
-        return data.get(1) * 10.0;
+        return watts(1, 2);
     }
 
     public double ratedWatts() {
-        return data.get(2) * 10.0;
+        return watts(3, 4);
     }
 
     public Status status() {
-        return Status.values()[Math.floorMod(data.get(3), Status.values().length)];
+        return Status.values()[Math.floorMod(data.get(5), Status.values().length)];
+    }
+
+    /** The input tank's fluid (empty for machines without one). */
+    public FluidStack inputFluid() {
+        return fluid(6, 7);
+    }
+
+    public FluidStack outputFluid() {
+        return fluid(8, 9);
+    }
+
+    private FluidStack fluid(int id, int amount) {
+        Fluid f = BuiltInRegistries.FLUID.byId(data.get(id));
+        int mb = data.get(amount);
+        return mb <= 0 ? FluidStack.EMPTY : new FluidStack(f, mb);
     }
 
     @Override
@@ -134,7 +186,7 @@ public class MachineMenu extends AbstractContainerMenu {
 
     @Override
     public boolean stillValid(Player player) {
-        return player.level().getBlockState(pos).getBlock() instanceof MachineBlock
+        return player.level().getBlockEntity(pos) instanceof MachineHost
                 && player.distanceToSqr(pos.getCenter()) <= 64;
     }
 }

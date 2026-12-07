@@ -3,7 +3,7 @@
   "category": "redstone",
   "key": {
     "A": {
-      "tag": "c:ingots/aluminum"
+      "tag": "c:wires/aluminum"
     },
     "S": {
       "tag": "c:ingots/steel"

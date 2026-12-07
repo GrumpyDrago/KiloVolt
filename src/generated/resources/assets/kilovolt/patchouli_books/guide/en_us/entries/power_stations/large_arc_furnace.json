@@ -1,0 +1,43 @@
+{
+  "category": "kilovolt:power_stations",
+  "icon": "kilovolt:large_arc_furnace_controller",
+  "name": "book.kilovolt.guide.power_stations.large_arc_furnace",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.power_stations.large_arc_furnace.0.text",
+      "title": "book.kilovolt.guide.power_stations.large_arc_furnace.0.title"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock": {
+        "mapping": {
+          "0": "kilovolt:large_arc_furnace_controller[facing=north]",
+          "A": "kilovolt:graphite_electrode",
+          "B": "kilovolt:refractory_casing",
+          "C": "kilovolt:furnace_transformer"
+        },
+        "pattern": [
+          [
+            "BBB",
+            "BAB",
+            "BBB"
+          ],
+          [
+            "BBB",
+            "B_B",
+            "B0B"
+          ],
+          [
+            "BCB",
+            "BBB",
+            "BBB"
+          ]
+        ]
+      },
+      "name": "book.kilovolt.guide.power_stations.large_arc_furnace",
+      "text": "book.kilovolt.guide.power_stations.large_arc_furnace.1.text"
+    }
+  ],
+  "sortnum": 7
+}

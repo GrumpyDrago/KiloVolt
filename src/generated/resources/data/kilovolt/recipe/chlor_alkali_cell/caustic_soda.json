@@ -1,0 +1,22 @@
+{
+  "type": "kilovolt:chlor_alkali",
+  "energy": 1200000.0,
+  "fluid": {
+    "amount": 1000,
+    "tag": "minecraft:water"
+  },
+  "fluid_result": {
+    "amount": 500,
+    "id": "kilovolt:chlorine"
+  },
+  "ingredients": [
+    {
+      "count": 2,
+      "tag": "c:dusts/salt"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:caustic_soda"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:copper_coil"
+    },
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "K": {
+      "item": "kilovolt:standard_lv_cable"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "CPC",
+    "III"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:coil_winder"
+  }
+}

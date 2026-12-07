@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "C": {
+      "item": "minecraft:iron_bars"
+    },
+    "F": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "FCF",
+    "C C",
+    "FCF"
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:compressor_casing"
+  }
+}

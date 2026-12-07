@@ -1,0 +1,14 @@
+{
+  "type": "kilovolt:crushing",
+  "energy": 20000.0,
+  "ingredients": [
+    {
+      "count": 4,
+      "tag": "kilovolt:latex_plants"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:latex"
+  }
+}

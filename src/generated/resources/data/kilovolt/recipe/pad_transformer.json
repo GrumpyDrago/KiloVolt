@@ -6,10 +6,10 @@
       "item": "kilovolt:copper_coil"
     },
     "E": {
-      "tag": "c:ingots/electrical_steel"
+      "item": "kilovolt:transformer_core"
     },
     "I": {
-      "tag": "c:ingots/steel"
+      "tag": "c:plates/steel"
     },
     "M": {
       "item": "kilovolt:mv_insulator"
@@ -18,7 +18,7 @@
   "pattern": [
     "IMI",
     "CEC",
-    "CEC"
+    "III"
   ],
   "result": {
     "count": 1,

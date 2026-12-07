@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:pcb_etching",
+  "energy": 100000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "kilovolt:silicon_wafer"
+    },
+    {
+      "count": 1,
+      "tag": "c:plates/copper"
+    }
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:circuit_board"
+  }
+}

@@ -13,8 +13,16 @@ import net.minecraft.world.level.block.Block;
  * generator on the grid here. Connect MV cable (and a transformer to step down).
  */
 public class GeneratorTerminalBlock extends Block implements ElectricalBlock {
+    private final String tooltip;
+
     public GeneratorTerminalBlock(Properties properties) {
+        this(properties, "generator_terminal");
+    }
+
+    /** @param tooltip tooltip key suffix ({@code tooltip.kilovolt.<tooltip>}): the furnace transformer is one too */
+    public GeneratorTerminalBlock(Properties properties, String tooltip) {
         super(properties);
+        this.tooltip = tooltip;
     }
 
     /** 11 kV bushings. */
@@ -28,6 +36,6 @@ public class GeneratorTerminalBlock extends Block implements ElectricalBlock {
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip,
                                 TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.kilovolt.generator_terminal").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.kilovolt." + tooltip).withStyle(ChatFormatting.GRAY));
     }
 }

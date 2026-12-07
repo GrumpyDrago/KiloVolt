@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_pad_transformer": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:pad_transformer"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:furnace_transformer"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_pad_transformer"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:furnace_transformer"
+    ]
+  }
+}

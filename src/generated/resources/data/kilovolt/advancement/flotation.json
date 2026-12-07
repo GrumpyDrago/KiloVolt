@@ -1,0 +1,34 @@
+{
+  "parent": "kilovolt:crusher",
+  "criteria": {
+    "c0": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:copper_concentrate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "announce_to_chat": false,
+    "description": {
+      "translate": "advancements.kilovolt.flotation.description"
+    },
+    "icon": {
+      "count": 1,
+      "id": "kilovolt:copper_concentrate"
+    },
+    "title": {
+      "translate": "advancements.kilovolt.flotation.title"
+    }
+  },
+  "requirements": [
+    [
+      "c0"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

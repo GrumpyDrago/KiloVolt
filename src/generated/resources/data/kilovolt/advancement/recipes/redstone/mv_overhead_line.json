@@ -1,11 +1,11 @@
 {
   "parent": "minecraft:recipes/root",
   "criteria": {
-    "has_aluminium": {
+    "has_aluminium_wire": {
       "conditions": {
         "items": [
           {
-            "items": "#c:ingots/aluminum"
+            "items": "#c:wires/aluminum"
           }
         ]
       },
@@ -21,7 +21,7 @@
   "requirements": [
     [
       "has_the_recipe",
-      "has_aluminium"
+      "has_aluminium_wire"
     ]
   ],
   "rewards": {

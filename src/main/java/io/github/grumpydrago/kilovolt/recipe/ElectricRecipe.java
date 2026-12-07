@@ -1,17 +1,22 @@
 package io.github.grumpydrago.kilovolt.recipe;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.github.grumpydrago.kilovolt.registry.KVRecipeTypes;
+import io.github.grumpydrago.kilovolt.sim.VoltageClass;
+import io.github.grumpydrago.kilovolt.sim.renewables.FuelBurner;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.Recipe;
@@ -19,32 +24,102 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import org.jetbrains.annotations.Nullable;
 
 /**
- * A recipe for an electric machine: one or two inputs (with counts, in any slot), one output, and the electrical
- * energy it takes. The machine draws its rated power from the grid; a weak supply only makes it slower.
+ * A recipe for an electric machine: up to two item inputs (with counts, in any slot) and optionally a fluid;
+ * an item, a fluid, or both out, maybe with a byproduct by chance; and the electrical energy it takes. The
+ * machine draws its rated power from the grid; a weak supply only makes it slower.
  *
  * <pre>
- * { "type": "kilovolt:arc_furnace",
- *   "ingredients": [ { "item": "minecraft:quartz", "count": 2 }, { "tag": "minecraft:coals" } ],
- *   "result": { "id": "kilovolt:silicon" },
- *   "energy": 150000 }                                   (joules)
+ * { "type": "kilovolt:flotation",
+ *   "ingredients": [ { "item": "kilovolt:crushed_copper_ore", "count": 2 } ],
+ *   "fluid": { "tag": "c:water", "amount": 250 },
+ *   "result": { "id": "kilovolt:copper_concentrate", "count": 3 },
+ *   "byproduct": { "item": { "id": "minecraft:gold_nugget" }, "chance": 0.15 },
+ *   "energy": 60000 }                                    (joules)
  * </pre>
+ * {@code "fluid_result": { "id": ..., "amount": ... }} adds a fluid product, and {@code "fuel_scaled": true} scales
+ * the energy with the server's fuel energy scale (for fuels made from electricity, so they can never give back
+ * more than they took).
  */
-public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients, ItemStack result, double energy)
+public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
+                             Optional<SizedFluidIngredient> fluid, ItemStack result, Optional<Byproduct> byproduct,
+                             FluidStack fluidResult, double energy, boolean fuelScaled)
         implements Recipe<MachineInput> {
 
-    /** The machines and their rated draw. */
+    /** A second product that comes out some of the time. */
+    public record Byproduct(ItemStack item, float chance) {
+        public static final Codec<Byproduct> CODEC = RecordCodecBuilder.create(i -> i.group(
+                ItemStack.STRICT_CODEC.fieldOf("item").forGetter(Byproduct::item),
+                Codec.floatRange(0, 1).optionalFieldOf("chance", 1f).forGetter(Byproduct::chance)
+        ).apply(i, Byproduct::new));
+        public static final StreamCodec<RegistryFriendlyByteBuf, Byproduct> STREAM_CODEC = StreamCodec.composite(
+                ItemStack.STREAM_CODEC, Byproduct::item, ByteBufCodecs.FLOAT, Byproduct::chance, Byproduct::new);
+    }
+
+    /** What sparks or bubbles while a machine works. */
+    public enum Effect { SPARKS, BUBBLES, SMOKE, DUST, NONE }
+
+    /**
+     * The machines: block name, recipe type, rated draw, supply class, and the tanks they have (mB, 0 = none).
+     * Machines above about 23 kW are more than heavy LV cable can carry (100 A at 230 V), so they take 11 kV.
+     */
     public enum Machine {
-        /** Silicon, steel and electrical steel: a small electric arc furnace, 20 kW. */
-        ARC_FURNACE(20_000),
-        /** Aluminium from alumina (Hall–Héroult): an electrolytic reduction cell, 20 kW. */
-        ELECTROLYTIC_CELL(20_000);
+        /** Silicon, steel, electrical steel, calcium carbide: a small electric arc furnace. */
+        ARC_FURNACE("arc_furnace", "arc_furnace", 20_000, VoltageClass.LV, 0, 0, Effect.SPARKS),
+        /** Hall–Héroult aluminium and electrowinning. */
+        ELECTROLYTIC_CELL("electrolytic_cell", "electrolysis", 20_000, VoltageClass.LV, 0, 0, Effect.BUBBLES),
+        /** Ore to crushed ore, dandelions to latex, rock salt to salt. */
+        JAW_CRUSHER("jaw_crusher", "crushing", 5_000, VoltageClass.LV, 0, 0, Effect.DUST),
+        /** Any furnace recipe, twice as fast, plus calcining and vulcanising. */
+        INDUCTION_FURNACE("induction_furnace", "induction_smelting", 10_000, VoltageClass.LV, 0, 0, Effect.SMOKE),
+        /** Ingots to wire. */
+        WIRE_DRAWING_MACHINE("wire_drawing_machine", "wire_drawing", 5_000, VoltageClass.LV, 0, 0, Effect.NONE),
+        /** Crushed ore to concentrate (and a byproduct) in water. */
+        FLOTATION_CELL("flotation_cell", "flotation", 10_000, VoltageClass.LV, 8_000, 0, Effect.BUBBLES),
+        /** Ingots to sheets, electrical steel to laminations. */
+        ROLLING_MILL("rolling_mill", "rolling", 15_000, VoltageClass.LV, 0, 0, Effect.NONE),
+        /** Wire and laminations to coils. */
+        COIL_WINDER("coil_winder", "coil_winding", 3_000, VoltageClass.LV, 0, 0, Effect.NONE),
+        /** Wire and rubber or PVC to cable. */
+        CABLE_EXTRUDER("cable_extruder", "cable_extrusion", 10_000, VoltageClass.LV, 0, 0, Effect.SMOKE),
+        /** Water to hydrogen. */
+        HYDROGEN_ELECTROLYSER("hydrogen_electrolyser", "water_electrolysis", 20_000, VoltageClass.LV, 8_000, 8_000,
+                Effect.BUBBLES),
+        /** Brine to chlorine and caustic soda (membrane cell). */
+        CHLOR_ALKALI_CELL("chlor_alkali_cell", "chlor_alkali", 100_000, VoltageClass.MV, 8_000, 8_000,
+                Effect.BUBBLES),
+        /** Calcium carbide and chlorine to PVC (the acetylene route). */
+        POLYMER_REACTOR("polymer_reactor", "polymerisation", 50_000, VoltageClass.MV, 8_000, 0, Effect.SMOKE),
+        /** Silicon to single-crystal boules (Czochralski). */
+        CRYSTAL_PULLER("crystal_puller", "crystal_growing", 50_000, VoltageClass.MV, 0, 0, Effect.NONE),
+        /** Boules to wafers. */
+        WAFER_SAW("wafer_saw", "wafer_sawing", 5_000, VoltageClass.LV, 0, 0, Effect.DUST),
+        /** Wafers and copper to circuit boards and solar cells. */
+        PCB_ETCHER("pcb_etcher", "pcb_etching", 10_000, VoltageClass.LV, 0, 0, Effect.NONE),
+        /** Battery cells, modules and racks. */
+        BATTERY_ASSEMBLER("battery_assembler", "battery_assembly", 20_000, VoltageClass.LV, 8_000, 0, Effect.NONE);
 
+        public final String block;
+        public final String recipeId;
         public final double ratedWatts;
+        public final VoltageClass voltageClass;
+        public final int inputTank;
+        public final int outputTank;
+        public final Effect effect;
 
-        Machine(double ratedWatts) {
+        Machine(String block, String recipeId, double ratedWatts, VoltageClass voltageClass, int inputTank,
+                int outputTank, Effect effect) {
+            this.block = block;
+            this.recipeId = recipeId;
             this.ratedWatts = ratedWatts;
+            this.voltageClass = voltageClass;
+            this.inputTank = inputTank;
+            this.outputTank = outputTank;
+            this.effect = effect;
         }
 
         public String id() {
@@ -52,35 +127,91 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
         }
 
         public RecipeType<ElectricRecipe> type() {
-            return this == ARC_FURNACE ? KVRecipeTypes.ARC_FURNACE.get() : KVRecipeTypes.ELECTROLYSIS.get();
+            return KVRecipeTypes.type(this);
         }
 
         public RecipeSerializer<ElectricRecipe> serializer() {
-            return this == ARC_FURNACE ? KVRecipeTypes.ARC_FURNACE_SERIALIZER.get()
-                    : KVRecipeTypes.ELECTROLYSIS_SERIALIZER.get();
+            return KVRecipeTypes.serializer(this);
+        }
+
+        /** Runs vanilla furnace recipes too. */
+        public boolean smelts() {
+            return this == INDUCTION_FURNACE;
+        }
+
+        public boolean hasFluids() {
+            return inputTank > 0 || outputTank > 0;
+        }
+
+        /** System voltage it is fed at. */
+        public double volts() {
+            return voltageClass.systemVolts();
+        }
+
+        /** The machine's block item. */
+        public net.minecraft.world.item.Item item() {
+            return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    io.github.grumpydrago.kilovolt.KiloVolt.id(block));
         }
     }
 
     public static final int MAX_INPUTS = 2;
 
+    /** Energy of a vanilla furnace recipe in the induction furnace (5 s at 10 kW). */
+    public static final double SMELTING_JOULES = 50_000;
+
     public ElectricRecipe {
-        if (ingredients.isEmpty() || ingredients.size() > MAX_INPUTS) {
-            throw new IllegalArgumentException("1 or 2 ingredients");
+        if (ingredients.size() > MAX_INPUTS) {
+            throw new IllegalArgumentException("at most 2 ingredients");
+        }
+        if (ingredients.isEmpty() && fluid.isEmpty()) {
+            throw new IllegalArgumentException("needs an ingredient or a fluid");
+        }
+        if (result.isEmpty() && fluidResult.isEmpty()) {
+            throw new IllegalArgumentException("needs a result or a fluid result");
         }
         ingredients = List.copyOf(ingredients);
     }
 
+    /** An item-only recipe (the common case). */
+    public ElectricRecipe(Machine machine, List<SizedIngredient> ingredients, ItemStack result, double energy) {
+        this(machine, ingredients, Optional.empty(), result, Optional.empty(), FluidStack.EMPTY, energy, false);
+    }
+
+    /** The energy it takes on this server, J (see {@code fuel_scaled}). */
+    public double joules() {
+        return fuelScaled ? energy * FuelBurner.scale() / FuelBurner.DEFAULT_SCALE : energy;
+    }
+
     /** Seconds at full power. */
     public double seconds() {
-        return energy / machine.ratedWatts;
+        return joules() / machine.ratedWatts;
+    }
+
+    public @Nullable SizedFluidIngredient fluidOrNull() {
+        return fluid.orElse(null);
+    }
+
+    /** Fluid it needs per operation, mB (0 = none). */
+    public int fluidAmount() {
+        return fluid.map(SizedFluidIngredient::amount).orElse(0);
+    }
+
+    /** Rolls the byproduct: a copy of its stack, or empty. */
+    public ItemStack rollByproduct(RandomSource random) {
+        return byproduct.filter(b -> random.nextFloat() < b.chance()).map(b -> b.item().copy()).orElse(ItemStack.EMPTY);
     }
 
     /** "200 kJ at 20 kW · 10 s", for recipe viewers and the guide. */
     public net.minecraft.network.chat.Component info() {
+        return info(joules(), machine.ratedWatts);
+    }
+
+    public static net.minecraft.network.chat.Component info(double joules, double watts) {
         return net.minecraft.network.chat.Component.translatable("info.kilovolt.machine.energy",
-                io.github.grumpydrago.kilovolt.grid.Units.energy(energy),
-                io.github.grumpydrago.kilovolt.grid.Units.watts(machine.ratedWatts),
-                io.github.grumpydrago.kilovolt.grid.Units.seconds(seconds()));
+                io.github.grumpydrago.kilovolt.grid.Units.energy(joules),
+                io.github.grumpydrago.kilovolt.grid.Units.watts(watts),
+                io.github.grumpydrago.kilovolt.grid.Units.seconds(joules / watts));
     }
 
     /** Every loaded recipe of {@code machine}'s type. */
@@ -88,14 +219,24 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
         return recipes.getAllRecipesFor(machine.type()).stream().map(h -> h.value()).toList();
     }
 
-    /** Every ingredient is met by a different slot (any order). */
+    /** Every ingredient is met by a different slot (any order), and the fluid is there. */
     @Override
     public boolean matches(MachineInput input, Level level) {
-        return slotsFor(input) != null;
+        return slotsFor(input) != null && fluidMatches(input.fluid());
+    }
+
+    /** The tank holds the right fluid, and enough of it. */
+    public boolean fluidMatches(FluidStack tank) {
+        return fluid.isEmpty() || (fluid.get().ingredient().test(tank) && tank.getAmount() >= fluid.get().amount());
+    }
+
+    /** The fluid is the right kind (there may not be enough yet). */
+    public boolean fluidKindMatches(FluidStack tank) {
+        return fluid.isEmpty() || (!tank.isEmpty() && fluid.get().ingredient().test(tank));
     }
 
     /** For each ingredient, the slot that supplies it; null if they aren't all there. */
-    public int[] slotsFor(MachineInput input) {
+    public int @Nullable [] slotsFor(MachineInput input) {
         int[] slots = new int[ingredients.size()];
         boolean[] used = new boolean[input.size()];
         for (int i = 0; i < ingredients.size(); i++) {
@@ -172,18 +313,67 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
         private final MapCodec<ElectricRecipe> codec;
         private final StreamCodec<RegistryFriendlyByteBuf, ElectricRecipe> stream;
 
+        /** The JSON fields, before checking that the recipe has something in and something out. */
+        private record Raw(List<SizedIngredient> ingredients, Optional<SizedFluidIngredient> fluid,
+                           Optional<ItemStack> result, Optional<Byproduct> byproduct,
+                           Optional<FluidStack> fluidResult, double energy, boolean fuelScaled) {
+            static Raw of(ElectricRecipe r) {
+                return new Raw(r.ingredients(), r.fluid(),
+                        r.result().isEmpty() ? Optional.empty() : Optional.of(r.result()), r.byproduct(),
+                        r.fluidResult().isEmpty() ? Optional.empty() : Optional.of(r.fluidResult()), r.energy(),
+                        r.fuelScaled());
+            }
+        }
+
         public Serializer(Machine machine) {
-            this.codec = RecordCodecBuilder.mapCodec(i -> i.group(
-                    SizedIngredient.FLAT_CODEC.listOf(1, MAX_INPUTS).fieldOf("ingredients")
-                            .forGetter(ElectricRecipe::ingredients),
-                    ItemStack.STRICT_CODEC.fieldOf("result").forGetter(ElectricRecipe::result),
-                    Codec.doubleRange(1, 1e9).fieldOf("energy").forGetter(ElectricRecipe::energy)
-            ).apply(i, (ings, result, energy) -> new ElectricRecipe(machine, ings, result, energy)));
-            this.stream = StreamCodec.composite(
-                    SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INPUTS)), ElectricRecipe::ingredients,
-                    ItemStack.STREAM_CODEC, ElectricRecipe::result,
-                    ByteBufCodecs.DOUBLE, ElectricRecipe::energy,
-                    (ings, result, energy) -> new ElectricRecipe(machine, new ArrayList<>(ings), result, energy));
+            MapCodec<Raw> fields = RecordCodecBuilder.mapCodec(i -> i.group(
+                    SizedIngredient.FLAT_CODEC.listOf(0, MAX_INPUTS).optionalFieldOf("ingredients", List.of())
+                            .forGetter(Raw::ingredients),
+                    SizedFluidIngredient.FLAT_CODEC.optionalFieldOf("fluid").forGetter(Raw::fluid),
+                    ItemStack.STRICT_CODEC.optionalFieldOf("result").forGetter(Raw::result),
+                    Byproduct.CODEC.optionalFieldOf("byproduct").forGetter(Raw::byproduct),
+                    FluidStack.CODEC.optionalFieldOf("fluid_result").forGetter(Raw::fluidResult),
+                    Codec.doubleRange(1, 1e12).fieldOf("energy").forGetter(Raw::energy),
+                    Codec.BOOL.optionalFieldOf("fuel_scaled", false).forGetter(Raw::fuelScaled)
+            ).apply(i, Raw::new));
+            // A recipe with nothing in or nothing out is refused with a message rather than an exception.
+            this.codec = fields.flatXmap(raw -> {
+                if (raw.ingredients().isEmpty() && raw.fluid().isEmpty()) {
+                    return DataResult.error(() -> "needs ingredients or a fluid");
+                }
+                if (raw.result().isEmpty() && raw.fluidResult().isEmpty()) {
+                    return DataResult.error(() -> "needs a result or a fluid_result");
+                }
+                return DataResult.success(new ElectricRecipe(machine, raw.ingredients(), raw.fluid(),
+                        raw.result().orElse(ItemStack.EMPTY), raw.byproduct(),
+                        raw.fluidResult().orElse(FluidStack.EMPTY), raw.energy(), raw.fuelScaled()));
+            }, r -> DataResult.success(Raw.of(r)));
+            this.stream = new StreamCodec<>() {
+                @Override
+                public ElectricRecipe decode(RegistryFriendlyByteBuf buf) {
+                    List<SizedIngredient> ings = new ArrayList<>(
+                            SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INPUTS)).decode(buf));
+                    Optional<SizedFluidIngredient> fluid = ByteBufCodecs.optional(SizedFluidIngredient.STREAM_CODEC)
+                            .decode(buf);
+                    ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
+                    Optional<Byproduct> by = ByteBufCodecs.optional(Byproduct.STREAM_CODEC).decode(buf);
+                    FluidStack fluidOut = FluidStack.OPTIONAL_STREAM_CODEC.decode(buf);
+                    double energy = buf.readDouble();
+                    boolean scaled = buf.readBoolean();
+                    return new ElectricRecipe(machine, ings, fluid, result, by, fluidOut, energy, scaled);
+                }
+
+                @Override
+                public void encode(RegistryFriendlyByteBuf buf, ElectricRecipe r) {
+                    SizedIngredient.STREAM_CODEC.apply(ByteBufCodecs.list(MAX_INPUTS)).encode(buf, r.ingredients());
+                    ByteBufCodecs.optional(SizedFluidIngredient.STREAM_CODEC).encode(buf, r.fluid());
+                    ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, r.result());
+                    ByteBufCodecs.optional(Byproduct.STREAM_CODEC).encode(buf, r.byproduct());
+                    FluidStack.OPTIONAL_STREAM_CODEC.encode(buf, r.fluidResult());
+                    buf.writeDouble(r.energy());
+                    buf.writeBoolean(r.fuelScaled());
+                }
+            };
         }
 
         @Override

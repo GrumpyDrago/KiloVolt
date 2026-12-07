@@ -1,0 +1,48 @@
+{
+  "category": "kilovolt:power_stations",
+  "icon": "kilovolt:gas_turbine_controller",
+  "name": "book.kilovolt.guide.power_stations.gas_turbine",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.power_stations.gas_turbine.0.text",
+      "title": "book.kilovolt.guide.power_stations.gas_turbine.0.title"
+    },
+    {
+      "type": "patchouli:multiblock",
+      "multiblock": {
+        "mapping": {
+          "0": "kilovolt:gas_turbine_controller[facing=north]",
+          "A": "kilovolt:compressor_casing",
+          "B": "kilovolt:fuel_intake",
+          "C": "kilovolt:generator_terminal",
+          "D": "kilovolt:turbine_casing",
+          "E": "kilovolt:combustion_chamber"
+        },
+        "pattern": [
+          [
+            "DDD",
+            "DDD",
+            "AAA",
+            "AAA"
+          ],
+          [
+            "DCD",
+            "DDD",
+            "AEA",
+            "A0A"
+          ],
+          [
+            "DDD",
+            "DDD",
+            "AAA",
+            "ABA"
+          ]
+        ]
+      },
+      "name": "book.kilovolt.guide.power_stations.gas_turbine",
+      "text": "book.kilovolt.guide.power_stations.gas_turbine.1.text"
+    }
+  ],
+  "sortnum": 6
+}

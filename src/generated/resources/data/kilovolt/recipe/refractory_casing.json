@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "Q": {
+      "item": "kilovolt:quicklime"
+    }
+  },
+  "pattern": [
+    "PBP",
+    "BQB",
+    "PBP"
+  ],
+  "result": {
+    "count": 4,
+    "id": "kilovolt:refractory_casing"
+  }
+}

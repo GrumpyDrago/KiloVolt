@@ -38,6 +38,11 @@ final class KVDataMapsProvider extends DataMapProvider {
         engine(fuels, "biofuel", 24);
         engine(fuels, "plantoil", 34);
         engine(fuels, "plant_oil", 34);
+        // Gases, counted as if compressed to a liquid. Hydrogen from the electrolyser comes back at about a
+        // fifth of the electricity it took (70 % electrolysis, 33 % turbine): storage, not a source.
+        engine(fuels, "hydrogen", 12);
+        engine(fuels, "natural_gas", 22);
+        engine(fuels, "methane", 22);
         // Boiler fuels: too heavy or dirty for an engine, fine under a boiler.
         boiler(fuels, "oil", 38);
         boiler(fuels, "crude_oil", 38);

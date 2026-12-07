@@ -6,7 +6,7 @@
       "item": "kilovolt:copper_coil"
     },
     "E": {
-      "tag": "c:ingots/electrical_steel"
+      "item": "kilovolt:transformer_core"
     },
     "I": {
       "tag": "c:ingots/iron"

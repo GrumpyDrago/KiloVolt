@@ -1,6 +1,8 @@
 {
   "values": [
     "minecraft:dried_kelp",
+    "kilovolt:rubber",
+    "kilovolt:pvc",
     {
       "id": "#c:rubbers",
       "required": false

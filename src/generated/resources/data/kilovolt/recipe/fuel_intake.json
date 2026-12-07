@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "tag": "c:buckets/empty"
+    },
+    "C": {
+      "item": "kilovolt:compressor_casing"
+    },
+    "H": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "pattern": [
+    "C",
+    "B",
+    "H"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:fuel_intake"
+  }
+}

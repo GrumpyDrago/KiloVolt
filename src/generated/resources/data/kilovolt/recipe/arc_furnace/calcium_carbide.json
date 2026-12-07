@@ -1,0 +1,18 @@
+{
+  "type": "kilovolt:arc_furnace",
+  "energy": 400000.0,
+  "ingredients": [
+    {
+      "count": 1,
+      "item": "kilovolt:quicklime"
+    },
+    {
+      "count": 1,
+      "tag": "kilovolt:reductants"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:calcium_carbide"
+  }
+}

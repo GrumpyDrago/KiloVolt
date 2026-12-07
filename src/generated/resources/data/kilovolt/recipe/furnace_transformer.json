@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:copper_coil"
+    },
+    "M": {
+      "item": "kilovolt:mv_insulator"
+    },
+    "P": {
+      "tag": "c:plates/steel"
+    },
+    "T": {
+      "item": "kilovolt:pad_transformer"
+    }
+  },
+  "pattern": [
+    "MMM",
+    "CTC",
+    "PPP"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:furnace_transformer"
+  }
+}

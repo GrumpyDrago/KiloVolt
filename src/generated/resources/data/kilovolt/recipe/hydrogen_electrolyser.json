@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "tag": "c:buckets/empty"
+    },
+    "C": {
+      "item": "minecraft:cauldron"
+    },
+    "I": {
+      "tag": "c:ingots/steel"
+    },
+    "K": {
+      "item": "kilovolt:heavy_lv_cable"
+    },
+    "N": {
+      "tag": "c:ingots/nickel"
+    }
+  },
+  "pattern": [
+    "IKI",
+    "NCN",
+    "IBI"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:hydrogen_electrolyser"
+  }
+}

@@ -5,6 +5,8 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.BasicEmiRecipe;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
+import dev.emi.emi.api.neoforge.NeoForgeEmiIngredient;
+import dev.emi.emi.api.neoforge.NeoForgeEmiStack;
 import dev.emi.emi.api.stack.EmiStack;
 import dev.emi.emi.api.widget.WidgetHolder;
 import io.github.grumpydrago.kilovolt.KiloVolt;
@@ -36,23 +38,21 @@ public final class KiloVoltEmiPlugin implements EmiPlugin {
     static final EmiRecipeCategory FUELS = new EmiRecipeCategory(KiloVolt.id("liquid_fuels"),
             EmiStack.of(KVItems.DIESEL_GENERATOR.get()));
 
-    static final EmiRecipeCategory ARC_FURNACE = new EmiRecipeCategory(KiloVolt.id("arc_furnace"),
-            EmiStack.of(KVItems.ARC_FURNACE.get()));
-    static final EmiRecipeCategory ELECTROLYSIS = new EmiRecipeCategory(KiloVolt.id("electrolysis"),
-            EmiStack.of(KVItems.ELECTROLYTIC_CELL.get()));
-
     @Override
     public void register(EmiRegistry registry) {
-        registry.addCategory(ARC_FURNACE);
-        registry.addCategory(ELECTROLYSIS);
-        registry.addWorkstation(ARC_FURNACE, EmiStack.of(KVItems.ARC_FURNACE.get()));
-        registry.addWorkstation(ELECTROLYSIS, EmiStack.of(KVItems.ELECTROLYTIC_CELL.get()));
         for (Machine m : Machine.values()) {
+            EmiRecipeCategory category = new EmiRecipeCategory(KiloVolt.id(m.recipeId), EmiStack.of(m.item()));
+            registry.addCategory(category);
+            registry.addWorkstation(category, EmiStack.of(m.item()));
+            if (m == Machine.ARC_FURNACE) {
+                registry.addWorkstation(category, EmiStack.of(KVItems.LARGE_ARC_FURNACE_CONTROLLER.get()));
+            }
             for (var holder : registry.getRecipeManager().getAllRecipesFor(m.type())) {
-                registry.addRecipe(new MachineRecipe(m == Machine.ARC_FURNACE ? ARC_FURNACE : ELECTROLYSIS,
-                        holder.id(), holder.value()));
+                registry.addRecipe(new MachineRecipe(category, holder.id(), holder.value()));
             }
         }
+        registry.addWorkstation(dev.emi.emi.api.recipe.VanillaEmiRecipeCategories.SMELTING,
+                EmiStack.of(Machine.INDUCTION_FURNACE.item()));
         registry.addCategory(STRUCTURES);
         registry.addCategory(CONDUCTORS);
         for (StructureGuide s : StructureGuide.all()) {
@@ -122,24 +122,42 @@ public final class KiloVoltEmiPlugin implements EmiPlugin {
 
     private static final class MachineRecipe extends BasicEmiRecipe {
         private final ElectricRecipe recipe;
+        private final boolean fluidIn;
 
         MachineRecipe(EmiRecipeCategory category, net.minecraft.resources.ResourceLocation id, ElectricRecipe recipe) {
-            super(category, id, 140, 32);
+            super(category, id, 150, 34);
             this.recipe = recipe;
-            for (var in : recipe.ingredients()) {
-                inputs.add(dev.emi.emi.api.neoforge.NeoForgeEmiIngredient.of(in));
+            this.fluidIn = recipe.fluidOrNull() != null;
+            if (fluidIn) {
+                inputs.add(NeoForgeEmiIngredient.of(recipe.fluidOrNull()));
             }
-            outputs.add(EmiStack.of(recipe.result()));
+            for (var in : recipe.ingredients()) {
+                inputs.add(NeoForgeEmiIngredient.of(in));
+            }
+            if (!recipe.result().isEmpty()) {
+                outputs.add(EmiStack.of(recipe.result()));
+            }
+            recipe.byproduct().ifPresent(b -> outputs.add(EmiStack.of(b.item()).setChance(b.chance())));
+            if (!recipe.fluidResult().isEmpty()) {
+                outputs.add(NeoForgeEmiStack.of(recipe.fluidResult()));
+            }
         }
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
-            for (int i = 0; i < inputs.size(); i++) {
-                widgets.addSlot(inputs.get(i), 18 * i, 0);
+            int i = 0;
+            if (fluidIn) {
+                widgets.addSlot(inputs.getFirst(), 0, 0);
+                i = 1;
             }
-            widgets.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, 42, 1);
-            widgets.addSlot(outputs.getFirst(), 70, 0).large(false).recipeContext(this);
-            widgets.addText(recipe.info(), 0, 22, 0xFF404040, false);
+            for (int s = 0; i < inputs.size(); i++, s++) {
+                widgets.addSlot(inputs.get(i), 20 + 18 * s, 0);
+            }
+            widgets.addTexture(dev.emi.emi.api.render.EmiTexture.EMPTY_ARROW, 58, 1);
+            for (int o = 0; o < outputs.size(); o++) {
+                widgets.addSlot(outputs.get(o), 84 + 18 * o, 0).recipeContext(this);
+            }
+            widgets.addText(recipe.info(), 0, 24, 0xFF404040, false);
         }
     }
 

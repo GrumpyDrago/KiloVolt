@@ -34,13 +34,17 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
     public static final RecipeType<FuelGuide> FUELS =
             RecipeType.create(KiloVolt.MOD_ID, "liquid_fuels", FuelGuide.class);
 
-    public static final RecipeType<ElectricRecipe> ARC_FURNACE =
-            RecipeType.create(KiloVolt.MOD_ID, "arc_furnace", ElectricRecipe.class);
-    public static final RecipeType<ElectricRecipe> ELECTROLYSIS =
-            RecipeType.create(KiloVolt.MOD_ID, "electrolysis", ElectricRecipe.class);
+    private static final java.util.Map<Machine, RecipeType<ElectricRecipe>> MACHINES =
+            new java.util.EnumMap<>(Machine.class);
+
+    static {
+        for (Machine m : Machine.values()) {
+            MACHINES.put(m, RecipeType.create(KiloVolt.MOD_ID, m.recipeId, ElectricRecipe.class));
+        }
+    }
 
     static RecipeType<ElectricRecipe> type(Machine machine) {
-        return machine == Machine.ARC_FURNACE ? ARC_FURNACE : ELECTROLYSIS;
+        return MACHINES.get(machine);
     }
 
     @Override
@@ -51,8 +55,10 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         var gui = registration.getJeiHelpers().getGuiHelper();
-        registration.addRecipeCategories(new StructureCategory(gui), new ConductorCategory(gui),
-                new MachineCategory(gui, Machine.ARC_FURNACE), new MachineCategory(gui, Machine.ELECTROLYTIC_CELL), new FuelCategory(gui));
+        registration.addRecipeCategories(new StructureCategory(gui), new ConductorCategory(gui), new FuelCategory(gui));
+        for (Machine m : Machine.values()) {
+            registration.addRecipeCategories(new MachineCategory(gui, m));
+        }
     }
 
     @Override
@@ -83,10 +89,9 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
         if (runtime != null) {
             RecipeType<?> type = switch (path) {
                 case "conductors" -> CONDUCTORS;
-                case "arc_furnace" -> ARC_FURNACE;
-                case "electrolysis" -> ELECTROLYSIS;
                 case "liquid_fuels" -> FUELS;
-                default -> STRUCTURES;
+                default -> MACHINES.values().stream().filter(t -> t.getUid().getPath().equals(path))
+                        .findFirst().<RecipeType<?>>map(t -> t).orElse(STRUCTURES);
             };
             runtime.getGuiRuntime().getRecipesGui().showTypes(List.of(type));
         }
@@ -97,8 +102,11 @@ public final class KiloVoltJeiPlugin implements IModPlugin {
         for (StructureGuide s : StructureGuide.all()) {
             registration.addRecipeCatalyst(s.controller(), STRUCTURES);
         }
-        registration.addRecipeCatalyst(KVItems.ARC_FURNACE.get(), ARC_FURNACE);
-        registration.addRecipeCatalyst(KVItems.ELECTROLYTIC_CELL.get(), ELECTROLYSIS);
+        for (Machine m : Machine.values()) {
+            registration.addRecipeCatalyst(m.item(), type(m));
+        }
+        registration.addRecipeCatalyst(KVItems.LARGE_ARC_FURNACE_CONTROLLER.get(), type(Machine.ARC_FURNACE));
+        registration.addRecipeCatalyst(Machine.INDUCTION_FURNACE.item(), mezz.jei.api.constants.RecipeTypes.SMELTING);
         registration.addRecipeCatalyst(KVItems.DIESEL_GENERATOR.get(), FUELS);
         registration.addRecipeCatalyst(KVItems.FIREBOX_HATCH.get(), FUELS);
     }
