@@ -43,6 +43,11 @@ public interface MachineHost {
 
     BlockPos getBlockPos();
 
+    /** Whether fitted upgrades are idle because they need a three-phase supply the machine isn't wired to. */
+    default boolean needsThreePhase() {
+        return false;
+    }
+
     /** Its {@link #UPGRADE_SLOTS} upgrades, or null if it takes none. */
     default @Nullable ItemStackHandler upgrades() {
         return null;

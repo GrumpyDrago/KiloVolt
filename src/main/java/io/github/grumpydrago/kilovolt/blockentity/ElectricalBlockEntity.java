@@ -16,7 +16,10 @@ import org.jetbrains.annotations.Nullable;
 /** Base for block entities that are a node in the grid. Joins on load, leaves on unload / removal. */
 public abstract class ElectricalBlockEntity extends BlockEntity {
 
-    /** The LV phase the player put this block's load on (multimeter, sneak-use); null: the grid's choice. */
+    /**
+     * The LV phase the player put this block's load on (multimeter, sneak-use), {@link Phase#THREE} for a block
+     * wired to all three; null: the grid's choice.
+     */
     private @Nullable Phase phaseChoice;
 
     protected ElectricalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -32,7 +35,16 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
     }
 
     /**
-     * Moves this block's single-phase load to the next phase (L1 → L2 → L3 → L1) and rejoins the grid.
+     * Whether this block's single-phase load can also be wired to all three phases (a machine whose upgrades can
+     * take it past the single-phase limit). Default: no.
+     */
+    protected boolean takesThreePhase() {
+        return false;
+    }
+
+    /**
+     * Moves this block's single-phase load to the next phase (L1 → L2 → L3 → L1, or L1 → L2 → L3 → 3φ → L1 for a
+     * block that {@link #takesThreePhase() takes three-phase}) and rejoins the grid.
      *
      * @return the new phase, or null if this block has no single-phase LV load to move
      */
@@ -46,16 +58,21 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
         }
         GridManager grid = GridManager.get(server);
         Phase now = grid.loadPhase(GridManager.NodeKey.block(worldPosition));
-        if (now == null || now == Phase.THREE) {
+        if (now == null) {
             now = phaseChoice != null ? phaseChoice : GridManager.autoPhase(worldPosition);
         }
-        setPhase(now.next());
+        Phase next = now == Phase.THREE ? Phase.L1
+                : now == Phase.L3 && takesThreePhase() ? Phase.THREE : now.next();
+        setPhase(next);
         return phaseChoice;
     }
 
-    /** Puts this block's single-phase load on {@code phase} (null: the grid's choice) and rejoins the grid. */
+    /**
+     * Puts this block's load on {@code phase} (null: the grid's choice; three-phase only if it
+     * {@link #takesThreePhase() takes it}) and rejoins the grid.
+     */
     public void setPhase(@Nullable Phase phase) {
-        phaseChoice = phase == Phase.THREE ? null : phase;
+        phaseChoice = phase == Phase.THREE && !takesThreePhase() ? null : phase;
         setChanged();
         rejoinGrid();
     }
@@ -75,7 +92,7 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
         if (tag.contains("kvPhase")) {
             try {
                 Phase p = Phase.valueOf(tag.getString("kvPhase"));
-                phaseChoice = p == Phase.THREE ? null : p;
+                phaseChoice = p == Phase.THREE && !takesThreePhase() ? null : p;
             } catch (IllegalArgumentException ignored) {
                 // unknown value: let the grid choose
             }

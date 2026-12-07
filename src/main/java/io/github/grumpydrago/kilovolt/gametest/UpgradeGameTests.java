@@ -142,6 +142,7 @@ public final class UpgradeGameTests {
     @GameTest(template = ROW, timeoutTicks = 20)
     public static void upgradesChangeRatingAndEnergy(GameTestHelper h) {
         ElectricMachineBlockEntity crusher = place(h, at(1), KVBlocks.JAW_CRUSHER.get());
+        crusher.setPhase(Phase.THREE); // past 7.4 kW the speed upgrades need all three phases
         h.assertTrue(crusher.ratedWatts() == CRUSHER_W && crusher.energyFactor() == 1, "plain");
         h.assertTrue(crusher.fitUpgrade(new ItemStack(KVItems.SPEED_UPGRADE.get())), "speed fits");
         h.assertTrue(crusher.fitUpgrade(new ItemStack(KVItems.SPEED_UPGRADE.get())), "second speed fits");
@@ -166,29 +167,47 @@ public final class UpgradeGameTests {
     }
 
     /**
-     * A speed upgrade takes the 5 kW crusher to 7.5 kW, over the 7.4 kW single-phase limit: it moves onto all
-     * three phases, and back onto one when the upgrades come out.
+     * A speed upgrade takes the 5 kW crusher to 7.5 kW, past the 7.4 kW one phase can give: on a single phase the
+     * speed upgrades sit idle (with a warning) until it is wired to 3φ with the multimeter, and idle again if it
+     * goes back to one phase. Other upgrades keep working.
      */
-    @GameTest(template = ROW, timeoutTicks = 40)
-    public static void speedUpgradesMakeAMachineThreePhase(GameTestHelper h) {
+    @GameTest(template = ROW, timeoutTicks = 60)
+    public static void speedUpgradesNeedAThreePhaseSupply(GameTestHelper h) {
+        GridManager grid = GridManager.get(h.getLevel());
+        if (!grid.threePhase()) {
+            h.succeed(); // phases turned off in this world's config: no single-phase limit
+            return;
+        }
         h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
         ElectricMachineBlockEntity crusher = place(h, at(1), KVBlocks.JAW_CRUSHER.get());
-        GridManager grid = GridManager.get(h.getLevel());
         GridManager.NodeKey key = GridManager.NodeKey.block(h.absolutePos(at(1)));
+        crusher.fitUpgrade(new ItemStack(KVItems.SPEED_UPGRADE.get()));
+        crusher.fitUpgrade(new ItemStack(KVItems.EFFICIENCY_UPGRADE.get())); // 5.6 kW: fine on one phase
         h.startSequence()
                 .thenWaitUntil(() -> h.assertTrue(grid.loadPhase(key) != null && grid.loadPhase(key).single(),
-                        "plain crusher is single-phase, got " + grid.loadPhase(key)))
+                        "starts single-phase, got " + grid.loadPhase(key)))
                 .thenExecute(() -> {
-                    crusher.fitUpgrade(new ItemStack(KVItems.SPEED_UPGRADE.get()));
-                    crusher.fitUpgrade(new ItemStack(KVItems.SPEED_UPGRADE.get()));
-                    h.assertTrue(crusher.threePhase(), "11.25 kW is three-phase");
-                    h.assertTrue(grid.loadPhase(key) == Phase.THREE, "and the grid has it on three phases, got "
-                            + grid.loadPhase(key));
-                })
-                .thenExecute(() -> {
-                    crusher.upgrades().setStackInSlot(0, ItemStack.EMPTY);
-                    crusher.upgrades().setStackInSlot(1, ItemStack.EMPTY);
-                    h.assertTrue(grid.loadPhase(key).single(), "back on one phase, got " + grid.loadPhase(key));
+                    h.assertTrue(!crusher.needsThreePhase(), "speed + efficiency stays under the limit");
+                    h.assertTrue(Math.abs(crusher.ratedWatts() - CRUSHER_W * 1.125) < 1e-6, "both work");
+                    crusher.upgrades().setStackInSlot(1, new ItemStack(KVItems.SPEED_UPGRADE.get()));
+                    h.assertTrue(crusher.needsThreePhase(), "two speed upgrades: 11.25 kW on one phase");
+                    h.assertTrue(crusher.ratedWatts() == CRUSHER_W && crusher.energyFactor() == 1,
+                            "so they do nothing: " + crusher.ratedWatts());
+                    h.assertTrue(crusher.statusMessage().getString().contains("3φ"), "and it says why: "
+                            + crusher.statusMessage().getString());
+                    Phase phase = null;
+                    for (int i = 0; i < 4 && phase != Phase.THREE; i++) {
+                        phase = crusher.cyclePhase();
+                    }
+                    h.assertTrue(phase == Phase.THREE && grid.loadPhase(key) == Phase.THREE,
+                            "the multimeter cycle reaches 3φ, got " + phase);
+                    h.assertTrue(!crusher.needsThreePhase(), "wired to three phases");
+                    h.assertTrue(Math.abs(crusher.ratedWatts() - CRUSHER_W * 2.25) < 1e-6, "speed upgrades work: "
+                            + crusher.ratedWatts());
+                    CompoundTag saved = crusher.saveWithoutMetadata(h.getLevel().registryAccess());
+                    h.assertTrue("THREE".equals(saved.getString("kvPhase")), "3φ is saved, got " + saved);
+                    h.assertTrue(crusher.cyclePhase() == Phase.L1 && crusher.needsThreePhase(),
+                            "back to L1: idle again");
                 })
                 .thenSucceed();
     }

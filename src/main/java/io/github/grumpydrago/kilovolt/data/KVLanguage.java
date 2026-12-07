@@ -605,13 +605,13 @@ final class KVLanguage extends LanguageProvider {
         add(KVItems.EFFICIENCY_UPGRADE.get(), "Efficiency Upgrade");
         add(KVItems.YIELD_UPGRADE.get(), "Yield Upgrade");
         add(KVItems.SOFT_STARTER.get(), "Soft Starter");
-        add("tooltip.kilovolt.upgrade.speed", "Bigger drive: 1.5× the power, 1.1× the energy per item (about 27% faster)");
+        add("tooltip.kilovolt.upgrade.speed", "Bigger drive: 1.5× the power, 1.1× the energy per item (about 27% faster). Past 7.4 kW the machine needs a three-phase supply");
         add("tooltip.kilovolt.upgrade.efficiency", "Better drive: 0.75× the power, 0.8× the energy per item (a little slower)");
         add("tooltip.kilovolt.upgrade.yield", "Finer separation: 1.5× the byproduct chance");
         add("tooltip.kilovolt.upgrade.soft_starter", "Ramps a motor up gently: starting current held to 2× instead of 5–7×");
         add(KVItems.POWER_FACTOR_CORRECTOR.get(), "Power Factor Corrector");
         add("tooltip.kilovolt.upgrade.power_factor", "Capacitors at the motor: the machine draws at 0.95 power factor, so less current for the same work");
-        add("tooltip.kilovolt.machine.pf_single", "Power factor %s · single-phase (sneak-use a multimeter to change phase)");
+        add("tooltip.kilovolt.machine.pf_single", "Power factor %s · single-phase, or 3φ for speed upgrades (sneak-use a multimeter to change)");
         add("tooltip.kilovolt.machine.pf_three", "Power factor %s · three-phase, balanced");
         add(KVBlocks.LV_CAPACITOR_BANK.get(), "LV Capacitor Bank");
         add(KVBlocks.MV_CAPACITOR_BANK.get(), "MV Capacitor Bank");
@@ -629,6 +629,9 @@ final class KVLanguage extends LanguageProvider {
         add("gui.kilovolt.machine.upgrade", "Upgrade slot");
         add("gui.kilovolt.machine.upgrade.hint", "Speed, efficiency, yield, soft starter or power factor corrector");
         add("message.kilovolt.machine.upgrade_no_room", "No free upgrade slot that takes this");
+        add("message.kilovolt.machine.needs_three_phase", "Speed upgrades off: %s is over the 7.4 kW single-phase limit. Sneak-use a multimeter to wire it to 3φ");
+        add("gui.kilovolt.machine.needs_three_phase", "Speed upgrades off: needs 3φ");
+        add("gui.kilovolt.machine.needs_three_phase.hint", "With its upgrades this machine draws more than one phase can give (7.4 kW, 32 A). Sneak-use a multimeter on it until it's on 3φ; the speed upgrades work from then on");
         add("message.kilovolt.machine.no_recipe", "Nothing it can make from that");
         add("message.kilovolt.machine.output_full", "Output full");
         add("message.kilovolt.machine.making", "Making %s: %s (drawing %s of %s)");

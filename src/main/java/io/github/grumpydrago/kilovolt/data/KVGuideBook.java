@@ -189,7 +189,10 @@ public final class KVGuideBook implements DataProvider {
                 text("Two slots", "Every single-block machine has two upgrade slots, on the tab at the right of "
                         + "its screen (or use the upgrade on the machine). Two of a kind stack.$(br2)$(item)Speed$(): "
                         + "1.5× the power for 1.1× the energy per item, about 27 % faster. Mind the cable and "
-                        + "breaker: a 10 kW machine becomes 15 kW, or 22.5 kW with two."),
+                        + "breaker: a 10 kW machine becomes 15 kW, or 22.5 kW with two.$(br2)One phase gives at most "
+                        + "7.4 kW (32 A). A single-phase machine that speed upgrades would take past that runs "
+                        + "without them until you wire it to all three: sneak-use a multimeter on it, L1 → L2 → L3 → "
+                        + "3φ. Its screen says so in red."),
                 spotlight("efficiency_upgrade", "0.75× the power, 0.8× the energy per item: a little slower, "
                         + "but 20 % less to pay for, and the circuit has room to spare."),
                 spotlight("yield_upgrade", "1.5× the chance of a recipe's byproduct (gold from copper "

@@ -105,9 +105,15 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
         super.renderLabels(g, mouseX, mouseY);
         g.drawString(font, Component.translatable("gui.kilovolt.machine.power", Units.watts(menu.drawnWatts()),
                 Units.watts(menu.ratedWatts())), 8, 62, Panels.TEXT, false);
-        Component status = Component.translatable("gui.kilovolt.machine.status."
-                + menu.status().name().toLowerCase(Locale.ROOT));
-        g.drawString(font, status, 8, 18, Panels.TEXT, false);
+        if (menu.needsThreePhase()) {
+            // Takes the status line: the power bar still shows whether it's working.
+            g.drawString(font, Component.translatable("gui.kilovolt.machine.needs_three_phase"), 8, 18, 0xFFC03030,
+                    false);
+        } else {
+            Component status = Component.translatable("gui.kilovolt.machine.status."
+                    + menu.status().name().toLowerCase(Locale.ROOT));
+            g.drawString(font, status, 8, 18, Panels.TEXT, false);
+        }
         if (menu.progress() > 0) {
             g.drawString(font, String.format(Locale.ROOT, "%.0f%%", menu.progress() * 100), 82, 28, Panels.TEXT, false);
         }
@@ -121,6 +127,13 @@ public class MachineScreen extends AbstractContainerScreen<MachineMenu> {
                 && hoveredSlot.index < MachineMenu.OWN_SLOTS + 2 && menu.hasUpgrades()) {
             g.renderComponentTooltip(font, List.of(Component.translatable("gui.kilovolt.machine.upgrade"),
                     Component.translatable("gui.kilovolt.machine.upgrade.hint")
+                            .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
+        }
+        if (menu.needsThreePhase() && mouseX >= leftPos + 8 && mouseX < leftPos + 168 && mouseY >= topPos + 16
+                && mouseY < topPos + 28) {
+            g.renderComponentTooltip(font, List.of(
+                    Component.translatable("gui.kilovolt.machine.needs_three_phase"),
+                    Component.translatable("gui.kilovolt.machine.needs_three_phase.hint")
                             .withStyle(net.minecraft.ChatFormatting.GRAY)), mouseX, mouseY);
         }
         if (isLargeFurnace()) {

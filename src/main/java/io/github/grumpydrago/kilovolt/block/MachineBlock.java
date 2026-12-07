@@ -81,6 +81,9 @@ public class MachineBlock extends DeviceBlock {
                     if (!player.getAbilities().instabuild) {
                         stack.shrink(1);
                     }
+                    if (machine.needsThreePhase()) {
+                        player.displayClientMessage(machine.threePhaseWarning(), true);
+                    }
                 } else {
                     player.displayClientMessage(Component.translatable("message.kilovolt.machine.upgrade_no_room")
                             .withStyle(ChatFormatting.GOLD), true);

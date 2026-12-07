@@ -36,8 +36,11 @@ public class MachineMenu extends AbstractContainerMenu {
     /** The upgrade slots sit on a tab out to the right of the panel. */
     public static final int UPGRADE_X = 182;
     public static final int UPGRADE_Y = 12;
-    /** Data: progress ‰, draw (2 shorts), rating (2 shorts), status, input fluid + mB, output fluid + mB. */
-    public static final int DATA = 10;
+    /**
+     * Data: progress ‰, draw (2 shorts), rating (2 shorts), status, input fluid + mB, output fluid + mB, and 1 if
+     * upgrades are idle for want of a three-phase supply.
+     */
+    public static final int DATA = 11;
 
     public enum Status { IDLE, WORKING, NO_POWER, OUTPUT_FULL, NEEDS_FLUID }
 
@@ -64,7 +67,8 @@ public class MachineMenu extends AbstractContainerMenu {
                     case 6 -> fluidId(host.inputTank());
                     case 7 -> host.inputTank() == null ? 0 : host.inputTank().getFluidAmount();
                     case 8 -> fluidId(host.outputTank());
-                    default -> host.outputTank() == null ? 0 : host.outputTank().getFluidAmount();
+                    case 9 -> host.outputTank() == null ? 0 : host.outputTank().getFluidAmount();
+                    default -> host.needsThreePhase() ? 1 : 0;
                 };
             }
 
@@ -193,6 +197,11 @@ public class MachineMenu extends AbstractContainerMenu {
 
     public double ratedWatts() {
         return watts(3, 4);
+    }
+
+    /** Whether upgrades are idle until the machine is wired to three phases. */
+    public boolean needsThreePhase() {
+        return data.get(10) != 0;
     }
 
     public Status status() {

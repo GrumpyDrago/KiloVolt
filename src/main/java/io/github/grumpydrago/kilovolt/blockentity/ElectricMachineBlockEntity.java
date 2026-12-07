@@ -104,8 +104,6 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     private final MotorStart motor = new MotorStart();
     /** {@link #energyFactor()} when the progress was last scaled to it. */
     private double lastEnergyFactor = 1;
-    /** Whether the node in the grid is three-phase (see {@link #describe()}). */
-    private boolean registeredThreePhase;
 
     public ElectricMachineBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.ELECTRIC_MACHINE.get(), pos, state);
@@ -158,8 +156,8 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     }
 
     /**
-     * Keeps the item's progress as a fraction when the energy per item changes (so swapping upgrades mid-item gains
-     * nothing), and rejoins the grid if the new rating moves the machine between single- and three-phase.
+     * Keeps the item's progress as a fraction when the energy per item changes (upgrades swapped, or the speed
+     * upgrades coming into or out of use with the supply), so the change gains or loses nothing mid-item.
      */
     private void upgradesChanged() {
         double factor = energyFactor();
@@ -167,19 +165,34 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
             progress *= factor / lastEnergyFactor;
             lastEnergyFactor = factor;
         }
-        boolean three = threePhase();
-        if (three != registeredThreePhase && level instanceof ServerLevel server
-                && GridManager.get(server).isRegistered(worldPosition)) {
-            rejoinGrid(); // describe() records the new phase arrangement
-        }
+    }
+
+    /** A single-phase machine can be wired to all three phases, for upgrades past the single-phase limit. */
+    @Override
+    protected boolean takesThreePhase() {
+        return !machine.threePhase();
     }
 
     /**
-     * Takes all three phases: the machine's class says so, or the upgrades take its running power over the
-     * single-phase limit ({@link ElectricRecipe#THREE_PHASE_ABOVE_WATTS}).
+     * On a three-phase supply: a three-phase machine, or one the player wired to all three phases (multimeter,
+     * sneak-use). Always true where the world doesn't model phases.
      */
-    public boolean threePhase() {
-        return machine.threePhase() || ratedWatts() > ElectricRecipe.THREE_PHASE_ABOVE_WATTS;
+    public boolean onThreePhase() {
+        if (machine.threePhase() || !(level instanceof ServerLevel server)) {
+            return true;
+        }
+        GridManager grid = GridManager.get(server);
+        return !grid.threePhase() || grid.loadPhase(GridManager.NodeKey.block(worldPosition)) == Phase.THREE;
+    }
+
+    /**
+     * Whether the fitted upgrades would take the machine past the single-phase limit
+     * ({@link ElectricRecipe#THREE_PHASE_ABOVE_WATTS}) while it is on one phase: then the upgrades that raise its
+     * power (speed) do nothing until it is wired to all three.
+     */
+    @Override
+    public boolean needsThreePhase() {
+        return watts(true) > ElectricRecipe.THREE_PHASE_ABOVE_WATTS && !onThreePhase();
     }
 
     @Override
@@ -198,21 +211,37 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         return n;
     }
 
-    /** Running power with the upgrades fitted, W. */
+    /**
+     * Running power with the upgrades that are working, W: all of them, unless the supply is single-phase and they
+     * would take it past the limit (see {@link #needsThreePhase()}).
+     */
     @Override
     public double ratedWatts() {
+        return watts(!needsThreePhase());
+    }
+
+    /** Running power with every upgrade counted ({@code all}), or without those that raise the power. */
+    private double watts(boolean all) {
         double w = machine.ratedWatts;
         for (UpgradeItem.Kind k : UpgradeItem.Kind.values()) {
-            w *= Math.pow(k.power, count(k));
+            if (all || k.power <= 1) {
+                w *= Math.pow(k.power, count(k));
+            }
         }
         return w;
     }
 
-    /** Energy per item as a multiple of the recipe's. */
+    /** Energy per item as a multiple of the recipe's, with the upgrades that are working. */
     public double energyFactor() {
+        return energyFactor(!needsThreePhase());
+    }
+
+    private double energyFactor(boolean all) {
         double f = 1;
         for (UpgradeItem.Kind k : UpgradeItem.Kind.values()) {
-            f *= Math.pow(k.energy, count(k));
+            if (all || k.power <= 1) {
+                f *= Math.pow(k.energy, count(k));
+            }
         }
         return f;
     }
@@ -276,9 +305,8 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     @Override
     protected ElectricalNode describe() {
-        registeredThreePhase = threePhase();
         return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, machine.volts(),
-                registeredThreePhase ? Phase.THREE : null, machine.powerFactor());
+                machine.threePhase() ? Phase.THREE : null, machine.powerFactor());
     }
 
     @Override
@@ -391,6 +419,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     public void serverTick(ServerLevel level) {
         GridManager grid = GridManager.get(level);
         drawn = grid.servedWatts(worldPosition); // last tick's solution
+        upgradesChanged(); // the supply may have changed phases: keep the progress as a fraction
         if (dirty) {
             dirty = false;
             refreshRecipe(level);
@@ -542,6 +571,17 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     /** What it's doing, for a right-click. */
     public Component statusMessage() {
+        Component status = workStatusMessage();
+        return needsThreePhase() ? status.copy().append(" ").append(threePhaseWarning()) : status;
+    }
+
+    /** "Speed upgrades off: X kW needs a three-phase supply", for the status and readouts. */
+    public Component threePhaseWarning() {
+        return Component.translatable("message.kilovolt.machine.needs_three_phase", Units.watts(watts(true)))
+                .withStyle(ChatFormatting.RED);
+    }
+
+    private Component workStatusMessage() {
         Component name = Component.translatable(getBlockState().getBlock().getDescriptionId());
         if (recipe == null) {
             if (wanted != null) {
@@ -585,6 +625,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         tag.put("items", items.serializeNBT(registries));
         tag.put("upgrades", upgrades.serializeNBT(registries));
         tag.putDouble("progress", progress);
+        tag.putDouble("progressFactor", lastEnergyFactor);
         if (inputTank != null) {
             tag.put("in", inputTank.writeToNBT(registries, new CompoundTag()));
         }
@@ -607,7 +648,11 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         if (tag.contains("upgrades")) {
             upgrades.deserializeNBT(registries, tag.getCompound("upgrades"));
         }
-        lastEnergyFactor = energyFactor();
+        // The energy factor the saved progress was counted against (older saves: every upgrade working).
+        lastEnergyFactor = tag.contains("progressFactor") ? tag.getDouble("progressFactor") : energyFactor(true);
+        if (!(lastEnergyFactor > 0)) {
+            lastEnergyFactor = 1;
+        }
         progress = tag.getDouble("progress");
         if (inputTank != null) {
             inputTank.readFromNBT(registries, tag.getCompound("in"));
