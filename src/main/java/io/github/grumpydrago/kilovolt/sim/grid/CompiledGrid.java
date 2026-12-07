@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.sim.grid;
 
-import io.github.grumpydrago.kilovolt.sim.solver.SparseLdl;
+import io.github.grumpydrago.kilovolt.sim.Phase;
+import io.github.grumpydrago.kilovolt.sim.solver.ComplexLdl;
 import io.github.grumpydrago.kilovolt.sim.util.LongIntMap;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -8,11 +9,18 @@ import java.util.List;
 
 /**
  * Array form of the topology, rebuilt only when the topology changes. Splits the grid into
- * islands and factorises each island's conductance matrix once.
+ * islands and factorises each island's admittance matrix once.
  *
  * <p>Model per island: the grid-forming source with the largest capacity is the <em>slack</em>
  * (reference) node with fixed voltage. Every other source and load is a current injection, so the
- * conductance matrix is constant between topology changes and only the right-hand side varies.
+ * admittance matrix is constant between topology changes and only the right-hand side varies.
+ *
+ * <p><b>Phases.</b> With {@link SimSettings#threePhase()} each phase is solved as its own network with this one
+ * matrix (an ideal neutral decouples them). Branch values are kept on the old single-phase-equivalent basis, so
+ * equipment that only ever sees balanced three-phase power (everything above LV, and transformers) has its
+ * impedance scaled by {@link #branchScale} = 3 per phase: a balanced load then gives exactly the drop and the
+ * (equivalent) current it always did. LV conductors keep scale 1: a single-phase load on one of them is unchanged,
+ * and three of them spread over the phases share the cable, as a four-core cable carries three circuits.
  */
 final class CompiledGrid {
     // Nodes
@@ -30,6 +38,12 @@ final class CompiledGrid {
     final double[] branchRatio;
     final double[] branchRated;
     final double[] branchLineFactor;
+    final double[] branchX;
+    /** Per-phase impedance multiplier (and current multiplier back to the equivalent basis): 1 or 3. */
+    final double[] branchScale;
+    /** Per-phase series admittance, 1 / (scale · (R + jX)). */
+    final double[] branchYRe;
+    final double[] branchYIm;
     final int[] branchIsland;
     final LongIntMap branchIndex;
 
@@ -37,6 +51,7 @@ final class CompiledGrid {
     final long[] loadIds;
     final int[] loadNode;
     final int[] loadPriority;
+    final Phase[] loadPhase;
     final LongIntMap loadIndex;
 
     // Sources
@@ -48,6 +63,7 @@ final class CompiledGrid {
     final LongIntMap sourceIndex;
 
     final Island[] islands;
+    final boolean threePhase;
     /** Islands whose factorisation was reused from the previous compile (diagnostics and tests). */
     int reusedIslands;
 
@@ -62,7 +78,7 @@ final class CompiledGrid {
         }
     }
 
-    private record Factored(MatrixKey key, double[] slackCoupling, SparseLdl ldl) {}
+    private record Factored(MatrixKey key, double[] couplingRe, double[] couplingIm, ComplexLdl ldl) {}
 
     /** Factorisations by slack node id, for the next compile. */
     private final java.util.Map<Long, Factored> factored = new java.util.HashMap<>();
@@ -79,12 +95,18 @@ final class CompiledGrid {
         final int slackSource; // -1 if the island has no grid-forming source (dead)
         final int slackNode;
         final int[] reducedNodes;
-        final double[] slackCoupling;
-        final SparseLdl ldl;
-        final double[] work;
+        /** Coupling of each reduced node to the slack: the right-hand side gets coupling · V_slack. */
+        final double[] couplingRe;
+        final double[] couplingIm;
+        final ComplexLdl ldl;
+        final double[] workRe;
+        final double[] workIm;
+        /** Every load draws from all three phases equally: the phases solve alike, so one solve does. */
+        final boolean balanced;
 
         Island(int id, int[] nodes, int[] branches, int[] loads, int[] loadsByPriority, int[] sources,
-               int slackSource, int slackNode, int[] reducedNodes, double[] slackCoupling, SparseLdl ldl) {
+               int slackSource, int slackNode, int[] reducedNodes, double[] couplingRe, double[] couplingIm,
+               ComplexLdl ldl, boolean balanced) {
             this.id = id;
             this.nodes = nodes;
             this.branches = branches;
@@ -94,9 +116,12 @@ final class CompiledGrid {
             this.slackSource = slackSource;
             this.slackNode = slackNode;
             this.reducedNodes = reducedNodes;
-            this.slackCoupling = slackCoupling;
+            this.couplingRe = couplingRe;
+            this.couplingIm = couplingIm;
             this.ldl = ldl;
-            this.work = new double[reducedNodes.length];
+            this.workRe = new double[reducedNodes.length];
+            this.workIm = new double[reducedNodes.length];
+            this.balanced = balanced;
         }
 
         boolean energised() {
@@ -105,6 +130,7 @@ final class CompiledGrid {
     }
 
     private CompiledGrid(GridModel m, SimSettings settings, CompiledGrid previous) {
+        threePhase = settings.threePhase();
         // ---- nodes
         int nN = m.nodes.size();
         nodeIds = new long[nN];
@@ -127,6 +153,10 @@ final class CompiledGrid {
         branchRatio = new double[nB];
         branchRated = new double[nB];
         branchLineFactor = new double[nB];
+        branchX = new double[nB];
+        branchScale = new double[nB];
+        branchYRe = new double[nB];
+        branchYIm = new double[nB];
         branchIsland = new int[nB];
         boolean[] closed = new boolean[nB];
         branchIndex = new LongIntMap(nB);
@@ -139,6 +169,15 @@ final class CompiledGrid {
             branchRatio[i] = b.ratio();
             branchRated[i] = b.ratedAmps();
             branchLineFactor[i] = b.circuit().lineCurrentFactor();
+            branchX[i] = b.reactance();
+            boolean aboveLv = m.nodes.get(b.from()).nominalVolts() > LV_LIMIT
+                    || m.nodes.get(b.to()).nominalVolts() > LV_LIMIT;
+            branchScale[i] = threePhase && (aboveLv || b.kind() == BranchKind.TRANSFORMER) ? 3 : 1;
+            double zr = branchScale[i] * branchOhms[i];
+            double zx = branchScale[i] * branchX[i];
+            double den = zr * zr + zx * zx;
+            branchYRe[i] = zr / den;
+            branchYIm[i] = -zx / den;
             closed[i] = b.closed();
             branchIndex.put(b.id(), i);
             i++;
@@ -149,12 +188,14 @@ final class CompiledGrid {
         loadIds = new long[nL];
         loadNode = new int[nL];
         loadPriority = new int[nL];
+        loadPhase = new Phase[nL];
         loadIndex = new LongIntMap(nL);
         i = 0;
         for (GridModel.Load l : m.loads.values()) {
             loadIds[i] = l.id();
             loadNode[i] = nodeIndex.get(l.node());
             loadPriority[i] = l.priority();
+            loadPhase[i] = l.phase();
             loadIndex.put(l.id(), i);
             i++;
         }
@@ -263,8 +304,13 @@ final class CompiledGrid {
                 slack = s;
             }
         }
+        boolean balanced = true;
+        for (int l : loads) {
+            balanced &= loadPhase[l] == Phase.THREE;
+        }
         if (slack < 0) {
-            return new Island(id, nodes, branches, loads, byPriority, sources, -1, -1, new int[0], new double[0], null);
+            return new Island(id, nodes, branches, loads, byPriority, sources, -1, -1, new int[0], new double[0],
+                    new double[0], null, balanced);
         }
         int slackNode = sourceNode[slack];
 
@@ -279,19 +325,22 @@ final class CompiledGrid {
 
         MatrixKey key = matrixKey(slackNode, reducedNodes, branches);
         Factored old = previous == null ? null : previous.factored.get(key.slackNode());
-        double[] slackCoupling;
-        SparseLdl ldl;
+        double[] couplingRe;
+        double[] couplingIm;
+        ComplexLdl ldl;
         if (old != null && old.key().sameAs(key)) {
-            slackCoupling = old.slackCoupling();
+            couplingRe = old.couplingRe();
+            couplingIm = old.couplingIm();
             ldl = old.ldl();
             reusedIslands++;
         } else {
-            slackCoupling = new double[reducedNodes.length];
-            ldl = assemble(branches, reducedNodes.length, slackCoupling, null).factor();
+            couplingRe = new double[reducedNodes.length];
+            couplingIm = new double[reducedNodes.length];
+            ldl = assemble(branches, reducedNodes.length, couplingRe, couplingIm, null, null).factor();
         }
-        factored.put(key.slackNode(), new Factored(key, slackCoupling, ldl));
+        factored.put(key.slackNode(), new Factored(key, couplingRe, couplingIm, ldl));
         return new Island(id, nodes, branches, loads, byPriority, sources, slack, slackNode,
-                reducedNodes, slackCoupling, ldl);
+                reducedNodes, couplingRe, couplingIm, ldl, balanced);
     }
 
     private MatrixKey matrixKey(int slackNode, int[] reducedNodes, int[] branches) {
@@ -300,61 +349,70 @@ final class CompiledGrid {
             nodes[t] = nodeIds[reducedNodes[t]];
         }
         long[] data = new long[branches.length * 3];
-        double[] values = new double[branches.length * 2];
+        double[] values = new double[branches.length * 4];
         for (int t = 0; t < branches.length; t++) {
             int b = branches[t];
             data[3 * t] = branchIds[b];
             data[3 * t + 1] = nodeIds[branchFrom[b]];
             data[3 * t + 2] = nodeIds[branchTo[b]];
-            values[2 * t] = branchOhms[b];
-            values[2 * t + 1] = branchRatio[b];
+            values[4 * t] = branchOhms[b];
+            values[4 * t + 1] = branchRatio[b];
+            values[4 * t + 2] = branchX[b];
+            values[4 * t + 3] = branchScale[b];
         }
         return new MatrixKey(nodeIds[slackNode], nodes, data, values);
     }
 
     /**
-     * Factorises an island's matrix with extra shunt conductance on each reduced node. Used by the
+     * Factorises an island's matrix with extra shunt admittance on each reduced node. Used by the
      * heavy-load fallback, where loads are modelled as impedances inside the matrix.
      */
-    SparseLdl factorWithShunts(Island is, double[] shunt) {
-        return assemble(is.branches, is.reducedNodes.length, null, shunt).factor();
+    ComplexLdl factorWithShunts(Island is, double[] shuntRe, double[] shuntIm) {
+        return assemble(is.branches, is.reducedNodes.length, null, null, shuntRe, shuntIm).factor();
     }
 
     /**
-     * Nodal conductance matrix of the reduced (slack-eliminated) system. For a branch with ratio a and
-     * conductance g referred to its {@code to} side:
-     * {@code G_ff += g/a², G_tt += g, G_ft = G_tf -= g/a} (a = 1 for plain conductors).
+     * Nodal admittance matrix of the reduced (slack-eliminated) system. For a branch with ratio a and
+     * admittance y referred to its {@code to} side:
+     * {@code Y_ff += y/a², Y_tt += y, Y_ft = Y_tf -= y/a} (a = 1 for plain conductors).
      */
-    private SparseLdl.Builder assemble(int[] branches, int size, double[] slackCoupling, double[] shunt) {
-        SparseLdl.Builder builder = SparseLdl.builder(size);
+    private ComplexLdl.Builder assemble(int[] branches, int size, double[] couplingRe, double[] couplingIm,
+                                        double[] shuntRe, double[] shuntIm) {
+        ComplexLdl.Builder builder = ComplexLdl.builder(size);
         for (int b : branches) {
-            double g = 1.0 / branchOhms[b];
+            double gr = branchYRe[b];
+            double gi = branchYIm[b];
             double a = branchRatio[b];
             int rf = reducedOf[branchFrom[b]];
             int rt = reducedOf[branchTo[b]];
             if (rf >= 0) {
-                builder.addDiagonal(rf, g / (a * a));
+                builder.addDiagonal(rf, gr / (a * a), gi / (a * a));
             }
             if (rt >= 0) {
-                builder.addDiagonal(rt, g);
+                builder.addDiagonal(rt, gr, gi);
             }
             if (rf >= 0 && rt >= 0) {
-                builder.addSymmetric(rf, rt, -g / a);
-            } else if (slackCoupling != null && rf >= 0) {
-                slackCoupling[rf] += g / a; // moved to the right-hand side: -G_fs · V_slack
-            } else if (slackCoupling != null && rt >= 0) {
-                slackCoupling[rt] += g / a;
+                builder.addSymmetric(rf, rt, -gr / a, -gi / a);
+            } else if (couplingRe != null && rf >= 0) {
+                couplingRe[rf] += gr / a; // moved to the right-hand side: -Y_fs · V_slack
+                couplingIm[rf] += gi / a;
+            } else if (couplingRe != null && rt >= 0) {
+                couplingRe[rt] += gr / a;
+                couplingIm[rt] += gi / a;
             }
         }
-        if (shunt != null) {
+        if (shuntRe != null) {
             for (int r = 0; r < size; r++) {
-                if (shunt[r] > 0) {
-                    builder.addDiagonal(r, shunt[r]);
+                if (shuntRe[r] != 0 || shuntIm[r] != 0) {
+                    builder.addDiagonal(r, shuntRe[r], shuntIm[r]);
                 }
             }
         }
         return builder;
     }
+
+    /** Nodes above this are MV / HV (always balanced three-phase). */
+    static final double LV_LIMIT = 1_000;
 
     private static int find(int[] parent, int x) {
         while (parent[x] != x) {

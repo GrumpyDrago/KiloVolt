@@ -2,6 +2,7 @@ package io.github.grumpydrago.kilovolt.sim.grid;
 
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.CircuitType;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 
 /**
  * A change to grid topology. Ids are chosen by the caller; nodes, branches, loads and sources
@@ -23,17 +24,32 @@ public sealed interface GridEdit {
      *                  {@link CircuitType#nodalOhmsFactor()}); for transformers, referred to the secondary
      * @param ratio     voltage ratio from/to (1 for conductors and switches; primary/secondary for transformers)
      * @param ratedAmps continuous physical current rating on the {@code to} side, 0 for "no thermal limit"
+     * @param reactance series reactance at 50 Hz, ohms, on the same basis as {@code ohms}
      */
     record AddBranch(long id, long from, long to, BranchKind kind, CircuitType circuit,
-                     double ohms, double ratio, double ratedAmps, boolean closed) implements GridEdit {}
+                     double ohms, double ratio, double ratedAmps, boolean closed, double reactance)
+            implements GridEdit {
+        /** A purely resistive branch. */
+        public AddBranch(long id, long from, long to, BranchKind kind, CircuitType circuit,
+                         double ohms, double ratio, double ratedAmps, boolean closed) {
+            this(id, from, to, kind, circuit, ohms, ratio, ratedAmps, closed, 0);
+        }
+    }
 
     record RemoveBranch(long id) implements GridEdit {}
 
     /** Opens or closes a branch (breaker trip, switch, isolator). */
     record SetBranchClosed(long id, boolean closed) implements GridEdit {}
 
-    /** A consumer. Higher {@code priority} is served first when supply is short. */
-    record AddLoad(long id, long node, int priority) implements GridEdit {}
+    /**
+     * A consumer. Higher {@code priority} is served first when supply is short. {@code phase} is the phase it
+     * draws from (or all three); it only matters with {@link SimSettings#threePhase()}.
+     */
+    record AddLoad(long id, long node, int priority, Phase phase) implements GridEdit {
+        public AddLoad(long id, long node, int priority) {
+            this(id, node, priority, Phase.L1);
+        }
+    }
 
     record RemoveLoad(long id) implements GridEdit {}
 
@@ -55,7 +71,8 @@ public sealed interface GridEdit {
     /** A cable or line of {@code metres} length (1 block = 1 m). */
     static AddBranch cable(long id, long from, long to, CableSpec spec, double metres, CircuitType circuit) {
         double ohms = spec.ohmsPerMetre() * metres * circuit.nodalOhmsFactor();
-        return new AddBranch(id, from, to, BranchKind.CONDUCTOR, circuit, ohms, 1.0, spec.ratedAmps(), true);
+        double x = CableSpec.CABLE_REACTANCE_PER_METRE * metres * circuit.nodalOhmsFactor();
+        return new AddBranch(id, from, to, BranchKind.CONDUCTOR, circuit, ohms, 1.0, spec.ratedAmps(), true, x);
     }
 
     /**

@@ -94,7 +94,8 @@ class GridEngineTest {
                 new GridEdit.AddSource(1, 1, FORMING, 1e6, 230), new GridEdit.AddLoad(1, 2, 0));
         SimResult r = demand(1, 3600);
         double amps = r.branchAmps(1);
-        assertEquals(Cables.LIGHT_LV.voltageDrop(amps, 20, SP), 230 - r.nodeVolts(2), 1e-6);
+        // The cable's reactance adds a small quadrature term at unity power factor.
+        assertEquals(Cables.LIGHT_LV.voltageDrop(amps, 20, SP), 230 - r.nodeVolts(2), 1e-3);
         assertTrue(amps > 15 && amps < 17, "≈16 A at 3.6 kW");
     }
 
@@ -108,7 +109,7 @@ class GridEngineTest {
         double lineAmps = r.branchAmps(1);
         // P = √3 · V · I  ->  ~72 A for 50 kW at ~400 V
         assertEquals(50_000 / (Math.sqrt(3) * r.nodeVolts(2)), lineAmps, 1e-6);
-        assertEquals(Cables.HEAVY_LV.voltageDrop(lineAmps, 50, tp), 400 - r.nodeVolts(2), 1e-6);
+        assertEquals(Cables.HEAVY_LV.voltageDrop(lineAmps, 50, tp), 400 - r.nodeVolts(2), 1e-3);
         // Losses: 3 conductors × I² × R
         double expectedLoss = 3 * lineAmps * lineAmps * Cables.HEAVY_LV.ohmsPerMetre() * 50;
         assertEquals(expectedLoss, r.branchLossWatts(1), 1e-6);

@@ -11,22 +11,29 @@ package io.github.grumpydrago.kilovolt.sim.grid;
  * @param minBranchOhms            resistance floor to keep the matrix well-conditioned
  * @param maxIterations            fixed-point iteration limit per solve
  * @param tolerance                convergence threshold on voltage change, as a fraction of nominal
+ * @param threePhase               solve each phase of a three-phase, four-wire system (see {@link GridEngine});
+ *                                 off: one equivalent single-phase network, every load on it
  */
 public record SimSettings(int solveIntervalTicks, double changeThreshold, double lowVoltageFraction,
                           double thermalTimeConstantSeconds, double minBranchOhms,
-                          int maxIterations, double tolerance) {
+                          int maxIterations, double tolerance, boolean threePhase) {
 
     public static SimSettings defaults() {
-        return new SimSettings(10, 0.02, 0.7, 120.0, 1e-6, 50, 1e-9);
+        return new SimSettings(10, 0.02, 0.7, 120.0, 1e-6, 50, 1e-9, false);
     }
 
     public SimSettings withSolveIntervalTicks(int ticks) {
         return new SimSettings(ticks, changeThreshold, lowVoltageFraction, thermalTimeConstantSeconds,
-                minBranchOhms, maxIterations, tolerance);
+                minBranchOhms, maxIterations, tolerance, threePhase);
     }
 
     public SimSettings withThermalTimeConstantSeconds(double seconds) {
         return new SimSettings(solveIntervalTicks, changeThreshold, lowVoltageFraction, seconds,
-                minBranchOhms, maxIterations, tolerance);
+                minBranchOhms, maxIterations, tolerance, threePhase);
+    }
+
+    public SimSettings withThreePhase(boolean on) {
+        return new SimSettings(solveIntervalTicks, changeThreshold, lowVoltageFraction, thermalTimeConstantSeconds,
+                minBranchOhms, maxIterations, tolerance, on);
     }
 }

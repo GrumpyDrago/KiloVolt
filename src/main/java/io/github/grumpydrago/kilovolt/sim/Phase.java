@@ -1,0 +1,39 @@
+package io.github.grumpydrago.kilovolt.sim;
+
+import java.util.Locale;
+
+/**
+ * Which phase(s) of a three-phase, four-wire supply something is connected to. LV loads are single-phase
+ * (230 V, one live and the neutral) or balanced three-phase (all three lives, 400 V between them). Sources and
+ * everything above LV are three-phase.
+ */
+public enum Phase {
+    L1, L2, L3,
+    /** All three phases, an equal share each. */
+    THREE;
+
+    /** The single phases, in rotation order. */
+    public static final Phase[] SINGLE = {L1, L2, L3};
+
+    public boolean single() {
+        return this != THREE;
+    }
+
+    /** The next single phase in rotation (L3 wraps to L1); THREE stays THREE. */
+    public Phase next() {
+        return this == THREE ? THREE : SINGLE[(ordinal() + 1) % 3];
+    }
+
+    public String label() {
+        return this == THREE ? "3φ" : name();
+    }
+
+    public String id() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    public static Phase byOrdinal(int i) {
+        Phase[] v = values();
+        return v[Math.floorMod(i, v.length)];
+    }
+}

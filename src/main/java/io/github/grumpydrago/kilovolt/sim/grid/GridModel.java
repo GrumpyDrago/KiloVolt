@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.sim.grid;
 
 import io.github.grumpydrago.kilovolt.sim.CircuitType;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
@@ -13,9 +14,9 @@ final class GridModel {
     record Node(long id, double nominalVolts) {}
 
     record Branch(long id, long from, long to, BranchKind kind, CircuitType circuit,
-                  double ohms, double ratio, double ratedAmps, boolean closed) {}
+                  double ohms, double ratio, double ratedAmps, boolean closed, double reactance) {}
 
-    record Load(long id, long node, int priority) {}
+    record Load(long id, long node, int priority, Phase phase) {}
 
     record Source(long id, long node, SourceKind kind, double maxWatts, double setpointVolts) {}
 
@@ -25,6 +26,7 @@ final class GridModel {
     final TreeMap<Long, Source> sources = new TreeMap<>();
 
     private final Map<Long, Double> loadDemand = new HashMap<>();
+    private final Map<Long, Double> loadVars = new HashMap<>();
     private final Map<Long, Double> sourceAvailable = new HashMap<>();
     private final Map<Long, Double> sourceSink = new HashMap<>();
     private final Map<Long, SourceDynamics> sourceDynamics = new HashMap<>();
@@ -82,11 +84,12 @@ final class GridModel {
     private boolean addBranch(GridEdit.AddBranch e) {
         if (!nodes.containsKey(e.from()) || !nodes.containsKey(e.to()) || e.from() == e.to()
                 || !(e.ohms() >= 0) || !(e.ratio() > 0) || !(e.ratedAmps() >= 0)
-                || !Double.isFinite(e.ohms()) || !Double.isFinite(e.ratio())) {
+                || !Double.isFinite(e.ohms()) || !Double.isFinite(e.ratio())
+                || !(e.reactance() >= 0) || !Double.isFinite(e.reactance())) {
             return false;
         }
         branches.put(e.id(), new Branch(e.id(), e.from(), e.to(), e.kind(), e.circuit(),
-                e.ohms(), e.ratio(), e.ratedAmps(), e.closed()));
+                e.ohms(), e.ratio(), e.ratedAmps(), e.closed(), e.reactance()));
         return true;
     }
 
@@ -96,7 +99,7 @@ final class GridModel {
             return false;
         }
         branches.put(b.id(), new Branch(b.id(), b.from(), b.to(), b.kind(), b.circuit(),
-                b.ohms(), b.ratio(), b.ratedAmps(), e.closed()));
+                b.ohms(), b.ratio(), b.ratedAmps(), e.closed(), b.reactance()));
         return true;
     }
 
@@ -104,7 +107,7 @@ final class GridModel {
         if (!nodes.containsKey(e.node())) {
             return false;
         }
-        loads.put(e.id(), new Load(e.id(), e.node(), e.priority()));
+        loads.put(e.id(), new Load(e.id(), e.node(), e.priority(), e.phase() == null ? Phase.L1 : e.phase()));
         loadDemand.putIfAbsent(e.id(), 0.0);
         return true;
     }
@@ -113,6 +116,7 @@ final class GridModel {
         if (loads.remove(id) == null) {
             return false;
         }
+        loadVars.remove(id);
         Double old = loadDemand.remove(id);
         if (old != null) {
             totalDemand -= old;
@@ -151,6 +155,24 @@ final class GridModel {
         loadDemand.put(id, w);
         totalDemand += w - old;
         return Math.abs(w - old);
+    }
+
+    /**
+     * Sets a load's reactive demand (var; positive lagging, as a motor; negative leading, as a capacitor).
+     *
+     * @return absolute change in var (0 if the load is unknown)
+     */
+    double setLoadVars(long id, double vars) {
+        if (!loads.containsKey(id)) {
+            return 0;
+        }
+        double q = Double.isFinite(vars) ? vars : 0;
+        Double old = loadVars.put(id, q);
+        return Math.abs(q - (old == null ? 0 : old));
+    }
+
+    double loadVars(long id) {
+        return loadVars.getOrDefault(id, 0.0);
     }
 
     /** @return absolute change in watts (0 if the source is unknown) */

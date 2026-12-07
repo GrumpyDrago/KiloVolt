@@ -13,6 +13,13 @@ package io.github.grumpydrago.kilovolt.sim;
 public record CableSpec(String id, VoltageClass voltageClass, double ratedAmps,
                         Conductor conductor, double crossSectionMm2) {
 
+    /**
+     * Series reactance of one conductor at 50 Hz, ohms per metre: about 0.08 Ω/km for a multicore cable, whose
+     * conductors run close together, and 0.35 Ω/km for an overhead line, whose are spaced apart.
+     */
+    public static final double CABLE_REACTANCE_PER_METRE = 0.08e-3;
+    public static final double OVERHEAD_REACTANCE_PER_METRE = 0.35e-3;
+
     public CableSpec {
         if (ratedAmps <= 0 || crossSectionMm2 <= 0) {
             throw new IllegalArgumentException("Cable ratings must be positive: " + id);

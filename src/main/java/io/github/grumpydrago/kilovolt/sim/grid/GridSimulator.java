@@ -32,7 +32,7 @@ public final class GridSimulator implements AutoCloseable {
     private final ExecutorService executor; // null when inline
 
     private final List<GridEdit> pendingEdits = new ArrayList<>();
-    private final Map<Long, Double> pendingLoads = new LinkedHashMap<>();
+    private final Map<Long, double[]> pendingLoads = new LinkedHashMap<>();
     private final Map<Long, Double> pendingSources = new LinkedHashMap<>();
     private final Map<Long, Double> pendingSinks = new LinkedHashMap<>();
 
@@ -68,7 +68,12 @@ public final class GridSimulator implements AutoCloseable {
     }
 
     public void setLoadDemand(long loadId, double watts) {
-        pendingLoads.put(loadId, watts);
+        setLoadDemand(loadId, watts, 0);
+    }
+
+    /** Real (W) and reactive (var, positive lagging) demand. */
+    public void setLoadDemand(long loadId, double watts, double vars) {
+        pendingLoads.put(loadId, new double[] {watts, vars});
     }
 
     public void setSourceAvailable(long sourceId, double watts) {
@@ -199,7 +204,7 @@ public final class GridSimulator implements AutoCloseable {
 
     private SimInputs drain(long tick) {
         SimInputs.Builder b = SimInputs.builder(tick).edits(pendingEdits);
-        pendingLoads.forEach(b::loadDemand);
+        pendingLoads.forEach((id, pq) -> b.loadDemand(id, pq[0], pq[1]));
         pendingSources.forEach(b::sourceAvailable);
         pendingSinks.forEach(b::sourceSink);
         pendingEdits.clear();

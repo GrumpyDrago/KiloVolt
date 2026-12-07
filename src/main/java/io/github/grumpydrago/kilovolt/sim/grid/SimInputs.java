@@ -13,17 +13,19 @@ public final class SimInputs {
     private final List<GridEdit> edits;
     private final long[] loadIds;
     private final double[] loadWatts;
+    private final double[] loadVars;
     private final long[] sourceIds;
     private final double[] sourceWatts;
     private final long[] sinkIds;
     private final double[] sinkWatts;
 
-    private SimInputs(long tick, List<GridEdit> edits, long[] loadIds, double[] loadWatts,
+    private SimInputs(long tick, List<GridEdit> edits, long[] loadIds, double[] loadWatts, double[] loadVars,
                       long[] sourceIds, double[] sourceWatts, long[] sinkIds, double[] sinkWatts) {
         this.tick = tick;
         this.edits = List.copyOf(edits);
         this.loadIds = loadIds;
         this.loadWatts = loadWatts;
+        this.loadVars = loadVars;
         this.sourceIds = sourceIds;
         this.sourceWatts = sourceWatts;
         this.sinkIds = sinkIds;
@@ -52,6 +54,11 @@ public final class SimInputs {
 
     public double loadWatts(int i) {
         return loadWatts[i];
+    }
+
+    /** Reactive demand, var (positive lagging). */
+    public double loadVars(int i) {
+        return loadVars[i];
     }
 
     public int sourceUpdateCount() {
@@ -83,6 +90,7 @@ public final class SimInputs {
         private final List<GridEdit> edits = new ArrayList<>();
         private long[] loadIds = new long[8];
         private double[] loadWatts = new double[8];
+        private double[] loadVars = new double[8];
         private int loadCount;
         private long[] sourceIds = new long[8];
         private double[] sourceWatts = new double[8];
@@ -105,13 +113,20 @@ public final class SimInputs {
             return this;
         }
 
-        /** Sets how many watts a load wants right now. */
+        /** Sets how many watts a load wants right now (at unity power factor). */
         public Builder loadDemand(long loadId, double watts) {
+            return loadDemand(loadId, watts, 0);
+        }
+
+        /** Sets a load's real (W) and reactive (var, positive lagging) demand. */
+        public Builder loadDemand(long loadId, double watts, double vars) {
             if (loadCount == loadIds.length) {
                 loadIds = Arrays.copyOf(loadIds, loadCount * 2);
                 loadWatts = Arrays.copyOf(loadWatts, loadCount * 2);
+                loadVars = Arrays.copyOf(loadVars, loadCount * 2);
             }
             loadIds[loadCount] = loadId;
+            loadVars[loadCount] = vars;
             loadWatts[loadCount++] = watts;
             return this;
         }
@@ -144,6 +159,7 @@ public final class SimInputs {
         public SimInputs build() {
             return new SimInputs(tick, edits,
                     Arrays.copyOf(loadIds, loadCount), Arrays.copyOf(loadWatts, loadCount),
+                    Arrays.copyOf(loadVars, loadCount),
                     Arrays.copyOf(sourceIds, sourceCount), Arrays.copyOf(sourceWatts, sourceCount),
                     Arrays.copyOf(sinkIds, sinkCount), Arrays.copyOf(sinkWatts, sinkCount));
         }

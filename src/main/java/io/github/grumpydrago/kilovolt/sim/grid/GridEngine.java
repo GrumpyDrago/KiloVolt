@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.sim.grid;
 
 import io.github.grumpydrago.kilovolt.sim.EnergyUnits;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -18,11 +19,17 @@ import java.util.List;
  *       otherwise it is curtailed.
  *       Grid-forming sources cover the rest in proportion to their available capacity. If supply is
  *       short, loads are shed by priority (highest served first).</li>
- *   <li><b>Power flow</b>: the slack source holds its node voltage; loads and other sources are current
- *       injections {@code I = P / V}. Fixed-point iteration over a pre-factorised conductance matrix.
- *       Below {@link SimSettings#lowVoltageFraction()} of nominal, loads turn into constant impedances.</li>
- *   <li>The slack source absorbs the remaining mismatch (losses). Dispatch is repeated with the
- *       measured losses until they agree.</li>
+ *   <li><b>Power flow</b> (AC, complex voltages): the slack source holds its node voltage; loads are
+ *       constant-power injections {@code I = conj(S / V)} with S = P + jQ, other sources inject real power at
+ *       their node's voltage angle. Branches are series impedances R + jX. Fixed-point iteration over a
+ *       pre-factorised admittance matrix; below {@link SimSettings#lowVoltageFraction()} of nominal, loads turn
+ *       into constant impedances. With {@link SimSettings#threePhase()} each phase is its own network (see
+ *       {@link CompiledGrid}): single-phase loads draw on theirs, three-phase loads and every source a third on
+ *       each.</li>
+ *   <li>The slack source absorbs the remaining mismatch (losses, and all the reactive power). Dispatch is
+ *       repeated with the measured losses until they agree. If the grid-forming sources can't supply the
+ *       reactive power (each can give up to {@code √(S² − P²)} with S = {@link #RATED_KVA_PER_KW} × its rating),
+ *       their voltage regulators hit the limit and the island's voltage sags.</li>
  *   <li><b>Frequency</b> (on top of the quasi-static solution): every grid-forming source is a machine with
  *       inertia H, a droop governor (R) and a prime-mover lag (Tg), see {@link SourceDynamics}. The swing
  *       equation integrates the gap between their mechanical power and the electrical demand on them
@@ -50,6 +57,16 @@ public final class GridEngine {
     private static final double MAX_DYNAMICS_SECONDS = 5.0;
     /** Below this deviation (Hz) the frequency counts as settled and solves go back to the normal interval. */
     private static final double SETTLED_HZ = 0.01;
+    /** Grid-forming sources are rated for 0.8 power factor: kVA = 1.25 × kW. */
+    public static final double RATED_KVA_PER_KW = 1.25;
+    /** Voltage sag per unit of reactive shortfall (as a fraction of the sources' kVA), and its limits. */
+    private static final double SAG_PER_SHORTFALL = 0.5;
+    private static final double MAX_SAG = 0.2;
+    private static final double MAX_RISE = 0.1;
+
+    /** Phase angle of L1, L2, L3 (for the neutral current), radians. */
+    private static final double[] PHASE_COS = {1, Math.cos(-2 * Math.PI / 3), Math.cos(-4 * Math.PI / 3)};
+    private static final double[] PHASE_SIN = {0, Math.sin(-2 * Math.PI / 3), Math.sin(-4 * Math.PI / 3)};
 
     // Per grid-forming source (by id): speed, mechanical power, AGC setpoint, trip timer.
     private static final int F = 0;
@@ -64,9 +81,15 @@ public final class GridEngine {
     private final GridModel model = new GridModel();
 
     private CompiledGrid grid;
-    private double[] volts = new double[0];
+    /** Complex node voltage per phase (each phase in its own reference frame). */
+    private double[][] vr = new double[3][0];
+    private double[][] vi = new double[3][0];
     private double[] heat = new double[0];
     private ThermalStage[] stages = new ThermalStage[0];
+
+    // Per solve, per phase: complex branch current (to side).
+    private double[][] ir = new double[3][0];
+    private double[][] ii = new double[3][0];
 
     private SimResult last = SimResult.EMPTY;
     private boolean everSolved;
@@ -85,6 +108,7 @@ public final class GridEngine {
         }
         for (int i = 0; i < in.loadUpdateCount(); i++) {
             pendingChange += model.setLoadDemand(in.loadId(i), in.loadWatts(i));
+            pendingChange += model.setLoadVars(in.loadId(i), in.loadVars(i));
         }
         for (int i = 0; i < in.sourceUpdateCount(); i++) {
             pendingChange += model.setSourceAvailable(in.sourceId(i), in.sourceWatts(i));
@@ -141,14 +165,25 @@ public final class GridEngine {
 
     // ---------------------------------------------------------------------------------------
 
+    private int phases() {
+        return settings.threePhase() ? 3 : 1;
+    }
+
     private void recompile() {
         CompiledGrid old = grid;
         CompiledGrid fresh = CompiledGrid.compile(model, settings, old);
 
-        double[] newVolts = new double[fresh.nodeIds.length];
-        for (int i = 0; i < newVolts.length; i++) {
+        int nN = fresh.nodeIds.length;
+        double[][] newRe = new double[3][nN];
+        double[][] newIm = new double[3][nN];
+        for (int i = 0; i < nN; i++) {
             int o = old == null ? -1 : old.nodeIndex.get(fresh.nodeIds[i]);
-            newVolts[i] = o >= 0 ? volts[o] : 0.0; // warm start where possible
+            if (o >= 0) { // warm start where possible
+                for (int p = 0; p < 3; p++) {
+                    newRe[p][i] = vr[p][o];
+                    newIm[p][i] = vi[p][o];
+                }
+            }
         }
         double[] newHeat = new double[fresh.branchIds.length];
         ThermalStage[] newStages = new ThermalStage[fresh.branchIds.length];
@@ -158,10 +193,36 @@ public final class GridEngine {
             newStages[i] = o >= 0 ? stages[o] : ThermalStage.NORMAL;
         }
         grid = fresh;
-        volts = newVolts;
+        vr = newRe;
+        vi = newIm;
         heat = newHeat;
         stages = newStages;
+        ir = new double[3][fresh.branchIds.length];
+        ii = new double[3][fresh.branchIds.length];
         model.clearTopologyDirty();
+    }
+
+    /** What one solve produces, beyond the voltages and branch currents kept in the engine. */
+    private static final class Out {
+        final double[] loadTarget;
+        final double[] loadTargetQ;
+        final double[] sourceTarget;
+        final double[] loadServed;
+        final double[] loadServedQ;
+        final double[] sourceOut;
+        final double[] sourceQ;
+        final double[] branchLoss;
+
+        Out(int nL, int nS, int nB) {
+            loadTarget = new double[nL];
+            loadTargetQ = new double[nL];
+            sourceTarget = new double[nS];
+            loadServed = new double[nL];
+            loadServedQ = new double[nL];
+            sourceOut = new double[nS];
+            sourceQ = new double[nS];
+            branchLoss = new double[nB];
+        }
     }
 
     private SimResult solve(long tick, double dtSeconds) {
@@ -169,52 +230,103 @@ public final class GridEngine {
         int nL = g.loadIds.length;
         int nS = g.sourceIds.length;
         int nB = g.branchIds.length;
+        int nN = g.nodeIds.length;
 
         double[] demand = new double[nL];
+        double[] vars = new double[nL];
         for (int l = 0; l < nL; l++) {
             demand[l] = model.loadDemand(g.loadIds[l]);
+            vars[l] = model.loadVars(g.loadIds[l]);
         }
         double[] avail = new double[nS];
-        for (int s = 0; s < nS; s++) {
-            avail[s] = model.sourceAvailable(g.sourceIds[s]);
-        }
         double[] sink = new double[nS];
         for (int s = 0; s < nS; s++) {
+            avail[s] = model.sourceAvailable(g.sourceIds[s]);
             sink[s] = model.sourceSink(g.sourceIds[s]);
         }
-
-        double[] loadTarget = new double[nL];
-        double[] sourceTarget = new double[nS];
-        double[] loadServed = new double[nL];
-        double[] sourceOut = new double[nS];
-        double[] branchNodalAmps = new double[nB];
-        double[] branchAmps = new double[nB];
-        double[] branchLoss = new double[nB];
+        Out out = new Out(nL, nS, nB);
+        for (int p = 0; p < 3; p++) {
+            Arrays.fill(ir[p], 0);
+            Arrays.fill(ii[p], 0);
+        }
 
         events.clear();
         dynamicsActive = false;
         List<IslandSummary> summaries = new ArrayList<>(g.islands.length);
         for (CompiledGrid.Island island : g.islands) {
-            summaries.add(solveIsland(island, demand, avail, sink, loadTarget, sourceTarget,
-                    loadServed, sourceOut, branchNodalAmps, branchAmps, branchLoss, dtSeconds));
+            summaries.add(solveIsland(island, demand, vars, avail, sink, out, dtSeconds));
         }
         machines.keySet().removeIf(id -> g.sourceIndex.get(id) < 0); // removed sources
 
-        updateThermal(branchAmps, dtSeconds);
+        // Node voltages: each phase's magnitude, and their mean.
+        int ph = phases();
+        double[][] phaseVolts = new double[3][nN];
+        double[] volts = new double[nN];
+        for (int n = 0; n < nN; n++) {
+            double sum = 0;
+            for (int p = 0; p < ph; p++) {
+                phaseVolts[p][n] = Math.hypot(vr[p][n], vi[p][n]);
+                sum += phaseVolts[p][n];
+            }
+            volts[n] = sum / ph;
+        }
+        if (ph == 1) {
+            phaseVolts[1] = phaseVolts[0];
+            phaseVolts[2] = phaseVolts[0];
+        }
 
-        return new SimResult(tick, g, volts.clone(), branchAmps, branchLoss, heat.clone(), stages.clone(),
-                demand, loadServed, sourceOut, summaries, List.copyOf(events));
+        // Branches: per-phase current on the old equivalent basis, neutral, power, signed current.
+        double[] branchAmps = new double[nB];
+        double[][] phaseAmps = new double[3][nB];
+        double[] neutralAmps = new double[nB];
+        double[] branchWatts = new double[nB];
+        double[] branchVars = new double[nB];
+        double[] thermalAmps = new double[nB];
+        for (int b = 0; b < nB; b++) {
+            if (g.branchIsland[b] < 0) {
+                continue;
+            }
+            int to = g.branchTo[b];
+            double k = g.branchScale[b] * g.branchLineFactor[b];
+            double max = 0;
+            double nr = 0;
+            double ni = 0;
+            for (int p = 0; p < ph; p++) {
+                double a = Math.hypot(ir[p][b], ii[p][b]) * k;
+                phaseAmps[p][b] = a;
+                max = Math.max(max, a);
+                // S = V · conj(I), delivered at the to side
+                branchWatts[b] += vr[p][to] * ir[p][b] + vi[p][to] * ii[p][b];
+                branchVars[b] += vi[p][to] * ir[p][b] - vr[p][to] * ii[p][b];
+                nr += ir[p][b] * PHASE_COS[p] - ii[p][b] * PHASE_SIN[p];
+                ni += ir[p][b] * PHASE_SIN[p] + ii[p][b] * PHASE_COS[p];
+            }
+            if (ph == 1) {
+                phaseAmps[1][b] = phaseAmps[0][b];
+                phaseAmps[2][b] = phaseAmps[0][b];
+            } else if (g.branchScale[b] == 1) {
+                neutralAmps[b] = Math.hypot(nr, ni) * g.branchLineFactor[b];
+            }
+            boolean forward = branchWatts[b] > 1e-9 || (branchWatts[b] >= -1e-9 && ir[0][b] >= 0);
+            branchAmps[b] = forward ? max : -max;
+            thermalAmps[b] = Math.max(max, neutralAmps[b]);
+        }
+
+        updateThermal(thermalAmps, dtSeconds);
+
+        return new SimResult(tick, g, volts, phaseVolts, branchAmps, phaseAmps, neutralAmps, branchWatts,
+                branchVars, out.branchLoss, heat.clone(), stages.clone(), demand, vars, out.loadServed,
+                out.loadServedQ, out.sourceOut, out.sourceQ, summaries, List.copyOf(events));
     }
 
-    private IslandSummary solveIsland(CompiledGrid.Island is, double[] demand, double[] avail, double[] sink,
-                                      double[] loadTarget, double[] sourceTarget,
-                                      double[] loadServed, double[] sourceOut,
-                                      double[] branchNodalAmps, double[] branchAmps, double[] branchLoss,
-                                      double dtSeconds) {
+    private IslandSummary solveIsland(CompiledGrid.Island is, double[] demand, double[] vars, double[] avail,
+                                      double[] sink, Out out, double dtSeconds) {
         CompiledGrid g = grid;
         double totalDemand = 0;
+        double totalVars = 0;
         for (int l : is.loads) {
             totalDemand += demand[l];
+            totalVars += vars[l];
         }
 
         double formingAvailable = 0;
@@ -227,78 +339,205 @@ public final class GridEngine {
         }
         // No grid-forming source, or all of them out of fuel / empty: nothing holds the voltage up.
         if (!is.energised() || formingAvailable <= 0) {
-            for (int n : is.nodes) {
-                volts[n] = 0.0;
+            for (int p = 0; p < 3; p++) {
+                for (int n : is.nodes) {
+                    vr[p][n] = 0.0;
+                    vi[p][n] = 0.0;
+                }
             }
             for (int s : is.sources) {
                 machines.remove(g.sourceIds[s]); // spun down: a restart is a fresh start
             }
             return new IslandSummary(is.id, false, is.nodes.length, totalDemand, 0, 0, 0, totalDemand > 0, true,
-                    0, capacity);
+                    0, capacity, totalVars, 0, false);
         }
 
-        for (int n : is.nodes) {
-            if (!(volts[n] > 0.1 * g.nodeNominal[n])) {
-                volts[n] = g.nodeNominal[n]; // cold start
+        for (int p = 0; p < phases(); p++) {
+            for (int n : is.nodes) {
+                if (!(Math.hypot(vr[p][n], vi[p][n]) > 0.1 * g.nodeNominal[n])) {
+                    vr[p][n] = g.nodeNominal[n]; // cold start
+                    vi[p][n] = 0;
+                }
             }
         }
-        double vSlack = g.sourceSetpoint[is.slackSource];
-        volts[is.slackNode] = vSlack;
+        double setpoint = g.sourceSetpoint[is.slackSource];
+        double vSlack = setpoint;
 
         double lossEstimate = 0;
         double losses = 0;
         boolean shortage = false;
         boolean converged = false;
         for (int pass = 0; pass < MAX_DISPATCH_PASSES; pass++) {
-            shortage = dispatch(is, demand, avail, sink, lossEstimate, loadTarget, sourceTarget);
-            converged = iterate(is, vSlack, loadTarget, sourceTarget);
-            losses = branchFlows(is, branchNodalAmps, branchAmps, branchLoss);
+            shortage = dispatch(is, demand, avail, sink, lossEstimate, out.loadTarget, out.sourceTarget);
+            shareReactive(is, demand, vars, out);
+            converged = powerFlow(is, vSlack, out);
+            losses = branchFlows(is, out.branchLoss);
             if (Math.abs(losses - lossEstimate) <= Math.max(1.0, 0.005 * totalDemand)) {
                 break;
             }
             lossEstimate = losses;
         }
 
-        // Final powers.
-        double served = 0;
-        double slackLocal = 0; // load at the slack node minus other sources there
-        for (int l : is.loads) {
-            int n = g.loadNode[l];
-            double p = volts[n] * loadCurrent(loadTarget[l], volts[n], lowVolts(n));
-            loadServed[l] = p;
-            served += p;
-            if (n == is.slackNode) {
-                slackLocal += p;
+        double[] slack = slackPower(is, vSlack, out);
+        // Reactive limit: past it the regulators can't hold the voltage, which sags (or, leading, rises).
+        double kvaCapacity = 0;
+        double qCapacity = 0;
+        for (int s : is.sources) {
+            if (g.sourceForming[s] && avail[s] > 0) {
+                double kva = RATED_KVA_PER_KW * g.sourceMax[s];
+                double pOut = s == is.slackSource ? slack[0] : out.sourceTarget[s];
+                kvaCapacity += kva;
+                qCapacity += Math.sqrt(Math.max(0, kva * kva - pOut * pOut));
             }
         }
-        double generation = 0;
+        boolean reactiveLimited = false;
+        double shortfall = Math.abs(slack[1]) - qCapacity;
+        if (shortfall > 1e-6 * Math.max(1, kvaCapacity) && kvaCapacity > 0) {
+            reactiveLimited = true;
+            double change = SAG_PER_SHORTFALL * shortfall / kvaCapacity;
+            vSlack = setpoint * (slack[1] > 0 ? 1 - Math.min(MAX_SAG, change) : 1 + Math.min(MAX_RISE, change));
+            converged = powerFlow(is, vSlack, out);
+            losses = branchFlows(is, out.branchLoss);
+            slack = slackPower(is, vSlack, out);
+        }
+
+        // Final powers.
+        double served = 0;
+        for (int l : is.loads) {
+            served += out.loadServed[l];
+        }
+        double generation = slack[0];
+        for (int s : is.sources) {
+            if (s != is.slackSource) {
+                generation += out.sourceOut[s];
+            }
+        }
+        out.sourceOut[is.slackSource] = slack[0];
+        out.sourceQ[is.slackSource] = slack[1];
+
+        double hz = frequency(is, demand, avail, sink, out.loadTarget, out.sourceOut, dtSeconds);
+        return new IslandSummary(is.id, true, is.nodes.length, totalDemand, served, generation, losses,
+                shortage, converged, hz, capacity, totalVars, slack[1], reactiveLimited);
+    }
+
+    /** A shed load gives up its reactive demand in the same proportion as its real demand. */
+    private static void shareReactive(CompiledGrid.Island is, double[] demand, double[] vars, Out out) {
+        for (int l : is.loads) {
+            double f = demand[l] > 0 ? out.loadTarget[l] / demand[l] : 1;
+            out.loadTargetQ[l] = vars[l] * f;
+        }
+    }
+
+    /** Share of a load's power on phase {@code p}. */
+    private double loadShare(int l, int p) {
+        if (!settings.threePhase()) {
+            return p == 0 ? 1 : 0;
+        }
+        Phase phase = grid.loadPhase[l];
+        return phase == Phase.THREE ? 1.0 / 3 : (phase.ordinal() == p ? 1 : 0);
+    }
+
+    /** Share of a source's power on each phase. */
+    private double sourceShare() {
+        return settings.threePhase() ? 1.0 / 3 : 1;
+    }
+
+    /**
+     * Solves every phase of the island (one, if they all solve alike), then works out what each load and
+     * non-slack source actually got. @return true if every phase converged
+     */
+    private boolean powerFlow(CompiledGrid.Island is, double vSlack, Out out) {
+        CompiledGrid g = grid;
+        boolean alike = !settings.threePhase() || is.balanced;
+        int solved = alike ? 1 : 3;
+        boolean converged = true;
+        for (int p = 0; p < solved; p++) {
+            for (int n : is.nodes) {
+                if (n == is.slackNode) {
+                    vr[p][n] = vSlack;
+                    vi[p][n] = 0;
+                }
+            }
+            converged &= iterate(is, p, vSlack, out);
+        }
+        if (alike && settings.threePhase()) {
+            for (int p = 1; p < 3; p++) {
+                for (int n : is.nodes) {
+                    vr[p][n] = vr[0][n];
+                    vi[p][n] = vi[0][n];
+                }
+            }
+        }
+        int ph = phases();
+        for (int l : is.loads) {
+            int n = g.loadNode[l];
+            double pSum = 0;
+            double qSum = 0;
+            for (int p = 0; p < ph; p++) {
+                double share = loadShare(l, p);
+                if (share > 0) {
+                    double v2 = vr[p][n] * vr[p][n] + vi[p][n] * vi[p][n];
+                    double scale = v2 / Math.max(v2, lowVolts(n) * lowVolts(n));
+                    pSum += out.loadTarget[l] * share * scale;
+                    qSum += out.loadTargetQ[l] * share * scale;
+                }
+            }
+            out.loadServed[l] = pSum;
+            out.loadServedQ[l] = qSum;
+        }
         for (int s : is.sources) {
             if (s == is.slackSource) {
                 continue;
             }
             int n = g.sourceNode[s];
-            double p = volts[n] * sourceCurrent(sourceTarget[s], volts[n], lowVolts(n));
-            sourceOut[s] = p;
-            generation += p;
-            if (n == is.slackNode) {
-                slackLocal -= p;
+            double pSum = 0;
+            for (int p = 0; p < ph; p++) {
+                double v = Math.hypot(vr[p][n], vi[p][n]);
+                pSum += out.sourceTarget[s] * sourceShare() * (v / Math.max(v, lowVolts(n)));
             }
+            out.sourceOut[s] = pSum;
+            out.sourceQ[s] = 0;
         }
-        double slackBranchAmps = 0; // nodal current leaving the slack node through branches
-        for (int b : is.branches) {
-            if (g.branchFrom[b] == is.slackNode) {
-                slackBranchAmps += branchNodalAmps[b] / g.branchRatio[b];
-            } else if (g.branchTo[b] == is.slackNode) {
-                slackBranchAmps -= branchNodalAmps[b];
-            }
-        }
-        double slackPower = vSlack * slackBranchAmps + slackLocal;
-        sourceOut[is.slackSource] = slackPower;
-        generation += slackPower;
+        return converged;
+    }
 
-        double hz = frequency(is, demand, avail, sink, loadTarget, sourceOut, dtSeconds);
-        return new IslandSummary(is.id, true, is.nodes.length, totalDemand, served, generation, losses,
-                shortage, converged, hz, capacity);
+    /**
+     * What the slack source supplies, summed over the phases: {P, Q}. That is what flows out of its node into the
+     * branches, plus anything at its own node (loads there, less other sources there).
+     */
+    private double[] slackPower(CompiledGrid.Island is, double vSlack, Out out) {
+        CompiledGrid g = grid;
+        int ph = phases();
+        double pSum = 0;
+        double qSum = 0;
+        for (int p = 0; p < ph; p++) {
+            double lr = 0;
+            double li = 0;
+            for (int b : is.branches) {
+                if (g.branchFrom[b] == is.slackNode) {
+                    lr += ir[p][b] / g.branchRatio[b];
+                    li += ii[p][b] / g.branchRatio[b];
+                } else if (g.branchTo[b] == is.slackNode) {
+                    lr -= ir[p][b];
+                    li -= ii[p][b];
+                }
+            }
+            // S = V · conj(I) with V = vSlack (real)
+            pSum += vSlack * lr;
+            qSum += -vSlack * li;
+        }
+        for (int l : is.loads) {
+            if (g.loadNode[l] == is.slackNode) {
+                pSum += out.loadServed[l];
+                qSum += out.loadServedQ[l];
+            }
+        }
+        for (int s : is.sources) {
+            if (s != is.slackSource && g.sourceNode[s] == is.slackNode) {
+                pSum -= out.sourceOut[s];
+            }
+        }
+        return new double[] {pSum, qSum};
     }
 
     /**
@@ -490,115 +729,164 @@ public final class GridEngine {
     }
 
     /**
-     * Power flow for one island. Fast path: loads as current injections against the cached
+     * Power flow for one phase of an island. Fast path: loads as current injections against the cached
      * factorisation. If that has not converged after {@link #FAST_PATH_ITERATIONS} (heavy load,
      * weak network), fall back to modelling loads as impedances inside the matrix and refactorising
      * each iteration, which is robust right down to voltage collapse.
      *
      * @return true if converged
      */
-    private boolean iterate(CompiledGrid.Island is, double vSlack, double[] loadTarget, double[] sourceTarget) {
+    private boolean iterate(CompiledGrid.Island is, int p, double vSlack, Out out) {
         int m = is.reducedNodes.length;
         if (m == 0) {
             return true;
         }
         int fast = Math.min(FAST_PATH_ITERATIONS, settings.maxIterations());
-        double[] start = new double[m];
+        double[] startRe = new double[m];
+        double[] startIm = new double[m];
         for (int r = 0; r < m; r++) {
-            start[r] = volts[is.reducedNodes[r]];
+            startRe[r] = vr[p][is.reducedNodes[r]];
+            startIm[r] = vi[p][is.reducedNodes[r]];
         }
         for (int iter = 0; iter < fast; iter++) {
-            fillInjections(is, vSlack, loadTarget, sourceTarget, true);
-            is.ldl.solve(is.work);
-            if (applyVoltages(is) < settings.tolerance()) {
+            fillInjections(is, p, vSlack, out, true);
+            is.ldl.solve(is.workRe, is.workIm);
+            if (applyVoltages(is, p) < settings.tolerance()) {
                 return true;
             }
         }
 
         // Fallback: impedance iteration from the pre-solve voltages.
         for (int r = 0; r < m; r++) {
-            volts[is.reducedNodes[r]] = start[r];
+            vr[p][is.reducedNodes[r]] = startRe[r];
+            vi[p][is.reducedNodes[r]] = startIm[r];
         }
         CompiledGrid g = grid;
-        double[] shunt = new double[m];
+        double[] shuntRe = new double[m];
+        double[] shuntIm = new double[m];
         for (int iter = fast; iter < settings.maxIterations(); iter++) {
-            Arrays.fill(shunt, 0.0);
+            Arrays.fill(shuntRe, 0.0);
+            Arrays.fill(shuntIm, 0.0);
             for (int l : is.loads) {
                 int n = g.loadNode[l];
                 int r = g.reducedOf[n];
-                if (r >= 0 && loadTarget[l] > 0) {
-                    double v = Math.max(volts[n], lowVolts(n));
-                    shunt[r] += loadTarget[l] / (v * v); // y = P / V²
+                double share = loadShare(l, p);
+                if (r >= 0 && share > 0) {
+                    double v2 = Math.max(vr[p][n] * vr[p][n] + vi[p][n] * vi[p][n], lowVolts(n) * lowVolts(n));
+                    // y = conj(S) / |V|²
+                    shuntRe[r] += out.loadTarget[l] * share / v2;
+                    shuntIm[r] -= out.loadTargetQ[l] * share / v2;
                 }
             }
-            fillInjections(is, vSlack, loadTarget, sourceTarget, false);
-            g.factorWithShunts(is, shunt).solve(is.work);
-            if (applyVoltages(is) < settings.tolerance()) {
+            fillInjections(is, p, vSlack, out, false);
+            g.factorWithShunts(is, shuntRe, shuntIm).solve(is.workRe, is.workIm);
+            if (applyVoltages(is, p) < settings.tolerance()) {
                 return true;
             }
         }
         return false;
     }
 
-
-    /** Right-hand side: slack coupling + source injections (+ load currents if {@code withLoads}). */
-    private void fillInjections(CompiledGrid.Island is, double vSlack, double[] loadTarget,
-                                double[] sourceTarget, boolean withLoads) {
+    /** Right-hand side for phase {@code p}: slack coupling + source injections (+ load currents if {@code withLoads}). */
+    private void fillInjections(CompiledGrid.Island is, int p, double vSlack, Out out, boolean withLoads) {
         CompiledGrid g = grid;
-        double[] b = is.work;
-        for (int r = 0; r < b.length; r++) {
-            b[r] = is.slackCoupling[r] * vSlack;
+        double[] br = is.workRe;
+        double[] bi = is.workIm;
+        for (int r = 0; r < br.length; r++) {
+            br[r] = is.couplingRe[r] * vSlack;
+            bi[r] = is.couplingIm[r] * vSlack;
         }
         if (withLoads) {
             for (int l : is.loads) {
                 int n = g.loadNode[l];
                 int r = g.reducedOf[n];
-                if (r >= 0) {
-                    b[r] -= loadCurrent(loadTarget[l], volts[n], lowVolts(n));
+                double share = loadShare(l, p);
+                if (r < 0 || share <= 0) {
+                    continue;
                 }
+                double pw = out.loadTarget[l] * share;
+                double q = out.loadTargetQ[l] * share;
+                if (pw == 0 && q == 0) {
+                    continue;
+                }
+                // I = conj(S / V) = (P − jQ)·V / |V|², with |V| floored at the low-voltage threshold
+                double x = vr[p][n];
+                double y = vi[p][n];
+                double den = Math.max(x * x + y * y, lowVolts(n) * lowVolts(n));
+                br[r] -= (pw * x + q * y) / den;
+                bi[r] -= (pw * y - q * x) / den;
             }
         }
+        double share = sourceShare();
         for (int s : is.sources) {
             if (s == is.slackSource) {
                 continue;
             }
             int n = g.sourceNode[s];
             int r = g.reducedOf[n];
-            if (r >= 0) {
-                b[r] += sourceCurrent(sourceTarget[s], volts[n], lowVolts(n));
+            double pw = out.sourceTarget[s] * share;
+            if (r < 0 || pw <= 0) {
+                continue;
+            }
+            // Real power at the node's voltage angle: I = P / |V|, in phase with V
+            double x = vr[p][n];
+            double y = vi[p][n];
+            double v = Math.hypot(x, y);
+            if (v < 1e-9) {
+                br[r] += pw / lowVolts(n);
+            } else {
+                double den = v * Math.max(v, lowVolts(n));
+                br[r] += pw * x / den;
+                bi[r] += pw * y / den;
             }
         }
     }
 
     /** Copies the solved voltages back. @return largest change as a fraction of nominal. */
-    private double applyVoltages(CompiledGrid.Island is) {
+    private double applyVoltages(CompiledGrid.Island is, int p) {
         CompiledGrid g = grid;
         double maxDelta = 0;
         for (int r = 0; r < is.reducedNodes.length; r++) {
             int n = is.reducedNodes[r];
-            double next = Math.max(0.0, is.work[r]);
-            maxDelta = Math.max(maxDelta, Math.abs(next - volts[n]) / g.nodeNominal[n]);
-            volts[n] = next;
+            double nr = is.workRe[r];
+            double ni = is.workIm[r];
+            if (!Double.isFinite(nr) || !Double.isFinite(ni)) {
+                nr = 0;
+                ni = 0;
+            }
+            maxDelta = Math.max(maxDelta, Math.hypot(nr - vr[p][n], ni - vi[p][n]) / g.nodeNominal[n]);
+            vr[p][n] = nr;
+            vi[p][n] = ni;
         }
         return maxDelta;
     }
 
-    /** Computes branch currents and losses for the island. @return total losses in watts. */
-    private double branchFlows(CompiledGrid.Island is, double[] nodalAmps, double[] amps, double[] loss) {
+    /** Computes every phase's branch currents and the losses for the island. @return total losses in watts. */
+    private double branchFlows(CompiledGrid.Island is, double[] loss) {
         CompiledGrid g = grid;
+        int ph = phases();
         double total = 0;
         for (int b : is.branches) {
-            double r = g.branchOhms[b];
-            double i = (volts[g.branchFrom[b]] / g.branchRatio[b] - volts[g.branchTo[b]]) / r;
-            nodalAmps[b] = i;
-            amps[b] = i * g.branchLineFactor[b];
-            loss[b] = i * i * r;
+            double a = g.branchRatio[b];
+            int f = g.branchFrom[b];
+            int t = g.branchTo[b];
+            double rPhase = g.branchScale[b] * g.branchOhms[b];
+            loss[b] = 0;
+            for (int p = 0; p < ph; p++) {
+                double dr = vr[p][f] / a - vr[p][t];
+                double di = vi[p][f] / a - vi[p][t];
+                double cr = dr * g.branchYRe[b] - di * g.branchYIm[b];
+                double ci = dr * g.branchYIm[b] + di * g.branchYRe[b];
+                ir[p][b] = cr;
+                ii[p][b] = ci;
+                loss[b] += (cr * cr + ci * ci) * rPhase;
+            }
             total += loss[b];
         }
         return total;
     }
 
-    private void updateThermal(double[] branchAmps, double dtSeconds) {
+    private void updateThermal(double[] amps, double dtSeconds) {
         CompiledGrid g = grid;
         double k = dtSeconds > 0 ? 1.0 - Math.exp(-dtSeconds / settings.thermalTimeConstantSeconds()) : 0.0;
         for (int b = 0; b < heat.length; b++) {
@@ -607,7 +895,7 @@ public final class GridEngine {
                 heat[b] = 0;
                 continue;
             }
-            double ratio = branchAmps[b] / rated;
+            double ratio = amps[b] / rated;
             heat[b] += (ratio * ratio - heat[b]) * k;
             ThermalStage now = ThermalStage.of(heat[b]);
             if (now != stages[b]) {
@@ -619,20 +907,5 @@ public final class GridEngine {
 
     private double lowVolts(int node) {
         return settings.lowVoltageFraction() * grid.nodeNominal[node];
-    }
-
-    /** Constant power above the threshold, constant impedance below it (continuous at the threshold). */
-    static double loadCurrent(double watts, double v, double vLow) {
-        if (watts <= 0 || v <= 0) {
-            return 0;
-        }
-        return v >= vLow ? watts / v : watts * v / (vLow * vLow);
-    }
-
-    static double sourceCurrent(double watts, double v, double vLow) {
-        if (watts <= 0) {
-            return 0;
-        }
-        return watts / Math.max(v, vLow);
     }
 }
