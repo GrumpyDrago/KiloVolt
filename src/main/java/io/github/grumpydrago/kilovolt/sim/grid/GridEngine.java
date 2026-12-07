@@ -25,7 +25,9 @@ import java.util.List;
  *       pre-factorised admittance matrix; below {@link SimSettings#lowVoltageFraction()} of nominal, loads turn
  *       into constant impedances. With {@link SimSettings#threePhase()} each phase is its own network (see
  *       {@link CompiledGrid}): single-phase loads draw on theirs, three-phase loads and every source a third on
- *       each.</li>
+ *       each. On LV the phase conductors and the neutral are solved in turn: a load sees its phase less the
+ *       neutral's voltage, and the neutral carries what the phases don't cancel back to its earths (transformer
+ *       star points, LV generators), so unbalance shifts it and its loss is counted.</li>
  *   <li>The slack source absorbs the remaining mismatch (losses, and all the reactive power). Dispatch is
  *       repeated with the measured losses until they agree. If the grid-forming sources can't supply the
  *       reactive power (each can give up to {@code √(S² − P²)} with S = {@link #RATED_KVA_PER_KW} × its rating),
@@ -44,6 +46,8 @@ import java.util.List;
 public final class GridEngine {
     private static final int MAX_DISPATCH_PASSES = 4;
     private static final int FAST_PATH_ITERATIONS = 15;
+    /** Most passes of phases-then-neutral per power flow in three-phase mode. */
+    private static final int MAX_NEUTRAL_PASSES = 30;
 
     public static final double NOMINAL_HZ = 50.0;
     public static final double TRIP_LOW_HZ = 47.5;
@@ -85,6 +89,13 @@ public final class GridEngine {
     /** Complex node voltage per phase (each phase in its own reference frame). */
     private double[][] vr = new double[3][0];
     private double[][] vi = new double[3][0];
+    /** LV neutral voltage per node (three-phase mode), in L1's frame; 0 where earthed or not solved. */
+    private double[] vnr = new double[0];
+    private double[] vni = new double[0];
+    /** Per branch, last solve: neutral current (L1's frame), and whether it came from a neutral solve. */
+    private double[] inr = new double[0];
+    private double[] ini = new double[0];
+    private boolean[] neutralSolved = new boolean[0];
     private double[] heat = new double[0];
     private ThermalStage[] stages = new ThermalStage[0];
 
@@ -177,6 +188,8 @@ public final class GridEngine {
         int nN = fresh.nodeIds.length;
         double[][] newRe = new double[3][nN];
         double[][] newIm = new double[3][nN];
+        double[] newNr = new double[nN];
+        double[] newNi = new double[nN];
         for (int i = 0; i < nN; i++) {
             int o = old == null ? -1 : old.nodeIndex.get(fresh.nodeIds[i]);
             if (o >= 0) { // warm start where possible
@@ -184,6 +197,8 @@ public final class GridEngine {
                     newRe[p][i] = vr[p][o];
                     newIm[p][i] = vi[p][o];
                 }
+                newNr[i] = vnr[o];
+                newNi[i] = vni[o];
             }
         }
         double[] newHeat = new double[fresh.branchIds.length];
@@ -196,10 +211,15 @@ public final class GridEngine {
         grid = fresh;
         vr = newRe;
         vi = newIm;
+        vnr = newNr;
+        vni = newNi;
         heat = newHeat;
         stages = newStages;
         ir = new double[3][fresh.branchIds.length];
         ii = new double[3][fresh.branchIds.length];
+        inr = new double[fresh.branchIds.length];
+        ini = new double[fresh.branchIds.length];
+        neutralSolved = new boolean[fresh.branchIds.length];
         model.clearTopologyDirty();
     }
 
@@ -250,6 +270,9 @@ public final class GridEngine {
             Arrays.fill(ir[p], 0);
             Arrays.fill(ii[p], 0);
         }
+        Arrays.fill(inr, 0);
+        Arrays.fill(ini, 0);
+        Arrays.fill(neutralSolved, false);
 
         events.clear();
         dynamicsActive = false;
@@ -266,7 +289,8 @@ public final class GridEngine {
         for (int n = 0; n < nN; n++) {
             double sum = 0;
             for (int p = 0; p < ph; p++) {
-                phaseVolts[p][n] = Math.hypot(vr[p][n], vi[p][n]);
+                loadVolts(n, p); // phase to neutral
+                phaseVolts[p][n] = Math.hypot(lx, ly);
                 sum += phaseVolts[p][n];
             }
             volts[n] = sum / ph;
@@ -307,6 +331,11 @@ public final class GridEngine {
                 phaseAmps[2][b] = phaseAmps[0][b];
             } else if (g.branchBalanced[b]) {
                 max = (phaseAmps[0][b] + phaseAmps[1][b] + phaseAmps[2][b]) / 3;
+            } else if (g.branchNeutral[b]) {
+                // The neutral network's own current where it was solved (it splits round meshes as the phases
+                // do); else what the phases leave over.
+                neutralAmps[b] = (neutralSolved[b] ? Math.hypot(inr[b], ini[b]) : Math.hypot(nr, ni))
+                        * g.branchLineFactor[b];
             } else if (g.branchScale[b] == 1) {
                 neutralAmps[b] = Math.hypot(nr, ni) * g.branchLineFactor[b];
             }
@@ -347,6 +376,10 @@ public final class GridEngine {
                     vr[p][n] = 0.0;
                     vi[p][n] = 0.0;
                 }
+            }
+            for (int n : is.nodes) {
+                vnr[n] = 0.0;
+                vni[n] = 0.0;
             }
             for (int s : is.sources) {
                 machines.remove(g.sourceIds[s]); // spun down: a restart is a fresh start
@@ -485,15 +518,33 @@ public final class GridEngine {
         CompiledGrid g = grid;
         boolean alike = !settings.threePhase() || is.balanced;
         int solved = alike ? 1 : 3;
-        boolean converged = true;
-        for (int p = 0; p < solved; p++) {
-            for (int n : is.nodes) {
-                if (n == is.slackNode) {
-                    vr[p][n] = vSlack;
-                    vi[p][n] = 0;
-                }
+        boolean neutral = neutralActive(is);
+        for (int n : is.nodes) {
+            if (!neutral || g.neutralOf[n] < 0) { // earthed, or no solved neutral here
+                vnr[n] = 0;
+                vni[n] = 0;
             }
-            converged &= iterate(is, p, vSlack, out);
+        }
+        // Phases with the neutral's voltage held, then the neutral from the phases' load currents, until the
+        // neutral settles (one pass if there is no neutral to solve).
+        boolean converged = true;
+        for (int pass = 0; pass < (neutral ? MAX_NEUTRAL_PASSES : 1); pass++) {
+            converged = true;
+            for (int p = 0; p < solved; p++) {
+                for (int n : is.nodes) {
+                    if (n == is.slackNode) {
+                        vr[p][n] = vSlack;
+                        vi[p][n] = 0;
+                    }
+                }
+                converged &= iterate(is, p, vSlack, out);
+            }
+            if (!neutral || solveNeutral(is, out) < settings.tolerance()) {
+                break;
+            }
+            if (pass == MAX_NEUTRAL_PASSES - 1) {
+                converged = false;
+            }
         }
         if (alike && settings.threePhase()) {
             for (int p = 1; p < 3; p++) {
@@ -511,7 +562,8 @@ public final class GridEngine {
             for (int p = 0; p < ph; p++) {
                 double share = loadShare(l, p);
                 if (share > 0) {
-                    double v2 = vr[p][n] * vr[p][n] + vi[p][n] * vi[p][n];
+                    loadVolts(n, p);
+                    double v2 = lx * lx + ly * ly;
                     double scale = v2 / Math.max(v2, lowVolts(n) * lowVolts(n));
                     pSum += out.loadTarget[l] * share * scale;
                     qSum += out.loadTargetQ[l] * share * scale;
@@ -799,21 +851,40 @@ public final class GridEngine {
         CompiledGrid g = grid;
         double[] shuntRe = new double[m];
         double[] shuntIm = new double[m];
+        double[] yRe = new double[is.loads.length];
+        double[] yIm = new double[is.loads.length];
         for (int iter = fast; iter < settings.maxIterations(); iter++) {
             Arrays.fill(shuntRe, 0.0);
             Arrays.fill(shuntIm, 0.0);
-            for (int l : is.loads) {
+            for (int k = 0; k < is.loads.length; k++) {
+                int l = is.loads[k];
                 int n = g.loadNode[l];
                 int r = g.reducedOf[n];
                 double share = loadShare(l, p);
+                yRe[k] = 0;
+                yIm[k] = 0;
                 if (r >= 0 && share > 0) {
-                    double v2 = Math.max(vr[p][n] * vr[p][n] + vi[p][n] * vi[p][n], lowVolts(n) * lowVolts(n));
+                    loadVolts(n, p);
+                    double v2 = Math.max(lx * lx + ly * ly, lowVolts(n) * lowVolts(n));
                     // y = conj(S) / |V|²
-                    shuntRe[r] += out.loadTarget[l] * share / v2;
-                    shuntIm[r] -= out.loadTargetQ[l] * share / v2;
+                    yRe[k] = out.loadTarget[l] * share / v2;
+                    yIm[k] = -out.loadTargetQ[l] * share / v2;
+                    shuntRe[r] += yRe[k];
+                    shuntIm[r] += yIm[k];
                 }
             }
             fillInjections(is, p, vSlack, out, false);
+            // A load hangs between its phase and the neutral: y·(V − Vn), so y·Vn goes on the right-hand side.
+            for (int k = 0; k < is.loads.length; k++) {
+                int n = g.loadNode[is.loads[k]];
+                int r = g.reducedOf[n];
+                if (r >= 0 && (yRe[k] != 0 || yIm[k] != 0) && (vnr[n] != 0 || vni[n] != 0)) {
+                    double nx = vr[p][n] - lxAt(n, p);
+                    double ny = vi[p][n] - lyAt(n, p);
+                    is.workRe[r] += yRe[k] * nx - yIm[k] * ny;
+                    is.workIm[r] += yRe[k] * ny + yIm[k] * nx;
+                }
+            }
             g.factorWithShunts(is, shuntRe, shuntIm).solve(is.workRe, is.workIm);
             if (applyVoltages(is, p) < settings.tolerance()) {
                 return true;
@@ -844,9 +915,11 @@ public final class GridEngine {
                 if (pw == 0 && q == 0) {
                     continue;
                 }
-                // I = conj(S / V) = (P − jQ)·V / |V|², with |V| floored at the low-voltage threshold
-                double x = vr[p][n];
-                double y = vi[p][n];
+                // I = conj(S / V) = (P − jQ)·V / |V|², with |V| floored at the low-voltage threshold; V is what
+                // the load sees, phase to neutral
+                loadVolts(n, p);
+                double x = lx;
+                double y = ly;
                 double den = Math.max(x * x + y * y, lowVolts(n) * lowVolts(n));
                 br[r] -= (pw * x + q * y) / den;
                 bi[r] -= (pw * y - q * x) / den;
@@ -900,12 +973,13 @@ public final class GridEngine {
     private double branchFlows(CompiledGrid.Island is, double[] loss) {
         CompiledGrid g = grid;
         int ph = phases();
+        boolean neutral = neutralActive(is);
         double total = 0;
         for (int b : is.branches) {
             double a = g.branchRatio[b];
             int f = g.branchFrom[b];
             int t = g.branchTo[b];
-            double rPhase = g.branchScale[b] * g.branchOhms[b];
+            double rPhase = g.branchZ[b] * g.branchOhms[b];
             loss[b] = 0;
             for (int p = 0; p < ph; p++) {
                 double dr = vr[p][f] / a - vr[p][t];
@@ -915,6 +989,15 @@ public final class GridEngine {
                 ir[p][b] = cr;
                 ii[p][b] = ci;
                 loss[b] += (cr * cr + ci * ci) * rPhase;
+            }
+            if (neutral && g.branchNeutral[b]) {
+                // The neutral conductor: the same size as a phase, carrying what the phases don't cancel.
+                double dr = vnr[f] - vnr[t];
+                double di = vni[f] - vni[t];
+                inr[b] = dr * g.branchYRe[b] - di * g.branchYIm[b];
+                ini[b] = dr * g.branchYIm[b] + di * g.branchYRe[b];
+                neutralSolved[b] = true;
+                loss[b] += (inr[b] * inr[b] + ini[b] * ini[b]) * rPhase;
             }
             total += loss[b];
         }
@@ -938,6 +1021,88 @@ public final class GridEngine {
                 stages[b] = now;
             }
         }
+    }
+
+    /** Whether the island's LV neutral is solved: three-phase mode, an earthed neutral, and loads that differ. */
+    private boolean neutralActive(CompiledGrid.Island is) {
+        return settings.threePhase() && !is.balanced && is.neutralLdl != null;
+    }
+
+    // Out-parameters of loadVolts (the engine is single-threaded).
+    private double lx;
+    private double ly;
+
+    /**
+     * The voltage a load on phase {@code p} at node {@code n} sees, phase to neutral, in phase p's frame: into
+     * ({@link #lx}, {@link #ly}).
+     */
+    private void loadVolts(int n, int p) {
+        double x = vr[p][n];
+        double y = vi[p][n];
+        if (vnr[n] != 0 || vni[n] != 0) {
+            // The neutral's voltage turned from L1's frame into phase p's: × e^(−jθp)
+            double c = PHASE_COS[p];
+            double s = PHASE_SIN[p];
+            x -= vnr[n] * c + vni[n] * s;
+            y -= vni[n] * c - vnr[n] * s;
+        }
+        lx = x;
+        ly = y;
+    }
+
+    private double lxAt(int n, int p) {
+        loadVolts(n, p);
+        return lx;
+    }
+
+    private double lyAt(int n, int p) {
+        loadVolts(n, p);
+        return ly;
+    }
+
+    /**
+     * Solves the island's neutral for the load currents at the present phase voltages: each load's current comes
+     * back on the neutral, turned into L1's frame, and flows to the earths. @return the largest change in the
+     * neutral's voltage, as a fraction of nominal
+     */
+    private double solveNeutral(CompiledGrid.Island is, Out out) {
+        CompiledGrid g = grid;
+        double[] br = is.neutralRe;
+        double[] bi = is.neutralIm;
+        Arrays.fill(br, 0);
+        Arrays.fill(bi, 0);
+        for (int l : is.loads) {
+            int n = g.loadNode[l];
+            int r = g.neutralOf[n];
+            if (r < 0) {
+                continue; // at an earth, or on a neutral with none
+            }
+            for (int p = 0; p < 3; p++) {
+                double share = loadShare(l, p);
+                double pw = out.loadTarget[l] * share;
+                double q = out.loadTargetQ[l] * share;
+                if (share <= 0 || (pw == 0 && q == 0)) {
+                    continue;
+                }
+                loadVolts(n, p);
+                double den = Math.max(lx * lx + ly * ly, lowVolts(n) * lowVolts(n));
+                double cr = (pw * lx + q * ly) / den;
+                double ci = (pw * ly - q * lx) / den;
+                br[r] += cr * PHASE_COS[p] - ci * PHASE_SIN[p];
+                bi[r] += cr * PHASE_SIN[p] + ci * PHASE_COS[p];
+            }
+        }
+        is.neutralLdl.solve(br, bi);
+        double maxDelta = 0;
+        for (int k = 0; k < is.neutralNodes.length; k++) {
+            int n = is.neutralNodes[k];
+            double nr = Double.isFinite(br[k]) ? br[k] : 0;
+            double ni = Double.isFinite(bi[k]) ? bi[k] : 0;
+            maxDelta = Math.max(maxDelta, Math.hypot(nr - vnr[n], ni - vni[n]) / g.nodeNominal[n]);
+            vnr[n] = nr;
+            vni[n] = ni;
+        }
+        return maxDelta;
     }
 
     private double lowVolts(int node) {

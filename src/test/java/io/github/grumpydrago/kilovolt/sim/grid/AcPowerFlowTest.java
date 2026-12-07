@@ -160,6 +160,72 @@ class AcPowerFlowTest {
         assertBalanced(r);
     }
 
+    /** Source at node 1, one LV cable (R on the out-and-back basis), and the given loads at node 2. */
+    private SimResult lvRun(double ohms, List<GridEdit> loads, double... watts) {
+        SimInputs.Builder b = at().edits(List.of(new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230),
+                line(1, 1, 2, ohms, 0, 1000), new GridEdit.AddSource(1, 1, FORMING, 1e7, 230))).edits(loads);
+        for (int i = 0; i < watts.length; i++) {
+            b.loadDemand(i + 1, watts[i]);
+        }
+        step(b);
+        return step(at());
+    }
+
+    /**
+     * A single-phase load drops the same with or without phases: half in its phase conductor, half in the neutral,
+     * which together are the out-and-back resistance.
+     */
+    @Test
+    void singlePhaseLoadDropsAsBeforeHalfOfItInTheNeutral() {
+        double ohms = 0.1;
+        SimResult single = lvRun(ohms, List.of(new GridEdit.AddLoad(1, 2, 0)), 4_600);
+        threePhase();
+        SimResult phases = lvRun(ohms, List.of(new GridEdit.AddLoad(1, 2, 0, Phase.L1)), 4_600);
+        double before = 230 - single.nodeVolts(2);
+        double after = 230 - phases.nodePhaseVolts(2, 0);
+        assertEquals(before, after, 0.02 * before, "same drop (≈2 V at 20 A through 0.1 Ω), got " + after);
+        assertEquals(phases.branchPhaseAmps(1, 0), phases.branchNeutralAmps(1), 0.05, "it comes back on the neutral");
+        assertEquals(single.branchLossWatts(1), phases.branchLossWatts(1), 0.02 * single.branchLossWatts(1),
+                "and the same loss: I²R/2 in the phase plus I²R/2 in the neutral");
+        assertBalanced(phases);
+    }
+
+    /**
+     * Balanced three-phase is the efficient way to carry power: a third of the current per phase, through one
+     * conductor (no neutral current), so a sixth of the drop of the same power single-phase.
+     */
+    @Test
+    void balancedThreePhaseDropsASixthOfSinglePhase() {
+        double ohms = 0.1;
+        SimResult single = lvRun(ohms, List.of(new GridEdit.AddLoad(1, 2, 0)), 6_900);
+        threePhase();
+        SimResult phases = lvRun(ohms, List.of(new GridEdit.AddLoad(1, 2, 0, Phase.THREE)), 6_900);
+        double before = 230 - single.nodeVolts(2);
+        double after = 230 - phases.nodePhaseVolts(2, 0);
+        assertEquals(before / 6, after, 0.03 * before / 6, "a sixth of " + before + " V, got " + after);
+        assertEquals(single.branchLossWatts(1) / 6, phases.branchLossWatts(1), 0.03 * single.branchLossWatts(1) / 6);
+        assertBalanced(phases);
+    }
+
+    /**
+     * Two loads on L1 and L2: the neutral carries their unbalance, its voltage shifts, and every watt is accounted
+     * for (the neutral's loss included).
+     */
+    @Test
+    void unbalancedLoadsShiftTheNeutralAndItsLossIsCounted() {
+        threePhase();
+        SimResult r = lvRun(0.2, List.of(new GridEdit.AddLoad(1, 2, 0, Phase.L1),
+                new GridEdit.AddLoad(2, 2, 0, Phase.L2)), 4_600, 2_300);
+        double i1 = r.branchPhaseAmps(1, 0);
+        double i2 = r.branchPhaseAmps(1, 1);
+        // |I1 + I2∠−120°| for 20 A and 10 A: √(20² + 10² − 20·10) = 17.3 A, give or take the degree or so the
+        // neutral shift turns the load voltages (and so the currents) off 120°
+        double expected = Math.sqrt(i1 * i1 + i2 * i2 - i1 * i2);
+        assertEquals(expected, r.branchNeutralAmps(1), 0.02 * expected, "neutral ≈17 A");
+        assertTrue(r.nodePhaseVolts(2, 2) > 230.5, "the unloaded L3 sees the neutral shift: " + r.nodePhaseVolts(2, 2));
+        assertBalanced(r);
+    }
+
     /**
      * Above LV everything is balanced: a three-phase load behind a transformer gives the same (equivalent)
      * currents with or without phases, while a single-phase one loads its transformer phase three times as hard.
