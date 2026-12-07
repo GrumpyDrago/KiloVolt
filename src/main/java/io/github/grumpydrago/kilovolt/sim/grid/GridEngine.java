@@ -304,6 +304,8 @@ public final class GridEngine {
             if (ph == 1) {
                 phaseAmps[1][b] = phaseAmps[0][b];
                 phaseAmps[2][b] = phaseAmps[0][b];
+            } else if (g.branchBalanced[b]) {
+                max = (phaseAmps[0][b] + phaseAmps[1][b] + phaseAmps[2][b]) / 3;
             } else if (g.branchScale[b] == 1) {
                 neutralAmps[b] = Math.hypot(nr, ni) * g.branchLineFactor[b];
             }

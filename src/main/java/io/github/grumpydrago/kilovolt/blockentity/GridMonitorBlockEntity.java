@@ -157,6 +157,8 @@ public class GridMonitorBlockEntity extends BlockEntity implements ServerTicking
             t.putDouble("served", s.servedWatts());
             t.putDouble("losses", s.lossesWatts());
             t.putBoolean("short", s.shortage());
+            t.putDouble("vars", s.generationVars());
+            t.putBoolean("qlim", s.reactiveLimited());
         }
         return t;
     }

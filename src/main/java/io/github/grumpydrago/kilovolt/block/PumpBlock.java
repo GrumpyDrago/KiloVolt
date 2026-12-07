@@ -56,5 +56,8 @@ public class PumpBlock extends DeviceBlock {
         tooltip.add(Component.translatable("tooltip.kilovolt.machine.supply_standard",
                 io.github.grumpydrago.kilovolt.grid.Units.watts(ElectricPumpBlockEntity.RATED_WATTS))
                 .withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable("tooltip.kilovolt.machine.pf_single",
+                String.format(java.util.Locale.ROOT, "%.2f", ElectricPumpBlockEntity.POWER_FACTOR))
+                .withStyle(ChatFormatting.GRAY));
     }
 }

@@ -22,8 +22,11 @@ powers machines from any tech mod.
   fits (green) or not (red, with the reason). **Wire Cutters** take down the span you aim at and give the
   cable back; sneak-right-click a device with them to turn it
 - **Circuit Breaker / Fuse**: real MCB (types B, C, D) and gG fuse trip curves; set the rating in hand
-- **Machine upgrades** (Speed, Efficiency, Yield, Soft Starter) in two slots per machine; motor-driven machines
-  draw an **inrush current** of 3–7× when they start, which can trip a B-type breaker
+- **Machine upgrades** (Speed, Efficiency, Yield, Soft Starter, Power Factor Corrector) in two slots per machine;
+  motor-driven machines draw an **inrush current** of 3–7× when they start, which can trip a B-type breaker
+- **Power factor and three phases**: motors and arc furnaces draw reactive power, generators run out of vars and
+  sag, and **LV / MV Capacitor Banks** correct it. LV loads sit on L1, L2 or L3 (balance them with a multimeter);
+  an unbalanced cable overloads one phase and its neutral. Both can be turned off in the config
 - **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit. Click a
   way to switch it, or the board's frame to open its screen (fit, remove and switch breakers, live currents).
   A breaker rated above the cable it feeds is flagged

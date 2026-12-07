@@ -44,11 +44,11 @@ public class TransformerBlock extends TickingEntityBlock implements ElectricalBl
 
     public enum Kind implements StringRepresentable {
         /** Pole-mounted 11 kV / 230 V, 50 kVA: a few houses. */
-        POLE("pole", 11_000, 230, 50_000, 0.02, 2, 0.025, false),
+        POLE("pole", 11_000, 230, 50_000, 0.02, 0.04, 2, 0.025, false),
         /** Pad-mounted 11 kV / 230 V, 500 kVA: a street, a workshop, a small factory. */
-        PAD("pad", 11_000, 230, 500_000, 0.012, 2, 0.025, false),
+        PAD("pad", 11_000, 230, 500_000, 0.012, 0.05, 2, 0.025, false),
         /** Substation 132 kV / 11 kV, 30 MVA, on-load tap changer with automatic voltage regulation. */
-        POWER("power", 132_000, 11_000, 30_000_000, 0.005, 8, 0.0125, true);
+        POWER("power", 132_000, 11_000, 30_000_000, 0.005, 0.10, 8, 0.0125, true);
 
         private final String name;
         public final double primaryVolts;
@@ -56,6 +56,8 @@ public class TransformerBlock extends TickingEntityBlock implements ElectricalBl
         public final double ratedVoltAmps;
         /** Winding resistance as a fraction of base impedance. */
         public final double resistanceFraction;
+        /** Leakage reactance as a fraction of base impedance. */
+        public final double reactanceFraction;
         /** Taps either side of the principal tap. */
         public final int taps;
         /** Secondary voltage change per tap. */
@@ -64,12 +66,13 @@ public class TransformerBlock extends TickingEntityBlock implements ElectricalBl
         public final boolean automatic;
 
         Kind(String name, double primaryVolts, double secondaryVolts, double ratedVoltAmps,
-             double resistanceFraction, int taps, double tapStep, boolean automatic) {
+             double resistanceFraction, double reactanceFraction, int taps, double tapStep, boolean automatic) {
             this.name = name;
             this.primaryVolts = primaryVolts;
             this.secondaryVolts = secondaryVolts;
             this.ratedVoltAmps = ratedVoltAmps;
             this.resistanceFraction = resistanceFraction;
+            this.reactanceFraction = reactanceFraction;
             this.taps = taps;
             this.tapStep = tapStep;
             this.automatic = automatic;
@@ -83,6 +86,11 @@ public class TransformerBlock extends TickingEntityBlock implements ElectricalBl
         /** Series resistance referred to the secondary, ohms. */
         public double ohms() {
             return resistanceFraction * secondaryVolts * secondaryVolts / ratedVoltAmps;
+        }
+
+        /** Leakage reactance referred to the secondary, ohms. */
+        public double reactance() {
+            return reactanceFraction * secondaryVolts * secondaryVolts / ratedVoltAmps;
         }
 
         /** Secondary current rating, amps. */

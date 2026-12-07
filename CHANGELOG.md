@@ -3,6 +3,21 @@
 ## [Unreleased]
 
 ### Added
+- **Power factor**: the grid is solved as AC with reactive power. Motors draw at about 0.8 power factor, the arc
+  furnaces at 0.75, rectifier cells at 0.9, heaters at 1 (each machine's tooltip says), so they take more current
+  than their watts need. Cables, overhead lines and transformers have reactance, so vars drop more voltage than
+  watts. Generators can supply about 0.75× their rating in vars; past that their voltage sags (up to 20 %).
+- **Capacitor Banks** (LV: 4 × 10 kvar; MV: 4 × 500 kvar): supply vars locally. Automatic by default (switches
+  in what its island needs every second), or a fixed number of steps; redstone switches them out.
+- **Power Factor Corrector** upgrade: the machine draws at 0.95 power factor.
+- **Three phases**: LV consumers sit on L1, L2 or L3 (rotating along a row; sneak-use a multimeter to move one).
+  Machines over 7.4 kW and all 11 kV equipment are three-phase and draw a third from each. An unbalanced cable
+  overloads its busy phase and carries the difference in its neutral (which can overheat it); a transformer
+  gives a third of its rating to each phase. MV and HV lines carry the balanced equivalent.
+- Readouts (multimeter, Jade): L1/L2/L3/N current in a cable, a consumer's phase, reactive power and power
+  factor; the grid monitor and detailed multimeter show the grid's power factor and warn when generators run out
+  of vars.
+- Config: `powerFactor` and `threePhase` (both on by default) turn either model off.
 - **Machine upgrades**: every single-block machine has two upgrade slots (a tab on the right of its screen, or
   use the upgrade on the machine). **Speed** (1.5× power, 1.1× energy per item), **Efficiency** (0.75× power,
   0.8× energy), **Yield** (1.5× byproduct chance) and **Soft Starter**; two of a kind stack. Dropped when the

@@ -15,6 +15,11 @@ public final class Units {
         return scaled(va, "VA");
     }
 
+    /** Reactive power. */
+    public static String vars(double vars) {
+        return scaled(vars, "var");
+    }
+
     public static String volts(double v) {
         return scaled(v, "V");
     }

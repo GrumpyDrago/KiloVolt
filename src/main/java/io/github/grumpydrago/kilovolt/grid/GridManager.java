@@ -3,6 +3,7 @@ package io.github.grumpydrago.kilovolt.grid;
 import io.github.grumpydrago.kilovolt.KiloVoltConfig;
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.CircuitType;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.sim.grid.BranchKind;
 import io.github.grumpydrago.kilovolt.sim.grid.GridEdit;
 import io.github.grumpydrago.kilovolt.sim.grid.GridSimulator;
@@ -131,6 +132,9 @@ public final class GridManager {
         final ElectricalNode node;
         final Set<Link> links = new HashSet<>();
         double sentDemand = Double.NaN;
+        double sentVars = Double.NaN;
+        /** The phase the load was put on (null without a load). */
+        @Nullable Phase phase;
         double sentAvailable = Double.NaN;
         double sentSink = Double.NaN;
 
@@ -163,10 +167,14 @@ public final class GridManager {
         }
     }
 
+    private final boolean threePhase;
+
     private GridManager(ServerLevel level) {
         this.level = level;
         SimSettings settings = SimSettings.defaults()
-                .withSolveIntervalTicks(KiloVoltConfig.SOLVER_INTERVAL_TICKS.get());
+                .withSolveIntervalTicks(KiloVoltConfig.SOLVER_INTERVAL_TICKS.get())
+                .withThreePhase(KiloVoltConfig.THREE_PHASE.get());
+        this.threePhase = settings.threePhase();
         this.sim = new GridSimulator(settings, KiloVoltConfig.THREADED_SOLVER.get(),
                 "KiloVolt-Grid-" + level.dimension().location());
     }
@@ -461,7 +469,7 @@ public final class GridManager {
                     NodeKey primary = passiveIds.get(t.from());
                     NodeKey secondary = passiveIds.get(t.to());
                     branches.add(GridTopology.SavedBranch.ofTransformer(primary, secondary, t.ratio(), t.ohms(),
-                            t.ratedAmps()));
+                            t.reactance(), t.ratedAmps()));
                 }
             }
         }
@@ -485,7 +493,7 @@ public final class GridManager {
                 continue; // a live block entity already owns one end and adds its own
             }
             if (b.transformer()) {
-                addTransformer(b.a(), b.b(), b.ratio(), b.ohms(), b.ratedAmps());
+                addTransformer(b.a(), b.b(), b.ratio(), b.ohms(), b.reactance(), b.ratedAmps());
             } else {
                 addSwitch(b.a(), b.b(), b.closed());
             }
@@ -575,7 +583,8 @@ public final class GridManager {
             }
         }
         if (node.load() != null) {
-            sim.queueEdit(new GridEdit.AddLoad(entry.id, entry.id, node.load().priority()));
+            entry.phase = phaseFor(key, node);
+            sim.queueEdit(new GridEdit.AddLoad(entry.id, entry.id, node.load().priority(), entry.phase));
         }
 
         BlockPos pos = BlockPos.of(key.pos());
@@ -688,19 +697,42 @@ public final class GridManager {
     private void linkAdjacent(Entry a, Entry b) {
         double ohmsPerMetre = 0.5 * (ohmsPerMetre(a.node) + ohmsPerMetre(b.node)); // half a block of each
         double ohms = ohmsPerMetre > 0 ? ohmsPerMetre * CIRCUIT.nodalOhmsFactor() : CONTACT_OHMS;
-        addBranch(a, b, LinkType.ADJACENT, BranchKind.CONDUCTOR, ohms, minRating(a.node.ratedAmps(), b.node.ratedAmps()),
-                true);
+        // Reactance: half a block of each side's cable; device contacts have none to speak of
+        double metres = 0.5 * ((a.node.cable() != null ? 1 : 0) + (b.node.cable() != null ? 1 : 0));
+        double x = CableSpec.CABLE_REACTANCE_PER_METRE * metres * CIRCUIT.nodalOhmsFactor();
+        addBranch(a, b, LinkType.ADJACENT, BranchKind.CONDUCTOR, ohms, x,
+                minRating(a.node.ratedAmps(), b.node.ratedAmps()), true);
     }
 
     private void linkWire(Entry a, Entry b, OverheadWires.Wire wire) {
         CableSpec spec = wire.spec();
         double ohms = spec.ohmsPerMetre() * wire.length() * CIRCUIT.nodalOhmsFactor();
-        addBranch(a, b, LinkType.WIRE, BranchKind.CONDUCTOR, ohms, spec.ratedAmps(), true);
+        double x = CableSpec.OVERHEAD_REACTANCE_PER_METRE * wire.length() * CIRCUIT.nodalOhmsFactor();
+        addBranch(a, b, LinkType.WIRE, BranchKind.CONDUCTOR, ohms, x, spec.ratedAmps(), true);
+    }
+
+    /**
+     * The phase a load goes on: MV and HV equipment is always three-phase (balanced); an LV load keeps the phase
+     * its block asks for, else phases rotate L1, L2, L3 from block to block along a row.
+     */
+    private static Phase phaseFor(NodeKey key, ElectricalNode node) {
+        if (node.nominalVolts() > 1000 || node.load() == null) {
+            return Phase.THREE;
+        }
+        if (node.load().phase() != null) {
+            return node.load().phase();
+        }
+        return autoPhase(BlockPos.of(key.pos()));
+    }
+
+    /** Where a single-phase load goes when its block hasn't chosen. */
+    public static Phase autoPhase(BlockPos pos) {
+        return Phase.SINGLE[Math.floorMod(pos.getX() + pos.getY() + pos.getZ(), 3)];
     }
 
     /** @return the branch id (existing one if already linked) */
-    private long addBranch(Entry a, Entry b, LinkType type, BranchKind kind, double ohms, double rated,
-                           boolean closed) {
+    private long addBranch(Entry a, Entry b, LinkType type, BranchKind kind, double ohms, double reactance,
+                           double rated, boolean closed) {
         Link link = Link.of(a.id, b.id, type);
         Long existing = links.get(link);
         if (existing != null) {
@@ -711,7 +743,8 @@ public final class GridManager {
         linkById.put(branchId, link);
         a.links.add(link);
         b.links.add(link);
-        sim.queueEdit(new GridEdit.AddBranch(branchId, a.id, b.id, kind, CIRCUIT, ohms, 1.0, rated, closed));
+        sim.queueEdit(new GridEdit.AddBranch(branchId, a.id, b.id, kind, CIRCUIT, ohms, 1.0, rated, closed,
+                reactance));
         return branchId;
     }
 
@@ -729,7 +762,7 @@ public final class GridManager {
         if (closed() || ea == null || eb == null) {
             return -1;
         }
-        long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, closed);
+        long id = addBranch(ea, eb, LinkType.SWITCH, BranchKind.SWITCH, CONTACT_OHMS, 0, 0, closed);
         sim.queueEdit(new GridEdit.SetBranchClosed(id, closed));
         topologyChanged = true;
         if (closed) {
@@ -745,10 +778,12 @@ public final class GridManager {
      *
      * @param ratio      primary volts / secondary volts at the current tap
      * @param ohms       series resistance referred to the secondary
+     * @param reactance  leakage reactance referred to the secondary
      * @param ratedAmps  secondary current rating
      * @return the branch id, or -1 if either node is missing
      */
-    public long addTransformer(NodeKey primary, NodeKey secondary, double ratio, double ohms, double ratedAmps) {
+    public long addTransformer(NodeKey primary, NodeKey secondary, double ratio, double ohms, double reactance,
+                               double ratedAmps) {
         Entry ep = nodes.get(primary);
         Entry es = nodes.get(secondary);
         if (closed() || ep == null || es == null) {
@@ -764,7 +799,7 @@ public final class GridManager {
             es.links.add(link);
         }
         GridEdit.AddBranch edit = new GridEdit.AddBranch(id, ep.id, es.id, BranchKind.TRANSFORMER, CIRCUIT,
-                ohms, ratio, ratedAmps, true);
+                ohms, ratio, ratedAmps, true, reactance);
         transformers.put(id, edit);
         sim.queueEdit(edit);
         topologyChanged = true;
@@ -778,7 +813,7 @@ public final class GridManager {
             return;
         }
         GridEdit.AddBranch edit = new GridEdit.AddBranch(old.id(), old.from(), old.to(), old.kind(), old.circuit(),
-                old.ohms(), ratio, old.ratedAmps(), old.closed());
+                old.ohms(), ratio, old.ratedAmps(), old.closed(), old.reactance());
         transformers.put(branchId, edit);
         sim.queueEdit(edit);
         topologyChanged = true;
@@ -923,15 +958,52 @@ public final class GridManager {
         setDemand(NodeKey.block(pos), watts);
     }
 
+    /** Demand at the load's own power factor (see {@link ElectricalNode.Load#powerFactor}). */
     public void setDemand(NodeKey key, double watts) {
+        Entry entry = nodes.get(key);
+        if (entry != null && entry.node.load() != null) {
+            setDemand(key, watts, entry.node.load().powerFactor());
+        }
+    }
+
+    /** Demand at a given lagging power factor (e.g. after a correction upgrade). */
+    public void setDemand(BlockPos pos, double watts, double powerFactor) {
+        setDemand(NodeKey.block(pos), watts, powerFactor);
+    }
+
+    public void setDemand(NodeKey key, double watts, double powerFactor) {
+        setDemandVars(key, watts, ElectricalNode.Load.varsAt(watts, powerFactor));
+    }
+
+    /**
+     * Sets real and reactive demand directly: positive vars lag (motors), negative lead (a capacitor bank
+     * supplies vars). Reactive power is dropped when the power factor model is turned off.
+     */
+    public void setDemandVars(NodeKey key, double watts, double vars) {
         Entry entry = nodes.get(key);
         if (closed || entry == null) {
             return;
         }
-        if (!(Math.abs(entry.sentDemand - watts) <= 1e-3)) { // also true for the initial NaN
-            entry.sentDemand = watts;
-            sim.setLoadDemand(entry.id, watts);
+        if (!KiloVoltConfig.POWER_FACTOR.get()) {
+            vars = 0;
         }
+        // also true for the initial NaN
+        if (!(Math.abs(entry.sentDemand - watts) <= 1e-3) || !(Math.abs(entry.sentVars - vars) <= 1e-3)) {
+            entry.sentDemand = watts;
+            entry.sentVars = vars;
+            sim.setLoadDemand(entry.id, watts, vars);
+        }
+    }
+
+    /** The phase the load at {@code key} is on, or null if there is none. */
+    public @Nullable Phase loadPhase(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null ? null : entry.phase;
+    }
+
+    /** Whether the three phases are modelled in this level. */
+    public boolean threePhase() {
+        return threePhase;
     }
 
     /** Watts the load at {@code pos} is currently receiving (0 if none / not solved yet). */
@@ -942,6 +1014,12 @@ public final class GridManager {
     public double servedWatts(NodeKey key) {
         Entry entry = nodes.get(key);
         return entry == null || entry.node.load() == null ? 0 : orZero(result.loadServedWatts(entry.id));
+    }
+
+    /** Reactive power (vars, + lagging) the load at {@code key} is currently taking: negative for a capacitor. */
+    public double servedVars(NodeKey key) {
+        Entry entry = nodes.get(key);
+        return entry == null || entry.node.load() == null ? 0 : orZero(result.loadServedVars(entry.id));
     }
 
     /** Sets how many watts the source at {@code key} can give (battery charge, fuel...). Real changes only. */
@@ -1171,22 +1249,41 @@ public final class GridManager {
         SimResult r = result;
         long id = entry.id;
         double amps = 0;
+        long busiest = -1;
         ThermalStage worst = ThermalStage.NORMAL;
         for (Link link : entry.links) {
             Long branch = links.get(link);
             if (branch == null) {
                 continue;
             }
-            amps = Math.max(amps, Math.abs(orZero(r.branchAmps(branch))));
+            double a = Math.max(Math.abs(orZero(r.branchAmps(branch))), orZero(r.branchNeutralAmps(branch)));
+            if (a >= amps) {
+                amps = a;
+                busiest = branch;
+            }
             ThermalStage s = r.branchStage(branch);
             if (s != null && s.ordinal() > worst.ordinal()) {
                 worst = s;
             }
         }
+        amps = busiest < 0 ? 0 : Math.abs(orZero(r.branchAmps(busiest)));
         IslandSummary island = r.islandOfNode(id);
         boolean on = island != null && island.energised();
         ElectricalNode node = entry.node;
-        return new Reading(kind, on, orZero(r.nodeVolts(id)), node.nominalVolts(),
+        boolean phases = r.threePhase() && node.nominalVolts() <= 1000;
+        double[] phaseAmps = new double[0];
+        double neutral = 0;
+        if (phases && busiest >= 0) {
+            phaseAmps = new double[] {orZero(r.branchPhaseAmps(busiest, 0)), orZero(r.branchPhaseAmps(busiest, 1)),
+                    orZero(r.branchPhaseAmps(busiest, 2))};
+            neutral = orZero(r.branchNeutralAmps(busiest));
+        }
+        Phase phase = entry.phase;
+        double volts = phases && phase != null && phase != Phase.THREE
+                ? orZero(r.nodePhaseVolts(id, phase.ordinal())) : orZero(r.nodeVolts(id));
+        double vars = node.load() != null ? orZero(r.loadServedVars(id))
+                : node.source() != null ? orZero(r.sourceOutputVars(id)) : 0;
+        return new Reading(kind, on, volts, node.nominalVolts(),
                 amps, node.ratedAmps(), worst,
                 node.load() != null ? orZero(r.loadDemandWatts(id)) : 0,
                 node.load() != null ? orZero(r.loadServedWatts(id)) : 0,
@@ -1196,7 +1293,9 @@ public final class GridManager {
                 island == null ? 0 : island.demandWatts(),
                 island == null ? 0 : island.generationWatts(),
                 island == null ? 0 : island.lossesWatts(),
-                on ? island.frequencyHz() : 0);
+                on ? island.frequencyHz() : 0,
+                vars, phase == null ? -1 : phases || phase == Phase.THREE ? phase.ordinal() : -1, phaseAmps, neutral,
+                island == null ? 0 : island.generationVars(), island != null && island.reactiveLimited());
     }
 
     public boolean isRegistered(BlockPos pos) {

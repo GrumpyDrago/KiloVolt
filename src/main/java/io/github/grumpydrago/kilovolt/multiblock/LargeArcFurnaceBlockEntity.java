@@ -6,6 +6,7 @@ import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.GridManager.NodeKey;
 import io.github.grumpydrago.kilovolt.grid.Units;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.menu.MachineMenu;
 import io.github.grumpydrago.kilovolt.recipe.ElectricRecipe;
 import io.github.grumpydrago.kilovolt.recipe.MachineInput;
@@ -110,10 +111,14 @@ public class LargeArcFurnaceBlockEntity extends PlantControllerBlockEntity imple
         return Structure.formed(match[0].first('T'), match[0]);
     }
 
-    /** A plain 11 kV load at the furnace transformer. */
+    /** An arc's power factor. */
+    public static final double ARC_POWER_FACTOR = 0.75;
+
+    /** A three-phase 11 kV load at the furnace transformer, at an arc's poor power factor. */
     @Override
     protected ElectricalNode node() {
-        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, VoltageClass.MV.systemVolts());
+        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, VoltageClass.MV.systemVolts(),
+                Phase.THREE, ARC_POWER_FACTOR);
     }
 
     @Override
@@ -240,7 +245,7 @@ public class LargeArcFurnaceBlockEntity extends PlantControllerBlockEntity imple
                 finish();
             }
         }
-        grid.setDemand(key, working ? RATED_WATTS : 0);
+        grid.setDemand(key, working ? RATED_WATTS : 0, ARC_POWER_FACTOR);
         if (working && drawn > 0.1 * RATED_WATTS && level.getGameTime() % 4 == 0) {
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2,
                     worldPosition.getZ() + 0.5, 6, 0.4, 0.1, 0.4, 0.1);

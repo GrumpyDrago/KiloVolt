@@ -16,6 +16,7 @@ import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Readings;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.sim.protection.TripCurve;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -54,6 +55,7 @@ public final class ProtectionGameTests {
         h.setBlock(pos, KVBlocks.RESISTIVE_HEATER.get());
         ResistiveHeaterBlockEntity heater = h.getBlockEntity(pos);
         heater.setSetting(setting); // 0.5, 1, 2, 3, 5 kW
+        heater.setPhase(Phase.L1); // one circuit: everything on the same phase
     }
 
     private static Reading read(GameTestHelper h, BlockPos pos) {

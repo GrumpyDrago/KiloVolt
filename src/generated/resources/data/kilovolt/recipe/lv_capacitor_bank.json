@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "K": {
+      "item": "kilovolt:standard_lv_cable"
+    },
+    "P": {
+      "tag": "kilovolt:insulation"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "SPS",
+    "AQA",
+    "SKS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:lv_capacitor_bank"
+  }
+}

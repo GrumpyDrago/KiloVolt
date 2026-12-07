@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "kilovolt:lv_capacitor_bank"
+    },
+    "M": {
+      "item": "kilovolt:mv_insulator"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    },
+    "V": {
+      "item": "kilovolt:mv_cable"
+    }
+  },
+  "pattern": [
+    "MVM",
+    "BBB",
+    "SSS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:mv_capacitor_bank"
+  }
+}

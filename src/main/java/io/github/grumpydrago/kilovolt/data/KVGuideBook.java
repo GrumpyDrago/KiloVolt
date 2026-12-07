@@ -202,7 +202,10 @@ public final class KVGuideBook implements DataProvider {
                         + "C-type (7.5×), a bigger breaker, or..."),
                 spotlight("soft_starter", "...a $(item)Soft Starter$(): it ramps the motor up and holds the "
                         + "start to 2× its running current. A motor that loses power for more than half a second "
-                        + "has run down, so after an outage every motor starts again at once."))));
+                        + "has run down, so after an outage every motor starts again at once."),
+                spotlight("power_factor_corrector", "Capacitors at the motor: the machine runs at 0.95 power "
+                        + "factor, so it draws less current for the same work. See $(l:kilovolt:grid/power_factor)Power "
+                        + "Factor$()."))));
         e.add(new Entry("materials", "tech_tree", "What Needs What", "kilovolt:circuit_board", List.of(
                 text("Tiers", "$(l)LV$(): copper, iron and dried kelp. Cables, breakers, outlets, the arc "
                         + "furnace, crusher and induction furnace.$(br)$(l)Steel$(): the rolling mill, "
@@ -408,6 +411,36 @@ public final class KVGuideBook implements DataProvider {
                         + "refuses.$(br2)An isolator has no such check. Close one out of step and the "
                         + "contacts $(l:kilovolt:safety/arc_flash)flash over$()."))));
         // -- safety
+        e.add(new Entry("grid", "power_factor", "Power Factor", "kilovolt:lv_capacitor_bank", List.of(
+                text("Watts and vars", "A motor's magnetic field takes current that goes back and forth "
+                        + "without doing work: $(l)reactive power$(), in vars. A crusher at 0.8 $(l)power "
+                        + "factor$() draws 1.25× the current its watts need, and the cable and transformer heat "
+                        + "with all of it. Arc furnaces are worse (0.75); heaters and lamps are 1. The machine's "
+                        + "tooltip and the multimeter give the figure."),
+                text("Generators", "Generators supply the vars, but only so many: a set can give about 0.75× "
+                        + "its rating in vars at full load. Past that its voltage $(l)sags$(), up to 20 %, and "
+                        + "the grid monitor and multimeter warn you. Long cables and lines also drop more "
+                        + "voltage carrying vars than watts."),
+                spotlight("lv_capacitor_bank", "Supplies vars so the generators don't have to: four 10 kvar "
+                        + "steps. In $(l)automatic$() (right-click to change) it switches in what the island "
+                        + "needs every second. Redstone switches it out. Put it near the motors: the current "
+                        + "it saves is in the cables between."),
+                spotlight("mv_capacitor_bank", "The same at 11 kV, four 500 kvar steps, for power stations "
+                        + "and heavy industry. A $(item)Power Factor Corrector$() upgrade does the job inside "
+                        + "one machine."))));
+        e.add(new Entry("grid", "three_phase", "Three Phases", "kilovolt:multimeter", List.of(
+                text("L1, L2, L3", "LV is three phases, 230 V each to neutral. A small consumer hangs on one "
+                        + "phase; machines over 7.4 kW and everything at 11 kV take all three, a third of the "
+                        + "current from each. Each phase of a cable carries its full rating, so a cable feeding "
+                        + "loads spread over the phases carries three times what one phase could."),
+                text("Balance", "Put every load on one phase and that phase overloads while the others idle, "
+                        + "its voltage sags, and the whole current comes back in the $(l)neutral$(). Spread "
+                        + "evenly, the neutral carries nothing. Transformers feel it too: a pole transformer "
+                        + "gives a third of its rating to each phase."),
+                text("Choosing a phase", "Single-phase consumers take L1, L2, L3 in turn along a row. "
+                        + "$(l)Sneak-use a multimeter$() on one to move it to the next phase. The multimeter "
+                        + "and Jade show L1/L2/L3/N amps in a cable, and which phase a consumer is on.$(br2)"
+                        + "Server owners can turn phases or power factor off in the config."))));
         e.add(new Entry("safety", "shock", "Electric Shock", "kilovolt:class_0_gloves", List.of(
                 text("What hurts", "Cutting into live gear, or touching (or getting close to) bare MV and "
                         + "HV conductors, sends current through you. 230 V hurts; 11 kV kills, and sets you "

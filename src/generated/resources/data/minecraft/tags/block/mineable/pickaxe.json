@@ -1,6 +1,8 @@
 {
   "values": [
     "kilovolt:resistive_heater",
+    "kilovolt:lv_capacitor_bank",
+    "kilovolt:mv_capacitor_bank",
     "kilovolt:fe_outlet",
     "kilovolt:fe_load_bank",
     "kilovolt:cable_tray",

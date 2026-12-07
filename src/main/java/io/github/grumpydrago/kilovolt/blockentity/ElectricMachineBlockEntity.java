@@ -3,6 +3,7 @@ package io.github.grumpydrago.kilovolt.blockentity;
 import io.github.grumpydrago.kilovolt.block.MachineBlock;
 import io.github.grumpydrago.kilovolt.block.ServerTicking;
 import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.Reading;
 import io.github.grumpydrago.kilovolt.grid.Units;
@@ -187,6 +188,12 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     }
 
     /** Starting current as a multiple of the running current, with a soft starter if one is fitted. */
+    /** Lagging power factor: the machine's own, or 0.95 with a correction upgrade. */
+    public double powerFactor() {
+        double pf = machine.powerFactor();
+        return count(UpgradeItem.Kind.POWER_FACTOR) > 0 ? Math.max(pf, UpgradeItem.CORRECTED_POWER_FACTOR) : pf;
+    }
+
     public double inrushMultiple() {
         double k = machine.inrushMultiple();
         return count(UpgradeItem.Kind.SOFT_STARTER) > 0 ? Math.min(k, UpgradeItem.SOFT_START_MULTIPLE) : k;
@@ -239,7 +246,8 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     @Override
     protected ElectricalNode describe() {
-        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, machine.volts());
+        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, machine.volts(),
+                machine.threePhase() ? Phase.THREE : null, machine.powerFactor());
     }
 
     @Override
@@ -366,7 +374,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
                 finish(level, recipe.value());
             }
         }
-        grid.setDemand(worldPosition, working ? rated * motor.factor(inrushMultiple()) : 0);
+        grid.setDemand(worldPosition, working ? rated * motor.factor(inrushMultiple()) : 0, powerFactor());
         boolean active = working && drawn > 0.1 * rated;
         BlockState state = getBlockState();
         if (state.getValue(MachineBlock.ACTIVE) != active) {

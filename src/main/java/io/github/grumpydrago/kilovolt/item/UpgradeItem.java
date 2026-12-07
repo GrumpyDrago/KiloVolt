@@ -23,7 +23,9 @@ public class UpgradeItem extends Item {
         /** Finer separation: 1.5 × the byproduct's chance. */
         YIELD(1, 1),
         /** Soft starter: the motor's starting current is held to 2 × its running current. */
-        SOFT_STARTER(1, 1);
+        SOFT_STARTER(1, 1),
+        /** Power factor correction capacitors: the machine draws at 0.95 PF. */
+        POWER_FACTOR(1, 1);
 
         public final double power;
         public final double energy;
@@ -42,6 +44,8 @@ public class UpgradeItem extends Item {
     public static final double YIELD_FACTOR = 1.5;
     /** Start multiple with a soft starter fitted. */
     public static final double SOFT_START_MULTIPLE = 2;
+    /** Power factor with a correction upgrade fitted. */
+    public static final double CORRECTED_POWER_FACTOR = 0.95;
 
     private final Kind kind;
 
@@ -61,6 +65,7 @@ public class UpgradeItem extends Item {
     public boolean fits(ElectricRecipe.Machine machine, @Nullable Level level) {
         return switch (kind) {
             case SOFT_STARTER -> machine.inrushMultiple() > 1;
+            case POWER_FACTOR -> machine.powerFactor() < CORRECTED_POWER_FACTOR;
             case YIELD -> level == null || level.getRecipeManager().getAllRecipesFor(machine.type()).stream()
                     .anyMatch(r -> r.value().byproduct().isPresent());
             default -> true;

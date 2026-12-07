@@ -27,6 +27,11 @@
       "type": "patchouli:spotlight",
       "item": "kilovolt:soft_starter",
       "text": "book.kilovolt.guide.materials.upgrades.4.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:power_factor_corrector",
+      "text": "book.kilovolt.guide.materials.upgrades.5.text"
     }
   ],
   "sortnum": 8

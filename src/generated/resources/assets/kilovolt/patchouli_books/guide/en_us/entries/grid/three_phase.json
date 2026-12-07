@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:grid",
+  "icon": "kilovolt:multimeter",
+  "name": "book.kilovolt.guide.grid.three_phase",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.grid.three_phase.0.text",
+      "title": "book.kilovolt.guide.grid.three_phase.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.grid.three_phase.1.text",
+      "title": "book.kilovolt.guide.grid.three_phase.1.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.grid.three_phase.2.text",
+      "title": "book.kilovolt.guide.grid.three_phase.2.title"
+    }
+  ],
+  "sortnum": 5
+}

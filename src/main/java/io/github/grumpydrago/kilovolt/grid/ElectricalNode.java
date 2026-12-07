@@ -1,6 +1,7 @@
 package io.github.grumpydrago.kilovolt.grid;
 
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import io.github.grumpydrago.kilovolt.sim.VoltageClass;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceDynamics;
 import io.github.grumpydrago.kilovolt.sim.grid.SourceKind;
@@ -41,7 +42,24 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     public record Source(SourceKind kind, double maxWatts, double setpointVolts, boolean storage,
                          SourceDynamics dynamics) {}
 
-    public record Load(int priority) {}
+    /**
+     * @param phase       the LV phase a single-phase load hangs on ({@link Phase#THREE} for a balanced three-phase
+     *                    load); null: chosen by the grid (the block's choice, else spread by position)
+     * @param powerFactor watts / volt-amperes at full load, lagging (motors ≈ 0.8, heaters 1)
+     */
+    public record Load(int priority, @Nullable Phase phase, double powerFactor) {
+        public Load(int priority) {
+            this(priority, null, 1.0);
+        }
+
+        /** Reactive power at {@code watts} for a lagging power factor. */
+        public static double varsAt(double watts, double powerFactor) {
+            if (powerFactor >= 1 || powerFactor <= 0) {
+                return 0;
+            }
+            return watts * Math.sqrt(1 - powerFactor * powerFactor) / powerFactor;
+        }
+    }
 
     public static int face(Direction direction) {
         return 1 << direction.get3DDataValue();
@@ -96,6 +114,22 @@ public record ElectricalNode(Kind kind, double nominalVolts, @Nullable CableSpec
     /** A consumer at a given system voltage (11 kV for big machines). */
     public static ElectricalNode load(Kind kind, int priority, double nominalVolts) {
         return new ElectricalNode(kind, nominalVolts, null, 1.0, -1, -1, ALL_FACES, null, new Load(priority));
+    }
+
+    /** A consumer with a phase (null: let the grid choose) and lagging power factor. */
+    public static ElectricalNode load(Kind kind, int priority, double nominalVolts, @Nullable Phase phase,
+                                      double powerFactor) {
+        return new ElectricalNode(kind, nominalVolts, null, 1.0, -1, -1, ALL_FACES, null,
+                new Load(priority, phase, powerFactor));
+    }
+
+    /** The same node with its load moved to {@code phase} (no-op without a load, or for a three-phase load). */
+    public ElectricalNode withPhase(@Nullable Phase phase) {
+        if (load == null || load.phase() == Phase.THREE || phase == null) {
+            return this;
+        }
+        return new ElectricalNode(kind, nominalVolts, cable, ratingFactor, channel, tapSlot, faces, source,
+                new Load(load.priority(), phase, load.powerFactor()));
     }
 
     /** A device terminal that only connects through the given faces. */

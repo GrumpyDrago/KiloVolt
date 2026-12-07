@@ -19,6 +19,7 @@ import io.github.grumpydrago.kilovolt.block.InlineDeviceBlock;
 import io.github.grumpydrago.kilovolt.block.WayState;
 import io.github.grumpydrago.kilovolt.block.RouteCable;
 import io.github.grumpydrago.kilovolt.block.HeaterBlock;
+import io.github.grumpydrago.kilovolt.block.CapacitorBankBlock;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
 import io.github.grumpydrago.kilovolt.registry.KVItems;
 import net.minecraft.core.Direction;
@@ -47,6 +48,16 @@ final class KVBlockStates extends BlockStateProvider {
         cubeWithItem(KVBlocks.CREATIVE_GENERATOR.get(), "creative_generator");
         cubeWithItem(KVBlocks.FE_OUTLET.get(), "fe_outlet");
         cubeWithItem(KVBlocks.FE_LOAD_BANK.get(), "fe_load_bank");
+        for (Block bank : List.of(KVBlocks.LV_CAPACITOR_BANK.get(), KVBlocks.MV_CAPACITOR_BANK.get())) {
+            String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(bank).getPath();
+            ModelFile off = models().cubeBottomTop(name, tex(name + "_side"), tex("capacitor_bank_bottom"),
+                    tex(name + "_top"));
+            ModelFile on = models().cubeBottomTop(name + "_on", tex(name + "_side_on"), tex("capacitor_bank_bottom"),
+                    tex(name + "_top"));
+            getVariantBuilder(bank).forAllStates(state -> ConfiguredModel.builder()
+                    .modelFile(state.getValue(CapacitorBankBlock.ACTIVE) ? on : off).build());
+            simpleBlockItem(bank, off);
+        }
 
         ModelFile heaterOff = models().cubeAll("resistive_heater", tex("resistive_heater"));
         ModelFile heaterOn = models().cubeAll("resistive_heater_on", tex("resistive_heater_on"));

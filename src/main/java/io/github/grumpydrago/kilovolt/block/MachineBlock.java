@@ -154,6 +154,9 @@ public class MachineBlock extends DeviceBlock {
         tooltip.add(Component.translatable("tooltip.kilovolt." + machine.block + ".0").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.translatable(supplyKey(machine),
                 io.github.grumpydrago.kilovolt.grid.Units.watts(machine.ratedWatts)).withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.translatable(machine.threePhase() ? "tooltip.kilovolt.machine.pf_three"
+                        : "tooltip.kilovolt.machine.pf_single",
+                String.format(java.util.Locale.ROOT, "%.2f", machine.powerFactor())).withStyle(ChatFormatting.GRAY));
         if (machine.inrushMultiple() > 1) {
             tooltip.add(Component.translatable("tooltip.kilovolt.machine.inrush",
                     String.format(java.util.Locale.ROOT, "%.0f", machine.inrushMultiple()))

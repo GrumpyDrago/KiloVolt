@@ -163,6 +163,25 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
             };
         }
 
+        /**
+         * Lagging power factor at full load: induction motors about 0.8, an arc furnace 0.75, rectifier-fed cells
+         * 0.9, induction heating (with its own tuning capacitors) and resistive heat near 1.
+         */
+        public double powerFactor() {
+            return switch (this) {
+                case ARC_FURNACE -> 0.75;
+                case JAW_CRUSHER, WIRE_DRAWING_MACHINE, FLOTATION_CELL, ROLLING_MILL, WAFER_SAW -> 0.8;
+                case COIL_WINDER, CABLE_EXTRUDER, POLYMER_REACTOR, BATTERY_ASSEMBLER -> 0.85;
+                case ELECTROLYTIC_CELL, HYDROGEN_ELECTROLYSER, CHLOR_ALKALI_CELL -> 0.9;
+                case INDUCTION_FURNACE, CRYSTAL_PULLER, PCB_ETCHER -> 0.95;
+            };
+        }
+
+        /** Takes all three phases: everything over 7.4 kW (32 A single-phase) and everything at 11 kV. */
+        public boolean threePhase() {
+            return ratedWatts > THREE_PHASE_ABOVE_WATTS || voltageClass != VoltageClass.LV;
+        }
+
         /** The machine's block item. */
         public net.minecraft.world.item.Item item() {
             return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
@@ -171,6 +190,8 @@ public record ElectricRecipe(Machine machine, List<SizedIngredient> ingredients,
     }
 
     public static final int MAX_INPUTS = 2;
+    /** Above this, a machine takes a three-phase supply (32 A at 230 V). */
+    public static final double THREE_PHASE_ABOVE_WATTS = 7_400;
 
     /** Energy of a vanilla furnace recipe in the induction furnace (5 s at 10 kW). */
     public static final double SMELTING_JOULES = 50_000;

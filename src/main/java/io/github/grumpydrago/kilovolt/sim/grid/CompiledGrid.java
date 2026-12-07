@@ -41,6 +41,11 @@ final class CompiledGrid {
     final double[] branchX;
     /** Per-phase impedance multiplier (and current multiplier back to the equivalent basis): 1 or 3. */
     final double[] branchScale;
+    /**
+     * MV / HV conductors in three-phase mode: the transformers' delta windings spread LV imbalance over the
+     * phases, so they report (and heat with) the balanced equivalent, the sum of the phase currents.
+     */
+    final boolean[] branchBalanced;
     /** Per-phase series admittance, 1 / (scale · (R + jX)). */
     final double[] branchYRe;
     final double[] branchYIm;
@@ -155,6 +160,7 @@ final class CompiledGrid {
         branchLineFactor = new double[nB];
         branchX = new double[nB];
         branchScale = new double[nB];
+        branchBalanced = new boolean[nB];
         branchYRe = new double[nB];
         branchYIm = new double[nB];
         branchIsland = new int[nB];
@@ -173,6 +179,7 @@ final class CompiledGrid {
             boolean aboveLv = m.nodes.get(b.from()).nominalVolts() > LV_LIMIT
                     || m.nodes.get(b.to()).nominalVolts() > LV_LIMIT;
             branchScale[i] = threePhase && (aboveLv || b.kind() == BranchKind.TRANSFORMER) ? 3 : 1;
+            branchBalanced[i] = threePhase && aboveLv && b.kind() != BranchKind.TRANSFORMER;
             double zr = branchScale[i] * branchOhms[i];
             double zx = branchScale[i] * branchX[i];
             double den = zr * zr + zx * zx;

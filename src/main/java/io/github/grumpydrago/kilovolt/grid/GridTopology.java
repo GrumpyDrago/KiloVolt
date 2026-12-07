@@ -37,14 +37,14 @@ public final class GridTopology extends SavedData {
 
     /** A switch (closed or open) or a transformer (a = primary, b = secondary) between two saved nodes. */
     public record SavedBranch(GridManager.NodeKey a, GridManager.NodeKey b, boolean transformer, boolean closed,
-                              double ratio, double ohms, double ratedAmps) {
+                              double ratio, double ohms, double reactance, double ratedAmps) {
         static SavedBranch ofSwitch(GridManager.NodeKey a, GridManager.NodeKey b, boolean closed) {
-            return new SavedBranch(a, b, false, closed, 1, 0, 0);
+            return new SavedBranch(a, b, false, closed, 1, 0, 0, 0);
         }
 
         static SavedBranch ofTransformer(GridManager.NodeKey primary, GridManager.NodeKey secondary, double ratio,
-                                         double ohms, double ratedAmps) {
-            return new SavedBranch(primary, secondary, true, true, ratio, ohms, ratedAmps);
+                                         double ohms, double reactance, double ratedAmps) {
+            return new SavedBranch(primary, secondary, true, true, ratio, ohms, reactance, ratedAmps);
         }
     }
 
@@ -148,6 +148,7 @@ public final class GridTopology extends SavedData {
             if (b.transformer()) {
                 t.putDouble("ratio", b.ratio());
                 t.putDouble("ohms", b.ohms());
+                t.putDouble("x", b.reactance());
                 t.putDouble("rated", b.ratedAmps());
             } else {
                 t.putBoolean("closed", b.closed());
@@ -240,7 +241,9 @@ public final class GridTopology extends SavedData {
                 GridManager.NodeKey a = new GridManager.NodeKey(c.getLong("aPos"), c.getInt("aSlot"));
                 GridManager.NodeKey b = new GridManager.NodeKey(c.getLong("bPos"), c.getInt("bSlot"));
                 branches.add(c.contains("ratio")
-                        ? SavedBranch.ofTransformer(a, b, c.getDouble("ratio"), c.getDouble("ohms"), c.getDouble("rated"))
+                        ? SavedBranch.ofTransformer(a, b, c.getDouble("ratio"), c.getDouble("ohms"),
+                                // "x" added within format 1: older saves get a typical X/R of 3
+                                c.contains("x") ? c.getDouble("x") : 3 * c.getDouble("ohms"), c.getDouble("rated"))
                         : SavedBranch.ofSwitch(a, b, c.getBoolean("closed")));
             }
             // Added within format 1 (absent in older saves: nothing to restore).

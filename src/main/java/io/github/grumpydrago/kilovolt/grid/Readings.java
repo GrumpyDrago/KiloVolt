@@ -324,6 +324,13 @@ public final class Readings {
         } else if (r.amps() > 0.05) {
             out.add(Component.translatable("readout.kilovolt.current", Units.amps(r.amps())));
         }
+        if (r.phaseAmps().length == 3 && Math.max(r.amps(), r.neutralAmps()) > 0.05) {
+            double[] pa = r.phaseAmps();
+            boolean neutralHot = r.ratedAmps() > 0 && r.neutralAmps() > r.ratedAmps();
+            out.add(Component.translatable("readout.kilovolt.phases", Units.amps(pa[0]), Units.amps(pa[1]),
+                    Units.amps(pa[2]), coloured(Units.amps(r.neutralAmps() < 0.05 ? 0 : r.neutralAmps()),
+                            neutralHot ? ChatFormatting.RED : ChatFormatting.GRAY)).withStyle(ChatFormatting.GRAY));
+        }
         if (r.stage() != ThermalStage.NORMAL) {
             out.add(stageLine(r.stage()));
         }
@@ -332,20 +339,43 @@ public final class Readings {
         }
 
         switch (r.kind()) {
-            case GENERATOR -> out.add(Component.translatable("readout.kilovolt.output", Units.watts(r.outputWatts())));
+            case GENERATOR -> {
+                out.add(Component.translatable("readout.kilovolt.output", Units.watts(r.outputWatts())));
+                if (Math.abs(r.vars()) > 1) {
+                    out.add(reactiveLine(r.outputWatts(), r.vars()));
+                }
+            }
             case HEATER, FE_OUTLET, LAMP -> {
                 double sat = r.demandWatts() > 0 ? r.servedWatts() / r.demandWatts() : 1;
                 out.add(Component.translatable("readout.kilovolt.load",
                         Units.watts(r.servedWatts()), Units.watts(r.demandWatts()))
                         .withStyle(sat >= 0.99 ? ChatFormatting.RESET : ChatFormatting.GOLD));
+                if (Math.abs(r.vars()) > 1) {
+                    out.add(reactiveLine(r.servedWatts(), r.vars()));
+                }
             }
+            case CAPACITOR -> out.add(Component.translatable("readout.kilovolt.capacitor", Units.vars(-r.vars()))
+                    .withStyle(r.vars() < -1 ? ChatFormatting.AQUA : ChatFormatting.GRAY));
             default -> { }
+        }
+        if (r.phase() >= 0) {
+            out.add(Component.translatable("readout.kilovolt.phase",
+                    io.github.grumpydrago.kilovolt.sim.Phase.byOrdinal(r.phase()).label()).withStyle(ChatFormatting.GRAY));
         }
         if (r.kind() == Reading.Kind.FE_OUTLET) {
             out.add(Component.translatable("readout.kilovolt.fe_delivered", Units.fe(r.fePerTick())));
         }
+        if (r.gridReactiveLimited()) {
+            out.add(Component.translatable("readout.kilovolt.reactive_limited").withStyle(ChatFormatting.GOLD));
+        }
         if (detailed) {
             out.add(gridLine(r));
+            if (Math.abs(r.gridVars()) > 1) {
+                out.add(Component.translatable("readout.kilovolt.grid_pf",
+                        String.format(java.util.Locale.ROOT, "%.2f",
+                                Reading.powerFactor(r.gridGenerationWatts(), r.gridVars())),
+                        Units.vars(r.gridVars())).withStyle(ChatFormatting.GRAY));
+            }
             if (r.gridHz() > 0) {
                 out.add(frequencyLine(r.gridHz()));
             }
@@ -436,6 +466,14 @@ public final class Readings {
             out.add(Component.translatable("readout.kilovolt.monitor.demand", Units.watts(t.getDouble("served")),
                     Units.watts(t.getDouble("demand")), Units.watts(t.getDouble("losses")), t.getInt("nodes"))
                     .withStyle(ChatFormatting.GRAY));
+            if (Math.abs(t.getDouble("vars")) > 1) {
+                out.add(Component.translatable("readout.kilovolt.grid_pf",
+                        String.format(java.util.Locale.ROOT, "%.2f", Reading.powerFactor(gen, t.getDouble("vars"))),
+                        Units.vars(t.getDouble("vars"))).withStyle(ChatFormatting.GRAY));
+            }
+            if (t.getBoolean("qlim")) {
+                out.add(Component.translatable("readout.kilovolt.reactive_limited").withStyle(ChatFormatting.GOLD));
+            }
             if (t.getBoolean("short")) {
                 out.add(Component.translatable("readout.kilovolt.monitor.shortage").withStyle(ChatFormatting.RED));
             }
@@ -601,6 +639,15 @@ public final class Readings {
     private static Component stageLine(ThermalStage stage) {
         return Component.translatable("readout.kilovolt.stage." + stage.name().toLowerCase(java.util.Locale.ROOT))
                 .withStyle(stage == ThermalStage.WARM ? ChatFormatting.YELLOW : ChatFormatting.RED);
+    }
+
+    /** "Reactive: 7.5 kvar (PF 0.80)". */
+    private static Component reactiveLine(double watts, double vars) {
+        double pf = Reading.powerFactor(watts, vars);
+        return Component.translatable("readout.kilovolt.reactive", Units.vars(vars),
+                coloured(String.format(java.util.Locale.ROOT, "%.2f", pf),
+                        pf >= 0.95 ? ChatFormatting.GREEN : pf >= 0.85 ? ChatFormatting.YELLOW : ChatFormatting.GOLD))
+                .withStyle(ChatFormatting.GRAY);
     }
 
     private static Component gridLine(Reading r) {

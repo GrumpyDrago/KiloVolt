@@ -896,6 +896,21 @@ final class KVRecipes extends RecipeProvider {
                 'P', Items.PISTON);
         upgrade(out, KVItems.SOFT_STARTER.get(), "SKS", "TQT", "SSS", 'K', KVItems.STANDARD_LV_CABLE.get(),
                 'T', KVTags.Items.SILICON);
+        upgrade(out, KVItems.POWER_FACTOR_CORRECTOR.get(), "SAS", "PQP", "SSS", 'A', KVTags.Items.PLATES_ALUMINUM,
+                'P', KVTags.Items.INSULATION);
+
+        // Capacitor banks: aluminium foil wound with an insulating film, in a steel case.
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LV_CAPACITOR_BANK.get())
+                .pattern("SPS").pattern("AQA").pattern("SKS")
+                .define('S', KVTags.Items.PLATES_STEEL).define('P', KVTags.Items.INSULATION)
+                .define('A', KVTags.Items.PLATES_ALUMINUM).define('Q', KVTags.Items.CIRCUITS)
+                .define('K', KVItems.STANDARD_LV_CABLE.get())
+                .unlockedBy("has_aluminium_sheet", has(KVTags.Items.PLATES_ALUMINUM)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.MV_CAPACITOR_BANK.get())
+                .pattern("MVM").pattern("BBB").pattern("SSS")
+                .define('M', KVItems.MV_INSULATOR.get()).define('V', KVItems.MV_CABLE.get())
+                .define('B', KVItems.LV_CAPACITOR_BANK.get()).define('S', KVTags.Items.PLATES_STEEL)
+                .unlockedBy("has_lv_capacitor_bank", has(KVItems.LV_CAPACITOR_BANK.get())).save(out);
     }
 
     private static void upgrade(RecipeOutput out, net.minecraft.world.item.Item result, String top, String mid,

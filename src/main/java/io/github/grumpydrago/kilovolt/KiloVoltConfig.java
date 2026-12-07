@@ -28,6 +28,18 @@ public final class KiloVoltConfig {
                     "Set to false to run it inline on the server thread, e.g. for debugging.")
             .define("threadedSolver", true);
 
+    public static final ModConfigSpec.BooleanValue POWER_FACTOR = BUILDER
+            .comment("Model reactive power: motors and arc furnaces draw more current than their watts alone need,",
+                    "generators can run out of vars (their voltage sags), and capacitor banks correct it.",
+                    "Set to false for every load at unity power factor.")
+            .define("powerFactor", true);
+
+    public static final ModConfigSpec.BooleanValue THREE_PHASE = BUILDER
+            .comment("Model the three LV phases (L1, L2, L3): single-phase loads sit on one phase, big machines draw",
+                    "from all three, and an unbalanced load puts current in the neutral and loads one phase of a",
+                    "transformer harder. Set to false for the simple single-phase model. Takes effect on restart.")
+            .define("threePhase", true);
+
     public static final ModConfigSpec.EnumValue<RealismPreset> REALISM = BUILDER
             .comment("How punishing faults and hazards are: CASUAL, STANDARD or HARDCORE.")
             .defineEnum("realism", RealismPreset.STANDARD);

@@ -39,6 +39,8 @@ public final class KVItems {
     public static final DeferredItem<?> CREATIVE_GENERATOR = ITEMS.registerSimpleBlockItem(
             KVBlocks.CREATIVE_GENERATOR, new Item.Properties().rarity(Rarity.EPIC));
     public static final DeferredItem<?> RESISTIVE_HEATER = ITEMS.registerSimpleBlockItem(KVBlocks.RESISTIVE_HEATER);
+    public static final DeferredItem<?> LV_CAPACITOR_BANK = ITEMS.registerSimpleBlockItem(KVBlocks.LV_CAPACITOR_BANK);
+    public static final DeferredItem<?> MV_CAPACITOR_BANK = ITEMS.registerSimpleBlockItem(KVBlocks.MV_CAPACITOR_BANK);
     public static final DeferredItem<?> FE_OUTLET = ITEMS.registerSimpleBlockItem(KVBlocks.FE_OUTLET);
     public static final DeferredItem<?> FE_LOAD_BANK = ITEMS.registerSimpleBlockItem(
             KVBlocks.FE_LOAD_BANK, new Item.Properties().rarity(Rarity.EPIC));
@@ -261,8 +263,10 @@ public final class KVItems {
     public static final DeferredItem<UpgradeItem> YIELD_UPGRADE = upgrade(UpgradeItem.Kind.YIELD);
     public static final DeferredItem<UpgradeItem> SOFT_STARTER = ITEMS.register("soft_starter",
             () -> new UpgradeItem(UpgradeItem.Kind.SOFT_STARTER, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<UpgradeItem> POWER_FACTOR_CORRECTOR = ITEMS.register("power_factor_corrector",
+            () -> new UpgradeItem(UpgradeItem.Kind.POWER_FACTOR, new Item.Properties().stacksTo(16)));
     public static final List<DeferredItem<UpgradeItem>> UPGRADES = List.of(SPEED_UPGRADE, EFFICIENCY_UPGRADE,
-            YIELD_UPGRADE, SOFT_STARTER);
+            YIELD_UPGRADE, SOFT_STARTER, POWER_FACTOR_CORRECTOR);
 
     private static DeferredItem<UpgradeItem> upgrade(UpgradeItem.Kind kind) {
         return ITEMS.register(kind.id() + "_upgrade", () -> new UpgradeItem(kind, new Item.Properties().stacksTo(16)));

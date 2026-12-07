@@ -66,6 +66,13 @@ final class ScreenshotScene {
         }
         set(level, o.offset(6, 0, -9), KVBlocks.FE_OUTLET.get().defaultBlockState());
         set(level, o.offset(7, 0, -9), KVBlocks.FE_LOAD_BANK.get().defaultBlockState());
+        // capacitor banks: an LV one on the heavy cable (two steps in), an MV one on its own
+        set(level, o.offset(3, 0, -10), KVBlocks.LV_CAPACITOR_BANK.get().defaultBlockState());
+        if (level.getBlockEntity(o.offset(3, 0, -10))
+                instanceof io.github.grumpydrago.kilovolt.blockentity.CapacitorBankBlockEntity bank) {
+            bank.setSetting(2);
+        }
+        set(level, o.offset(5, 0, -11), KVBlocks.MV_CAPACITOR_BANK.get().defaultBlockState());
 
         // z = -4: light cable with a branch, going up and over
         set(level, o.offset(0, 0, -4), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());

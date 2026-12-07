@@ -54,6 +54,9 @@ public class ElectricPumpBlockEntity extends ElectricalBlockEntity implements Se
         super(KVBlockEntities.ELECTRIC_PUMP.get(), pos, state);
     }
 
+    /** An induction motor. */
+    public static final double POWER_FACTOR = 0.8;
+
     public FluidTank tank() {
         return tank;
     }
@@ -65,7 +68,7 @@ public class ElectricPumpBlockEntity extends ElectricalBlockEntity implements Se
 
     @Override
     protected ElectricalNode describe() {
-        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0);
+        return ElectricalNode.load(ElectricalNode.Kind.LOAD, 0, ElectricalNode.LV_VOLTS, null, POWER_FACTOR);
     }
 
     @Override

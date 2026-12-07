@@ -12,6 +12,7 @@ import io.github.grumpydrago.kilovolt.blockentity.CreativeGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeOutletBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ResistiveHeaterBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.CapacitorBankBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.AtsBlockEntity;
 import io.github.grumpydrago.kilovolt.multiblock.BessBlockEntity;
 import io.github.grumpydrago.kilovolt.multiblock.FireboxHatchBlockEntity;
@@ -54,6 +55,11 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<ResistiveHeaterBlockEntity>> RESISTIVE_HEATER =
             BLOCK_ENTITIES.register("resistive_heater", () -> BlockEntityType.Builder.of(
                     ResistiveHeaterBlockEntity::new, KVBlocks.RESISTIVE_HEATER.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<CapacitorBankBlockEntity>> CAPACITOR_BANK =
+            BLOCK_ENTITIES.register("capacitor_bank", () -> BlockEntityType.Builder.of(CapacitorBankBlockEntity::new,
+                    KVBlocks.LV_CAPACITOR_BANK.get(), KVBlocks.MV_CAPACITOR_BANK.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<FeOutletBlockEntity>> FE_OUTLET =

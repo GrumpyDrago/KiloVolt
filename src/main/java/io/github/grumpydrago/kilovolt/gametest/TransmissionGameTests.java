@@ -75,7 +75,8 @@ public final class TransmissionGameTests {
     /**
      * Hand calculation: the MV cable sits at 230 V × 11000/230 = 11 kV (its current is only 0.45 A).
      * The pole transformer's winding resistance is 2 % of 230²/50 kVA = 21.2 mΩ; at 5 kW (21.7 A) it drops
-     * about 0.46 V, so the heater sees ≈ 229.5 V.
+     * about 0.46 V, so the heater sees ≈ 229.5 V. With the three phases modelled the single-phase heater loads one
+     * phase, a third of the transformer: three times the drop (≈ 228.6 V) and three times the equivalent current.
      */
     @GameTest(template = WIDE, timeoutTicks = 200)
     public static void stepUpThenDownDeliversPower(GameTestHelper h) {
@@ -88,9 +89,12 @@ public final class TransmissionGameTests {
                     h.assertTrue(Math.abs(mv.volts() - 11_000) < 30, "MV at 11 kV, got " + mv.volts());
                     h.assertTrue(Math.abs(mv.amps() - 5000 / 11_000.0) < 0.05, "MV current ≈ 0.45 A, got " + mv.amps());
                     double v = read(h, at(10)).volts();
-                    h.assertTrue(v > 229.2 && v < 229.9, "heater at ≈ 229.5 V, got " + v);
+                    boolean phases = io.github.grumpydrago.kilovolt.grid.GridManager.get(h.getLevel()).threePhase();
+                    double expected = phases ? 228.6 : 229.5;
+                    h.assertTrue(Math.abs(v - expected) < 0.35, "heater at ≈ " + expected + " V, got " + v);
                     TransformerBlockEntity pole = h.getBlockEntity(at(9));
-                    h.assertTrue(Math.abs(pole.amps() - 5000 / v) < 0.2, "secondary current " + pole.amps());
+                    double amps = (phases ? 3 : 1) * 5000 / v;
+                    h.assertTrue(Math.abs(pole.amps() - amps) < 0.5, "secondary current " + pole.amps());
                 })
                 .thenSucceed();
     }

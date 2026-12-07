@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_lv_capacitor_bank": {
+      "conditions": {
+        "items": [
+          {
+            "items": "kilovolt:lv_capacitor_bank"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "kilovolt:mv_capacitor_bank"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_lv_capacitor_bank"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "kilovolt:mv_capacitor_bank"
+    ]
+  }
+}

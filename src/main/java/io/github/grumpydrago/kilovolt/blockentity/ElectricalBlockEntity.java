@@ -3,14 +3,21 @@ package io.github.grumpydrago.kilovolt.blockentity;
 import io.github.grumpydrago.kilovolt.grid.ElectricalNode;
 import io.github.grumpydrago.kilovolt.grid.GridManager;
 import io.github.grumpydrago.kilovolt.grid.Reading;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 /** Base for block entities that are a node in the grid. Joins on load, leaves on unload / removal. */
 public abstract class ElectricalBlockEntity extends BlockEntity {
+
+    /** The LV phase the player put this block's load on (multimeter, sneak-use); null: the grid's choice. */
+    private @Nullable Phase phaseChoice;
 
     protected ElectricalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -18,6 +25,62 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
 
     /** What this block is electrically. */
     protected abstract ElectricalNode describe();
+
+    /** {@link #describe()} with the player's phase choice applied. */
+    protected ElectricalNode described() {
+        return describe().withPhase(phaseChoice);
+    }
+
+    /**
+     * Moves this block's single-phase load to the next phase (L1 → L2 → L3 → L1) and rejoins the grid.
+     *
+     * @return the new phase, or null if this block has no single-phase LV load to move
+     */
+    public @Nullable Phase cyclePhase() {
+        if (!(level instanceof ServerLevel server)) {
+            return null;
+        }
+        ElectricalNode node = describe();
+        if (node.load() == null || node.load().phase() == Phase.THREE || node.nominalVolts() > 1000) {
+            return null;
+        }
+        GridManager grid = GridManager.get(server);
+        Phase now = grid.loadPhase(GridManager.NodeKey.block(worldPosition));
+        if (now == null || now == Phase.THREE) {
+            now = phaseChoice != null ? phaseChoice : GridManager.autoPhase(worldPosition);
+        }
+        setPhase(now.next());
+        return phaseChoice;
+    }
+
+    /** Puts this block's single-phase load on {@code phase} (null: the grid's choice) and rejoins the grid. */
+    public void setPhase(@Nullable Phase phase) {
+        phaseChoice = phase == Phase.THREE ? null : phase;
+        setChanged();
+        rejoinGrid();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (phaseChoice != null) {
+            tag.putString("kvPhase", phaseChoice.name());
+        }
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        phaseChoice = null;
+        if (tag.contains("kvPhase")) {
+            try {
+                Phase p = Phase.valueOf(tag.getString("kvPhase"));
+                phaseChoice = p == Phase.THREE ? null : p;
+            } catch (IllegalArgumentException ignored) {
+                // unknown value: let the grid choose
+            }
+        }
+    }
 
     public abstract Reading.Kind readingKind();
 
@@ -31,7 +94,7 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
 
     /** Registers this block's node(s). Devices with several nodes override this and {@link #leaveGrid}. */
     protected void joinGrid(GridManager grid) {
-        grid.register(worldPosition, describe());
+        grid.register(worldPosition, described());
     }
 
     protected void leaveGrid(GridManager grid) {
@@ -49,7 +112,7 @@ public abstract class ElectricalBlockEntity extends BlockEntity {
         if (old != state && level instanceof ServerLevel server && rejoinOnStateChange(old, state)) {
             GridManager grid = GridManager.get(server);
             if (grid.isRegistered(worldPosition)) {
-                grid.register(worldPosition, describe()); // replaces the old node
+                grid.register(worldPosition, described()); // replaces the old node
             }
         }
     }

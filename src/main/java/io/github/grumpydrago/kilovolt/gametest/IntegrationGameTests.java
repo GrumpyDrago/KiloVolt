@@ -19,6 +19,7 @@ import io.github.grumpydrago.kilovolt.grid.Readings;
 import io.github.grumpydrago.kilovolt.hazard.Hazards;
 import io.github.grumpydrago.kilovolt.multiblock.PlantControllerBlockEntity;
 import io.github.grumpydrago.kilovolt.registry.KVBlocks;
+import io.github.grumpydrago.kilovolt.sim.Phase;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -85,6 +86,7 @@ public final class IntegrationGameTests {
         h.setBlock(pos, KVBlocks.RESISTIVE_HEATER.get());
         ResistiveHeaterBlockEntity heater = h.getBlockEntity(pos);
         heater.setSetting(setting);
+        heater.setPhase(Phase.L1); // one circuit: everything on the same phase
     }
 
     @SuppressWarnings("unchecked")

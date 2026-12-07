@@ -101,6 +101,8 @@ public final class AutoShot {
             new Shot("overhead_side", new Vec3(-6, 3, 20), new Vec3(8, 4, 18), false),
             new Shot("jade_tray", new Vec3(5.5, 2.0, -1.6), new Vec3(5.5, 0.15, 0.5), true),
             new Shot("jade_connector", new Vec3(2.5, 5.5, 14.5), new Vec3(0.5, 4.3, 14.5), true),
+            new Shot("capacitor_banks", new Vec3(4, 2.2, -13.5), new Vec3(4, 0.4, -10), false),
+            new Shot("jade_capacitor", new Vec3(3.5, 1.1, -12.2), new Vec3(3.5, 0.5, -10), true),
             new Shot("devices", new Vec3(6.5, 3.5, -19.5), new Vec3(6.5, 0.3, -13.5), false),
             new Shot("jade_breaker", new Vec3(2.5, 2.2, -16.2), new Vec3(2.5, 0.4, -13.5), true),
             new Shot("board", new Vec3(21.5, 2.4, 3.8), new Vec3(18.7, 0.6, 0.5), false),

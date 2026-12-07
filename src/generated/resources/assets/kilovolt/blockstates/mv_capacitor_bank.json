@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "kilovolt:block/mv_capacitor_bank"
+    },
+    "powered=true": {
+      "model": "kilovolt:block/mv_capacitor_bank_on"
+    }
+  }
+}

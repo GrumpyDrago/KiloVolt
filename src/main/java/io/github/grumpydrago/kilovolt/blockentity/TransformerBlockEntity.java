@@ -74,7 +74,8 @@ public class TransformerBlockEntity extends ElectricalBlockEntity implements Ser
         grid.register(primaryKey(), ElectricalNode.terminal(
                 ElectricalNode.face(facing.getOpposite()) | ElectricalNode.face(Direction.UP), kind.primaryVolts));
         grid.register(secondaryKey(), ElectricalNode.terminal(ElectricalNode.face(facing), kind.secondaryVolts));
-        branchId = grid.addTransformer(primaryKey(), secondaryKey(), kind.ratio(tap), kind.ohms(), kind.ratedAmps());
+        branchId = grid.addTransformer(primaryKey(), secondaryKey(), kind.ratio(tap), kind.ohms(), kind.reactance(),
+                kind.ratedAmps());
     }
 
     @Override

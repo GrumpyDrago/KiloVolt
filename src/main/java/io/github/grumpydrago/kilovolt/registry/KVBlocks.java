@@ -26,6 +26,7 @@ import io.github.grumpydrago.kilovolt.block.JunctionBoxBlock;
 import io.github.grumpydrago.kilovolt.block.UtilityPoleBlock;
 import io.github.grumpydrago.kilovolt.block.DeviceBlock;
 import io.github.grumpydrago.kilovolt.block.HeaterBlock;
+import io.github.grumpydrago.kilovolt.block.CapacitorBankBlock;
 import io.github.grumpydrago.kilovolt.block.TickingEntityBlock;
 import io.github.grumpydrago.kilovolt.sim.CableSpec;
 import io.github.grumpydrago.kilovolt.sim.Cables;
@@ -59,6 +60,11 @@ public final class KVBlocks {
     public static final DeferredBlock<HeaterBlock> RESISTIVE_HEATER = BLOCKS.register("resistive_heater",
             () -> new HeaterBlock(device().mapColor(MapColor.COLOR_RED)
                     .lightLevel(s -> s.getValue(HeaterBlock.LIT) ? 9 : 0), KVBlockEntities.RESISTIVE_HEATER));
+
+    public static final DeferredBlock<CapacitorBankBlock> LV_CAPACITOR_BANK = BLOCKS.register("lv_capacitor_bank",
+            () -> new CapacitorBankBlock(device().mapColor(MapColor.COLOR_LIGHT_GRAY), KVBlockEntities.CAPACITOR_BANK));
+    public static final DeferredBlock<CapacitorBankBlock> MV_CAPACITOR_BANK = BLOCKS.register("mv_capacitor_bank",
+            () -> new CapacitorBankBlock(device().mapColor(MapColor.COLOR_GRAY), KVBlockEntities.CAPACITOR_BANK));
 
     public static final DeferredBlock<DeviceBlock> FE_OUTLET = BLOCKS.register("fe_outlet",
             () -> new DeviceBlock(device().mapColor(MapColor.METAL), KVBlockEntities.FE_OUTLET));
