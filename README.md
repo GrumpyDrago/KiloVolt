@@ -4,6 +4,10 @@ Realistic electricity for Minecraft **NeoForge 1.21.1** — power stations, tran
 distribution panels, breakers and batteries, with real voltage drop and losses. Delivers standard **FE**, so it
 powers machines from any tech mod.
 
+Simulates AC power, *But thats heavy on tick time! How?!* All power calculations run in there own SEPARATE background
+Thread instead of on the main server thread so heavy power setups wont break or lag the server! The main thread
+simply asks the background thread for the answer to the mods power calculations with only a 1 tick delay!
+
 > Alpha (0.1.0). See [CHANGELOG.md](CHANGELOG.md) for what's in it.
 
 ## Current content
