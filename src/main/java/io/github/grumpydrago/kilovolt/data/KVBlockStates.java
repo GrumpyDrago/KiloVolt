@@ -639,7 +639,9 @@ final class KVBlockStates extends BlockStateProvider {
     private void route(CableRouteBlock block, String name) {
         CableRouteBlock.Kind kind = block.kind();
         MultiPartBlockStateBuilder multipart = getMultipartBuilder(block);
-        multipart.part().modelFile(routeModel(name, kind.always)).addModel().end();
+        if (kind.drawsAlways) {
+            multipart.part().modelFile(routeModel(name, kind.always)).addModel().end();
+        }
         List<Direction> sides = CableRouteBlock.SIDES;
         ModelFile arm = kind.arm == null ? null : routeModel(name + "_arm", List.of(kind.arm));
         ModelFile edge = kind.edge == null ? null : routeModel(name + "_edge", List.of(kind.edge));
@@ -733,43 +735,44 @@ final class KVBlockStates extends BlockStateProvider {
         simpleBlockItem(block, model);
     }
 
-    /** Multipart: a core cube plus an arm towards each connected side. */
+    /**
+     * One model for every state: the {@code kilovolt:cable} loader (client/CableModel) builds the mesh from the
+     * state and the neighbouring cables. The item uses it too (a straight run on the floor).
+     */
     private void cable(CableBlock block, String name) {
-        float lo = 8 - block.radius();
-        float hi = 8 + block.radius();
         ResourceLocation texture = tex(name);
-
-        ModelFile core = cableModel(name + "_core", texture)
-                .element().from(lo, lo, lo).to(hi, hi, hi).allFaces((d, f) -> f.texture("#cable")).end();
-        // Arm pointing north (towards -Z); rotated for the other sides.
-        ModelFile arm = cableModel(name + "_side", texture)
-                .element().from(lo, lo, 0).to(hi, hi, lo).allFaces((d, f) -> f.texture("#cable")).end();
-        ModelFile inventory = cableModel(name + "_inventory", texture)
-                .element().from(0, lo, lo).to(16, hi, hi).allFaces((d, f) -> f.texture("#cable")).end()
-                .transforms().transform(net.minecraft.world.item.ItemDisplayContext.GUI)
-                .rotation(30, 225, 0).scale(0.9f).end().end();
-
-        MultiPartBlockStateBuilder multipart = getMultipartBuilder(block);
-        multipart.part().modelFile(core).addModel().end();
-        for (Direction dir : Direction.values()) {
-            int x = dir == Direction.UP ? 270 : dir == Direction.DOWN ? 90 : 0;
-            int y = switch (dir) {
-                case EAST -> 90;
-                case SOUTH -> 180;
-                case WEST -> 270;
-                default -> 0;
-            };
-            multipart.part().modelFile(arm).rotationX(x).rotationY(y).addModel()
-                    .condition(CableBlock.PROPERTIES.get(dir), true).end();
-        }
-        simpleBlockItem(block, inventory);
-    }
-
-    private BlockModelBuilder cableModel(String name, ResourceLocation texture) {
-        return models().getBuilder(name)
+        BlockModelBuilder model = models().getBuilder(name)
                 .parent(models().getExistingFile(mcLoc("block/block")))
                 .texture("particle", texture)
-                .texture("cable", texture);
+                .customLoader((parent, files) -> new CableLoaderBuilder(parent, files, name)).end()
+                .transforms()
+                .transform(net.minecraft.world.item.ItemDisplayContext.GUI).rotation(30, 225, 0)
+                .translation(0, 3, 0).scale(0.8f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.GROUND).translation(0, 3, 0).scale(0.5f).end()
+                .transform(net.minecraft.world.item.ItemDisplayContext.FIXED).rotation(90, 0, 0)
+                .translation(0, 0, -6).scale(0.8f).end()
+                .end();
+        getVariantBuilder(block).partialState().setModels(new ConfiguredModel(model));
+        simpleBlockItem(block, model);
+    }
+
+    /** {@code "loader": "kilovolt:cable", "cable": <block name>}. */
+    private static final class CableLoaderBuilder
+            extends net.neoforged.neoforge.client.model.generators.CustomLoaderBuilder<BlockModelBuilder> {
+        private final String cable;
+
+        CableLoaderBuilder(BlockModelBuilder parent, net.neoforged.neoforge.common.data.ExistingFileHelper files,
+                           String cable) {
+            super(io.github.grumpydrago.kilovolt.KiloVolt.id("cable"), parent, files, false);
+            this.cable = cable;
+        }
+
+        @Override
+        public com.google.gson.JsonObject toJson(com.google.gson.JsonObject json) {
+            json = super.toJson(json);
+            json.addProperty("cable", cable);
+            return json;
+        }
     }
 
     private ResourceLocation tex(String name) {

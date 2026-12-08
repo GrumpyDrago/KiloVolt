@@ -1,41 +1,12 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#cable"
-        },
-        "east": {
-          "texture": "#cable"
-        },
-        "north": {
-          "texture": "#cable"
-        },
-        "south": {
-          "texture": "#cable"
-        },
-        "up": {
-          "texture": "#cable"
-        },
-        "west": {
-          "texture": "#cable"
-        }
-      },
-      "from": [
-        5.25,
-        10,
-        5.25
-      ],
-      "to": [
-        7.75,
-        12.5,
-        16
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/catwalk_standard_1_south.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "cable": "kilovolt:block/standard_lv_cable",
-    "particle": "kilovolt:block/standard_lv_cable"
+    "particle": "kilovolt:block/standard_lv_cable",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -13,63 +13,71 @@ public final class KVAnimations {
     public record Part(String model, int parent, int kind, float px, float py, float pz, float ax, float ay,
                        float az, float a, float b, float c, float d) {}
 
-    public record Block(boolean always, float reach, List<Part> parts) {}
+    /** body: a whole formed station's static model (block/anim/<body>), drawn only while formed. */
+    public record Block(boolean always, float reach, List<Part> parts, String body) {}
 
     public static final Map<String, Block> BLOCKS = Map.ofEntries(
             Map.entry("battery_assembler", new Block(false, 0.871f, List.of(
                     new Part("battery_assembler__0", -1, 2, 8.0000f, 13.7000f, 7.0000f, -1.00000f, 0.00000f, 0.00000f, 0.500000f, 0.281250f, 0.087266f, 0.000000f),
                     new Part("battery_assembler__1", 0, 2, 8.0000f, 12.1000f, 5.4000f, -0.00000f, 1.00000f, 0.00000f, -0.100000f, 0.062500f, 0.174533f, 0.000000f),
-                    new Part("battery_assembler__2", -1, 2, 7.8000f, 10.6000f, 11.3000f, -0.00000f, 1.00000f, 0.00000f, 0.662500f, 0.031250f, 0.628319f, 0.000000f)))),
+                    new Part("battery_assembler__2", -1, 2, 7.8000f, 10.6000f, 11.3000f, -0.00000f, 1.00000f, 0.00000f, 0.662500f, 0.031250f, 0.628319f, 0.000000f)), null)),
             Map.entry("bess_controller", new Block(false, 0.830f, List.of(
                     new Part("bess_controller__0", -1, 0, 11.5000f, 15.2000f, 8.0000f, -0.00000f, 1.00000f, -0.00000f, 0.383972f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("bess_controller__1", -1, 0, 4.5000f, 15.2000f, 8.0000f, -0.00000f, 1.00000f, -0.00000f, 0.383972f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("bess_controller__1", -1, 0, 4.5000f, 15.2000f, 8.0000f, -0.00000f, 1.00000f, -0.00000f, 0.383972f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("biomass_generator", new Block(false, 0.830f, List.of(
-                    new Part("biomass_generator__0", -1, 0, 1.2000f, 7.5000f, 11.5000f, -1.00000f, 0.00000f, 0.00000f, 0.209440f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("biomass_generator__0", -1, 0, 1.2000f, 7.5000f, 11.5000f, -1.00000f, 0.00000f, 0.00000f, 0.209440f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("cable_extruder", new Block(false, 0.809f, List.of(
-                    new Part("cable_extruder__0", -1, 0, 2.6000f, 9.2000f, 14.2000f, -1.00000f, 0.00000f, 0.00000f, -0.104720f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("cable_extruder__0", -1, 0, 2.6000f, 9.2000f, 14.2000f, -1.00000f, 0.00000f, 0.00000f, -0.104720f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("chlor_alkali_cell", new Block(false, 0.793f, List.of(
-                    new Part("chlor_alkali_cell__0", -1, 0, 6.6000f, 2.0000f, 1.4000f, -1.00000f, 0.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("chlor_alkali_cell__0", -1, 0, 6.6000f, 2.0000f, 1.4000f, -1.00000f, 0.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("coil_winder", new Block(false, 0.728f, List.of(
                     new Part("coil_winder__0", -1, 0, 11.4000f, 8.5000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, 0.261799f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("coil_winder__1", -1, 0, 7.0000f, 12.0000f, 14.0000f, -1.00000f, 0.00000f, 0.00000f, -0.069813f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("coil_winder__1", -1, 0, 7.0000f, 12.0000f, 14.0000f, -1.00000f, 0.00000f, 0.00000f, -0.069813f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("contactor", new Block(false, 0.776f, List.of(
-                    new Part("contactor__0", -1, 2, 8.0000f, 13.6000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.850000f, 0.025000f, 0.130900f, 0.000000f)))),
+                    new Part("contactor__0", -1, 2, 8.0000f, 13.6000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.850000f, 0.025000f, 0.130900f, 0.000000f)), null)),
             Map.entry("creative_generator", new Block(true, 0.789f, List.of(
                     new Part("creative_generator__0", -1, 0, 8.0000f, 8.5000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.069813f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("creative_generator__1", 0, 0, 8.0000f, 8.5000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, 0.122173f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("creative_generator__2", 1, 0, 8.0000f, 8.5000f, 8.0000f, -0.00000f, 0.00000f, 1.00000f, 0.191986f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("creative_generator__2", 1, 0, 8.0000f, 8.5000f, 8.0000f, -0.00000f, 0.00000f, 1.00000f, 0.191986f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("crystal_puller", new Block(false, 0.775f, List.of(
                     new Part("crystal_puller__0", -1, 0, 8.0000f, 4.9000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, -0.052360f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("crystal_puller__1", -1, 0, 8.0000f, 5.9000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.104720f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("crystal_puller__1", -1, 0, 8.0000f, 5.9000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.104720f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("diesel_generator", new Block(false, 0.802f, List.of(
-                    new Part("diesel_generator__0", -1, 0, 8.0000f, 8.8000f, 3.1000f, -0.00000f, 0.00000f, 1.00000f, 0.610865f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("diesel_generator__0", -1, 0, 8.0000f, 8.8000f, 3.1000f, -0.00000f, 0.00000f, 1.00000f, 0.610865f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("electric_pump", new Block(false, 0.716f, List.of(
-                    new Part("electric_pump__0", -1, 0, 8.0000f, 6.9000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("electric_pump__0", -1, 0, 8.0000f, 6.9000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("electrolytic_cell", new Block(false, 0.820f, List.of(
                     new Part("electrolytic_cell__0", -1, 2, 11.0000f, 10.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.625000f, 0.056250f, 0.157080f, 0.000000f),
-                    new Part("electrolytic_cell__1", -1, 2, 5.0000f, 10.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.625000f, 0.056250f, 0.157080f, 2.100000f)))),
+                    new Part("electrolytic_cell__1", -1, 2, 5.0000f, 10.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.625000f, 0.056250f, 0.157080f, 2.100000f)), null)),
             Map.entry("energy_meter", new Block(false, 0.704f, List.of(
-                    new Part("energy_meter__0", -1, 0, 8.0000f, 10.0000f, 10.9000f, -0.00000f, 1.00000f, 0.00000f, 0.104720f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("energy_meter__0", -1, 0, 8.0000f, 10.0000f, 10.9000f, -0.00000f, 1.00000f, 0.00000f, 0.104720f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("fe_load_bank", new Block(true, 0.823f, List.of(
                     new Part("fe_load_bank__0", -1, 0, 11.5000f, 14.4000f, 4.5000f, -0.00000f, 1.00000f, -0.00000f, 0.488692f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("fe_load_bank__1", -1, 0, 4.5000f, 14.4000f, 4.5000f, -0.00000f, 1.00000f, -0.00000f, 0.541052f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("fe_load_bank__2", -1, 0, 11.5000f, 14.4000f, 11.5000f, -0.00000f, 1.00000f, -0.00000f, 0.593412f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("fe_load_bank__3", -1, 0, 4.5000f, 14.4000f, 11.5000f, -0.00000f, 1.00000f, -0.00000f, 0.645772f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("fe_load_bank__3", -1, 0, 4.5000f, 14.4000f, 11.5000f, -0.00000f, 1.00000f, -0.00000f, 0.645772f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("flotation_cell", new Block(false, 0.748f, List.of(
                     new Part("flotation_cell__0", -1, 0, 8.0000f, 9.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.010472f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("flotation_cell__1", -1, 0, 8.0000f, 11.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.314159f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("flotation_cell__1", -1, 0, 8.0000f, 11.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.314159f, 0.000000f, 0.000000f, 0.000000f)), null)),
+            Map.entry("gas_turbine_controller", new Block(false, 4.036f, List.of(
+                    new Part("gas_turbine__0", -1, 0, 17.0000f, 27.8000f, 42.0000f, -0.00000f, 1.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f),
+                    new Part("gas_turbine__1", -1, 0, -1.0000f, 27.8000f, 42.0000f, -0.00000f, 1.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f)), "gas_turbine_body")),
             Map.entry("geothermal_generator", new Block(false, 0.837f, List.of(
-                    new Part("geothermal_generator__0", -1, 0, 4.5000f, 5.6000f, 9.0000f, -0.00000f, 0.00000f, 1.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("geothermal_generator__0", -1, 0, 4.5000f, 5.6000f, 9.0000f, -0.00000f, 0.00000f, 1.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("grid_monitor", new Block(false, 0.704f, List.of(
-                    new Part("grid_monitor__0", -1, 2, 8.0000f, 12.9000f, 9.4000f, -1.00000f, 0.00000f, 0.00000f, 0.500000f, 0.312500f, 0.104720f, 0.000000f)))),
+                    new Part("grid_monitor__0", -1, 2, 8.0000f, 12.9000f, 9.4000f, -1.00000f, 0.00000f, 0.00000f, 0.500000f, 0.312500f, 0.104720f, 0.000000f)), null)),
+            Map.entry("hydro_plant_controller", new Block(false, 3.262f, List.of(
+                    new Part("hydro_plant__0", -1, 0, 8.0000f, 8.0000f, 28.5000f, -0.00000f, 0.00000f, 1.00000f, 0.139626f, 0.000000f, 0.000000f, 0.000000f)), "hydro_plant_body")),
             Map.entry("hydrogen_electrolyser", new Block(false, 0.816f, List.of(
-                    new Part("hydrogen_electrolyser__0", -1, 0, 2.7000f, 2.6000f, 4.5000f, -1.00000f, 0.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("hydrogen_electrolyser__0", -1, 0, 2.7000f, 2.6000f, 4.5000f, -1.00000f, 0.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("jaw_crusher", new Block(false, 0.809f, List.of(
                     new Part("jaw_crusher__0", -1, 1, 8.0000f, 11.4000f, 8.5000f, -1.00000f, 0.00000f, 0.00000f, 0.000000f, 0.061087f, 0.523599f, 0.000000f),
                     new Part("jaw_crusher__1", -1, 0, 14.1000f, 11.4000f, 8.5000f, -1.00000f, 0.00000f, 0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("jaw_crusher__2", -1, 0, 1.9000f, 11.4000f, 8.5000f, -1.00000f, 0.00000f, 0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("jaw_crusher__2", -1, 0, 1.9000f, 11.4000f, 8.5000f, -1.00000f, 0.00000f, 0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f)), null)),
+            Map.entry("large_arc_furnace_controller", new Block(false, 2.962f, List.of(
+), "large_arc_furnace_body")),
             Map.entry("micro_hydro_turbine", new Block(false, 0.816f, List.of(
-                    new Part("micro_hydro_turbine__0", -1, 0, 10.0000f, 8.4000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, 0.436332f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("micro_hydro_turbine__0", -1, 0, 10.0000f, 8.4000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, 0.436332f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("pcb_etcher", new Block(false, 0.768f, List.of(
                     new Part("pcb_etcher__0", -1, 0, 13.0000f, 5.9000f, 7.7000f, -0.00000f, 0.00000f, 1.00000f, -0.209440f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("pcb_etcher__1", -1, 0, 11.9000f, 5.9000f, 7.7000f, -0.00000f, 0.00000f, 1.00000f, -0.209440f, 0.000000f, 0.000000f, 0.000000f),
@@ -80,12 +88,12 @@ public final class KVAnimations {
                     new Part("pcb_etcher__6", -1, 0, 6.4000f, 5.9000f, 7.7000f, -0.00000f, 0.00000f, 1.00000f, -0.209440f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("pcb_etcher__7", -1, 0, 5.3000f, 5.9000f, 7.7000f, -0.00000f, 0.00000f, 1.00000f, -0.209440f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("pcb_etcher__8", -1, 0, 4.2000f, 5.9000f, 7.7000f, -0.00000f, 0.00000f, 1.00000f, -0.209440f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("pcb_etcher__9", -1, 0, 3.1000f, 5.9000f, 7.7000f, -0.00000f, 0.00000f, 1.00000f, -0.209440f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("pcb_etcher__9", -1, 0, 3.1000f, 5.9000f, 7.7000f, -0.00000f, 0.00000f, 1.00000f, -0.209440f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("polymer_reactor", new Block(false, 0.695f, List.of(
-                    new Part("polymer_reactor__0", -1, 0, 8.0000f, 13.6000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.174533f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("polymer_reactor__0", -1, 0, 8.0000f, 13.6000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.174533f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("power_transformer", new Block(true, 0.792f, List.of(
                     new Part("power_transformer__0", -1, 0, 16.2500f, 7.0000f, 8.0000f, 1.00000f, 0.00000f, -0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("power_transformer__1", -1, 0, -0.2500f, 7.0000f, 8.0000f, 1.00000f, 0.00000f, -0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("power_transformer__1", -1, 0, -0.2500f, 7.0000f, 8.0000f, 1.00000f, 0.00000f, -0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("rolling_mill", new Block(false, 0.809f, List.of(
                     new Part("rolling_mill__0", -1, 0, 8.0000f, 5.9000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, 0.157080f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("rolling_mill__1", -1, 0, 8.0000f, 9.7000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, -0.157080f, 0.000000f, 0.000000f, 0.000000f),
@@ -94,20 +102,23 @@ public final class KVAnimations {
                     new Part("rolling_mill__4", -1, 0, 8.0000f, 7.1000f, 3.4000f, -1.00000f, 0.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("rolling_mill__5", -1, 0, 8.0000f, 7.1000f, 12.6000f, -1.00000f, 0.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("rolling_mill__6", -1, 0, 8.0000f, 7.1000f, 13.8000f, -1.00000f, 0.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("rolling_mill__7", -1, 0, 8.0000f, 7.1000f, 15.0000f, -1.00000f, 0.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("rolling_mill__7", -1, 0, 8.0000f, 7.1000f, 15.0000f, -1.00000f, 0.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f)), null)),
+            Map.entry("steam_plant_controller", new Block(false, 4.926f, List.of(
+                    new Part("steam_plant__0", -1, 0, 24.5000f, -10.0000f, 39.0000f, -0.00000f, 0.00000f, 1.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f),
+                    new Part("steam_plant__1", -1, 0, 5.0000f, 2.0000f, 64.0000f, -1.00000f, 0.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)), "steam_plant_body")),
             Map.entry("ups", new Block(true, 0.693f, List.of(
-                    new Part("ups__0", -1, 0, 8.0000f, 9.3000f, 14.6000f, -0.00000f, 0.00000f, 1.00000f, 0.436332f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("ups__0", -1, 0, 8.0000f, 9.3000f, 14.6000f, -0.00000f, 0.00000f, 1.00000f, 0.436332f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("wafer_saw", new Block(false, 0.865f, List.of(
                     new Part("wafer_saw__0", -1, 0, 8.0000f, 8.6000f, 4.6000f, -1.00000f, 0.00000f, 0.00000f, 0.488692f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("wafer_saw__1", -1, 0, 8.0000f, 8.6000f, 11.4000f, -1.00000f, 0.00000f, 0.00000f, 0.488692f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("wafer_saw__2", -1, 2, 8.0000f, 14.3000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.893750f, 0.015625f, 0.065450f, 0.000000f)))),
+                    new Part("wafer_saw__2", -1, 2, 8.0000f, 14.3000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.893750f, 0.015625f, 0.065450f, 0.000000f)), null)),
             Map.entry("wind_nacelle", new Block(false, 3.087f, List.of(
                     new Part("wind_nacelle__0", -1, 0, 4.0000f, 16.9000f, 14.3000f, -0.00000f, 1.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f),
-                    new Part("wind_nacelle__1", -1, 0, 8.0000f, 7.6000f, 1.8000f, -0.00000f, 0.00000f, 1.00000f, 0.052360f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("wind_nacelle__1", -1, 0, 8.0000f, 7.6000f, 1.8000f, -0.00000f, 0.00000f, 1.00000f, 0.052360f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("wind_turbine", new Block(false, 0.824f, List.of(
-                    new Part("wind_turbine__0", -1, 0, 8.0000f, 8.3000f, 0.9000f, -0.00000f, 0.00000f, 1.00000f, 0.209440f, 0.000000f, 0.000000f, 0.000000f)))),
+                    new Part("wind_turbine__0", -1, 0, 8.0000f, 8.3000f, 0.9000f, -0.00000f, 0.00000f, 1.00000f, 0.209440f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("wire_drawing_machine", new Block(false, 0.768f, List.of(
-                    new Part("wire_drawing_machine__0", -1, 0, 5.5000f, 9.2000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.174533f, 0.000000f, 0.000000f, 0.000000f)))));
+                    new Part("wire_drawing_machine__0", -1, 0, 5.5000f, 9.2000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.174533f, 0.000000f, 0.000000f, 0.000000f)), null)));
 
     private KVAnimations() {}
 }

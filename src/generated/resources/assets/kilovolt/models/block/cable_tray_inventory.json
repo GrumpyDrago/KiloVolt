@@ -1,106 +1,12 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#cable_tray"
-        },
-        "east": {
-          "texture": "#cable_tray"
-        },
-        "north": {
-          "texture": "#cable_tray"
-        },
-        "south": {
-          "texture": "#cable_tray"
-        },
-        "up": {
-          "texture": "#cable_tray"
-        },
-        "west": {
-          "texture": "#cable_tray"
-        }
-      },
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        1,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#cable_tray"
-        },
-        "east": {
-          "texture": "#cable_tray"
-        },
-        "north": {
-          "texture": "#cable_tray"
-        },
-        "south": {
-          "texture": "#cable_tray"
-        },
-        "up": {
-          "texture": "#cable_tray"
-        },
-        "west": {
-          "texture": "#cable_tray"
-        }
-      },
-      "from": [
-        15,
-        1,
-        0
-      ],
-      "to": [
-        16,
-        4,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#cable_tray"
-        },
-        "east": {
-          "texture": "#cable_tray"
-        },
-        "north": {
-          "texture": "#cable_tray"
-        },
-        "south": {
-          "texture": "#cable_tray"
-        },
-        "up": {
-          "texture": "#cable_tray"
-        },
-        "west": {
-          "texture": "#cable_tray"
-        }
-      },
-      "from": [
-        0,
-        1,
-        0
-      ],
-      "to": [
-        1,
-        4,
-        16
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/cable_tray_inventory.obj",
   "render_type": "minecraft:cutout",
   "textures": {
     "cable_tray": "kilovolt:block/cable_tray",
-    "particle": "kilovolt:block/cable_tray"
+    "particle": "kilovolt:block/cable_tray",
+    "white": "kilovolt:block/kv_white"
   }
 }

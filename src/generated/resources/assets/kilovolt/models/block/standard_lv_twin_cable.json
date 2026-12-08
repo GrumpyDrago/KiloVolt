@@ -1,0 +1,56 @@
+{
+  "parent": "minecraft:block/block",
+  "cable": "standard_lv_twin_cable",
+  "display": {
+    "fixed": {
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "translation": [
+        0,
+        0,
+        -6
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    }
+  },
+  "loader": "kilovolt:cable",
+  "textures": {
+    "particle": "kilovolt:block/standard_lv_twin_cable"
+  }
+}

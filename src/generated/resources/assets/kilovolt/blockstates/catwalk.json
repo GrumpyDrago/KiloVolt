@@ -7,6 +7,14 @@
     },
     {
       "apply": {
+        "model": "kilovolt:block/catwalk_arm"
+      },
+      "when": {
+        "north": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "kilovolt:block/catwalk_edge"
       },
       "when": {
@@ -20,6 +28,15 @@
       "when": {
         "east": "true",
         "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
       }
     },
     {
@@ -43,6 +60,15 @@
     },
     {
       "apply": {
+        "model": "kilovolt:block/catwalk_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "kilovolt:block/catwalk_edge",
         "y": 180
       },
@@ -57,6 +83,15 @@
       },
       "when": {
         "south": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/catwalk_arm",
+        "y": 270
+      },
+      "when": {
         "west": "true"
       }
     },

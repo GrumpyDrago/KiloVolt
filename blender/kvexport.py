@@ -27,7 +27,13 @@ JAVA = os.path.join(ROOT, "src", "main", "java", "io", "github", "grumpydrago", 
 GENERATED = os.path.join(ROOT, "src", "generated", "resources", "assets", "kilovolt", "models", "block")
 P = 1.0 / 16.0
 
-SKIP = {"gas_turbine", "steam_plant", "hydro_plant", "large_arc_furnace",  # formed multiblocks: pass 2
+# Formed stations: drawn whole from the controller (block/anim/<name>_body + moving parts) with the model shifted so
+# the controller's cell (pattern x 1, layer 1, front row = Blender px 16..32, 0..16, 16..32) is the block itself.
+# Keep in step with PlantControllerBlock.WHOLE_MACHINE_MODELS.
+FORMED = {"gas_turbine": "gas_turbine_controller", "steam_plant": "steam_plant_controller",
+          "hydro_plant": "hydro_plant_controller", "large_arc_furnace": "large_arc_furnace_controller"}
+FORMED_CENTER = Vector((-16.0, 16.0, 0.0))  # Minecraft px subtracted from the formed models
+SKIP = {"light_lv_cable",  # cables: built in Java (client/CableModel) so they bend onto walls and ceilings
         "light_lv_cable", "standard_lv_cable", "heavy_lv_cable", "light_lv_twin_cable",
         "standard_lv_twin_cable", "mv_cable", "cable_tray", "catwalk",  # cable family: pass 2
         "stone_reference", "deepslate_reference"}
@@ -267,7 +273,8 @@ def gauge_recolor(faces_by_obj, level):
     return out
 
 
-def export_model(name, coll, sc, dg, index, anims, frame_override=None, out_name=None, filt=None):
+def export_model(name, coll, sc, dg, index, anims, frame_override=None, out_name=None, filt=None, center=None,
+                 body_key=None):
     root, parts = model_objects(coll)
     if filt:
         parts = [o for o in parts if filt(o)]
@@ -294,11 +301,15 @@ def export_model(name, coll, sc, dg, index, anims, frame_override=None, out_name
             write_obj(os.path.join(OBJ_DIR, f"{out}_{level}.obj"), [x for _, fs in f for x in fs])
             index[f"{out}_{level}"] = (f"{out}_{level}", False)
         return
-    write_obj(os.path.join(OBJ_DIR, f"{out}.obj"), [x for _, fs in static for x in fs])
+    off = center if center is not None else Vector((0, 0, 0))
     translucent = any(MATS[k][0][3] < 0.99 for _, fs in static for k, _ in fs)
-    index[out] = (out, translucent)
-    if not moving or frame_override is not None:
-        return
+    if body_key is None:
+        write_obj(os.path.join(OBJ_DIR, f"{out}.obj"), [x for _, fs in static for x in fs])
+        index[out] = (out, translucent)
+        if not moving or frame_override is not None:
+            return
+    else:
+        write_obj(os.path.join(ANIM_DIR, f"{out}_body.obj"), [x for _, fs in static for x in fs], center=off)
     # moving parts: one OBJ per pivot, positions relative to nothing (model space); pivots listed in order
     order = []
 
@@ -321,11 +332,11 @@ def export_model(name, coll, sc, dg, index, anims, frame_override=None, out_name
         faces = [x for _, fs in moving[owner.name][1] for x in fs]
         full += faces
         part_name = f"{out}__{i}"
-        write_obj(os.path.join(ANIM_DIR, f"{part_name}.obj"), faces)
+        write_obj(os.path.join(ANIM_DIR, f"{part_name}.obj"), faces, center=off)
         par = anim_owner(owner.parent, root) if owner.parent else None
         parent_idx = [o.name for o in order].index(par.name) if par is not None else -1
         rest = rest_matrix(owner, root, cache)
-        pivot_mc = mc(rest.translation * 16.0)
+        pivot_mc = mc(rest.translation * 16.0) - off
         parent_rest = rest_matrix(owner.parent, root, cache) if owner.parent else Matrix.Identity(4)
         for (path, ci), expr in _driven(owner).items():
             kind = parse_expr(expr)
@@ -343,10 +354,13 @@ def export_model(name, coll, sc, dg, index, anims, frame_override=None, out_name
             else:
                 axis = mc_dir((parent_rest.to_3x3() @ Vector([1.0 if k == ci else 0.0 for k in range(3)])))
                 plist.append((part_name, parent_idx, 2, pivot_mc, axis, kind[1:]))
+    reach = max(((v[0] - off - Vector((8, 8, 8))).length for _, vs in full for v in vs), default=8.0) / 16.0
+    if body_key is not None:
+        anims[body_key] = (plist, False, reach, f"{out}_body")
+        return
     write_obj(os.path.join(OBJ_DIR, f"{out}_full.obj"), full)
     index[f"{out}_full"] = (f"{out}_full", translucent)
-    reach = max(((v[0] - Vector((8, 8, 8))).length for _, vs in full for v in vs), default=8.0) / 16.0
-    anims[out] = (plist, name in ALWAYS, reach)
+    anims[out] = (plist, name in ALWAYS, reach, None)
 
 
 # ------------------------------------------------------------------ special pieces
@@ -433,24 +447,26 @@ def write_java(index, anims, gen_names):
          "public final class KVAnimations {",
          "    public record Part(String model, int parent, int kind, float px, float py, float pz, float ax, float ay,",
          "                       float az, float a, float b, float c, float d) {}", "",
-         "    public record Block(boolean always, float reach, List<Part> parts) {}", "",
+         "    /** body: a whole formed station's static model (block/anim/<body>), drawn only while formed. */",
+         "    public record Block(boolean always, float reach, List<Part> parts, String body) {}", "",
          "    public static final Map<String, Block> BLOCKS = Map.ofEntries("]
     bl = []
-    for b, (plist, always, reach) in sorted(anims.items()):
+    for b, (plist, always, reach, body) in sorted(anims.items()):
         ps = []
         for (pn, par, kind, pv, ax, k) in plist:
             ps.append(f'                    new Part("{pn}", {par}, {kind}, {pv.x:.4f}f, {pv.y:.4f}f, {pv.z:.4f}f, '
                       f'{ax.x:.5f}f, {ax.y:.5f}f, {ax.z:.5f}f, {k[0]:.6f}f, {k[1]:.6f}f, {k[2]:.6f}f, {k[3]:.6f}f)')
+        body_s = f'"{body}"' if body else "null"
         bl.append(f'            Map.entry("{b}", new Block({str(always).lower()}, {reach:.3f}f, List.of(\n'
-                  + ",\n".join(ps) + ")))")
+                  + ",\n".join(ps) + f"), {body_s}))")
     a.append(",\n".join(bl) + ");")
     a += ["", "    private KVAnimations() {}", "}", ""]
     with open(os.path.join(JAVA, "client", "KVAnimations.java"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(a))
     # standalone model JSONs for the moving parts
     os.makedirs(ANIM_JSON, exist_ok=True)
-    for b, (plist, _, _) in anims.items():
-        for (pn, *_rest) in plist:
+    for b, (plist, _, _, body) in anims.items():
+        for pn in [p[0] for p in plist] + ([body] if body else []):
             with open(os.path.join(ANIM_JSON, pn + ".json"), "w", encoding="utf-8", newline="\n") as f:
                 f.write('{\n  "loader": "neoforge:obj",\n  "model": "kilovolt:models/obj/anim/' + pn + '.obj",\n'
                         '  "flip_v": true,\n  "render_type": "minecraft:cutout",\n'
@@ -494,7 +510,9 @@ def run():
         top = [c for c in sc.collection.children if c.name.startswith("KiloVolt batch")][0]
         for coll in top.children:
             name = re.sub(r"\.\d+$", "", coll.name)
-            if name in SKIP or name.startswith(("run_", "wall_")):
+            routed = name.startswith("rt_")
+            name = name[3:] if routed else name
+            if not routed and name in SKIP or name.startswith(("run_", "wall_")):
                 continue
             if name in BAKE_STATES:
                 for var, fr in BAKE_STATES[name].items():
@@ -506,7 +524,9 @@ def run():
                 continue
             sc.frame_set(0)
             dg = bpy.context.evaluated_depsgraph_get()
-            if name == "conduit":
+            if name in FORMED:
+                export_model(name, coll, sc, dg, index, anims, center=FORMED_CENTER, body_key=FORMED[name])
+            elif name == "conduit":
                 core = lambda o: not re.match(r"(tube|coupling|locknut)_", o.name)
                 arm = lambda o: re.match(r"(tube|coupling|locknut)_n\b", o.name) is not None
                 export_model(name, coll, sc, dg, index, anims, out_name="conduit", filt=core)
@@ -525,7 +545,7 @@ def run():
     mapping = write_java(index, anims, gen_names)
     win.scene = keep
     unmapped = sorted(set(done) - {re.sub(r"_\d$|_full$", "", k) for k in mapping.values() for k in [k[0]]})
-    print(f"exported {len(index)} OBJ, {sum(len(p) for p, _, _ in anims.values())} moving parts on {len(anims)} blocks,"
+    print(f"exported {len(index)} OBJ, {sum(len(a[0]) for a in anims.values())} moving parts on {len(anims)} blocks,"
           f" {len(mapping)} generated models remapped")
     print("exported but not referenced by any generated model:", unmapped)
 

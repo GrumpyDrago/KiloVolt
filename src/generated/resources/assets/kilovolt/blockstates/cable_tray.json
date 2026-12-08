@@ -2,7 +2,10 @@
   "multipart": [
     {
       "apply": {
-        "model": "kilovolt:block/cable_tray"
+        "model": "kilovolt:block/cable_tray_arm"
+      },
+      "when": {
+        "north": "true"
       }
     },
     {
@@ -20,6 +23,15 @@
       "when": {
         "east": "true",
         "north": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/cable_tray_arm",
+        "y": 90
+      },
+      "when": {
+        "east": "true"
       }
     },
     {
@@ -43,6 +55,15 @@
     },
     {
       "apply": {
+        "model": "kilovolt:block/cable_tray_arm",
+        "y": 180
+      },
+      "when": {
+        "south": "true"
+      }
+    },
+    {
+      "apply": {
         "model": "kilovolt:block/cable_tray_edge",
         "y": 180
       },
@@ -57,6 +78,15 @@
       },
       "when": {
         "south": "true",
+        "west": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "kilovolt:block/cable_tray_arm",
+        "y": 270
+      },
+      "when": {
         "west": "true"
       }
     },

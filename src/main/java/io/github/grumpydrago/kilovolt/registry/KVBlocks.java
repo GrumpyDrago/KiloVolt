@@ -351,7 +351,7 @@ public final class KVBlocks {
     }
 
     private static DeferredBlock<Block> casing(String name, MapColor color) {
-        return BLOCKS.register(name, () -> new Block(heavy(color)));
+        return BLOCKS.register(name, () -> new io.github.grumpydrago.kilovolt.block.PlantPartBlock(heavy(color)));
     }
 
     private static DeferredBlock<PlantControllerBlock> controller(String name, int lines, MapColor color,
@@ -393,7 +393,8 @@ public final class KVBlocks {
 
     private static DeferredBlock<CableBlock> cable(CableSpec spec, int radius, MapColor color) {
         return BLOCKS.register(spec.id() + "_cable", () -> new CableBlock(spec, radius,
-                BlockBehaviour.Properties.of().mapColor(color).strength(0.3f).sound(SoundType.WOOL).noOcclusion()));
+                BlockBehaviour.Properties.of().mapColor(color).strength(0.3f).sound(SoundType.WOOL).noOcclusion()
+                        .dynamicShape()));
     }
 
     /** Devices have modelled (not full-cube) shapes, so they must not hide their neighbours' faces. */

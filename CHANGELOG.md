@@ -11,8 +11,17 @@
   Glowing parts (fireboxes, arcs, melts, lamps, screens) light up. Ores keep a blocky, vanilla-textured look
   with raised mineral grains; metal blocks are strapped ingot, cathode and billet bundles.
 - Modelled blocks no longer hide the faces of the blocks next to them.
-- Still on their old models for now: cables, cable trays and catwalk lanes, the formed multiblock power
-  stations and large arc furnace, and the unformed plant controllers.
+- **Cables lie against a surface**: the floor, a wall or the ceiling, whichever face you click when placing one
+  (clicking another cable carries on along its surface). Where a run meets a cable on another surface it bends
+  into the corner, so cables can climb walls and cross ceilings. They're drawn as laid, printed jackets (flat for
+  twin-and-earth) and their hitboxes follow the cable. Existing cables lie on the floor.
+- **Cable trays and catwalks** use the new models: ladder rungs (always across the cables, at turns too), side
+  rails and posts, a grating deck, and modelled cables in each lane.
+- **Formed power stations are drawn as one machine**: once a gas turbine, steam plant, hydro plant or large arc
+  furnace forms, its controller draws the whole machine (with its moving parts) and the casings, ports and
+  terminals are hidden. They still work as before (ports take fuel, the terminal connects) and come back when the
+  station is broken.
+- Still on their old models for now: the unformed plant controllers and the pumped-storage plant.
 
 ### Added
 - **Power factor**: the grid is solved as AC with reactive power. Motors draw at about 0.8 power factor, the arc

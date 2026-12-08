@@ -19,12 +19,42 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** A multiblock part with storage: the firebox hatch (fuel) or the water intake (feed water). */
-public class PortBlock extends TickingEntityBlock {
+public class PortBlock extends TickingEntityBlock implements PlantPart {
     private final String key;
 
     public PortBlock(String key, Properties properties, Supplier<? extends BlockEntityType<?>> type) {
         super(properties, type);
         this.key = key;
+
+        registerDefaultState(stateDefinition.any().setValue(FORMED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(FORMED);
+    }
+
+    @Override
+    protected net.minecraft.world.level.block.RenderShape getRenderShape(BlockState state) {
+        return PlantPart.renderShape(state);
+    }
+
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(BlockState state,
+            net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return PlantPart.occlusion(state, super.getOcclusionShape(state, level, pos));
+    }
+
+    @Override
+    protected int getLightBlock(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return state.getValue(FORMED) ? 0 : super.getLightBlock(state, level, pos);
+    }
+
+    @Override
+    protected boolean propagatesSkylightDown(BlockState state, net.minecraft.world.level.BlockGetter level,
+                                             BlockPos pos) {
+        return state.getValue(FORMED) || super.propagatesSkylightDown(state, level, pos);
     }
 
     @Override

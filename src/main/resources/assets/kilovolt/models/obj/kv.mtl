@@ -34,8 +34,18 @@ Kd 0.2179 0.2179 0.2315 1.000
 Ka 0.000 0.000 0.000
 map_Kd #white
 
+newmtl KV_cable_grey_pvc
+Kd 0.7429 0.7493 0.7557 1.000
+Ka 0.000 0.000 0.000
+map_Kd #white
+
 newmtl KV_cable_red_xlpe
 Kd 0.7297 0.2562 0.2315 1.000
+Ka 0.000 0.000 0.000
+map_Kd #white
+
+newmtl KV_cable_white_pvc
+Kd 0.9035 0.9035 0.8932 1.000
 Ka 0.000 0.000 0.000
 map_Kd #white
 

@@ -97,6 +97,8 @@ public final class AutoShot {
             new Shot("route_corners", new Vec3(-4.5, 3.6, -2.2), new Vec3(-4.5, 0, 1.8), false),
             new Shot("trench_conduit", new Vec3(11.5, 2.6, 12), new Vec3(5, 0, 6.5), false),
             new Shot("cables", new Vec3(5, 3.5, -13), new Vec3(3, 0, -6), false),
+            new Shot("cables_walls", new Vec3(-12.5, 2.6, -1.5), new Vec3(-16.5, 1.6, -8), false),
+            new Shot("cables_walls_close", new Vec3(-16.2, 1.4, -5.2), new Vec3(-17.5, 1.2, -8), false),
             new Shot("overhead", new Vec3(6, 2.5, 6), new Vec3(6, 4.5, 16), false),
             new Shot("overhead_side", new Vec3(-6, 3, 20), new Vec3(8, 4, 18), false),
             new Shot("jade_tray", new Vec3(5.5, 2.0, -1.6), new Vec3(5.5, 0.15, 0.5), true),

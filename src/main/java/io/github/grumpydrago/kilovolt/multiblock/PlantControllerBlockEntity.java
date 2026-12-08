@@ -88,6 +88,8 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
     /** Chunks this plant holds loaded (see {@link PlantChunkLoading}). */
     private Set<Long> forcedChunks = Set.of();
     private boolean unloaded;
+    /** Structure blocks this controller has hidden (see {@link io.github.grumpydrago.kilovolt.block.PlantPart}). */
+    private Set<BlockPos> hiddenParts = Set.of();
 
     protected PlantControllerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -235,6 +237,7 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
                 registered = key;
             }
         }
+        syncParts(level, next);
         if (wasFormed != next.ok()) {
             if (next.ok()) {
                 io.github.grumpydrago.kilovolt.progression.Milestone.PLANT_FORMED.awardNear(level, worldPosition);
@@ -246,6 +249,40 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
                         Block.UPDATE_CLIENTS);
             }
         }
+    }
+
+    /**
+     * Hides every structure block while formed (for stations drawn as one machine) and shows them again once they
+     * are no longer part of it. Applied on every check, so a part swapped out and back is hidden again.
+     */
+    private void syncParts(ServerLevel level, Structure next) {
+        Set<BlockPos> want = new java.util.HashSet<>();
+        if (next.ok() && next.match() != null
+                && getBlockState().getBlock() instanceof PlantControllerBlock block && block.drawsWholeMachine()) {
+            next.match().parts().values().forEach(want::addAll);
+        }
+        for (BlockPos pos : hiddenParts) {
+            if (!want.contains(pos)) {
+                io.github.grumpydrago.kilovolt.block.PlantPart.setFormed(level, pos, false);
+            }
+        }
+        for (BlockPos pos : want) {
+            io.github.grumpydrago.kilovolt.block.PlantPart.setFormed(level, pos, true);
+        }
+        if (!want.equals(hiddenParts)) {
+            hiddenParts = Set.copyOf(want);
+            setChanged();
+        }
+    }
+
+    /** Shows every part this controller hid (the controller is being removed). */
+    public void showParts() {
+        if (level != null && !level.isClientSide) {
+            for (BlockPos pos : hiddenParts) {
+                io.github.grumpydrago.kilovolt.block.PlantPart.setFormed(level, pos, false);
+            }
+        }
+        hiddenParts = Set.of();
     }
 
     /** Hook for subclasses (e.g. to reset state when a plant is broken). */
@@ -357,6 +394,7 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
         super.saveAdditional(tag, registries);
         tag.putBoolean("tripped", tripped);
         tag.putLongArray("forcedChunks", forcedChunks.stream().mapToLong(Long::longValue).toArray());
+        tag.putLongArray("hiddenParts", hiddenParts.stream().mapToLong(BlockPos::asLong).toArray());
     }
 
     @Override
@@ -368,6 +406,11 @@ public abstract class PlantControllerBlockEntity extends BlockEntity implements 
             chunks.add(c);
         }
         forcedChunks = Set.copyOf(chunks);
+        Set<BlockPos> hidden = new java.util.HashSet<>();
+        for (long p : tag.getLongArray("hiddenParts")) {
+            hidden.add(BlockPos.of(p));
+        }
+        hiddenParts = Set.copyOf(hidden);
     }
 
     /** "Missing <block> at x y z". */

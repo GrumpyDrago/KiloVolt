@@ -82,13 +82,14 @@ public class CableRouteBlock extends Block implements EntityBlock {
      * wall), {@code corner} between two sides it continues to (the post where two tray walls end).
      */
     public enum Kind {
-        TRAY(4, true, 1, List.of(new Part("cable_tray", 0, 0, 0, 16, 1, 16)), null,
+        TRAY(4, true, 1, false, List.of(new Part("cable_tray", 0, 0, 0, 16, 1, 16)),
+                new Part("cable_tray", 0.8, 0, 0, 15.2, 1, 8),
                 new Part("cable_tray", 0, 1, 0, 16, 4, 1), new Part("cable_tray", 15, 1, 0, 16, 4, 1)),
-        TRENCH(4, false, 0, List.of(new Part("cable_trench", 0, 0, 0, 16, 15, 16)), null, null, null),
-        CATWALK(4, true, 10, List.of(new Part("catwalk", 0, 13, 0, 16, 16, 16),
-                new Part("cable_tray", 0, 9, 0, 16, 10, 16)), null,
+        TRENCH(4, false, 0, true, List.of(new Part("cable_trench", 0, 0, 0, 16, 15, 16)), null, null, null),
+        CATWALK(4, true, 10, true, List.of(new Part("catwalk", 0, 13, 0, 16, 16, 16),
+                new Part("cable_tray", 0, 9, 0, 16, 10, 16)), new Part("cable_tray", 0.8, 9, 0, 15.2, 10, 8),
                 new Part("cable_tray", 0, 9, 0, 16, 13, 1), new Part("cable_tray", 15, 9, 0, 16, 13, 1)),
-        CONDUIT(2, false, 0, List.of(new Part("conduit", 5, 5, 5, 11, 11, 11)),
+        CONDUIT(2, false, 0, true, List.of(new Part("conduit", 5, 5, 5, 11, 11, 11)),
                 new Part("conduit", 5, 5, 0, 11, 11, 5), null, null);
 
         public final int capacity;
@@ -96,16 +97,22 @@ public class CableRouteBlock extends Block implements EntityBlock {
         public final boolean showsCables;
         /** Height (pixels) the cables lie at, for visible routes. */
         public final double cableFloor;
+        /**
+         * Whether the fixed parts have a model of their own. The tray's floor doesn't: its rungs come with the arms,
+         * so they always run across the cables whichever way the tray turns (the floor box is still its shape).
+         */
+        public final boolean drawsAlways;
         public final List<Part> always;
         public final @Nullable Part arm;
         public final @Nullable Part edge;
         public final @Nullable Part corner;
 
-        Kind(int capacity, boolean showsCables, double cableFloor, List<Part> always, @Nullable Part arm,
-             @Nullable Part edge, @Nullable Part corner) {
+        Kind(int capacity, boolean showsCables, double cableFloor, boolean drawsAlways, List<Part> always,
+             @Nullable Part arm, @Nullable Part edge, @Nullable Part corner) {
             this.capacity = capacity;
             this.showsCables = showsCables;
             this.cableFloor = cableFloor;
+            this.drawsAlways = drawsAlways;
             this.always = always;
             this.arm = arm;
             this.edge = edge;

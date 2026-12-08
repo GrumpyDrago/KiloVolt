@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/catwalk_arm.obj",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cable_tray": "kilovolt:block/cable_tray",
+    "particle": "kilovolt:block/cable_tray",
+    "white": "kilovolt:block/kv_white"
+  }
+}

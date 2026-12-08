@@ -1,41 +1,12 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#cable"
-        },
-        "east": {
-          "texture": "#cable"
-        },
-        "north": {
-          "texture": "#cable"
-        },
-        "south": {
-          "texture": "#cable"
-        },
-        "up": {
-          "texture": "#cable"
-        },
-        "west": {
-          "texture": "#cable"
-        }
-      },
-      "from": [
-        0,
-        1.05,
-        8.25
-      ],
-      "to": [
-        10.75,
-        3.55,
-        10.75
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/cable_tray_standard_2_west.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "cable": "kilovolt:block/standard_lv_cable",
-    "particle": "kilovolt:block/standard_lv_cable"
+    "particle": "kilovolt:block/standard_lv_cable",
+    "white": "kilovolt:block/kv_white"
   }
 }

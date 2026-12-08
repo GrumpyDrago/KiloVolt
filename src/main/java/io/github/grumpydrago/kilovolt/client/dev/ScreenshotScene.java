@@ -131,6 +131,7 @@ final class ScreenshotScene {
         OverheadLines.connect(level, p2.above(4), p3.above(4), Cables.LV_OVERHEAD);
         OverheadLines.connect(level, s1, s2, Cables.LV_OVERHEAD);
 
+        wallCables(level, o.offset(-20, 0, -8));
         devices(level, o.offset(0, 0, -14));
         board(level, o.offset(16, 0, 0));
         transmission(level, o.offset(30, 0, 0));
@@ -682,6 +683,52 @@ final class ScreenshotScene {
         for (int x = 2; x <= 8; x++) {
             set(level, start.east(x), state);
         }
+    }
+
+    /**
+     * Cables on walls and the ceiling: a stone corner (a wall to the north, a ceiling at y 4) with a standard cable
+     * run along the floor, up the wall, across the ceiling and back down to a heater; a flat twin cable climbs the
+     * wall beside it.
+     */
+    private static void wallCables(ServerLevel level, BlockPos r) {
+        BlockState stone = net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState();
+        for (int x = -1; x <= 9; x++) {
+            for (int y = 0; y <= 4; y++) {
+                set(level, r.offset(x, y, -1), stone);
+            }
+            set(level, r.offset(x, 4, 0), stone);
+        }
+        Block standard = KVBlocks.STANDARD_LV_CABLE.get();
+        set(level, r.offset(0, 0, 2), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        Object[][] run = {{1, 0, 2, Direction.DOWN}, {2, 0, 2, Direction.DOWN}, {2, 0, 1, Direction.DOWN},
+                {2, 0, 0, Direction.DOWN}, {2, 1, 0, Direction.NORTH}, {2, 2, 0, Direction.NORTH},
+                {2, 3, 0, Direction.UP}, {3, 3, 0, Direction.UP}, {4, 3, 0, Direction.UP}, {5, 3, 0, Direction.UP},
+                {5, 2, 0, Direction.NORTH}, {5, 1, 0, Direction.NORTH}, {5, 0, 0, Direction.DOWN}};
+        for (Object[] c : run) {
+            cable(level, r.offset((int) c[0], (int) c[1], (int) c[2]), standard, (Direction) c[3]);
+        }
+        heater(level, r.offset(6, 0, 0), 2);
+        Block twin = KVBlocks.STANDARD_LV_TWIN_CABLE.get();
+        set(level, r.offset(8, 0, 2), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        Object[][] twinRun = {{8, 0, 1, Direction.DOWN}, {8, 0, 0, Direction.DOWN}, {8, 1, 0, Direction.NORTH},
+                {8, 2, 0, Direction.NORTH}, {8, 3, 0, Direction.NORTH}};
+        for (Object[] c : twinRun) {
+            cable(level, r.offset((int) c[0], (int) c[1], (int) c[2]), twin, (Direction) c[3]);
+        }
+        heater(level, r.offset(9, 3, 0), 1);
+        for (Object[] c : run) { // join up now every piece is in place
+            BlockPos pos = r.offset((int) c[0], (int) c[1], (int) c[2]);
+            set(level, pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos));
+        }
+        for (Object[] c : twinRun) {
+            BlockPos pos = r.offset((int) c[0], (int) c[1], (int) c[2]);
+            set(level, pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos));
+        }
+    }
+
+    private static void cable(ServerLevel level, BlockPos pos, Block cable, Direction surface) {
+        set(level, pos, cable.defaultBlockState().setValue(io.github.grumpydrago.kilovolt.block.CableBlock.SURFACE,
+                surface));
     }
 
     private static void heater(ServerLevel level, BlockPos pos, int setting) {
