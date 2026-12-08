@@ -7,7 +7,7 @@
   "textures": {
     "body": "minecraft:block/white_concrete",
     "metal": "minecraft:block/quartz_block_side",
-    "particle": "minecraft:block/white_concrete",
+    "particle": "minecraft:block/quartz_block_side",
     "white": "kilovolt:block/kv_white"
   }
 }

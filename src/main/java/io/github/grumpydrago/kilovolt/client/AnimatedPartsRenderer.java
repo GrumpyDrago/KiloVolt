@@ -206,7 +206,8 @@ public final class AnimatedPartsRenderer<T extends BlockEntity> implements Block
                     KVBlockEntities.GEOTHERMAL, KVBlockEntities.BIOMASS_GENERATOR, KVBlockEntities.DIESEL_GENERATOR,
                     KVBlockEntities.LARGE_WIND, KVBlockEntities.BESS, KVBlockEntities.ELECTRIC_MACHINE,
                     KVBlockEntities.ELECTRIC_PUMP, KVBlockEntities.GAS_TURBINE, KVBlockEntities.STEAM_PLANT,
-                    KVBlockEntities.HYDRO_PLANT, KVBlockEntities.LARGE_ARC_FURNACE);
+                    KVBlockEntities.HYDRO_PLANT, KVBlockEntities.LARGE_ARC_FURNACE,
+                    KVBlockEntities.FUEL_CELL);
         }
 
         @SubscribeEvent

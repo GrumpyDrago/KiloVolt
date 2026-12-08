@@ -119,6 +119,11 @@ Kd 0.9288 0.9387 0.9435 0.550
 Ka 0.000 0.000 0.000
 map_Kd #white
 
+newmtl KV_fuse_tube_fibre
+Kd 0.6285 0.4812 0.3173 1.000
+Ka 0.000 0.000 0.000
+map_Kd #white
+
 newmtl KV_galvanised
 Kd 0.8279 0.8392 0.8503 1.000
 Ka 0.000 0.000 0.000

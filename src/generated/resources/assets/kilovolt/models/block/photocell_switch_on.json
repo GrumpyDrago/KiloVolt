@@ -7,7 +7,7 @@
   "textures": {
     "body": "minecraft:block/light_gray_concrete",
     "metal": "minecraft:block/daylight_detector_inverted_top",
-    "particle": "minecraft:block/light_gray_concrete",
+    "particle": "minecraft:block/daylight_detector_inverted_top",
     "white": "kilovolt:block/kv_white"
   }
 }

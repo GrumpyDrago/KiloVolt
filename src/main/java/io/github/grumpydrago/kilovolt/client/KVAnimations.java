@@ -61,6 +61,8 @@ public final class KVAnimations {
             Map.entry("flotation_cell", new Block(false, 0.748f, List.of(
                     new Part("flotation_cell__0", -1, 0, 8.0000f, 9.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.010472f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("flotation_cell__1", -1, 0, 8.0000f, 11.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.314159f, 0.000000f, 0.000000f, 0.000000f)), null)),
+            Map.entry("fuel_cell", new Block(false, 0.782f, List.of(
+                    new Part("fuel_cell__0", -1, 0, 10.5000f, 14.1000f, 8.5000f, -0.00000f, 1.00000f, -0.00000f, 0.453786f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("gas_turbine_controller", new Block(false, 4.036f, List.of(
                     new Part("gas_turbine__0", -1, 0, 17.0000f, 27.8000f, 42.0000f, -0.00000f, 1.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("gas_turbine__1", -1, 0, -1.0000f, 27.8000f, 42.0000f, -0.00000f, 1.00000f, 0.00000f, 0.349066f, 0.000000f, 0.000000f, 0.000000f)), "gas_turbine_body")),

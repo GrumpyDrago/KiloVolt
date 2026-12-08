@@ -9,7 +9,7 @@
     "metal": "minecraft:block/iron_block",
     "motor": "minecraft:block/gray_concrete",
     "panel": "minecraft:block/black_concrete",
-    "particle": "minecraft:block/black_concrete",
+    "particle": "minecraft:block/yellow_concrete",
     "white": "kilovolt:block/kv_white"
   }
 }

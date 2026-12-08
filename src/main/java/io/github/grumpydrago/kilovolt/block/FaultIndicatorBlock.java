@@ -39,7 +39,7 @@ public class FaultIndicatorBlock extends TickingEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty FAULT = BooleanProperty.create("fault");
     /** Drawn on the floor, pointing up. */
-    static final AABB FLOOR_BOX = new AABB(5, 0, 5, 11, 7, 11);
+    static final AABB FLOOR_BOX = new AABB(5, 0, 5, 11, 7.6, 11);
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {

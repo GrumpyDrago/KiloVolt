@@ -46,6 +46,8 @@ BAKE_STATES = {  # models whose moving parts are state poses, not animations: va
     "isolator_switch": {"": 1, "_off": 61},
     "automatic_transfer_switch": {"": 1, "_backup": 31},
     "light_switch": {"": 1, "_off": 61},
+    "pole_recloser": {"": 1, "_off": 61},
+    "dropout_fuse": {"": 1, "_off": 61},
 }
 # Light fittings: an off model plus one lit model per glow colour (glow_* parts take the glow; off they are plain).
 GLOW_MODELS = {"light_fitting", "fluorescent_batten", "emergency_light", "street_light", "floodlight"}
@@ -568,6 +570,11 @@ def run():
                 day = lambda ob, faces: [(led_off, v) for _, v in faces] if ob.name.startswith("status_led") else faces
                 export_model(name, coll, sc, dg, index, anims, remap=day)
                 export_model(name, coll, sc, dg, index, anims, out_name="photocell_switch_on")
+            elif name == "fault_indicator":  # built showing a fault: the normal model has the LED dark
+                led_off = mat_entry(bpy.data.materials["KV_led_off"])
+                dark = lambda ob, faces: [(led_off, v) for _, v in faces] if ob.name.startswith("glow_") else faces
+                export_model(name, coll, sc, dg, index, anims, remap=dark)
+                export_model(name, coll, sc, dg, index, anims, out_name="fault_indicator_fault")
             elif name in FORMED:
                 export_model(name, coll, sc, dg, index, anims, center=FORMED_CENTER, body_key=FORMED[name])
             elif name == "conduit":

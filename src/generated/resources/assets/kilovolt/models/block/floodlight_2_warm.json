@@ -8,7 +8,7 @@
     "body": "minecraft:block/gray_concrete",
     "lens": "minecraft:block/redstone_lamp_on",
     "metal": "minecraft:block/iron_block",
-    "particle": "minecraft:block/gray_concrete",
+    "particle": "minecraft:block/iron_block",
     "white": "kilovolt:block/kv_white"
   }
 }

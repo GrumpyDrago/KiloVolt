@@ -211,6 +211,9 @@ final class KVObjModels {
             Map.entry("distribution_board_way3_on", new Obj("distribution_board_way3_on", false, null)),
             Map.entry("distribution_board_way3_tripped", new Obj("distribution_board_way3_tripped", false, null)),
             Map.entry("drilling_rig", new Obj("drilling_rig", false, null)),
+            Map.entry("drilling_rig_full", new Obj("drilling_rig_full", false, null)),
+            Map.entry("dropout_fuse", new Obj("dropout_fuse", false, null)),
+            Map.entry("dropout_fuse_off", new Obj("dropout_fuse_off", false, null)),
             Map.entry("electric_pump", new Obj("electric_pump", false, null)),
             Map.entry("electric_pump_full", new Obj("electric_pump_full", false, null)),
             Map.entry("electrolytic_cell", new Obj("electrolytic_cell", false, null)),
@@ -223,6 +226,8 @@ final class KVObjModels {
             Map.entry("energy_meter", new Obj("energy_meter", true, null)),
             Map.entry("energy_meter_full", new Obj("energy_meter_full", true, null)),
             Map.entry("energy_meter_off", new Obj("energy_meter", true, null)),
+            Map.entry("fault_indicator", new Obj("fault_indicator", false, null)),
+            Map.entry("fault_indicator_fault", new Obj("fault_indicator_fault", false, null)),
             Map.entry("fe_load_bank", new Obj("fe_load_bank", false, null)),
             Map.entry("fe_load_bank_full", new Obj("fe_load_bank_full", false, null)),
             Map.entry("fe_outlet", new Obj("fe_outlet", false, null)),
@@ -248,6 +253,8 @@ final class KVObjModels {
             Map.entry("fluorescent_batten_warm", new Obj("fluorescent_batten_warm", false, null)),
             Map.entry("frequency_relay", new Obj("frequency_relay", true, null)),
             Map.entry("frequency_relay_off", new Obj("frequency_relay", true, null)),
+            Map.entry("fuel_cell", new Obj("fuel_cell", true, null)),
+            Map.entry("fuel_cell_active", new Obj("fuel_cell", true, null)),
             Map.entry("fuel_intake", new Obj("fuel_intake", false, null)),
             Map.entry("furnace_transformer", new Obj("furnace_transformer", false, null)),
             Map.entry("fuse", new Obj("fuse", true, null)),
@@ -336,6 +343,8 @@ final class KVObjModels {
             Map.entry("penstock_intake", new Obj("penstock_intake", false, null)),
             Map.entry("photocell_switch", new Obj("photocell_switch", true, null)),
             Map.entry("photocell_switch_on", new Obj("photocell_switch_on", true, null)),
+            Map.entry("pole_recloser", new Obj("pole_recloser", false, null)),
+            Map.entry("pole_recloser_off", new Obj("pole_recloser_off", false, null)),
             Map.entry("pole_transformer", new Obj("pole_transformer", false, null)),
             Map.entry("polymer_reactor", new Obj("polymer_reactor", true, null)),
             Map.entry("polymer_reactor_active", new Obj("polymer_reactor", true, null)),
@@ -384,7 +393,7 @@ final class KVObjModels {
             Map.entry("wire_drawing_machine", new Obj("wire_drawing_machine", false, null)),
             Map.entry("wire_drawing_machine_active", new Obj("wire_drawing_machine", false, null)),
             Map.entry("wire_drawing_machine_full", new Obj("wire_drawing_machine_full", false, null)),
-            Map.entry("drilling_rig_full", new Obj("drilling_rig_full", false, null)));
+            Map.entry("fuel_cell_full", new Obj("fuel_cell_full", true, null)));
 
     /** Block item -> full model (static + moving parts at rest), so icons show the whole thing. */
     static final Map<String, String> ITEMS = Map.ofEntries(
@@ -404,6 +413,7 @@ final class KVObjModels {
             Map.entry("energy_meter", "energy_meter_full"),
             Map.entry("fe_load_bank", "fe_load_bank_full"),
             Map.entry("flotation_cell", "flotation_cell_full"),
+            Map.entry("fuel_cell", "fuel_cell_full"),
             Map.entry("geothermal_generator", "geothermal_generator_full"),
             Map.entry("grid_monitor", "grid_monitor_full"),
             Map.entry("hydrogen_electrolyser", "hydrogen_electrolyser_full"),
