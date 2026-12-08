@@ -99,6 +99,11 @@ Kd 0.3511 0.3511 0.3667 1.000
 Ka 0.000 0.000 0.000
 map_Kd #white
 
+newmtl KV_exit_green
+Kd 0.4157 0.9580 0.6364 1.000
+Ka 1.000 1.000 1.000
+map_Kd #white
+
 newmtl KV_firebox_glow
 Kd 1.0000 0.6705 0.4157 1.000
 Ka 1.000 1.000 1.000
@@ -127,6 +132,21 @@ map_Kd #white
 newmtl KV_glass
 Kd 0.7928 0.8774 0.9035 0.300
 Ka 0.000 0.000 0.000
+map_Kd #white
+
+newmtl KV_glow_cool
+Kd 0.9666 0.9835 1.0000 1.000
+Ka 1.000 1.000 1.000
+map_Kd #white
+
+newmtl KV_glow_sodium
+Kd 1.0000 0.7733 0.4898 1.000
+Ka 1.000 1.000 1.000
+map_Kd #white
+
+newmtl KV_glow_warm
+Kd 1.0000 0.9046 0.7330 1.000
+Ka 1.000 1.000 1.000
 map_Kd #white
 
 newmtl KV_graphite

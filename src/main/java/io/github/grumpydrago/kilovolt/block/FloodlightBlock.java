@@ -26,7 +26,7 @@ public class FloodlightBlock extends LightFixtureBlock {
     public static final IntegerProperty TILT = IntegerProperty.create("tilt", 0, 2);
     /** How far it throws light, blocks. */
     public static final int REACH = 32;
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 14, 14);
+    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 13, 14);
 
     public FloodlightBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type) {
         super(Fixture.FLOODLIGHT, properties, type);

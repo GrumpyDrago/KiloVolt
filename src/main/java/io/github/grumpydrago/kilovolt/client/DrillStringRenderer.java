@@ -28,6 +28,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public class DrillStringRenderer implements BlockEntityRenderer<DrillingRigBlockEntity> {
     private static final ResourceLocation PIPE = ResourceLocation.withDefaultNamespace("block/iron_block");
     private static final ResourceLocation BIT = ResourceLocation.withDefaultNamespace("block/anvil");
+    /** The rig's own moving parts (the kelly turning in the rotary table). */
+    private final AnimatedPartsRenderer<DrillingRigBlockEntity> parts = new AnimatedPartsRenderer<>();
 
     @Override
     public void render(DrillingRigBlockEntity rig, float partialTick, PoseStack pose, MultiBufferSource buffers,
@@ -35,6 +37,7 @@ public class DrillStringRenderer implements BlockEntityRenderer<DrillingRigBlock
         if (rig.getLevel() == null) {
             return;
         }
+        parts.render(rig, partialTick, pose, buffers, light, overlay);
         BlockPos pos = rig.getBlockPos();
         int depth = pos.getY() - rig.clientDepth();
         if (depth <= 1) {

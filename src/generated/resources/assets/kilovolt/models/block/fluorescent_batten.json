@@ -1,75 +1,13 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#body"
-        },
-        "east": {
-          "texture": "#body"
-        },
-        "north": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        }
-      },
-      "from": [
-        0,
-        0,
-        5
-      ],
-      "to": [
-        16,
-        2,
-        11
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#lens"
-        },
-        "east": {
-          "texture": "#lens"
-        },
-        "north": {
-          "texture": "#lens"
-        },
-        "south": {
-          "texture": "#lens"
-        },
-        "up": {
-          "texture": "#lens"
-        },
-        "west": {
-          "texture": "#lens"
-        }
-      },
-      "from": [
-        0.5,
-        2,
-        6.5
-      ],
-      "to": [
-        15.5,
-        4,
-        9.5
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/fluorescent_batten.obj",
   "render_type": "minecraft:cutout",
   "textures": {
     "body": "minecraft:block/white_concrete",
     "lens": "minecraft:block/white_stained_glass",
-    "particle": "minecraft:block/white_concrete"
+    "particle": "minecraft:block/white_concrete",
+    "white": "kilovolt:block/kv_white"
   }
 }

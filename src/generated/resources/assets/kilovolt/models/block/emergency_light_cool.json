@@ -1,99 +1,13 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#body"
-        },
-        "east": {
-          "texture": "#body"
-        },
-        "north": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        }
-      },
-      "from": [
-        3,
-        0,
-        5
-      ],
-      "to": [
-        13,
-        3,
-        11
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15
-          },
-          "texture": "#lens"
-        },
-        "east": {
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15
-          },
-          "texture": "#lens"
-        },
-        "north": {
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15
-          },
-          "texture": "#lens"
-        },
-        "south": {
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15
-          },
-          "texture": "#lens"
-        },
-        "up": {
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15
-          },
-          "texture": "#lens"
-        },
-        "west": {
-          "neoforge_data": {
-            "block_light": 15,
-            "sky_light": 15
-          },
-          "texture": "#lens"
-        }
-      },
-      "from": [
-        4,
-        3,
-        6
-      ],
-      "to": [
-        12,
-        4,
-        10
-      ]
-    }
-  ],
-  "render_type": "minecraft:cutout",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/emergency_light_cool.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "body": "minecraft:block/white_concrete",
     "lens": "minecraft:block/white_concrete",
-    "particle": "minecraft:block/white_concrete"
+    "particle": "minecraft:block/white_concrete",
+    "white": "kilovolt:block/kv_white"
   }
 }

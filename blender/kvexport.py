@@ -37,14 +37,20 @@ FORMED_CENTER = Vector((-16.0, 16.0, 0.0))  # Minecraft px subtracted from the f
 SKIP = {"light_lv_cable",  # cables: built in Java (client/CableModel) so they bend onto walls and ceilings
         "light_lv_cable", "standard_lv_cable", "heavy_lv_cable", "light_lv_twin_cable",
         "standard_lv_twin_cable", "mv_cable", "cable_tray", "catwalk",  # cable family: pass 2
-        "stone_reference", "deepslate_reference"}
+        "stone_reference", "deepslate_reference",
+        "street_light_sodium"}  # review copy: the game's sodium head is street_light_sodium from the glow variants
 SUFFIXES = ("", "_active", "_on", "_off", "_formed", "_backup", "_powered")
 BAKE_STATES = {  # models whose moving parts are state poses, not animations: variant -> frame
     "mv_disconnector": {"": 1, "_off": 61},
     "hv_disconnector": {"": 1, "_off": 61},
     "isolator_switch": {"": 1, "_off": 61},
     "automatic_transfer_switch": {"": 1, "_backup": 31},
+    "light_switch": {"": 1, "_off": 61},
 }
+# Light fittings: an off model plus one lit model per glow colour (glow_* parts take the glow; off they are plain).
+GLOW_MODELS = {"light_fitting", "fluorescent_batten", "emergency_light", "street_light", "floodlight"}
+GLOWS = ("warm", "cool", "sodium")
+FLOOD_TILTS = (0.0, 22.5, 45.0)  # floodlight_<i>: head tilt in degrees
 ALWAYS = {"ups", "creative_generator", "power_transformer", "fe_load_bank"}  # spin regardless of state
 BATTERIES = {"lead_acid_battery", "lfp_battery", "nickel_iron_battery"}
 
@@ -274,8 +280,29 @@ def gauge_recolor(faces_by_obj, level):
     return out
 
 
+def glow_remap(glow):
+    """Recolours a fitting's glowing parts: lit in `glow`, or (None) unlit plastic / a plain printed sign."""
+    def remap(ob, faces):
+        if ob.name.startswith("glow_"):
+            m = bpy.data.materials["KV_glow_" + glow] if glow else bpy.data.materials["KV_pp_plastic"]
+        elif ob.name.startswith("exit_sign") and glow is None:
+            m = bpy.data.materials["KV_machine_green"]
+        else:
+            return faces
+        key = mat_entry(m)
+        return [(key, v) for _, v in faces]
+    return remap
+
+
+def export_glows(name, coll, sc, index, anims, out):
+    for g in (None,) + GLOWS:
+        dg = bpy.context.evaluated_depsgraph_get()
+        export_model(name, coll, sc, dg, index, anims, out_name=out + ("" if g is None else "_" + g),
+                     remap=glow_remap(g))
+
+
 def export_model(name, coll, sc, dg, index, anims, frame_override=None, out_name=None, filt=None, center=None,
-                 body_key=None):
+                 body_key=None, remap=None):
     root, parts = model_objects(coll)
     if filt:
         parts = [o for o in parts if filt(o)]
@@ -291,6 +318,8 @@ def export_model(name, coll, sc, dg, index, anims, frame_override=None, out_name
             owner = anim_owner(ob, root)
             mat = rest_matrix(ob, root, cache)
         faces = mesh_faces(ob, px_matrix(mat), dg, seed if ob.name.startswith("grains") else None)
+        if remap is not None:
+            faces = remap(ob, faces)
         if owner is None:
             static.append((ob, faces))
         else:
@@ -525,7 +554,21 @@ def run():
                 continue
             sc.frame_set(0)
             dg = bpy.context.evaluated_depsgraph_get()
-            if name in FORMED:
+            if name == "floodlight":
+                head = next(o for o in coll.objects if re.sub(r"\.\d+$", "", o.name) == "head_tilt")
+                keep_tilt = tuple(head.rotation_euler)
+                for i, deg in enumerate(FLOOD_TILTS):
+                    head.rotation_euler = (math.radians(deg), 0, 0)
+                    export_glows(name, coll, sc, index, anims, f"floodlight_{i}")
+                head.rotation_euler = keep_tilt
+            elif name in GLOW_MODELS:
+                export_glows(name, coll, sc, index, anims, name)
+            elif name == "photocell_switch":  # built at night (LED on): the day model has it off
+                led_off = mat_entry(bpy.data.materials["KV_led_off"])
+                day = lambda ob, faces: [(led_off, v) for _, v in faces] if ob.name.startswith("status_led") else faces
+                export_model(name, coll, sc, dg, index, anims, remap=day)
+                export_model(name, coll, sc, dg, index, anims, out_name="photocell_switch_on")
+            elif name in FORMED:
                 export_model(name, coll, sc, dg, index, anims, center=FORMED_CENTER, body_key=FORMED[name])
             elif name == "conduit":
                 core = lambda o: not re.match(r"(tube|coupling|locknut)_", o.name)

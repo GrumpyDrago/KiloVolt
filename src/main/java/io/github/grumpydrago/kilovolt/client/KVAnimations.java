@@ -44,6 +44,8 @@ public final class KVAnimations {
                     new Part("crystal_puller__1", -1, 0, 8.0000f, 5.9000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.104720f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("diesel_generator", new Block(false, 0.802f, List.of(
                     new Part("diesel_generator__0", -1, 0, 8.0000f, 8.8000f, 3.1000f, -0.00000f, 0.00000f, 1.00000f, 0.610865f, 0.000000f, 0.000000f, 0.000000f)), null)),
+            Map.entry("drilling_rig", new Block(false, 0.802f, List.of(
+                    new Part("drilling_rig__0", -1, 0, 8.0000f, 3.0000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.244346f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("electric_pump", new Block(false, 0.716f, List.of(
                     new Part("electric_pump__0", -1, 0, 8.0000f, 6.9000f, 8.0000f, -0.00000f, 1.00000f, 0.00000f, 0.523599f, 0.000000f, 0.000000f, 0.000000f)), null)),
             Map.entry("electrolytic_cell", new Block(false, 0.820f, List.of(

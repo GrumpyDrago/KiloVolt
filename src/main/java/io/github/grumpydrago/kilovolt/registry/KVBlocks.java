@@ -125,11 +125,11 @@ public final class KVBlocks {
     public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.MountedLightBlock> LIGHT_FITTING =
             BLOCKS.register("light_fitting", () -> new io.github.grumpydrago.kilovolt.block.MountedLightBlock(
                     io.github.grumpydrago.kilovolt.block.Fixture.LIGHT_FITTING,
-                    new net.minecraft.world.phys.AABB(4, 0, 4, 12, 6, 12), light(MapColor.QUARTZ), KVBlockEntities.LAMP));
+                    new net.minecraft.world.phys.AABB(3.3, 0, 3.3, 12.7, 8, 12.7), light(MapColor.QUARTZ), KVBlockEntities.LAMP));
     public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.MountedLightBlock> FLUORESCENT_BATTEN =
             BLOCKS.register("fluorescent_batten", () -> new io.github.grumpydrago.kilovolt.block.MountedLightBlock(
                     io.github.grumpydrago.kilovolt.block.Fixture.BATTEN,
-                    new net.minecraft.world.phys.AABB(0, 0, 5, 16, 4, 11), light(MapColor.QUARTZ), KVBlockEntities.LAMP));
+                    new net.minecraft.world.phys.AABB(0, 0, 4.8, 16, 4.6, 11.2), light(MapColor.QUARTZ), KVBlockEntities.LAMP));
     public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.FloodlightBlock> FLOODLIGHT =
             BLOCKS.register("floodlight", () -> new io.github.grumpydrago.kilovolt.block.FloodlightBlock(
                     light(MapColor.COLOR_GRAY).strength(1.5f, 6f).sound(SoundType.METAL), KVBlockEntities.LAMP));
@@ -139,7 +139,7 @@ public final class KVBlocks {
     public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.MountedLightBlock> EMERGENCY_LIGHT =
             BLOCKS.register("emergency_light", () -> new io.github.grumpydrago.kilovolt.block.MountedLightBlock(
                     io.github.grumpydrago.kilovolt.block.Fixture.EMERGENCY_LIGHT,
-                    new net.minecraft.world.phys.AABB(3, 0, 5, 13, 4, 11), light(MapColor.SNOW),
+                    new net.minecraft.world.phys.AABB(3, 0, 4.8, 13, 3.8, 11.2), light(MapColor.SNOW),
                     KVBlockEntities.EMERGENCY_LIGHT));
     /** Fittings that hold a lamp (the emergency light has its own LEDs). */
     public static final List<DeferredBlock<? extends io.github.grumpydrago.kilovolt.block.LightFixtureBlock>> LIGHT_FITTINGS =

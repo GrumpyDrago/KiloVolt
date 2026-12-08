@@ -27,7 +27,7 @@ public class StreetLightBlock extends LightFixtureBlock {
     /** How far down it throws its light, blocks. */
     public static final int REACH = 20;
     /** Drawn facing north: arm from the south face out to the lantern. */
-    static final AABB NORTH_BOX = new AABB(5, 8, 0, 11, 14, 16);
+    static final AABB NORTH_BOX = new AABB(4, 9, 0, 12, 15, 16);
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
 
     static {
