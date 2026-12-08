@@ -46,11 +46,15 @@ import org.joml.Vector3f;
  * meshed) and cached. The item draws a straight north-south run on the floor.
  */
 public final class CableModel {
-    private static final ModelProperty<Long> NEIGHBOURS = new ModelProperty<>();
+    private static final ModelProperty<List<CableGeometry.Neighbour>> NEIGHBOURS = new ModelProperty<>();
+    private static final List<CableGeometry.Neighbour> NONE = java.util.Collections.nCopies(6,
+            CableGeometry.Neighbour.OTHER);
     private static final Material WHITE = new Material(InventoryMenu.BLOCK_ATLAS, KiloVolt.id("block/kv_white"));
 
-    /** Jacket and print colours per cable (sRGB of the Blender materials). */
-    private record Look(int jacket, int mark) {}
+    /** Jacket, print and gland colours per cable (sRGB of the Blender materials). */
+    private record Look(int jacket, int mark, int gland) {}
+
+    private record Key(BlockState state, List<CableGeometry.Neighbour> neighbours) {}
 
     private static Look look(String cable) {
         int grey = 0xBFC1C2;
@@ -60,12 +64,15 @@ public final class CableModel {
         int hazard = 0xF9E02B;
         int paint = 0x2B2B2D;
         return switch (cable) {
-            case "light_lv_cable", "light_lv_twin_cable", "standard_lv_twin_cable" -> new Look(grey, paint);
-            case "standard_lv_cable" -> new Look(black, white);
-            case "heavy_lv_cable" -> new Look(black, hazard);
-            default -> new Look(red, paint);
+            case "light_lv_cable", "light_lv_twin_cable", "standard_lv_twin_cable" -> new Look(grey, paint, paint);
+            case "standard_lv_cable" -> new Look(black, white, paint);
+            case "heavy_lv_cable" -> new Look(black, hazard, BRASS);
+            default -> new Look(red, paint, BRASS);
         };
     }
+
+    private static final int BRASS = 0xC9A24A;
+    private static final int RUBBER = 0x1E1E20;
 
     private CableModel() {}
 
@@ -106,7 +113,7 @@ public final class CableModel {
         private final TextureAtlasSprite white;
         private final TextureAtlasSprite particle;
         private final ItemTransforms transforms;
-        private final Map<Long, List<BakedQuad>> cache = new ConcurrentHashMap<>();
+        private final Map<Key, List<BakedQuad>> cache = new ConcurrentHashMap<>();
         private @Nullable List<BakedQuad> item;
 
         Baked(CableGeometry.Section section, Look look, TextureAtlasSprite white, TextureAtlasSprite particle,
@@ -123,7 +130,7 @@ public final class CableModel {
             if (!(state.getBlock() instanceof CableBlock)) {
                 return data;
             }
-            return data.derive().with(NEIGHBOURS, CableBlock.neighbourKey(level, pos, state)).build();
+            return data.derive().with(NEIGHBOURS, CableBlock.neighbours(level, pos, state)).build();
         }
 
         @Override
@@ -135,18 +142,18 @@ public final class CableModel {
             if (state == null || !state.hasProperty(CableBlock.SURFACE)) {
                 if (item == null) {
                     int ns = (1 << Direction.NORTH.get3DDataValue()) | (1 << Direction.SOUTH.get3DDataValue());
-                    item = build(Direction.DOWN, ns, CableBlock.neighbours(0));
+                    item = build(Direction.DOWN, ns, NONE);
                 }
                 return item;
             }
-            Long key = data.get(NEIGHBOURS);
-            long neighbours = key == null ? 0 : key;
-            long cacheKey = ((long) net.minecraft.world.level.block.Block.getId(state) << 36) ^ neighbours;
-            return cache.computeIfAbsent(cacheKey, k -> build(state.getValue(CableBlock.SURFACE),
-                    CableBlock.mask(state), CableBlock.neighbours(neighbours)));
+            List<CableGeometry.Neighbour> neighbours = data.get(NEIGHBOURS);
+            Key key = new Key(state, neighbours == null ? NONE : neighbours);
+            return cache.computeIfAbsent(key, k -> build(state.getValue(CableBlock.SURFACE),
+                    CableBlock.mask(state), k.neighbours()));
         }
 
-        private List<BakedQuad> build(Direction surface, int mask, CableGeometry.Neighbour[] others) {
+        private List<BakedQuad> build(Direction surface, int mask, List<CableGeometry.Neighbour> neighbours) {
+            CableGeometry.Neighbour[] others = neighbours.toArray(CableGeometry.Neighbour[]::new);
             Mesh mesh = new Mesh(white);
             Vector3f core = CableGeometry.core(surface, section.ry());
             Vector3f normal = new Vector3f(-surface.getStepX(), -surface.getStepY(), -surface.getStepZ());
@@ -159,11 +166,27 @@ public final class CableModel {
             }
             for (CableGeometry.Arm arm : CableGeometry.arms(surface, section, mask, others)) {
                 mesh.tube(arm.path(), section, normal, look.jacket);
-                if (arm.straightInPlane()) {
+                if (arm.straightInPlane() && arm.gland() == null) {
                     mesh.prints(arm.path(), section, normal, look.mark);
+                }
+                if (arm.gland() != null) {
+                    gland(mesh, arm.gland());
                 }
             }
             return List.copyOf(mesh.quads);
+        }
+
+        /** Rubber boot over the jacket, hex nut, then the gland body against the device. */
+        private void gland(Mesh mesh, CableGeometry.Gland g) {
+            float r = Math.max(section.rx(), section.ry());
+            Vector3f d = g.dir();
+            Vector3f a = new Vector3f(g.start()).sub(new Vector3f(d).mul(0.9f));
+            Vector3f b = new Vector3f(g.start()).add(new Vector3f(d).mul(0.3f));
+            Vector3f c = new Vector3f(g.start()).add(new Vector3f(d).mul(1.2f));
+            Vector3f e = new Vector3f(g.start()).add(new Vector3f(d).mul(g.length()));
+            mesh.prism(a, b, section.rx() + 0.12f, section.ry() + 0.12f, r + 0.35f, RUBBER, 16);
+            mesh.prism(b, c, r + 0.75f, r + 0.75f, r + 0.75f, look.gland, 6);
+            mesh.prism(c, e, r + 0.45f, r + 0.45f, r + 0.45f, look.gland, 16);
         }
 
         @Override
@@ -362,6 +385,45 @@ public final class CableModel {
                     Vector3f b = ring[i][(j + 1) % seg];
                     Vector3f d = ring[i][(j + 2) % seg];
                     quad(new Vector3f[] {c, a, b, d}, new Vector3f[] {n, n, n, n}, rgb);
+                }
+            }
+        }
+
+        /**
+         * A capped frustum from a to b: the near end an rx by ry section (matching the cable, round or flat), the
+         * far end round with radius r1.
+         */
+        void prism(Vector3f a, Vector3f b, float rx, float ry, float r1, int rgb, int seg) {
+            Vector3f t = new Vector3f(b).sub(a).normalize();
+            Vector3f u = Math.abs(t.y) < 0.9f ? new Vector3f(0, 1, 0) : new Vector3f(1, 0, 0);
+            u.sub(new Vector3f(t).mul(u.dot(t))).normalize();
+            Vector3f v = new Vector3f(t).cross(u).normalize();
+            Vector3f[] ra = new Vector3f[seg];
+            Vector3f[] rb = new Vector3f[seg];
+            Vector3f[] na = new Vector3f[seg];
+            for (int j = 0; j < seg; j++) {
+                double ang = 2 * Math.PI * (j + 0.5) / seg;
+                float cs = (float) Math.cos(ang);
+                float sn = (float) Math.sin(ang);
+                ra[j] = new Vector3f(a).add(new Vector3f(v).mul(cs * rx)).add(new Vector3f(u).mul(sn * ry));
+                rb[j] = new Vector3f(b).add(new Vector3f(v).mul(cs * r1)).add(new Vector3f(u).mul(sn * r1));
+                na[j] = new Vector3f(v).mul(cs).add(new Vector3f(u).mul(sn)).normalize();
+            }
+            for (int j = 0; j < seg; j++) {
+                int k = (j + 1) % seg;
+                Vector3f[] n = seg <= 8 ? new Vector3f[] {new Vector3f(na[j]).add(na[k]), new Vector3f(na[j]).add(na[k]),
+                        new Vector3f(na[j]).add(na[k]), new Vector3f(na[j]).add(na[k])}
+                        : new Vector3f[] {na[j], na[k], na[k], na[j]};
+                quad(new Vector3f[] {ra[j], ra[k], rb[k], rb[j]}, n, rgb);
+            }
+            Vector3f back = new Vector3f(t).negate();
+            for (int end = 0; end < 2; end++) {
+                Vector3f[] ring = end == 0 ? ra : rb;
+                Vector3f c = end == 0 ? a : b;
+                Vector3f n = end == 0 ? back : t;
+                for (int j = 0; j < seg; j += 2) {
+                    quad(new Vector3f[] {c, ring[j], ring[(j + 1) % seg], ring[(j + 2) % seg]},
+                            new Vector3f[] {n, n, n, n}, rgb);
                 }
             }
         }

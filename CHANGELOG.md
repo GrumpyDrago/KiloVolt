@@ -15,6 +15,9 @@
   (clicking another cable carries on along its surface). Where a run meets a cable on another surface it bends
   into the corner, so cables can climb walls and cross ceilings. They're drawn as laid, printed jackets (flat for
   twin-and-earth) and their hitboxes follow the cable. Existing cables lie on the floor.
+- **Cables run into devices**: where a cable meets a device it reaches the device's actual surface, turns up to
+  its entry point and ends in a cable gland (nylon for light cables, brass for heavy and MV), or goes straight into
+  the junction box's glands and the FE outlet's sockets.
 - **Cable trays and catwalks** use the new models: ladder rungs (always across the cables, at turns too), side
   rails and posts, a grating deck, and modelled cables in each lane.
 - **Formed power stations are drawn as one machine**: once a gas turbine, steam plant, hydro plant, pumped-storage

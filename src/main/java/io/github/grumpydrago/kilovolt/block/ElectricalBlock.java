@@ -25,6 +25,19 @@ public interface ElectricalBlock {
     }
 
     /**
+     * Where a cable led into {@code side} of this block enters it, in pixels up from the block's bottom; NaN (the
+     * default) lets the cable pick a spot low on the face from the block's shape.
+     */
+    default float cableEntryHeight(BlockState state, Direction side) {
+        return Float.NaN;
+    }
+
+    /** Whether the model already has glands or sockets where cables enter, so a cable draws none of its own. */
+    default boolean hasCableEntries(BlockState state) {
+        return false;
+    }
+
+    /**
      * A bare or insulated conductor (cable, insulator) rather than a device terminal. Conductors join each other
      * whatever their class: an LV cable touching an energised MV one is a fault, and flashes over.
      */

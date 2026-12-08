@@ -753,5 +753,9 @@ final class ScreenshotScene {
 
     private static void set(ServerLevel level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, Block.UPDATE_ALL);
+        if (state.getBlock() instanceof io.github.grumpydrago.kilovolt.block.CableBlock) {
+            // join up to what's already there, as placing one by hand would
+            level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), Block.UPDATE_ALL);
+        }
     }
 }

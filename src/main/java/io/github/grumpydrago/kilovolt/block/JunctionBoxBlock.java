@@ -95,4 +95,15 @@ public class JunctionBoxBlock extends DeviceBlock {
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
+
+    /** Cable glands 7 px up on every side (see blender/batch7_cables.py). */
+    @Override
+    public float cableEntryHeight(BlockState state, net.minecraft.core.Direction side) {
+        return 7f;
+    }
+
+    @Override
+    public boolean hasCableEntries(BlockState state) {
+        return true;
+    }
 }

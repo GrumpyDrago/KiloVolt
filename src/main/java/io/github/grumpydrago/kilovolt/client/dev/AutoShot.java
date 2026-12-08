@@ -98,6 +98,8 @@ public final class AutoShot {
             new Shot("trench_conduit", new Vec3(11.5, 2.6, 12), new Vec3(5, 0, 6.5), false),
             new Shot("cables", new Vec3(5, 3.5, -13), new Vec3(3, 0, -6), false),
             new Shot("cables_walls", new Vec3(-12.5, 2.6, -1.5), new Vec3(-16.5, 1.6, -8), false),
+            new Shot("cable_entries", new Vec3(3.2, 1.5, -11.6), new Vec3(4.6, 0.3, -9), false),
+            new Shot("cable_entries_gen", new Vec3(2.6, 1.3, -11.2), new Vec3(1.0, 0.3, -9), false),
             new Shot("controllers", new Vec3(-15.5, 2.2, -19.5), new Vec3(-15.5, 0.5, -13.5), false),
             new Shot("cables_walls_close", new Vec3(-16.2, 1.4, -5.2), new Vec3(-17.5, 1.2, -8), false),
             new Shot("overhead", new Vec3(6, 2.5, 6), new Vec3(6, 4.5, 16), false),

@@ -14,19 +14,40 @@ import org.joml.Vector3f;
  * climb walls and cross ceilings without gaps.
  *
  * <p>Both cables compute the same crossing point on their shared face (see {@link #crossing}), so the two halves of a
- * joint always meet.
+ * joint always meet. An arm into a device runs up to the device's own surface (past any gap at the block edge),
+ * turns in at the device's entry point and ends in a cable gland there.
  */
 public final class CableGeometry {
     /** Cross-section: half width across the run, half thickness off the surface; flat = twin-and-earth. */
     public record Section(float rx, float ry, boolean flat) {}
 
-    /** One arm: a polyline (px) from the core to the side it connects through. */
-    public record Arm(Direction side, List<Vector3f> path, boolean straightInPlane) {}
+    /** A cable gland: from {@code start} along {@code dir} to the device's surface. */
+    public record Gland(Vector3f start, Vector3f dir, float length) {}
 
-    /** What lies beyond a connected side: a cable on some surface, or anything else (null surface). */
-    public record Neighbour(@Nullable Direction surface, float ry) {
-        public static final Neighbour OTHER = new Neighbour(null, 0);
+    /** One arm: a polyline (px) from the core to the side it connects through, and its gland if it has one. */
+    public record Arm(Direction side, List<Vector3f> path, boolean straightInPlane, @Nullable Gland gland) {}
+
+    /**
+     * What lies beyond a connected side: a cable on some surface; a device, with how far its surface sits back
+     * from the block edge ({@code inset}, px), where cables enter it ({@code entry}, px in this block's frame; the
+     * coordinate along the side's axis is unused) and whether it has its own glands; or nothing known.
+     */
+    public record Neighbour(@Nullable Direction surface, float ry, boolean device, float inset,
+                            @Nullable Vector3f entry, boolean ownGland) {
+        public static final Neighbour OTHER = new Neighbour(null, 0, false, 0, null, false);
+
+        public static Neighbour cable(Direction surface, float ry) {
+            return new Neighbour(surface, ry, false, 0, null, false);
+        }
+
+        public static Neighbour device(float inset, Vector3f entry, boolean ownGland) {
+            return new Neighbour(null, 0, true, inset, entry, ownGland);
+        }
     }
+
+    /** Nut, body and boot of a gland, px. */
+    public static final float GLAND_LENGTH = 2.2f;
+    private static final float APPROACH = 3.0f;
 
     private static final float LIFT = 0.02f;
     private static final float FILLET = 2.0f;
@@ -98,6 +119,10 @@ public final class CableGeometry {
                 continue;
             }
             Neighbour other = others[side.get3DDataValue()];
+            if (other.device() && other.entry() != null) {
+                out.add(deviceArm(k, surface, side, other));
+                continue;
+            }
             Vector3f x = crossing(surface, section.ry(), side, other);
             // Legs: across the run first (towards a wall the neighbour lies on), then along it, then off the surface.
             List<Vector3f> corners = new ArrayList<>();
@@ -116,9 +141,46 @@ public final class CableGeometry {
             }
             boolean straight = corners.size() == 2 && side.getAxis() != surface.getAxis();
             out.add(new Arm(side, straight ? laid(corners.get(0), corners.get(1), surface, side) : fillet(corners),
-                    straight));
+                    straight, null));
         }
         return out;
+    }
+
+    /**
+     * An arm into a device: along the surface towards it, across to the entry point (along the device's face
+     * first, then off the cable's surface), and straight in to a gland on the device's own surface.
+     */
+    private static Arm deviceArm(Vector3f k, Direction surface, Direction side, Neighbour other) {
+        int da = axis(side);
+        int sa = axis(surface);
+        float sgn = side.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1 : -1;
+        float face = sgn > 0 ? 16 + other.inset() : -other.inset();
+        float glandStart = other.ownGland() ? face : face - sgn * GLAND_LENGTH;
+        float approach = glandStart - sgn * APPROACH;
+        if (sgn * (approach - k.get(da)) < 0.5f) {
+            approach = k.get(da) + sgn * Math.min(0.5f, Math.abs(glandStart - k.get(da)) / 2);
+        }
+        Vector3f target = new Vector3f(other.entry());
+        target.setComponent(da, glandStart);
+        List<Vector3f> corners = new ArrayList<>();
+        corners.add(new Vector3f(k));
+        Vector3f p = new Vector3f(k);
+        Vector3f ap = new Vector3f(target);
+        ap.setComponent(da, approach);
+        p = step(corners, p, da, ap);
+        for (int a = 0; a < 3; a++) {
+            if (a != da && a != sa) {
+                p = step(corners, p, a, ap);
+            }
+        }
+        if (sa != da) {
+            p = step(corners, p, sa, ap);
+        }
+        step(corners, p, da, target);
+        Vector3f dir = new Vector3f(side.getStepX(), side.getStepY(), side.getStepZ());
+        Gland gland = other.ownGland() ? null : new Gland(target, dir, GLAND_LENGTH);
+        boolean straight = corners.size() == 2 && side.getAxis() != surface.getAxis();
+        return new Arm(side, fillet(corners), straight, gland);
     }
 
     private static Vector3f step(List<Vector3f> corners, Vector3f p, int a, Vector3f target) {

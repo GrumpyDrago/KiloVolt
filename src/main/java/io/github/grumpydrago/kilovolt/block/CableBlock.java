@@ -40,8 +40,10 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
     /** Half the cable thickness in pixels (1/16 block), for the old centred shape; see {@link #section()}. */
     private final int radius;
     private final CableGeometry.Section section;
-    /** Shapes by state and neighbour key (see {@link #neighbourKey}); read-only values, safe from any thread. */
-    private final Map<Long, VoxelShape> shapes = new ConcurrentHashMap<>();
+    /** Shapes by state and neighbours (see {@link #neighbours}); read-only values, safe from any thread. */
+    private final Map<ShapeKey, VoxelShape> shapes = new ConcurrentHashMap<>();
+
+    private record ShapeKey(BlockState state, List<CableGeometry.Neighbour> neighbours) {}
 
     public CableBlock(CableSpec spec, int radius, Properties properties) {
         super(properties);
@@ -71,23 +73,66 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
     }
 
     /**
-     * What lies beyond each connected side, packed 6 bits a side: 0 = not a cable, else 1 + surface * 6 + cable
-     * type. Enough to rebuild {@link #neighbours} without the level.
+     * What lies beyond each side (indexed by {@code Direction.get3DDataValue()}): for connected sides, the cable
+     * there and the surface it lies on, or the device there with where its surface is and where cables enter it.
+     * Values are rounded to half pixels so equal layouts share a cached mesh and shape.
      */
-    public static long neighbourKey(BlockGetter level, BlockPos pos, BlockState state) {
-        long key = 0;
+    public static List<CableGeometry.Neighbour> neighbours(BlockGetter level, BlockPos pos, BlockState state) {
+        CableGeometry.Neighbour[] out = new CableGeometry.Neighbour[6];
+        Direction surface = state.hasProperty(SURFACE) ? state.getValue(SURFACE) : Direction.DOWN;
         for (Direction d : Direction.values()) {
-            if (!state.getValue(PROPERTIES.get(d))) {
+            out[d.get3DDataValue()] = CableGeometry.Neighbour.OTHER;
+            if (!state.hasProperty(PROPERTIES.get(d)) || !state.getValue(PROPERTIES.get(d))) {
                 continue;
             }
-            BlockState next = level.getBlockState(pos.relative(d));
+            BlockPos at = pos.relative(d);
+            BlockState next = level.getBlockState(at);
             if (next.getBlock() instanceof CableBlock other && next.hasProperty(SURFACE)) {
-                int type = other.typeIndex();
-                long code = 1 + next.getValue(SURFACE).get3DDataValue() * 6L + type;
-                key |= code << (6 * d.get3DDataValue());
+                out[d.get3DDataValue()] = CableGeometry.Neighbour.cable(next.getValue(SURFACE), other.section.ry());
+            } else if (next.getBlock() instanceof ElectricalBlock device) {
+                out[d.get3DDataValue()] = deviceEntry(level, at, next, device, d, surface, state);
             }
         }
-        return key;
+        return List.of(out);
+    }
+
+    /** Where a cable on {@code surface} running out through {@code side} enters the device there. */
+    private static CableGeometry.Neighbour deviceEntry(BlockGetter level, BlockPos at, BlockState next,
+                                                       ElectricalBlock device, Direction side, Direction surface,
+                                                       BlockState cable) {
+        VoxelShape shape = next.getShape(level, at);
+        if (shape.isEmpty()) {
+            shape = Shapes.block();
+        }
+        Direction.Axis axis = side.getAxis();
+        float inset = side.getAxisDirection() == Direction.AxisDirection.POSITIVE
+                ? (float) shape.min(axis) * 16 : 16 - (float) shape.max(axis) * 16;
+        inset = half(Math.max(0, Math.min(8, inset)));
+        float ry = cable.getBlock() instanceof CableBlock c ? c.section.ry() : 1;
+        Vector3f entry = new Vector3f(8, 8, 8);
+        for (Direction.Axis a : Direction.Axis.values()) {
+            if (a == axis) {
+                continue;
+            }
+            float lo = (float) shape.min(a) * 16;
+            float hi = (float) shape.max(a) * 16;
+            float v;
+            if (a == Direction.Axis.Y) {
+                v = device.cableEntryHeight(next, side.getOpposite());
+                if (Float.isNaN(v)) { // low on the face (high for a ceiling cable), clear of the bottom edge
+                    float in = Math.min(4.5f, (hi - lo) / 2);
+                    v = surface == Direction.UP ? hi - in : lo + in;
+                }
+            } else {
+                v = (lo + hi) / 2;
+            }
+            entry.setComponent(a.ordinal(), half(Math.max(ry + 0.2f, Math.min(16 - ry - 0.2f, v))));
+        }
+        return CableGeometry.Neighbour.device(inset, entry, device.hasCableEntries(next));
+    }
+
+    private static float half(float px) {
+        return Math.round(px * 2) / 2f;
     }
 
     private int typeIndex = -1;
@@ -99,24 +144,6 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
             typeIndex = Math.max(0, all.indexOf(this));
         }
         return typeIndex;
-    }
-
-    public static CableGeometry.Neighbour[] neighbours(long key) {
-        CableGeometry.Neighbour[] out = new CableGeometry.Neighbour[6];
-        List<CableBlock> types = io.github.grumpydrago.kilovolt.registry.KVBlocks.CABLES.stream().map(b -> b.get())
-                .toList();
-        for (int i = 0; i < 6; i++) {
-            int code = (int) ((key >>> (6 * i)) & 63);
-            if (code == 0) {
-                out[i] = CableGeometry.Neighbour.OTHER;
-            } else {
-                int surface = (code - 1) / 6;
-                int type = (code - 1) % 6;
-                float ry = type < types.size() ? types.get(type).section.ry() : 1f;
-                out[i] = new CableGeometry.Neighbour(Direction.from3DDataValue(surface), ry);
-            }
-        }
-        return out;
     }
 
     public CableSpec spec() {
@@ -192,23 +219,23 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        long key = neighbourKey(level, pos, state);
-        long cacheKey = ((long) Block.getId(state) << 36) ^ key;
-        VoxelShape shape = shapes.get(cacheKey);
+        ShapeKey key = new ShapeKey(state, neighbours(level, pos, state));
+        VoxelShape shape = shapes.get(key);
         if (shape == null) {
-            shape = buildShape(state, key);
-            shapes.put(cacheKey, shape);
+            shape = buildShape(state, key.neighbours());
+            shapes.put(key, shape);
         }
         return shape;
     }
 
     /** Boxes along the core and each arm's path (each leg of a bend boxed on its own). */
-    private VoxelShape buildShape(BlockState state, long key) {
+    private VoxelShape buildShape(BlockState state, List<CableGeometry.Neighbour> neighbours) {
         Direction surface = state.getValue(SURFACE);
         float r = Math.max(section.rx(), section.ry());
         Vector3f k = CableGeometry.core(surface, section.ry());
         VoxelShape shape = box(k, k, r);
-        for (CableGeometry.Arm arm : CableGeometry.arms(surface, section, mask(state), neighbours(key))) {
+        for (CableGeometry.Arm arm : CableGeometry.arms(surface, section, mask(state),
+                neighbours.toArray(CableGeometry.Neighbour[]::new))) {
             List<Vector3f> path = arm.path();
             // a box per few samples keeps bends tight without hundreds of boxes
             int stride = Math.max(1, path.size() / 4);
@@ -220,6 +247,12 @@ public class CableBlock extends Block implements EntityBlock, ElectricalBlock {
     }
 
     private static VoxelShape box(Vector3f a, Vector3f b, float r) {
+        double x0 = clamp(Math.min(a.x, b.x) - r), x1 = clamp(Math.max(a.x, b.x) + r);
+        double y0 = clamp(Math.min(a.y, b.y) - r), y1 = clamp(Math.max(a.y, b.y) + r);
+        double z0 = clamp(Math.min(a.z, b.z) - r), z1 = clamp(Math.max(a.z, b.z) + r);
+        if (x1 - x0 < 1e-4 || y1 - y0 < 1e-4 || z1 - z0 < 1e-4) {
+            return Shapes.empty(); // wholly in the next block (the run into a device)
+        }
         return Shapes.box(clamp(Math.min(a.x, b.x) - r), clamp(Math.min(a.y, b.y) - r), clamp(Math.min(a.z, b.z) - r),
                 clamp(Math.max(a.x, b.x) + r), clamp(Math.max(a.y, b.y) + r), clamp(Math.max(a.z, b.z) + r));
     }
