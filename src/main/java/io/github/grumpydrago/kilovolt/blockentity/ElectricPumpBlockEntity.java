@@ -8,7 +8,6 @@ import io.github.grumpydrago.kilovolt.grid.Units;
 import io.github.grumpydrago.kilovolt.registry.KVBlockEntities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -17,9 +16,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
@@ -34,6 +31,7 @@ public class ElectricPumpBlockEntity extends ElectricalBlockEntity implements Se
     public static final int MB_PER_TICK = 100;
     public static final int CAPACITY_MB = 4_000;
     static final int PUSH_MB = 250;
+    private @org.jetbrains.annotations.Nullable FluidNeighbours neighbours;
 
     private final FluidTank tank = new FluidTank(CAPACITY_MB) {
         @Override
@@ -117,17 +115,11 @@ public class ElectricPumpBlockEntity extends ElectricalBlockEntity implements Se
         }
         motor.tick(running, drawn / RATED_WATTS);
         grid.setDemand(worldPosition, running ? RATED_WATTS * motor.factor(INRUSH_MULTIPLE) : 0);
-        for (Direction side : Direction.values()) {
-            if (side == Direction.DOWN || tank.isEmpty()) {
-                continue;
+        if (!tank.isEmpty()) {
+            if (neighbours == null) {
+                neighbours = new FluidNeighbours(worldPosition);
             }
-            BlockPos there = worldPosition.relative(side);
-            if (level.isLoaded(there)) {
-                IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, there, side.getOpposite());
-                if (target != null) {
-                    FluidUtil.tryFluidTransfer(target, tank, PUSH_MB, true);
-                }
-            }
+            neighbours.push(level, tank, PUSH_MB, true, null);
         }
     }
 

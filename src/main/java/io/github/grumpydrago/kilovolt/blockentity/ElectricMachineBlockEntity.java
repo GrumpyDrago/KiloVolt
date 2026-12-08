@@ -17,7 +17,6 @@ import java.util.List;
 import java.util.Optional;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,10 +32,8 @@ import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
 import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -55,6 +52,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
         MachineHost {
     /** Output fluid pushed into each neighbour per tick, mB. */
     static final int PUSH_MB = 250;
+    private @Nullable FluidNeighbours neighbours;
 
     private final ElectricRecipe.Machine machine;
     private ItemStackHandler items = newItems();
@@ -473,19 +471,10 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     /** Offers the output tank's fluid to every fluid handler around it. */
     private void pushFluid(ServerLevel level) {
-        for (Direction side : Direction.values()) {
-            if (outputTank.isEmpty()) {
-                return;
-            }
-            BlockPos there = worldPosition.relative(side);
-            if (!level.isLoaded(there)) {
-                continue;
-            }
-            IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, there, side.getOpposite());
-            if (target != null && target != fluids) {
-                FluidUtil.tryFluidTransfer(target, outputTank, PUSH_MB, true);
-            }
+        if (neighbours == null) {
+            neighbours = new FluidNeighbours(worldPosition);
         }
+        neighbours.push(level, outputTank, PUSH_MB, false, fluids);
     }
 
     private static final double TICK_SECONDS = 0.05;

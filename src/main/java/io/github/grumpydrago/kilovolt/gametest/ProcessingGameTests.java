@@ -95,6 +95,22 @@ public final class ProcessingGameTests {
                 .thenSucceed();
     }
 
+    /** An electric pump on a water source pushes what it pumps into the machine beside it (not down into the water). */
+    @GameTest(template = ROW, timeoutTicks = 400)
+    public static void pumpFillsTheMachineBesideIt(GameTestHelper h) {
+        h.setBlock(at(0), KVBlocks.CREATIVE_GENERATOR.get());
+        h.setBlock(at(1), KVBlocks.HEAVY_LV_CABLE.get());
+        h.setBlock(new BlockPos(2, 0, 1), Blocks.WATER);
+        h.setBlock(at(2), KVBlocks.ELECTRIC_PUMP.get());
+        h.setBlock(at(3), KVBlocks.FLOTATION_CELL.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        ElectricMachineBlockEntity cell = h.getBlockEntity(at(3));
+        h.startSequence()
+                .thenWaitUntil(() -> h.assertTrue(cell.inputTank().getFluidAmount() >= 1000,
+                        "the cell is filling: " + cell.inputTank().getFluidAmount() + " mB"))
+                .thenExecute(() -> h.assertTrue(cell.inputTank().getFluid().is(Fluids.WATER), "with water"))
+                .thenSucceed();
+    }
+
     /** The induction furnace runs plain furnace recipes: raw iron to an ingot in 5 s at 10 kW. */
     @GameTest(template = ROW, timeoutTicks = 300)
     public static void inductionFurnaceSmeltsAnything(GameTestHelper h) {
