@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:caustic_soda"
+    },
+    "N": {
+      "tag": "c:ingots/nickel"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "SNS",
+    "CQC",
+    "SNS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:fuel_cell"
+  }
+}

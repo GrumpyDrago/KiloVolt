@@ -822,6 +822,24 @@ final class KVRecipes extends RecipeProvider {
                 "CKC", "CFC", "III", 'C', KVItems.COPPER_COIL.get(), 'F', Items.FURNACE);
         machine(out, KVItems.WIRE_DRAWING_MACHINE.get(), Machine.WIRE_DRAWING_MACHINE, Tags.Items.INGOTS_IRON,
                 "IKI", "BPB", "III", 'B', Items.IRON_BARS, 'P', Items.PISTON);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FUEL_CELL.get())
+                .pattern("SNS").pattern("CQC").pattern("SNS")
+                .define('S', KVTags.Items.PLATES_STEEL).define('N', KVTags.Items.INGOTS_NICKEL)
+                .define('C', KVItems.CAUSTIC_SODA.get()).define('Q', KVTags.Items.CIRCUITS)
+                .unlockedBy("has_nickel", has(KVTags.Items.INGOTS_NICKEL)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.POLE_RECLOSER.get())
+                .pattern("B B").pattern("SRS").pattern(" Q ")
+                .define('B', KVItems.MV_INSULATOR.get()).define('S', KVTags.Items.PLATES_STEEL)
+                .define('R', KVItems.MV_CIRCUIT_BREAKER.get()).define('Q', KVTags.Items.CIRCUITS)
+                .unlockedBy("has_mv_breaker", has(KVItems.MV_CIRCUIT_BREAKER.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.DROPOUT_FUSE.get())
+                .pattern("P").pattern("F").pattern("I")
+                .define('P', KVItems.PORCELAIN_INSULATOR.get()).define('F', KVItems.FUSE.get())
+                .define('I', Tags.Items.INGOTS_IRON)
+                .unlockedBy("has_insulator", has(KVItems.PORCELAIN_INSULATOR.get())).save(out);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, KVItems.FAULT_INDICATOR.get(), 2)
+                .requires(Items.REDSTONE_TORCH).requires(KVItems.COPPER_COIL.get()).requires(Tags.Items.NUGGETS_IRON)
+                .unlockedBy("has_coil", has(KVItems.COPPER_COIL.get())).save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.DRILLING_RIG.get())
                 .pattern("SQS").pattern("PCP").pattern("SKS")
                 .define('S', KVTags.Items.INGOTS_STEEL).define('Q', KVTags.Items.CIRCUITS).define('P', Items.PISTON)

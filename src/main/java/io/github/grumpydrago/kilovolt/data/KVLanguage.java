@@ -16,6 +16,7 @@ final class KVLanguage extends LanguageProvider {
         add("itemGroup.kilovolt", "KiloVolt");
         lighting();
         drillingRig();
+        poleGear();
 
         add(KVBlocks.LIGHT_LV_CABLE.get(), "Light LV Cable");
         add(KVBlocks.STANDARD_LV_CABLE.get(), "Standard LV Cable");
@@ -812,6 +813,35 @@ final class KVLanguage extends LanguageProvider {
         add("message.kilovolt.photocell.night", "Night (sky light %s): closed");
         add("tooltip.kilovolt.light_switch.0", "In-line: right-click to switch the lights after it");
         add("tooltip.kilovolt.photocell_switch.0", "In-line: closes at dusk, opens at dawn");
+    }
+
+    private void poleGear() {
+        add(KVBlocks.FUEL_CELL.get(), "Fuel Cell");
+        add("tooltip.kilovolt.generator.fuel_cell",
+                "Alkaline fuel cell: hydrogen in (bucket or pipe), water out; 45-60 % efficient");
+        add("readout.kilovolt.gen.fuel_cell", "%s efficient, %s B hydrogen (%s at this load), stack %s warm");
+        add("readout.kilovolt.gen.no_hydrogen", "No hydrogen");
+        add("message.kilovolt.fuel_cell.not_hydrogen", "It runs on hydrogen only");
+        add(KVBlocks.POLE_RECLOSER.get(), "Pole-Mounted Recloser");
+        add("tooltip.kilovolt.pole_recloser.0",
+                "MV breaker that closes again by itself after a trip: 1 s, 5 s, 15 s, then locks out");
+        add("tooltip.kilovolt.pole_recloser.1", "Right-click: open / close. Sneak-right-click: relay setting");
+        add("message.kilovolt.recloser.setting", "Relay set to %s");
+        add("readout.kilovolt.recloser.lockout", "Locked out: close it by hand");
+        add("readout.kilovolt.recloser.reclosing", "Reclosing in %s (trip %s)");
+        add("readout.kilovolt.recloser.shots", "Trips in this sequence: %s");
+        add(KVBlocks.DROPOUT_FUSE.get(), "Drop-Out Fuse");
+        add("tooltip.kilovolt.dropout_fuse.0", "MV fuse cutout: the carrier drops when the fuse link blows");
+        add("tooltip.kilovolt.dropout_fuse.1",
+                "Right-click with a fuse to re-fuse it. Don't pull it under load: it draws an arc");
+        add(KVBlocks.FAULT_INDICATOR.get(), "Fault Passage Indicator");
+        add("tooltip.kilovolt.fault_indicator.0",
+                "Clip it to an insulator or cable: shows red after a fault current passed it and the line went dead");
+        add("tooltip.kilovolt.fault_indicator.1",
+                "Resets after a minute back on. Right-click: setting. Sneak-right-click: reset. Comparator: 15 when red");
+        add("message.kilovolt.fault_indicator.fault", "FAULT PASSED");
+        add("message.kilovolt.fault_indicator.normal", "Normal");
+        add("message.kilovolt.fault_indicator.info", "(trips at %s, now %s)");
     }
 
     private void drillingRig() {

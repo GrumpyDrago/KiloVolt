@@ -155,6 +155,21 @@ public final class KVBlocks {
     public static final DeferredBlock<InlineDeviceBlock> PHOTOCELL_SWITCH = inline("photocell_switch",
             InlineDeviceBlock.Type.PHOTOCELL, MapColor.COLOR_GRAY);
 
+    // ---- Pole gear ----
+    /** Auto-recloser: an MV breaker that closes again by itself after a trip, up to three times. */
+    public static final DeferredBlock<InlineDeviceBlock> POLE_RECLOSER = inline("pole_recloser",
+            InlineDeviceBlock.Type.RECLOSER, VoltageClass.MV, MapColor.COLOR_GRAY);
+    /** Drop-out (expulsion) fuse: an MV fuse whose carrier swings down when it blows. */
+    public static final DeferredBlock<InlineDeviceBlock> DROPOUT_FUSE = inline("dropout_fuse",
+            InlineDeviceBlock.Type.FUSE, VoltageClass.MV, MapColor.TERRACOTTA_BROWN);
+    /** Fault passage indicator: clipped to a line or cable, it flags a fault that passed through it. */
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.FaultIndicatorBlock> FAULT_INDICATOR =
+            BLOCKS.register("fault_indicator", () -> new io.github.grumpydrago.kilovolt.block.FaultIndicatorBlock(
+                    BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.8f, 3f)
+                            .sound(SoundType.METAL).noOcclusion()
+                            .lightLevel(s -> s.getValue(io.github.grumpydrago.kilovolt.block.FaultIndicatorBlock.FAULT)
+                                    ? 6 : 0), KVBlockEntities.FAULT_INDICATOR));
+
     // ---- Phase 5: transformers and transmission ----
     public static final DeferredBlock<ConnectorBlock> MV_INSULATOR = connector("mv_insulator", VoltageClass.MV,
             MapColor.TERRACOTTA_BROWN);
@@ -247,8 +262,10 @@ public final class KVBlocks {
                     .lightLevel(s -> s.getValue(GeneratorBlock.ACTIVE) ? 11 : 0), KVBlockEntities.BIOMASS_GENERATOR);
     public static final DeferredBlock<GeneratorBlock> DIESEL_GENERATOR = generator("diesel_generator",
             GeneratorBlock.Kind.DIESEL, device().mapColor(MapColor.COLOR_YELLOW), KVBlockEntities.DIESEL_GENERATOR);
+    public static final DeferredBlock<GeneratorBlock> FUEL_CELL = generator("fuel_cell",
+            GeneratorBlock.Kind.FUEL_CELL, device().mapColor(MapColor.COLOR_LIGHT_BLUE), KVBlockEntities.FUEL_CELL);
     public static final List<DeferredBlock<GeneratorBlock>> GENERATORS = List.of(SOLAR_INVERTER, WIND_TURBINE,
-            MICRO_HYDRO_TURBINE, GEOTHERMAL_GENERATOR, BIOMASS_GENERATOR, DIESEL_GENERATOR);
+            MICRO_HYDRO_TURBINE, GEOTHERMAL_GENERATOR, BIOMASS_GENERATOR, DIESEL_GENERATOR, FUEL_CELL);
 
     // ---- Phase 8: multiblock power stations ----
     public static final DeferredBlock<Block> BOILER_CASING = casing("boiler_casing", MapColor.COLOR_GRAY);

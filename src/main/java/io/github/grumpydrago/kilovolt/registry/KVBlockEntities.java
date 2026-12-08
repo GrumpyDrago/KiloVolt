@@ -93,7 +93,7 @@ public final class KVBlockEntities {
     public static final Supplier<BlockEntityType<InlineDeviceBlockEntity>> INLINE_DEVICE =
             BLOCK_ENTITIES.register("inline_device", () -> BlockEntityType.Builder.of(InlineDeviceBlockEntity::new,
                     java.util.stream.Stream.concat(KVBlocks.INLINE_DEVICES.stream(), java.util.stream.Stream.of(
-                            KVBlocks.LIGHT_SWITCH, KVBlocks.PHOTOCELL_SWITCH)).map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            KVBlocks.LIGHT_SWITCH, KVBlocks.PHOTOCELL_SWITCH, KVBlocks.POLE_RECLOSER, KVBlocks.DROPOUT_FUSE)).map(b -> (net.minecraft.world.level.block.Block) b.get())
                             .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
 
     @SuppressWarnings("DataFlowIssue")
@@ -112,6 +112,16 @@ public final class KVBlockEntities {
             EMERGENCY_LIGHT = BLOCK_ENTITIES.register("emergency_light", () -> BlockEntityType.Builder.of(
                     io.github.grumpydrago.kilovolt.blockentity.EmergencyLightBlockEntity::new,
                     KVBlocks.EMERGENCY_LIGHT.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.FuelCellBlockEntity>>
+            FUEL_CELL = BLOCK_ENTITIES.register("fuel_cell", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.FuelCellBlockEntity::new,
+                    KVBlocks.FUEL_CELL.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.FaultIndicatorBlockEntity>>
+            FAULT_INDICATOR = BLOCK_ENTITIES.register("fault_indicator", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.FaultIndicatorBlockEntity::new,
+                    KVBlocks.FAULT_INDICATOR.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.DrillingRigBlockEntity>>
             DRILLING_RIG = BLOCK_ENTITIES.register("drilling_rig", () -> BlockEntityType.Builder.of(
@@ -255,6 +265,8 @@ public final class KVBlockEntities {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FUEL_INTAKE.get(),
                 (be, side) -> fillOnly(be.tank()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, LARGE_ARC_FURNACE.get(), (be, side) -> be.io());
+        // Fuel cell: hydrogen in, water out.
+        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FUEL_CELL.get(), (be, side) -> be.fluids());
         // Drilling rig: bits go in, spoil comes out.
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DRILLING_RIG.get(), (be, side) -> be.io());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),

@@ -43,6 +43,11 @@ simply asks the background thread for the answer to the mods power calculations 
   draw at 0.5 power factor, LEDs hold their light until the driver drops out, and sodium lamps take a minute to warm up
   and must cool before they relight after a dip. Lamps wear while lit (`bulbLifeScale`). Floodlights and street lights
   light where their beam lands
+- **Fuel Cell** (10 kW alkaline): hydrogen in, electricity and water out, 45-60 % efficient; with the electrolyser it
+  stores energy as hydrogen
+- **Pole gear**: a **Pole-Mounted Recloser** (an MV breaker that closes again after 1 s, 5 s and 15 s, then locks out),
+  a **Drop-Out Fuse** (the carrier drops when it blows) and a **Fault Passage Indicator** (shows red after a fault
+  passed it), so a lightning strike on a line costs a blink rather than a blackout
 - **Drilling Rig**: a 15 kW three-phase machine that drills out a square under it down to bedrock (quarry or
   ores-only), with steel or diamond drill bits, upgrades and motor inrush
 - **Transformers**: Pole-Mount and Pad-Mount (11 kV / 230 V, 50 kVA and 500 kVA, off-circuit taps ±5 %) and the

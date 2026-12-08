@@ -1,0 +1,56 @@
+{
+  "variants": {
+    "facing=down,fault=false": {
+      "model": "kilovolt:block/fault_indicator",
+      "x": 180
+    },
+    "facing=down,fault=true": {
+      "model": "kilovolt:block/fault_indicator_fault",
+      "x": 180
+    },
+    "facing=east,fault=false": {
+      "model": "kilovolt:block/fault_indicator",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,fault=true": {
+      "model": "kilovolt:block/fault_indicator_fault",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,fault=false": {
+      "model": "kilovolt:block/fault_indicator",
+      "x": 90
+    },
+    "facing=north,fault=true": {
+      "model": "kilovolt:block/fault_indicator_fault",
+      "x": 90
+    },
+    "facing=south,fault=false": {
+      "model": "kilovolt:block/fault_indicator",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,fault=true": {
+      "model": "kilovolt:block/fault_indicator_fault",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,fault=false": {
+      "model": "kilovolt:block/fault_indicator"
+    },
+    "facing=up,fault=true": {
+      "model": "kilovolt:block/fault_indicator_fault"
+    },
+    "facing=west,fault=false": {
+      "model": "kilovolt:block/fault_indicator",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,fault=true": {
+      "model": "kilovolt:block/fault_indicator_fault",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

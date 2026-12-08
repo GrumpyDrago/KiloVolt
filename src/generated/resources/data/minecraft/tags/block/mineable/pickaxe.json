@@ -108,6 +108,10 @@
     "kilovolt:emergency_light",
     "kilovolt:light_switch",
     "kilovolt:photocell_switch",
-    "kilovolt:drilling_rig"
+    "kilovolt:drilling_rig",
+    "kilovolt:fuel_cell",
+    "kilovolt:pole_recloser",
+    "kilovolt:dropout_fuse",
+    "kilovolt:fault_indicator"
   ]
 }

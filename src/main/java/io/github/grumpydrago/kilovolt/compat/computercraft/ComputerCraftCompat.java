@@ -20,8 +20,8 @@ public final class ComputerCraftCompat {
             KVBlockEntities.INVERTER, KVBlockEntities.UPS, KVBlockEntities.ATS, KVBlockEntities.SOLAR_INVERTER,
             KVBlockEntities.CHARGE_CONTROLLER, KVBlockEntities.WIND_TURBINE, KVBlockEntities.MICRO_HYDRO,
             KVBlockEntities.GEOTHERMAL, KVBlockEntities.BIOMASS_GENERATOR, KVBlockEntities.DIESEL_GENERATOR,
-            KVBlockEntities.RESISTIVE_HEATER,
-            KVBlockEntities.LAMP);
+            KVBlockEntities.RESISTIVE_HEATER, KVBlockEntities.FUEL_CELL,
+            KVBlockEntities.LAMP, KVBlockEntities.DRILLING_RIG);
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         register(event, KVBlockEntities.GRID_MONITOR, Scada.PointType.GRID_MONITOR);

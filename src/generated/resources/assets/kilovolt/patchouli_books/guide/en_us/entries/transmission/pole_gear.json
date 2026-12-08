@@ -1,0 +1,23 @@
+{
+  "category": "kilovolt:transmission",
+  "icon": "kilovolt:pole_recloser",
+  "name": "book.kilovolt.guide.transmission.pole_gear",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:pole_recloser",
+      "text": "book.kilovolt.guide.transmission.pole_gear.0.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:dropout_fuse",
+      "text": "book.kilovolt.guide.transmission.pole_gear.1.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:fault_indicator",
+      "text": "book.kilovolt.guide.transmission.pole_gear.2.text"
+    }
+  ],
+  "sortnum": 1
+}

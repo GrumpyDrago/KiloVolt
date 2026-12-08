@@ -51,7 +51,9 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
         /** Burns furnace fuel; grid-forming, so it can run an island on its own. */
         BIOMASS(5_000, false),
         /** Burns liquid fuel from any mod (see {@code kilovolt:liquid_fuels}); grid-forming. */
-        DIESEL(20_000, false);
+        DIESEL(20_000, false),
+        /** Alkaline fuel cell on hydrogen; grid-forming through its own inverter. */
+        FUEL_CELL(10_000, false);
 
         public final double ratedWatts;
         /** AC only on the front face (else on every face). */
@@ -68,7 +70,7 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
 
         /** Holds its own island up (a fuelled engine set) rather than following one. */
         public boolean forming() {
-            return this == BIOMASS || this == DIESEL;
+            return this == BIOMASS || this == DIESEL || this == FUEL_CELL;
         }
     }
 
@@ -118,6 +120,22 @@ public class GeneratorBlock extends TickingEntityBlock implements ElectricalBloc
                     gen.setChanged();
                 }
                 player.displayClientMessage(gen.statusMessage(), true);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (kind == Kind.FUEL_CELL && level.getBlockEntity(pos)
+                instanceof io.github.grumpydrago.kilovolt.blockentity.FuelCellBlockEntity cell
+                && stack.getCapability(net.neoforged.neoforge.capabilities.Capabilities.FluidHandler.ITEM) != null) {
+            // Buckets: hydrogen in, or water out with an empty one.
+            if (net.neoforged.neoforge.fluids.FluidUtil.interactWithFluidHandler(player, hand, cell.fluids())) {
+                if (!level.isClientSide) {
+                    player.displayClientMessage(cell.statusMessage(), true);
+                }
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
+            if (!level.isClientSide) {
+                player.displayClientMessage(Component.translatable("message.kilovolt.fuel_cell.not_hydrogen")
+                        .withStyle(ChatFormatting.RED), true);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }

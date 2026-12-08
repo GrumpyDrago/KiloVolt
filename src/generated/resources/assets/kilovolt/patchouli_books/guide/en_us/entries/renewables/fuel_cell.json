@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:renewables",
+  "icon": "kilovolt:fuel_cell",
+  "name": "book.kilovolt.guide.renewables.fuel_cell",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:fuel_cell",
+      "text": "book.kilovolt.guide.renewables.fuel_cell.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.renewables.fuel_cell.1.text",
+      "title": "book.kilovolt.guide.renewables.fuel_cell.1.title"
+    }
+  ],
+  "sortnum": 1
+}

@@ -918,6 +918,7 @@ final class KVBlockStates extends BlockStateProvider {
                         io.github.grumpydrago.kilovolt.block.DrillingRigBlock.FACING))).build());
         simpleBlockItem(KVBlocks.DRILLING_RIG.get(), rigModel);
 
+        poleGear();
         // The beam has no model (invisible).
         getVariantBuilder(KVBlocks.LIGHT_BEAM.get()).forAllStates(state -> ConfiguredModel.builder()
                 .modelFile(models().getExistingFile(mcLoc("block/air"))).build());
@@ -927,6 +928,72 @@ final class KVBlockStates extends BlockStateProvider {
         }
         itemModels().basicItem(KVItems.STEEL_DRILL_BIT.get());
         itemModels().basicItem(KVItems.DIAMOND_DRILL_BIT.get());
+    }
+
+    /** Fuel cell, recloser, drop-out fuse and fault indicator (interim models, until the Blender batch). */
+    private void poleGear() {
+        var cellTex = java.util.Map.of("body", "minecraft:block/white_concrete", "metal", "minecraft:block/iron_block",
+                "stack", "minecraft:block/blue_concrete", "panel", "minecraft:block/black_concrete");
+        java.util.List<Box> cell = java.util.List.of(new Box(1, 0, 1, 15, 2, 15, "metal"),
+                new Box(2, 2, 2, 14, 13, 14, "body"), new Box(3, 3, 1.5f, 13, 6, 2, "stack"),
+                new Box(4, 8, 1.5f, 12, 11, 2, "panel"), new Box(6, 13, 6, 10, 15, 10, "metal"));
+        ModelFile cellOff = boxes("fuel_cell", cellTex, "minecraft:block/gray_concrete", false, cell,
+                java.util.List.of(new Box(5, 9, 1.2f, 7, 10, 1.6f, "body", true)), 0);
+        ModelFile cellOn = boxes("fuel_cell_active", cellTex, "minecraft:block/lime_concrete", true, cell,
+                java.util.List.of(new Box(5, 9, 1.2f, 7, 10, 1.6f, "body", true)), 0);
+        facingWithActive(KVBlocks.FUEL_CELL.get(), GeneratorBlock.FACING, GeneratorBlock.ACTIVE, cellOff, cellOn);
+
+        var rTex = java.util.Map.of("body", "minecraft:block/gray_concrete", "metal", "minecraft:block/iron_block",
+                "bushing", "minecraft:block/brown_terracotta");
+        java.util.List<Box> recloser = java.util.List.of(new Box(2, 0, 4, 14, 2, 12, "metal"),
+                new Box(3, 2, 4.5f, 13, 11, 11.5f, "body"), new Box(4, 11, 7, 6, 16, 9, "bushing"),
+                new Box(10, 11, 7, 12, 16, 9, "bushing"));
+        ModelFile rOn = boxes("pole_recloser", rTex, "minecraft:block/red_concrete", false, recloser,
+                java.util.List.of(new Box(6, 6, 4, 10, 8, 4.6f, "body", true)), 0);
+        ModelFile rOff = boxes("pole_recloser_off", rTex, "minecraft:block/lime_concrete", false, recloser,
+                java.util.List.of(new Box(6, 6, 4, 10, 8, 4.6f, "body", true)), 0);
+        padlockedInline(KVBlocks.POLE_RECLOSER.get(), rOn, rOff);
+
+        var fTex = java.util.Map.of("body", "minecraft:block/brown_terracotta", "metal", "minecraft:block/iron_block",
+                "tube", "minecraft:block/dark_oak_planks");
+        java.util.List<Box> cutout = java.util.List.of(new Box(6, 0, 6, 10, 2, 10, "metal"),
+                new Box(7, 2, 9, 9, 15, 11, "body"), new Box(6.5f, 13, 5, 9.5f, 14, 10, "metal"),
+                new Box(6.5f, 2, 5, 9.5f, 3, 10, "metal"));
+        ModelFile fOn = boxes("dropout_fuse", fTex, null, false, cutout,
+                java.util.List.of(new Box(7, 3, 5.5f, 9, 13, 7.5f, "tube")), 0);
+        ModelFile fOff = boxes("dropout_fuse_off", fTex, null, false, cutout,
+                java.util.List.of(new Box(7, 3, 5.5f, 9, 13, 7.5f, "tube")), -45f);
+        padlockedInline(KVBlocks.DROPOUT_FUSE.get(), fOn, fOff);
+
+        var iTex = java.util.Map.of("body", "minecraft:block/black_concrete");
+        java.util.List<Box> fpi = java.util.List.of(new Box(5, 0, 5, 11, 4, 11, "body"));
+        ModelFile iOk = boxes("fault_indicator", iTex, "minecraft:block/gray_concrete", false, fpi,
+                java.util.List.of(new Box(6, 4, 6, 10, 7, 10, "body", true)), 0);
+        ModelFile iFault = boxes("fault_indicator_fault", iTex, "minecraft:block/red_concrete", true, fpi,
+                java.util.List.of(new Box(6, 4, 6, 10, 7, 10, "body", true)), 0);
+        getVariantBuilder(KVBlocks.FAULT_INDICATOR.get()).forAllStates(state -> {
+            Direction facing = state.getValue(io.github.grumpydrago.kilovolt.block.FaultIndicatorBlock.FACING);
+            return ConfiguredModel.builder().modelFile(state.getValue(
+                            io.github.grumpydrago.kilovolt.block.FaultIndicatorBlock.FAULT) ? iFault : iOk)
+                    .rotationX(io.github.grumpydrago.kilovolt.block.MountedLightBlock.xRot(facing))
+                    .rotationY(io.github.grumpydrago.kilovolt.block.MountedLightBlock.yRot(facing, Direction.Axis.X))
+                    .build();
+        });
+        simpleBlockItem(KVBlocks.FAULT_INDICATOR.get(), iOk);
+    }
+
+    /** An in-line device from its own on / off models, with the lockout padlock when locked. */
+    private void padlockedInline(InlineDeviceBlock block, ModelFile on, ModelFile off) {
+        MultiPartBlockStateBuilder multipart = getMultipartBuilder(block);
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            for (boolean isOn : new boolean[] {true, false}) {
+                multipart.part().modelFile(isOn ? on : off).rotationY(yRot(facing)).addModel()
+                        .condition(InlineDeviceBlock.FACING, facing).condition(InlineDeviceBlock.ON, isOn).end();
+            }
+            multipart.part().modelFile(padlock()).rotationY(yRot(facing)).addModel()
+                    .condition(InlineDeviceBlock.FACING, facing).condition(InlineDeviceBlock.LOCKED, true).end();
+        }
+        simpleBlockItem(block, on);
     }
 
     /** A fitting mounted on any face: off, and lit in each glow colour; turned by facing and axis. */

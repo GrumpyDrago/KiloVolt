@@ -29,6 +29,18 @@
   The pumped-storage plant forms into a vertical-shaft pump-turbine under a motor-generator.
 
 ### Added
+- **Fuel Cell**: a 10 kW alkaline fuel cell. Hydrogen (bucket or pipe, any `c:hydrogen`) and air make electricity
+  and water, which it pushes into any tank or pipe beside it. 60 % efficient at light load, 45 % at full load, so
+  electrolyser + fuel cell returns about 37 % of the energy (a gas turbine about 22 %). Grid-forming through its
+  inverter; a cold stack gives a fifth of its rating and warms up over 30 s. Redstone stops it.
+- **Pole-Mounted Recloser**: an MV breaker with an overcurrent relay that closes again by itself after a trip
+  (overload or lightning surge) after 1 s, 5 s and 15 s, and locks out on a fourth trip within its 60 s reset time.
+  Sneak-right-click sets the relay; it takes a lockout padlock.
+- **Drop-Out Fuse**: an MV fuse cutout. The carrier drops when the link blows; re-fuse it with a fuse. Opening it
+  under load draws an arc.
+- **Fault Passage Indicator**: clip it to an insulator or cable. It latches red (comparator 15) when current over its
+  setting (10-800 A) is followed by the line going dead, and resets after a minute back on.
+- Light switches, photocell switches, reclosers and drop-out fuses have tooltips.
 - **Lighting**: the Lamp now takes a bulb, and there are new fittings: a **Light Fitting** (mounts on the face you
   click: ceiling, wall or floor), a **Fluorescent Batten**, a **Floodlight** (aims where you face; right-click tilts
   it) and a **Street Light** (on the side of a pole, switched by its own photocell), plus an **Emergency Light** that

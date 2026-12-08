@@ -541,6 +541,17 @@ public final class Readings {
         if (type == InlineDeviceBlock.Type.RCD) {
             out.add(Component.translatable("readout.kilovolt.rcd").withStyle(ChatFormatting.GRAY));
         }
+        if (type == InlineDeviceBlock.Type.RECLOSER) {
+            if (t.getBoolean("lockout")) {
+                out.add(Component.translatable("readout.kilovolt.recloser.lockout").withStyle(ChatFormatting.RED));
+            } else if (t.getDouble("reclose") >= 0) {
+                out.add(Component.translatable("readout.kilovolt.recloser.reclosing",
+                        Units.seconds(t.getDouble("reclose")), t.getInt("shot")).withStyle(ChatFormatting.GOLD));
+            } else if (t.getInt("shot") > 0) {
+                out.add(Component.translatable("readout.kilovolt.recloser.shots", t.getInt("shot"))
+                        .withStyle(ChatFormatting.GRAY));
+            }
+        }
         if (type == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
             out.add(Component.translatable("readout.kilovolt.relay", Units.hertz(t.getDouble("setpoint"))));
         }

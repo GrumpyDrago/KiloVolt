@@ -280,6 +280,24 @@ public final class KVGuideBook implements DataProvider {
                         + "own battery for half an hour."),
                 spotlight("light_switch", "In-line, like a breaker: right-click to switch the lights after it. The "
                         + "$(item)Photocell Switch$() does it at dusk and dawn."))));
+        e.add(new Entry("renewables", "fuel_cell", "Fuel Cell", "kilovolt:fuel_cell", List.of(
+                spotlight("fuel_cell", "10 kW. An alkaline fuel cell: hydrogen (bucket or pipe) and the air make "
+                        + "electricity and water, which it pushes into any tank or pipe beside it. 60 % efficient at "
+                        + "light load, 45 % flat out. It holds an island up on its own; a cold stack gives a fifth of "
+                        + "its rating and warms up over half a minute."),
+                text("Storing Energy as Hydrogen", "Surplus power into the $(item)Hydrogen Electrolyser$(), hydrogen "
+                        + "into a tank, and back out through a fuel cell when you need it: about 37 % comes back, against "
+                        + "about 22 % burning it in a gas turbine. Its water can go straight back to the electrolyser."))));
+        e.add(new Entry("transmission", "pole_gear", "Pole Gear", "kilovolt:pole_recloser", List.of(
+                spotlight("pole_recloser", "An MV breaker that closes again by itself: most faults on an overhead "
+                        + "line (a lightning flashover, a branch blown against it) clear once the power is off. It "
+                        + "recloses after 1 s, 5 s and 15 s; a fourth trip locks it out until someone closes it. "
+                        + "Sneak-right-click to set its relay."),
+                spotlight("dropout_fuse", "An MV fuse cutout: when the link blows the carrier swings down, easy to "
+                        + "see from the ground. Re-fuse it with a fuse; pulling it under load draws an arc."),
+                spotlight("fault_indicator", "Clip it to an insulator or cable. When a current over its setting is "
+                        + "followed by the line going dead, it shows red. Walk the line: the fault is between the last "
+                        + "red indicator and the first one that isn't. It resets after a minute back on."))));
         e.add(new Entry("materials", "drilling_rig", "Drilling Rig", "kilovolt:drilling_rig", List.of(
                 spotlight("drilling_rig", "15 kW, three-phase. Drills out a square under it, a layer at a time, down "
                         + "to bedrock; harder blocks take more energy. Fit a drill bit (steel cuts what an iron "

@@ -79,6 +79,9 @@ public final class KVItems {
     public static final DeferredItem<?> EMERGENCY_LIGHT = ITEMS.registerSimpleBlockItem(KVBlocks.EMERGENCY_LIGHT);
     public static final DeferredItem<?> LIGHT_SWITCH = ITEMS.registerSimpleBlockItem(KVBlocks.LIGHT_SWITCH);
     public static final DeferredItem<?> PHOTOCELL_SWITCH = ITEMS.registerSimpleBlockItem(KVBlocks.PHOTOCELL_SWITCH);
+    public static final DeferredItem<?> POLE_RECLOSER = ITEMS.registerSimpleBlockItem(KVBlocks.POLE_RECLOSER);
+    public static final DeferredItem<?> DROPOUT_FUSE = ITEMS.registerSimpleBlockItem(KVBlocks.DROPOUT_FUSE);
+    public static final DeferredItem<?> FAULT_INDICATOR = ITEMS.registerSimpleBlockItem(KVBlocks.FAULT_INDICATOR);
     /** One item per lamp type. */
     public static final java.util.Map<io.github.grumpydrago.kilovolt.sim.lighting.Bulb,
             DeferredItem<io.github.grumpydrago.kilovolt.item.BulbItem>> BULBS = bulbs();
@@ -167,6 +170,7 @@ public final class KVItems {
     public static final DeferredItem<?> GEOTHERMAL_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.GEOTHERMAL_GENERATOR);
     public static final DeferredItem<?> BIOMASS_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.BIOMASS_GENERATOR);
     public static final DeferredItem<?> DIESEL_GENERATOR = ITEMS.registerSimpleBlockItem(KVBlocks.DIESEL_GENERATOR);
+    public static final DeferredItem<?> FUEL_CELL = ITEMS.registerSimpleBlockItem(KVBlocks.FUEL_CELL);
 
     // ---- Phase 8 ----
     public static final DeferredItem<?> BOILER_CASING = ITEMS.registerSimpleBlockItem(KVBlocks.BOILER_CASING);

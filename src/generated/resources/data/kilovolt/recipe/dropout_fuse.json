@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "F": {
+      "item": "kilovolt:fuse"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "P": {
+      "item": "kilovolt:porcelain_insulator"
+    }
+  },
+  "pattern": [
+    "P",
+    "F",
+    "I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:dropout_fuse"
+  }
+}

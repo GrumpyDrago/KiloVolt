@@ -54,7 +54,12 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
         /** A light switch: right-click to switch the lights on its load side. */
         LIGHT_SWITCH(false),
         /** Photocell switch: closes at dusk and opens at dawn (a lighting circuit's dusk-to-dawn control). */
-        PHOTOCELL(false);
+        PHOTOCELL(false),
+        /**
+         * Auto-recloser: an MV breaker that closes again after a trip (most line faults, a lightning flashover or a
+         * branch blown against the line, clear once the power is off), up to three times before it locks out.
+         */
+        RECLOSER(true);
 
         public final boolean protective;
 
@@ -125,6 +130,25 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
             Block.popResource(level, pos, new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.PADLOCK.get()));
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
+    }
+
+    /** Devices with their own tooltip line (the others' items carry their rating instead). */
+    private static final java.util.Set<String> TOOLTIPS = java.util.Set.of("light_switch", "photocell_switch",
+            "pole_recloser", "dropout_fuse");
+
+    @Override
+    public void appendHoverText(ItemStack stack, net.minecraft.world.item.Item.TooltipContext context,
+                                java.util.List<net.minecraft.network.chat.Component> tooltip,
+                                net.minecraft.world.item.TooltipFlag flag) {
+        String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(this).getPath();
+        if (TOOLTIPS.contains(id)) {
+            tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.kilovolt." + id + ".0")
+                    .withStyle(net.minecraft.ChatFormatting.GRAY));
+            if (!id.endsWith("_switch")) {
+                tooltip.add(net.minecraft.network.chat.Component.translatable("tooltip.kilovolt." + id + ".1")
+                        .withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+            }
+        }
     }
 
     @Override

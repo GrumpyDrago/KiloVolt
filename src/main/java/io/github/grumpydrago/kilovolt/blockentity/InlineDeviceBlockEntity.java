@@ -58,6 +58,10 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     /** A disconnector may only break "negligible" current (IEC 62271-102: 0.5 A); more draws an arc. */
     public static final double NEGLIGIBLE_AMPS = 0.5;
     public static final double SYNC_VOLTS = 0.10;
+    /** Recloser dead times before each reclose, s: three shots, then lockout. */
+    public static final int[] RECLOSE_DEAD_SECONDS = {1, 5, 15};
+    /** A recloser that stays closed this long forgets the earlier trips (its reset time), s. */
+    public static final int RECLOSE_RESET_SECONDS = 60;
 
     private ProtectionSpec spec;
     /** The phase a single-pole breaker is on; null: by position (see {@link GridManager#autoPhase}). */
@@ -74,6 +78,10 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     private double setpointHz = 49.0;
     private boolean shed; // opened by the under-frequency relay (as opposed to by hand)
     private int relayTicks; // below the setting (closed) / recovered (shed)
+    /** Recloser: trips in the current sequence, and when the next reclose is due (game time; -1: none). */
+    private int recloseShot;
+    private long recloseAt = -1;
+    private int closedTicks;
     private @Nullable java.util.UUID lockOwner;
     private String lockName = "";
 
@@ -185,6 +193,11 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             if (protection.update(spec.curve(), lastAmps, spec.amps(), TICK_SECONDS) && closed) {
                 trip(level, ProtectionOperatedEvent.Cause.OVERCURRENT);
             }
+        }
+        if (type == InlineDeviceBlock.Type.RECLOSER) {
+            recloserTick(level);
+        } else if (type.protective) {
+            // handled above
         } else if (type == InlineDeviceBlock.Type.CONTACTOR && level.getGameTime() % 2 == 0) {
             boolean signal = level.hasNeighborSignal(worldPosition);
             if (signal != closed) {
@@ -230,6 +243,48 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             setClosed(want);
             level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4f, 1.9f);
         }
+    }
+
+    /** recloseAt below this is a dead time still to start counting (loaded from a save). */
+    private static final long RELOAD_MARK = 1L << 40;
+
+    private void recloserTick(ServerLevel level) {
+        if (recloseAt < -1) { // loaded: the saved dead time runs from now
+            recloseAt = level.getGameTime() + (recloseAt + RELOAD_MARK);
+        }
+        if (closed) {
+            if (++closedTicks >= RECLOSE_RESET_SECONDS * 20 && recloseShot > 0) {
+                recloseShot = 0; // held for its reset time: the fault has gone
+                setChanged();
+            }
+            return;
+        }
+        if (!tripped || recloseAt < 0 || level.getGameTime() < recloseAt) {
+            return;
+        }
+        if (syncBlocker() != null) {
+            recloseAt = level.getGameTime() + 20; // the far side is live and out of step: wait for it
+            return;
+        }
+        tripped = false;
+        recloseAt = -1;
+        protection.reset();
+        setClosed(true);
+        level.playSound(null, worldPosition, SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.8f, 1.4f);
+    }
+
+    /** Recloser: whether it has locked out (tripped on its last shot; only a person closes it now). */
+    public boolean isLockedOut() {
+        return type() == InlineDeviceBlock.Type.RECLOSER && tripped && recloseAt < 0;
+    }
+
+    /** Recloser: seconds to its next reclose, or -1. */
+    public double secondsToReclose() {
+        return recloseAt < 0 || level == null ? -1 : Math.max(0, (recloseAt - level.getGameTime()) / 20.0);
+    }
+
+    public int recloseShot() {
+        return recloseShot;
     }
 
     private void relayTick(ServerLevel level, double hz) {
@@ -298,7 +353,7 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
     /** Whether a padlock fits this kind of device. */
     public boolean lockable() {
         return switch (type()) {
-            case BREAKER, ISOLATOR, RCD, FREQUENCY_RELAY, FUSE -> true;
+            case BREAKER, ISOLATOR, RCD, FREQUENCY_RELAY, FUSE, RECLOSER -> true;
             default -> false;
         };
     }
@@ -438,6 +493,12 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         }
         double amps = lastAmps;
         setClosed(false);
+        if (type() == InlineDeviceBlock.Type.RECLOSER) {
+            closedTicks = 0;
+            recloseShot++;
+            recloseAt = recloseShot <= RECLOSE_DEAD_SECONDS.length
+                    ? level.getGameTime() + RECLOSE_DEAD_SECONDS[recloseShot - 1] * 20L : -1;
+        }
         operated(level, cause, amps);
     }
 
@@ -499,8 +560,14 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                     // A fuse carrier pushed in between two live islands out of step: it flashes over.
                     arc(player, "message.kilovolt.hazard.out_of_phase");
                 } else {
+                    boolean onLoad = closed && voltageClass() != VoltageClass.LV && lastAmps > NEGLIGIBLE_AMPS;
                     setClosed(!closed);
-                    message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
+                    if (onLoad) {
+                        // Pulling a drop-out fuse under load: it draws an arc (that's what a load-break tool is for).
+                        arc(player, "message.kilovolt.hazard.on_load");
+                    } else {
+                        message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
+                    }
                     click();
                 }
             }
@@ -521,6 +588,33 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 click();
             }
             case CONTACTOR -> message(player, "message.kilovolt.contactor");
+            case RECLOSER -> {
+                if (player.isShiftKeyDown()) {
+                    setSpec(spec.nextRating(ProtectionSpec.RELAY_RATINGS));
+                    player.displayClientMessage(Component.translatable("message.kilovolt.recloser.setting",
+                            Units.amps(spec.amps())), true);
+                    return;
+                }
+                if (closed) {
+                    // Opened by hand: it stays open (no automatic reclose).
+                    setClosed(false);
+                    recloseAt = -1;
+                    message(player, "message.kilovolt.device.off");
+                } else {
+                    Component blocker = syncBlocker();
+                    if (blocker != null) {
+                        player.displayClientMessage(blocker, true);
+                        return;
+                    }
+                    tripped = false;
+                    recloseAt = -1;
+                    recloseShot = 0;
+                    protection.reset();
+                    setClosed(true);
+                    message(player, "message.kilovolt.device.on");
+                }
+                click();
+            }
             case LIGHT_SWITCH -> {
                 setClosed(!closed);
                 message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
@@ -689,6 +783,12 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         tag.putDouble("export", exportJoules);
         tag.putDouble("setpoint", setpointHz);
         tag.putBoolean("shed", shed);
+        if (recloseShot > 0) {
+            tag.putInt("recloseShot", recloseShot);
+        }
+        if (recloseAt >= 0 && level != null) {
+            tag.putLong("recloseIn", Math.max(0, recloseAt - level.getGameTime()));
+        }
         if (lockOwner != null) {
             tag.putUUID("lockOwner", lockOwner);
             tag.putString("lockName", lockName);
@@ -713,6 +813,9 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             setpointHz = tag.getDouble("setpoint");
         }
         shed = tag.getBoolean("shed");
+        recloseShot = tag.getInt("recloseShot");
+        // Game time isn't known yet while loading: count the remaining dead time from the first tick.
+        recloseAt = tag.contains("recloseIn") ? tag.getLong("recloseIn") - RELOAD_MARK : -1;
         lockOwner = tag.hasUUID("lockOwner") ? tag.getUUID("lockOwner") : null;
         lockName = tag.getString("lockName");
     }
@@ -725,6 +828,11 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
         t.putBoolean("tripped", tripped);
         t.putBoolean("blown", blown);
         t.putDouble("amps", lastAmps);
+        if (type() == InlineDeviceBlock.Type.RECLOSER) {
+            t.putInt("shot", recloseShot);
+            t.putDouble("reclose", secondsToReclose());
+            t.putBoolean("lockout", isLockedOut());
+        }
         if (type().protective) {
             t.put("spec", spec.toTag());
             if (singlePole()) {

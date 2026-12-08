@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "B": {
+      "item": "kilovolt:mv_insulator"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    },
+    "R": {
+      "item": "kilovolt:mv_circuit_breaker"
+    },
+    "S": {
+      "tag": "c:plates/steel"
+    }
+  },
+  "pattern": [
+    "B B",
+    "SRS",
+    " Q "
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:pole_recloser"
+  }
+}
