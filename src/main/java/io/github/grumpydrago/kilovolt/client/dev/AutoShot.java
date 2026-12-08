@@ -155,6 +155,21 @@ public final class AutoShot {
             new Shot("gas_turbine_furnace", new Vec3(66, 7, -66), new Vec3(66.5, 1.5, -57), false),
             Shot.with("wires_night", new Vec3(-6, 3, 20), new Vec3(8, 4, 18),
                     (p, o) -> p.serverLevel().setDayTime(18000)),
+            new Shot("lighting_day", new Vec3(-38, 4.5, -5), new Vec3(-37, 0.5, 3), false),
+            Shot.with("lighting_night", new Vec3(-38, 4.5, -5), new Vec3(-37, 0.5, 3), (p, o) -> {
+                p.serverLevel().setDayTime(18000);
+                // Log the block light beside each fitting, for checking the lighting without looking.
+                for (int[] c : new int[][] {{2, 1, 2}, {4, 1, 2}, {6, 1, 2}, {8, 1, 2}, {10, 1, 2}, {12, 0, 3},
+                        {10, 0, 13}, {4, 0, 5}}) {
+                    net.minecraft.core.BlockPos q = o.offset(-45 + c[0], c[1], c[2]);
+                    LOG.info("[AutoShot] block light at lighting {}: {}", java.util.Arrays.toString(c),
+                            p.serverLevel().getBrightness(net.minecraft.world.level.LightLayer.BLOCK, q));
+                }
+            }),
+            Shot.with("lighting_night_close", new Vec3(-39.5, 2.2, -1.8), new Vec3(-39.5, 0.3, 1.5),
+                    (p, o) -> p.serverLevel().setDayTime(18000)),
+            new Shot("lighting_close", new Vec3(-39.5, 2.2, -1.8), new Vec3(-39.5, 0.3, 1.5), false),
+            new Shot("drilling_rig", new Vec3(-41.5, 4, -13), new Vec3(-41, -1, -8), false),
             Shot.with("multimeter_hud", new Vec3(2.5, 2.2, -16.2), new Vec3(2.5, 0.4, -13.5),
                     (p, o) -> hold(p, new ItemStack(KVItems.MULTIMETER.get()))),
             Shot.with("wire_preview", new Vec3(2.5, 5.5, 11.5), new Vec3(0.5, 4.35, 14.5), (p, o) -> {

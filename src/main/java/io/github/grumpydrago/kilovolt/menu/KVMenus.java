@@ -14,6 +14,8 @@ public final class KVMenus {
             () -> IMenuTypeExtension.create(MachineMenu::client));
     public static final Supplier<MenuType<BoardMenu>> BOARD = MENUS.register("distribution_board",
             () -> IMenuTypeExtension.create(BoardMenu::client));
+    public static final Supplier<MenuType<DrillingRigMenu>> DRILLING_RIG = MENUS.register("drilling_rig",
+            () -> IMenuTypeExtension.create(DrillingRigMenu::client));
 
     private KVMenus() {}
 }

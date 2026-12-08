@@ -263,6 +263,31 @@ public final class KVGuideBook implements DataProvider {
                         + "$(l:kilovolt:safety/shock)electrocuted$().$(br2)Build tall towers from "
                         + "$(item)Lattice Masts$() and $(item)Tower Cross-Arms$()."))));
         // -- protection
+        e.add(new Entry("wiring", "lighting", "Lighting", "kilovolt:incandescent_bulb", List.of(
+                text("Lamps and Fittings", "A fitting takes a lamp: right-click it with one to fit it, sneak-right-click to "
+                        + "take it out (a lit filament lamp is hot: wear gloves). Screw bulbs go in lamps and light "
+                        + "fittings, tubes in battens, and high-power lamps in floodlights and street lights. Its light "
+                        + "follows the lamp's real output, so a lamp at the end of a long, loaded cable glows dimmer."),
+                text("Lamp Types", "$(bold)Filament$() lamps dim fast on low voltage and wear fast on high: 5 % over "
+                        + "halves their life. $(bold)Fluorescent$() tubes flicker as they strike and draw at 0.5 power "
+                        + "factor (fit a Power Factor Corrector to the batten). $(bold)LED$() holds full light down to "
+                        + "75 % voltage, then goes out. $(bold)Sodium$() takes a minute to warm up, and after a dip it "
+                        + "must cool before it relights."),
+                spotlight("street_light", "Put it on the side of a pole: it lights the ground below and switches "
+                        + "itself at dusk and dawn. The floodlight throws its light up to 32 blocks where it aims "
+                        + "(right-click to tilt it)."),
+                spotlight("emergency_light", "Dark while the supply is healthy; when it fails, its LEDs run from its "
+                        + "own battery for half an hour."),
+                spotlight("light_switch", "In-line, like a breaker: right-click to switch the lights after it. The "
+                        + "$(item)Photocell Switch$() does it at dusk and dawn."))));
+        e.add(new Entry("materials", "drilling_rig", "Drilling Rig", "kilovolt:drilling_rig", List.of(
+                spotlight("drilling_rig", "15 kW, three-phase. Drills out a square under it, a layer at a time, down "
+                        + "to bedrock; harder blocks take more energy. Fit a drill bit (steel cuts what an iron "
+                        + "pickaxe does, diamond what a diamond one does, with less energy). Spoil goes into a chest "
+                        + "or pipe beside or above it."),
+                text("Ores Only", "In ore mode it bores through rock (15 % of the energy, leaving it in place) and takes "
+                        + "out only ores. It leaves liquids and blocks with contents alone. Its motor starts direct on "
+                        + "line at six times its current: a soft starter helps. Redstone stops it."))));
         e.add(new Entry("protection", "breakers", "Breakers and Fuses", "kilovolt:circuit_breaker", List.of(
                 text("Trip curves", "A $(item)Circuit Breaker$() follows a real MCB curve. A small overload "
                         + "takes seconds or minutes to trip; a short circuit trips at once. Right-click in the "

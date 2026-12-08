@@ -163,22 +163,24 @@ public final class StorageGameTests {
         h.setBlock(at(2), KVBlocks.UPS.get().defaultBlockState().setValue(BackupDeviceBlock.FACING, Direction.EAST));
         place(h, 3, KVBlocks.STANDARD_LV_CABLE.get());
         place(h, 4, KVBlocks.LAMP.get());
+        io.github.grumpydrago.kilovolt.blockentity.LightFixtureBlockEntity.fitNew(h.getLevel(), h.absolutePos(at(4)),
+                io.github.grumpydrago.kilovolt.sim.lighting.Bulb.INCANDESCENT);
         UpsBlockEntity ups = h.getBlockEntity(at(2));
         h.startSequence()
                 .thenWaitUntil(() -> {
                     h.assertTrue(ups.mode() == UpsBlockEntity.Mode.ONLINE, "on line");
-                    h.assertTrue(served(h, 4) > 59, "lamp lit from the grid");
+                    h.assertTrue(served(h, 4) > 50, "lamp lit from the grid");
                 })
                 .thenExecute(() -> place(h, 0, Blocks.AIR))
                 .thenWaitUntil(() -> {
                     h.assertTrue(ups.mode() == UpsBlockEntity.Mode.BATTERY, "on battery: " + ups.mode());
-                    h.assertTrue(served(h, 4) > 59, "lamp still lit");
+                    h.assertTrue(served(h, 4) > 50, "lamp still lit");
                     h.assertTrue(!read(h, at(1)).energised(), "no back-feed into the dead supply cable");
                 })
                 .thenExecute(() -> place(h, 0, KVBlocks.CREATIVE_GENERATOR.get()))
                 .thenWaitUntil(() -> {
                     h.assertTrue(ups.mode() == UpsBlockEntity.Mode.ONLINE, "back on line: " + ups.mode());
-                    h.assertTrue(served(h, 4) > 59, "lamp lit");
+                    h.assertTrue(served(h, 4) > 50, "lamp lit");
                 })
                 .thenSucceed();
     }

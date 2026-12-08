@@ -29,6 +29,28 @@
   The pumped-storage plant forms into a vertical-shaft pump-turbine under a motor-generator.
 
 ### Added
+- **Lighting**: the Lamp now takes a bulb, and there are new fittings: a **Light Fitting** (mounts on the face you
+  click: ceiling, wall or floor), a **Fluorescent Batten**, a **Floodlight** (aims where you face; right-click tilts
+  it) and a **Street Light** (on the side of a pole, switched by its own photocell), plus an **Emergency Light** that
+  lights from its own battery for 30 minutes when the supply fails.
+- **Lamps**: carbon filament, incandescent, halogen and LED bulbs; fluorescent and LED tubes; halogen floodlight,
+  sodium and LED module lamps. Each behaves electrically like the real thing:
+  - filament lamps draw about V^1.6, give light as V^3.4 (a lamp at the end of a long cable glows dimmer) and wear as
+    V^13 (5 % overvoltage halves their life);
+  - fluorescent tubes flicker while the starter strikes them, draw at 0.5 power factor on their magnetic ballast
+    (a Power Factor Corrector in the batten brings it to 0.92) and go out below 80 % voltage;
+  - LEDs are constant power, with full light down to 75 % voltage;
+  - sodium lamps warm up over a minute, and after a dip must cool for 45 s before they restrike.
+  Lamps wear while lit (rated life in lit in-game hours; `bulbLifeScale` in the server config, 0 = never) and burn
+  out. A lit filament lamp burns a bare hand that takes it out. The fitting's light level follows the lamp's actual
+  output, and floodlights and street lights also light the spot their beam lands on.
+- **Light Switch** and **Photocell Switch**: in-line switches for lighting circuits (the photocell closes at dusk).
+- **Drilling Rig**: a 15 kW, 400 V three-phase machine that drills out a square (1×1 to 9×9, `drillMaxSize`) under it,
+  layer by layer, down to bedrock. Each block takes energy by its hardness. Quarry mode takes everything; ores-only
+  mode bores through rock for 15 % of the energy and takes only ores. It leaves liquids and blocks with contents
+  alone and asks protection mods before it breaks a block. **Steel and diamond drill bits** wear out and set what it
+  can cut. Two upgrade slots (speed, efficiency, soft starter, power factor corrector); the motor starts direct on
+  line at 6× its current. Spoil goes to a container or pipe beside or above it; redstone stops it.
 - **Power factor**: the grid is solved as AC with reactive power. Motors draw at about 0.8 power factor, the arc
   furnaces at 0.75, rectifier cells at 0.9, heaters at 1 (each machine's tooltip says), so they take more current
   than their watts need. Cables, overhead lines and transformers have reactance, so vars drop more voltage than

@@ -1,9 +1,147 @@
 {
   "variants": {
-    "lit=false": {
+    "glow=cool,light=0": {
       "model": "kilovolt:block/lamp"
     },
-    "lit=true": {
+    "glow=cool,light=1": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=10": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=11": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=12": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=13": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=14": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=15": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=2": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=3": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=4": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=5": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=6": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=7": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=8": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=cool,light=9": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=0": {
+      "model": "kilovolt:block/lamp"
+    },
+    "glow=sodium,light=1": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=10": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=11": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=12": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=13": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=14": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=15": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=2": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=3": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=4": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=5": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=6": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=7": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=8": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=sodium,light=9": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=0": {
+      "model": "kilovolt:block/lamp"
+    },
+    "glow=warm,light=1": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=10": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=11": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=12": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=13": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=14": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=15": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=2": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=3": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=4": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=5": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=6": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=7": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=8": {
+      "model": "kilovolt:block/lamp_on"
+    },
+    "glow=warm,light=9": {
       "model": "kilovolt:block/lamp_on"
     }
   }

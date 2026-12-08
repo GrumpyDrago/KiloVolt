@@ -58,7 +58,11 @@ final class KVBlockTags extends BlockTagsProvider {
                 KVBlocks.COMBUSTION_CHAMBER.get(), KVBlocks.FUEL_INTAKE.get(), KVBlocks.GAS_TURBINE_CONTROLLER.get(),
                 KVBlocks.REFRACTORY_CASING.get(), KVBlocks.GRAPHITE_ELECTRODE.get(), KVBlocks.FURNACE_TRANSFORMER.get(),
                 KVBlocks.LARGE_ARC_FURNACE_CONTROLLER.get());
+        pickaxe.add(KVBlocks.LAMP.get(), KVBlocks.LIGHT_FITTING.get(), KVBlocks.FLUORESCENT_BATTEN.get(),
+                KVBlocks.FLOODLIGHT.get(), KVBlocks.STREET_LIGHT.get(), KVBlocks.EMERGENCY_LIGHT.get(),
+                KVBlocks.LIGHT_SWITCH.get(), KVBlocks.PHOTOCELL_SWITCH.get(), KVBlocks.DRILLING_RIG.get());
         var stoneTool = tag(BlockTags.NEEDS_STONE_TOOL);
+        stoneTool.add(KVBlocks.DRILLING_RIG.get());
         KVBlocks.MACHINES.forEach(b -> stoneTool.add(b.get()));
         stoneTool.add(KVBlocks.ELECTRIC_PUMP.get());
         tag(BlockTags.NEEDS_IRON_TOOL).add(KVBlocks.COMPRESSOR_CASING.get(), KVBlocks.COMBUSTION_CHAMBER.get(),

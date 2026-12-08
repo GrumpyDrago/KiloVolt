@@ -1,0 +1,18 @@
+{
+  "category": "kilovolt:materials",
+  "icon": "kilovolt:drilling_rig",
+  "name": "book.kilovolt.guide.materials.drilling_rig",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:drilling_rig",
+      "text": "book.kilovolt.guide.materials.drilling_rig.0.text"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.materials.drilling_rig.1.text",
+      "title": "book.kilovolt.guide.materials.drilling_rig.1.title"
+    }
+  ],
+  "sortnum": 10
+}

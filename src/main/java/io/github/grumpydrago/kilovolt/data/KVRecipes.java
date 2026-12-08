@@ -182,10 +182,7 @@ final class KVRecipes extends RecipeProvider {
                 .define('I', Tags.Items.INGOTS_IRON).define('C', Tags.Items.INGOTS_COPPER)
                 .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LAMP.get(), 2)
-                .pattern("GTG").pattern(" C ")
-                .define('G', Tags.Items.GLASS_BLOCKS_COLORLESS).define('T', Tags.Items.DUSTS_GLOWSTONE).define('C', Tags.Items.INGOTS_COPPER)
-                .unlockedBy("has_copper", has(Items.COPPER_INGOT)).save(out);
+        lighting(out);
 
         // ---- Phase 5: transformers and transmission ----
         // MV cable comes only from the cable extruder (aluminium wire in rubber or PVC).
@@ -739,6 +736,83 @@ final class KVRecipes extends RecipeProvider {
                 .out(cable, fromPvc).save(out);
     }
 
+    // ---- Lighting: lamps, fittings and controls ----
+    private static void lighting(RecipeOutput out) {
+        var b = KVItems.BULBS;
+        var has = has(Items.COPPER_INGOT);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.CARBON_FILAMENT).get(), 2)
+                .pattern(" G ").pattern("GCG").pattern(" N ")
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).define('C', ItemTags.COALS)
+                .define('N', Tags.Items.INGOTS_COPPER).unlockedBy("has_copper", has).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.INCANDESCENT).get(), 2)
+                .pattern(" G ").pattern("GWG").pattern(" N ")
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).define('W', KVTags.Items.WIRES_COPPER)
+                .define('N', Tags.Items.INGOTS_COPPER).unlockedBy("has_copper", has).save(out);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.HALOGEN).get(), 2)
+                .requires(b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.INCANDESCENT).get(), 2)
+                .requires(Tags.Items.GEMS_QUARTZ).unlockedBy("has_copper", has).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED).get(), 2)
+                .pattern(" G ").pattern("SQS").pattern(" N ")
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).define('S', KVItems.SILICON_WAFER.get())
+                .define('Q', KVTags.Items.CIRCUITS).define('N', Tags.Items.INGOTS_COPPER)
+                .unlockedBy("has_wafer", has(KVItems.SILICON_WAFER.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.FLUORESCENT_TUBE).get(), 2)
+                .pattern("GGG").pattern("WDW")
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).define('D', Tags.Items.DUSTS_GLOWSTONE)
+                .define('W', KVTags.Items.WIRES_COPPER).unlockedBy("has_copper", has).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED_TUBE).get(), 2)
+                .pattern("GGG").pattern("SQS")
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).define('S', KVItems.SILICON_WAFER.get())
+                .define('Q', KVTags.Items.CIRCUITS).unlockedBy("has_wafer", has(KVItems.SILICON_WAFER.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.HALOGEN_FLOOD).get())
+                .pattern("QWQ")
+                .define('Q', Tags.Items.GEMS_QUARTZ).define('W', KVTags.Items.WIRES_COPPER)
+                .unlockedBy("has_copper", has).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.SODIUM).get())
+                .pattern(" G ").pattern("QSQ").pattern(" I ")
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).define('Q', Tags.Items.GEMS_QUARTZ)
+                .define('S', KVTags.Items.DUSTS_SALT).define('I', Tags.Items.INGOTS_IRON)
+                .unlockedBy("has_salt", has(KVTags.Items.DUSTS_SALT)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, b.get(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED_MODULE).get())
+                .pattern("SAS").pattern("AQA")
+                .define('S', KVItems.SILICON_WAFER.get()).define('A', KVTags.Items.PLATES_ALUMINUM)
+                .define('Q', KVTags.Items.ADVANCED_CIRCUITS)
+                .unlockedBy("has_wafer", has(KVItems.SILICON_WAFER.get())).save(out);
+
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LAMP.get())
+                .pattern("GGG").pattern("G G").pattern(" C ")
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).define('C', Tags.Items.INGOTS_COPPER)
+                .unlockedBy("has_copper", has).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.LIGHT_FITTING.get(), 2)
+                .pattern("NCN").pattern(" G ")
+                .define('N', Tags.Items.NUGGETS_IRON).define('C', Tags.Items.INGOTS_COPPER)
+                .define('G', Tags.Items.GLASS_PANES_COLORLESS).unlockedBy("has_copper", has).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FLUORESCENT_BATTEN.get())
+                .pattern("III").pattern("WCW")
+                .define('I', Tags.Items.INGOTS_IRON).define('W', KVTags.Items.WIRES_COPPER)
+                .define('C', KVItems.COPPER_COIL.get()).unlockedBy("has_coil", has(KVItems.COPPER_COIL.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.FLOODLIGHT.get())
+                .pattern("IGI").pattern("ICI").pattern("I I")
+                .define('I', Tags.Items.INGOTS_IRON).define('G', Tags.Items.GLASS_PANES_COLORLESS)
+                .define('C', KVItems.COPPER_COIL.get()).unlockedBy("has_coil", has(KVItems.COPPER_COIL.get())).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.STREET_LIGHT.get())
+                .pattern("AAA").pattern("ICG")
+                .define('A', KVTags.Items.PLATES_ALUMINUM).define('I', Tags.Items.INGOTS_IRON)
+                .define('C', KVItems.COPPER_COIL.get()).define('G', Tags.Items.GLASS_PANES_COLORLESS)
+                .unlockedBy("has_aluminium", has(KVTags.Items.PLATES_ALUMINUM)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.EMERGENCY_LIGHT.get())
+                .pattern("IGI").pattern("NQN")
+                .define('I', Tags.Items.INGOTS_IRON).define('G', Tags.Items.GLASS_PANES_COLORLESS)
+                .define('N', KVTags.Items.INGOTS_NICKEL).define('Q', KVTags.Items.CIRCUITS)
+                .unlockedBy("has_nickel", has(KVTags.Items.INGOTS_NICKEL)).save(out);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, KVItems.LIGHT_SWITCH.get(), 2)
+                .requires(Items.STONE_BUTTON).requires(Tags.Items.INGOTS_COPPER).requires(Tags.Items.NUGGETS_IRON)
+                .unlockedBy("has_copper", has).save(out);
+        ShapelessRecipeBuilder.shapeless(RecipeCategory.REDSTONE, KVItems.PHOTOCELL_SWITCH.get())
+                .requires(Items.DAYLIGHT_DETECTOR).requires(Tags.Items.INGOTS_COPPER).requires(Tags.Items.INGOTS_IRON)
+                .unlockedBy("has_copper", has).save(out);
+    }
+
     // ---- The machines themselves, and the gas turbine and large arc furnace parts ----
     private static void machines(RecipeOutput out) {
         // Tier 1: iron and LV cable.
@@ -748,6 +822,18 @@ final class KVRecipes extends RecipeProvider {
                 "CKC", "CFC", "III", 'C', KVItems.COPPER_COIL.get(), 'F', Items.FURNACE);
         machine(out, KVItems.WIRE_DRAWING_MACHINE.get(), Machine.WIRE_DRAWING_MACHINE, Tags.Items.INGOTS_IRON,
                 "IKI", "BPB", "III", 'B', Items.IRON_BARS, 'P', Items.PISTON);
+        ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.DRILLING_RIG.get())
+                .pattern("SQS").pattern("PCP").pattern("SKS")
+                .define('S', KVTags.Items.INGOTS_STEEL).define('Q', KVTags.Items.CIRCUITS).define('P', Items.PISTON)
+                .define('C', KVItems.COPPER_COIL.get()).define('K', KVItems.HEAVY_LV_CABLE.get())
+                .unlockedBy("has_steel", has(KVTags.Items.INGOTS_STEEL)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, KVItems.STEEL_DRILL_BIT.get())
+                .pattern("S S").pattern("SSS").pattern(" S ")
+                .define('S', KVTags.Items.INGOTS_STEEL).unlockedBy("has_steel", has(KVTags.Items.INGOTS_STEEL)).save(out);
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, KVItems.DIAMOND_DRILL_BIT.get())
+                .pattern("D D").pattern("DSD").pattern(" S ")
+                .define('D', Tags.Items.GEMS_DIAMOND).define('S', KVTags.Items.INGOTS_STEEL)
+                .unlockedBy("has_diamond", has(Tags.Items.GEMS_DIAMOND)).save(out);
         ShapedRecipeBuilder.shaped(RecipeCategory.REDSTONE, KVItems.ELECTRIC_PUMP.get())
                 .pattern("IBI").pattern("KPK").pattern("III")
                 .define('I', Tags.Items.INGOTS_IRON).define('B', Tags.Items.BUCKETS_EMPTY).define('P', Items.PISTON)

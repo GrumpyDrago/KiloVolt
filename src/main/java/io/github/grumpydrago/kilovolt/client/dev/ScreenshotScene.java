@@ -160,6 +160,7 @@ final class ScreenshotScene {
         hazards(level, o.offset(40, 0, -38));
         materials(level, o.offset(60, 0, -30));
         processing(level, o.offset(60, 0, -42));
+        lighting(level, o.offset(-45, 0, 0));
     }
 
     /**
@@ -271,7 +272,7 @@ final class ScreenshotScene {
         set(level, r.east(1), cable);
         set(level, r.east(2), KVBlocks.RCD.get().defaultBlockState().setValue(InlineDeviceBlock.FACING, Direction.EAST));
         set(level, r.east(3), cable);
-        set(level, r.offset(3, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.offset(3, 1, 0));
         set(level, r.east(4), KVBlocks.ISOLATOR_SWITCH.get().defaultBlockState()
                 .setValue(InlineDeviceBlock.FACING, Direction.EAST));
         if (level.getBlockEntity(r.east(4)) instanceof InlineDeviceBlockEntity isolator) {
@@ -282,7 +283,7 @@ final class ScreenshotScene {
             isolator.lock(fake);
         }
         set(level, r.east(5), cable);
-        set(level, r.offset(5, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.offset(5, 1, 0));
 
         set(level, r.east(8), KVBlocks.MV_INSULATOR.get().defaultBlockState()
                 .setValue(io.github.grumpydrago.kilovolt.block.ConnectorBlock.FACING, Direction.UP));
@@ -317,7 +318,7 @@ final class ScreenshotScene {
             biomass.fuel().insertItem(0, new ItemStack(Items.CHARCOAL, 32), false);
         }
         set(level, r.east(1), cable);
-        set(level, r.offset(1, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.offset(1, 1, 0));
         set(level, r.offset(1, 0, -1), KVBlocks.GRID_MONITOR.get().defaultBlockState()
                 .setValue(GridMonitorBlock.FACING, Direction.NORTH));
         set(level, r.east(2), cable);
@@ -336,7 +337,7 @@ final class ScreenshotScene {
             breaker.setClosed(false);
         }
         set(level, r.east(10), cable);
-        set(level, r.offset(10, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.offset(10, 1, 0));
         set(level, r.east(11), generator(KVBlocks.BIOMASS_GENERATOR.get(), Direction.WEST));
         if (level.getBlockEntity(r.east(11)) instanceof BiomassGeneratorBlockEntity biomass) {
             biomass.fuel().insertItem(0, new ItemStack(Items.CHARCOAL, 32), false);
@@ -368,7 +369,7 @@ final class ScreenshotScene {
         set(level, r.offset(2, 0, 3), glass);
         set(level, r.offset(0, 1, 5), mv);
         set(level, r.offset(0, 1, 6), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.SOUTH));
-        set(level, r.offset(0, 1, 7), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.offset(0, 1, 7));
 
         // Hydro and pumped storage, each under a 10 m water column.
         for (int i = 0; i < 2; i++) {
@@ -387,7 +388,7 @@ final class ScreenshotScene {
             }
             set(level, c.south(3), mv);
             set(level, c.south(4), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.SOUTH));
-            set(level, c.south(5), KVBlocks.LAMP.get().defaultBlockState());
+            lamp(level, c.south(5));
         }
 
         // Large wind turbine → MV line → BESS (forms the grid); a lamp off the line.
@@ -401,7 +402,7 @@ final class ScreenshotScene {
             set(level, r.east(x), mv);
         }
         set(level, r.offset(24, 0, -1), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.NORTH));
-        set(level, r.offset(24, 0, -2), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.offset(24, 0, -2));
         for (int x = 27; x <= 28; x++) {
             for (int y = 0; y <= 1; y++) {
                 for (int z = 0; z <= 1; z++) {
@@ -439,7 +440,7 @@ final class ScreenshotScene {
         }
         set(level, r.east(3), generator(KVBlocks.SOLAR_INVERTER.get(), Direction.EAST));
         set(level, r.east(4), cable);
-        set(level, r.offset(4, 1, 0), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.offset(4, 1, 0));
         set(level, r.east(5), inverter(KVBlocks.HYBRID_INVERTER.get()).setValue(InverterBlock.FACING, Direction.WEST));
         for (int y = 0; y <= 1; y++) {
             set(level, r.offset(6, y, 0), KVBlocks.LFP_BATTERY.get().defaultBlockState());
@@ -474,7 +475,7 @@ final class ScreenshotScene {
         if (level.getBlockEntity(r.east(17)) instanceof BiomassGeneratorBlockEntity biomass) {
             biomass.fuel().insertItem(0, new ItemStack(Items.CHARCOAL, 32), false);
         }
-        set(level, r.east(18), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, r.east(18));
 
         for (int x = 20; x <= 21; x++) {
             set(level, r.east(x), KVBlocks.SOLAR_PANEL.get().defaultBlockState());
@@ -505,7 +506,7 @@ final class ScreenshotScene {
         }
         set(level, s.east(2), inverter(KVBlocks.HYBRID_INVERTER.get()));
         set(level, s.east(3), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
-        set(level, s.east(4), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, s.east(4));
 
         set(level, s.east(6), KVBlocks.LEAD_ACID_BATTERY.get().defaultBlockState());
         battery(level, s.east(6), 0.8);
@@ -513,19 +514,19 @@ final class ScreenshotScene {
         battery(level, s.offset(6, 1, 0), 0.5);
         set(level, s.east(7), inverter(KVBlocks.GRID_TIE_INVERTER.get()));
         set(level, s.east(8), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
-        set(level, s.east(9), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, s.east(9));
         set(level, s.east(10), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
         set(level, s.east(11), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
 
         set(level, s.east(13), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
         set(level, s.east(14), KVBlocks.UPS.get().defaultBlockState().setValue(BackupDeviceBlock.FACING, Direction.EAST));
-        set(level, s.east(15), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, s.east(15));
 
         set(level, s.east(17), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
         set(level, s.east(18), KVBlocks.AUTOMATIC_TRANSFER_SWITCH.get().defaultBlockState()
                 .setValue(BackupDeviceBlock.FACING, Direction.EAST));
         set(level, s.offset(18, 0, 1), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
-        set(level, s.east(19), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, s.east(19));
     }
 
     private static void battery(ServerLevel level, BlockPos pos, double soc) {
@@ -586,7 +587,7 @@ final class ScreenshotScene {
         }
         set(level, b.east(46), transformer(KVBlocks.PAD_TRANSFORMER.get(), Direction.EAST));
         set(level, b.east(47), KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState());
-        set(level, b.east(48), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, b.east(48));
 
         // MV branch: up a pole at z = 8, across to a pole-mounted transformer
         for (int z = 1; z <= 7; z++) {
@@ -607,7 +608,7 @@ final class ScreenshotScene {
         for (int y = 5; y >= 0; y--) {
             set(level, poleB.offset(1, y, 0), KVBlocks.LIGHT_LV_CABLE.get().defaultBlockState());
         }
-        set(level, poleB.offset(2, 0, 0), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, poleB.offset(2, 0, 0));
     }
 
     private static void log(String what, OverheadLines.Result result) {
@@ -663,7 +664,7 @@ final class ScreenshotScene {
             set(level, start.east(x), tray);
         }
         set(level, start.east(7), KVBlocks.JUNCTION_BOX.get().defaultBlockState());
-        set(level, start.east(8), KVBlocks.LAMP.get().defaultBlockState());
+        lamp(level, start.east(8));
         set(level, start.offset(5, 1, 0), KVBlocks.JUNCTION_BOX.get().defaultBlockState()
                 .setValue(JunctionBoxBlock.TAP, 2));
         heater(level, start.offset(5, 2, 0), 4);
@@ -751,8 +752,103 @@ final class ScreenshotScene {
         return KVBlocks.LV_WIRE_CONNECTOR.get().defaultBlockState().setValue(ConnectorBlock.FACING, facing);
     }
 
+    /** A standing lamp with an incandescent bulb. */
+    private static void lamp(ServerLevel level, BlockPos pos) {
+        set(level, pos, KVBlocks.LAMP.get().defaultBlockState());
+    }
+
+    private static void fit(ServerLevel level, BlockPos pos, io.github.grumpydrago.kilovolt.sim.lighting.Bulb bulb) {
+        io.github.grumpydrago.kilovolt.blockentity.LightFixtureBlockEntity.fitNew(level, pos, bulb);
+    }
+
+    /**
+     * Lighting row (x = -45): a standard cable feeding a lamp, a ceiling-style fitting, a batten, an emergency
+     * light, a floodlight and a street light on a pole; beyond it a drilling rig at work.
+     */
+    private static void lighting(ServerLevel level, BlockPos r) {
+        set(level, r, KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        BlockState cable = KVBlocks.STANDARD_LV_CABLE.get().defaultBlockState();
+        for (int x = 1; x <= 13; x++) {
+            set(level, r.east(x), cable);
+        }
+        lamp(level, r.offset(2, 0, 1));
+        set(level, r.offset(4, 0, 1), KVBlocks.LIGHT_FITTING.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.FACING, Direction.UP));
+        fit(level, r.offset(4, 0, 1), io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED);
+        set(level, r.offset(6, 0, 1), KVBlocks.FLUORESCENT_BATTEN.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.FACING, Direction.UP));
+        fit(level, r.offset(6, 0, 1), io.github.grumpydrago.kilovolt.sim.lighting.Bulb.FLUORESCENT_TUBE);
+        set(level, r.offset(8, 0, 1), KVBlocks.EMERGENCY_LIGHT.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.FACING, Direction.UP));
+        set(level, r.offset(10, 0, 1), KVBlocks.FLOODLIGHT.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.FloodlightBlock.FACING, Direction.SOUTH)
+                .setValue(io.github.grumpydrago.kilovolt.block.FloodlightBlock.TILT, 0));
+        fit(level, r.offset(10, 0, 1), io.github.grumpydrago.kilovolt.sim.lighting.Bulb.HALOGEN_FLOOD);
+        for (int x = 8; x <= 12; x++) { // a wall for the floodlight to light up
+            for (int y = 0; y <= 3; y++) {
+                set(level, r.offset(x, y, 14), Blocks.WHITE_CONCRETE.defaultBlockState());
+            }
+        }
+        // Street light on a pole, fed by a cable up the pole's side.
+        BlockPos pole = r.offset(12, 0, 4);
+        for (int y = 0; y <= 4; y++) {
+            set(level, pole.above(y), KVBlocks.UTILITY_POLE.get().defaultBlockState());
+        }
+        for (int z = 1; z <= 3; z++) {
+            set(level, r.offset(13, 0, z), cable);
+        }
+        for (int y = 1; y <= 4; y++) {
+            set(level, r.offset(13, y, 3), cable);
+        }
+        set(level, pole.offset(0, 4, -1), KVBlocks.STREET_LIGHT.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.StreetLightBlock.FACING, Direction.NORTH));
+        fit(level, pole.offset(0, 4, -1), io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED_MODULE);
+        // Ceiling lights under a small roof, switched by a light switch.
+        BlockPos roof = r.offset(2, 3, 4);
+        for (int x = 0; x <= 6; x++) {
+            for (int z = 0; z <= 3; z++) {
+                set(level, roof.offset(x, 0, z), Blocks.SMOOTH_STONE.defaultBlockState());
+            }
+        }
+        for (int y = 0; y < 3; y++) {
+            set(level, r.offset(2, y, 7), Blocks.SMOOTH_STONE.defaultBlockState());
+            set(level, r.offset(8, y, 7), Blocks.SMOOTH_STONE.defaultBlockState());
+        }
+        set(level, r.offset(5, 0, 1), cable);
+        set(level, r.offset(5, 0, 2), KVBlocks.LIGHT_SWITCH.get().defaultBlockState()
+                .setValue(InlineDeviceBlock.FACING, Direction.SOUTH));
+        set(level, r.offset(5, 0, 3), cable);
+        for (int y = 0; y <= 2; y++) {
+            set(level, r.offset(5, y, 4), cable);
+        }
+        set(level, r.offset(4, 2, 4), KVBlocks.LIGHT_FITTING.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.FACING, Direction.DOWN));
+        fit(level, r.offset(4, 2, 4), io.github.grumpydrago.kilovolt.sim.lighting.Bulb.INCANDESCENT);
+        set(level, r.offset(6, 2, 4), KVBlocks.FLUORESCENT_BATTEN.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.FACING, Direction.DOWN)
+                .setValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.AXIS, Direction.Axis.Z));
+        fit(level, r.offset(6, 2, 4), io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED_TUBE);
+
+        // Drilling rig on a heavy cable, with a steel bit and a chest for its spoil.
+        BlockPos rig = r.offset(4, 0, -8);
+        set(level, rig.offset(-4, 0, 0), KVBlocks.CREATIVE_GENERATOR.get().defaultBlockState());
+        for (int x = -3; x <= -1; x++) {
+            set(level, rig.offset(x, 0, 0), KVBlocks.HEAVY_LV_CABLE.get().defaultBlockState());
+        }
+        set(level, rig, KVBlocks.DRILLING_RIG.get().defaultBlockState()
+                .setValue(io.github.grumpydrago.kilovolt.block.DrillingRigBlock.FACING, Direction.SOUTH));
+        set(level, rig.above(), Blocks.CHEST.defaultBlockState());
+        if (level.getBlockEntity(rig) instanceof io.github.grumpydrago.kilovolt.blockentity.DrillingRigBlockEntity d) {
+            d.items().setStackInSlot(io.github.grumpydrago.kilovolt.blockentity.DrillingRigBlockEntity.BIT,
+                    new ItemStack(io.github.grumpydrago.kilovolt.registry.KVItems.STEEL_DRILL_BIT.get()));
+        }
+    }
+
     private static void set(ServerLevel level, BlockPos pos, BlockState state) {
         level.setBlock(pos, state, Block.UPDATE_ALL);
+        if (state.getBlock() == KVBlocks.LAMP.get()) {
+            fit(level, pos, io.github.grumpydrago.kilovolt.sim.lighting.Bulb.INCANDESCENT);
+        }
         if (state.getBlock() instanceof io.github.grumpydrago.kilovolt.block.CableBlock) {
             // join up to what's already there, as placing one by hand would
             level.setBlock(pos, Block.updateFromNeighbourShapes(state, level, pos), Block.UPDATE_ALL);

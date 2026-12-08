@@ -263,7 +263,10 @@ public final class ProtectionGameTests {
         place(h, 0, KVBlocks.CREATIVE_GENERATOR.get());
         place(h, 1, KVBlocks.LIGHT_LV_CABLE.get());
         place(h, 2, KVBlocks.LAMP.get());
-        h.succeedWhen(() -> h.assertBlockProperty(at(2), HeaterBlock.LIT, true));
+        io.github.grumpydrago.kilovolt.blockentity.LightFixtureBlockEntity.fitNew(h.getLevel(), h.absolutePos(at(2)),
+                io.github.grumpydrago.kilovolt.sim.lighting.Bulb.INCANDESCENT);
+        h.succeedWhen(() -> h.assertTrue(h.getBlockState(at(2)).getValue(
+                io.github.grumpydrago.kilovolt.block.LightFixtureBlock.LIGHT) > 0, "lamp lit"));
     }
 
     /** No protection: 20 kW through a 16 A cable (≈ 540 %) burns it out (realism STANDARD). */

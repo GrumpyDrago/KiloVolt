@@ -1,0 +1,724 @@
+{
+  "variants": {
+    "facing=east,glow=cool,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=1": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=10": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=11": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=12": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=13": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=14": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=15": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=2": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=3": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=4": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=5": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=6": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=7": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=8": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=9": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=1": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=10": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=11": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=12": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=13": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=14": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=15": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=2": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=3": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=4": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=5": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=6": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=7": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=8": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=9": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=1": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=10": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=11": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=12": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=13": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=14": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=15": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=2": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=3": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=4": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=5": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=6": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=7": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=8": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=9": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 90
+    },
+    "facing=north,glow=cool,light=0": {
+      "model": "kilovolt:block/street_light"
+    },
+    "facing=north,glow=cool,light=1": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=10": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=11": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=12": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=13": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=14": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=15": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=2": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=3": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=4": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=5": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=6": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=7": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=8": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=cool,light=9": {
+      "model": "kilovolt:block/street_light_cool"
+    },
+    "facing=north,glow=sodium,light=0": {
+      "model": "kilovolt:block/street_light"
+    },
+    "facing=north,glow=sodium,light=1": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=10": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=11": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=12": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=13": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=14": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=15": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=2": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=3": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=4": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=5": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=6": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=7": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=8": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=sodium,light=9": {
+      "model": "kilovolt:block/street_light_sodium"
+    },
+    "facing=north,glow=warm,light=0": {
+      "model": "kilovolt:block/street_light"
+    },
+    "facing=north,glow=warm,light=1": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=10": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=11": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=12": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=13": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=14": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=15": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=2": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=3": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=4": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=5": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=6": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=7": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=8": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=north,glow=warm,light=9": {
+      "model": "kilovolt:block/street_light_warm"
+    },
+    "facing=south,glow=cool,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=1": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=10": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=11": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=12": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=13": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=14": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=15": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=2": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=3": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=4": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=5": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=6": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=7": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=8": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=9": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=1": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=10": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=11": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=12": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=13": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=14": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=15": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=2": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=3": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=4": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=5": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=6": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=7": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=8": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=9": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=1": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=10": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=11": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=12": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=13": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=14": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=15": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=2": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=3": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=4": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=5": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=6": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=7": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=8": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=9": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 180
+    },
+    "facing=west,glow=cool,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=1": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=10": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=11": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=12": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=13": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=14": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=15": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=2": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=3": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=4": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=5": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=6": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=7": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=8": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=9": {
+      "model": "kilovolt:block/street_light_cool",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=1": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=10": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=11": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=12": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=13": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=14": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=15": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=2": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=3": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=4": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=5": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=6": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=7": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=8": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=9": {
+      "model": "kilovolt:block/street_light_sodium",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=0": {
+      "model": "kilovolt:block/street_light",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=1": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=10": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=11": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=12": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=13": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=14": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=15": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=2": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=3": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=4": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=5": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=6": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=7": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=8": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=9": {
+      "model": "kilovolt:block/street_light_warm",
+      "y": 270
+    }
+  }
+}

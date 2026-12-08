@@ -6,7 +6,7 @@ import io.github.grumpydrago.kilovolt.blockentity.CableRouteBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.ConnectorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.DistributionBoardBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.InlineDeviceBlockEntity;
-import io.github.grumpydrago.kilovolt.blockentity.LampBlockEntity;
+import io.github.grumpydrago.kilovolt.blockentity.LightFixtureBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.JunctionBoxBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.CreativeGeneratorBlockEntity;
 import io.github.grumpydrago.kilovolt.blockentity.FeLoadBankBlockEntity;
@@ -92,7 +92,8 @@ public final class KVBlockEntities {
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<InlineDeviceBlockEntity>> INLINE_DEVICE =
             BLOCK_ENTITIES.register("inline_device", () -> BlockEntityType.Builder.of(InlineDeviceBlockEntity::new,
-                    KVBlocks.INLINE_DEVICES.stream().map(b -> (net.minecraft.world.level.block.Block) b.get())
+                    java.util.stream.Stream.concat(KVBlocks.INLINE_DEVICES.stream(), java.util.stream.Stream.of(
+                            KVBlocks.LIGHT_SWITCH, KVBlocks.PHOTOCELL_SWITCH)).map(b -> (net.minecraft.world.level.block.Block) b.get())
                             .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
 
     @SuppressWarnings("DataFlowIssue")
@@ -101,9 +102,21 @@ public final class KVBlockEntities {
                     DistributionBoardBlockEntity::new, KVBlocks.DISTRIBUTION_BOARD.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
-    public static final Supplier<BlockEntityType<LampBlockEntity>> LAMP =
+    public static final Supplier<BlockEntityType<LightFixtureBlockEntity>> LAMP =
             BLOCK_ENTITIES.register("lamp", () -> BlockEntityType.Builder.of(
-                    LampBlockEntity::new, KVBlocks.LAMP.get()).build(null));
+                    LightFixtureBlockEntity::new, KVBlocks.LIGHT_FITTINGS.stream()
+                            .map(b -> (net.minecraft.world.level.block.Block) b.get())
+                            .toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.EmergencyLightBlockEntity>>
+            EMERGENCY_LIGHT = BLOCK_ENTITIES.register("emergency_light", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.EmergencyLightBlockEntity::new,
+                    KVBlocks.EMERGENCY_LIGHT.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final Supplier<BlockEntityType<io.github.grumpydrago.kilovolt.blockentity.DrillingRigBlockEntity>>
+            DRILLING_RIG = BLOCK_ENTITIES.register("drilling_rig", () -> BlockEntityType.Builder.of(
+                    io.github.grumpydrago.kilovolt.blockentity.DrillingRigBlockEntity::new,
+                    KVBlocks.DRILLING_RIG.get()).build(null));
 
     @SuppressWarnings("DataFlowIssue")
     public static final Supplier<BlockEntityType<TransformerBlockEntity>> TRANSFORMER =
@@ -242,6 +255,8 @@ public final class KVBlockEntities {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, FUEL_INTAKE.get(),
                 (be, side) -> fillOnly(be.tank()));
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, LARGE_ARC_FURNACE.get(), (be, side) -> be.io());
+        // Drilling rig: bits go in, spoil comes out.
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, DRILLING_RIG.get(), (be, side) -> be.io());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_OUTLET.get(),
                 (be, side) -> be.energyPort());
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, FE_LOAD_BANK.get(),

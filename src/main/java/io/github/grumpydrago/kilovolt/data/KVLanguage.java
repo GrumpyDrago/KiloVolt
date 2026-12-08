@@ -14,6 +14,8 @@ final class KVLanguage extends LanguageProvider {
     @Override
     protected void addTranslations() {
         add("itemGroup.kilovolt", "KiloVolt");
+        lighting();
+        drillingRig();
 
         add(KVBlocks.LIGHT_LV_CABLE.get(), "Light LV Cable");
         add(KVBlocks.STANDARD_LV_CABLE.get(), "Standard LV Cable");
@@ -737,6 +739,111 @@ final class KVLanguage extends LanguageProvider {
         add("kilovolt.configuration.wireRenderDistance", "Wire Render Distance");
         add("kilovolt.configuration.multimeterHud", "Multimeter Readout");
         add("kilovolt.configuration.wirePreview", "Wire Preview");
+    }
+
+    private void lighting() {
+        add(KVBlocks.LIGHT_FITTING.get(), "Light Fitting");
+        add(KVBlocks.FLUORESCENT_BATTEN.get(), "Fluorescent Batten");
+        add(KVBlocks.FLOODLIGHT.get(), "Floodlight");
+        add(KVBlocks.STREET_LIGHT.get(), "Street Light");
+        add(KVBlocks.EMERGENCY_LIGHT.get(), "Emergency Light");
+        add(KVBlocks.LIGHT_BEAM.get(), "Light Beam");
+        add(KVBlocks.LIGHT_SWITCH.get(), "Light Switch");
+        add(KVBlocks.PHOTOCELL_SWITCH.get(), "Photocell Switch");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.CARBON_FILAMENT), "Carbon Filament Bulb");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.INCANDESCENT), "Incandescent Bulb");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.HALOGEN), "Halogen Bulb");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED), "LED Bulb");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.FLUORESCENT_TUBE), "Fluorescent Tube");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED_TUBE), "LED Tube");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.HALOGEN_FLOOD), "Halogen Floodlight Lamp");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.SODIUM), "Sodium Lamp");
+        add(KVItems.bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.LED_MODULE), "LED Module");
+        add("item.kilovolt.bulb.burnt_out", "Burnt-out %s");
+
+        add("tooltip.kilovolt.bulb.rating", "%s, light level %s");
+        add("tooltip.kilovolt.bulb.socket.e27", "Screw bulb: lamps and light fittings");
+        add("tooltip.kilovolt.bulb.socket.t8", "T8 tube: fluorescent battens");
+        add("tooltip.kilovolt.bulb.socket.hid", "High-power lamp: floodlights and street lights");
+        add("tooltip.kilovolt.bulb.tech.filament",
+                "Filament: dims on low voltage; 5 % overvoltage halves its life");
+        add("tooltip.kilovolt.bulb.tech.halogen",
+                "Halogen filament: brighter than a plain bulb, twice the life; dims on low voltage");
+        add("tooltip.kilovolt.bulb.tech.fluorescent",
+                "Fluorescent: flickers as it strikes; 0.5 power factor unless the fitting is corrected");
+        add("tooltip.kilovolt.bulb.tech.led", "LED: full light down to 75 % voltage, then off; long life");
+        add("tooltip.kilovolt.bulb.tech.sodium",
+                "Sodium: warms up for a minute; goes out in a dip and must cool before it restrikes");
+        add("tooltip.kilovolt.bulb.life", "Rated life: %s lit hours");
+        add("tooltip.kilovolt.bulb.life_left", "%s of %s lit hours left");
+        add("tooltip.kilovolt.bulb.burnt_out", "Burnt out");
+
+        add("tooltip.kilovolt.lamp.0", "Standing lamp: takes a screw bulb");
+        add("tooltip.kilovolt.light_fitting.0", "Mounts on the face you click: ceiling, wall or floor");
+        add("tooltip.kilovolt.batten.0", "Fluorescent tube fitting on a magnetic ballast");
+        add("tooltip.kilovolt.floodlight.0", "Aims where you face; right-click to tilt it. Lights up to 32 blocks away");
+        add("tooltip.kilovolt.street_light.0",
+                "Put it on the side of a pole: lights the ground below, switched by its own photocell");
+        add("tooltip.kilovolt.emergency_light.0",
+                "Lights from its own battery when the supply fails (30 min), recharges when it returns");
+        add("tooltip.kilovolt.light.takes", "Takes: %s");
+        add("tooltip.kilovolt.light.use",
+                "Right-click with a lamp to fit it; sneak-right-click to take it out. Fittings with a ballast take a Power Factor Corrector");
+
+        add("message.kilovolt.light.wrong_socket", "That lamp doesn't fit: this takes a %s");
+        add("message.kilovolt.light.capacitor_fitted", "Correction capacitor fitted: the ballast now draws at 0.92 power factor");
+        add("message.kilovolt.light.capacitor_already", "It already has a correction capacitor");
+        add("message.kilovolt.light.hot", "Ouch! The bulb is hot (wear gloves)");
+        add("message.kilovolt.light.tilt", "Tilted %s° down");
+        add("message.kilovolt.light.empty", "No lamp fitted");
+        add("message.kilovolt.light.burnt_out", "%s has burnt out");
+        add("message.kilovolt.light.photocell_day", "%s, off: daylight (photocell)");
+        add("message.kilovolt.light.no_power", "%s, no power");
+        add("message.kilovolt.light.dark", "%s at %s, dark: %s");
+        add("message.kilovolt.light.cooling", "cooling before it can restrike (%s)");
+        add("message.kilovolt.light.striking", "striking");
+        add("message.kilovolt.light.too_low", "voltage too low");
+        add("message.kilovolt.light.lit", "%s, %s at %s: light %s, %s hours left");
+        add("message.kilovolt.light.warming", "(warming up, %s)");
+        add("message.kilovolt.emergency.ready", "Ready: battery %s");
+        add("message.kilovolt.emergency.charging", "Charging: battery %s");
+        add("message.kilovolt.emergency.on_battery", "Supply failed, on battery: %s (%s left)");
+        add("message.kilovolt.photocell.day", "Day (sky light %s): open");
+        add("message.kilovolt.photocell.night", "Night (sky light %s): closed");
+        add("tooltip.kilovolt.light_switch.0", "In-line: right-click to switch the lights after it");
+        add("tooltip.kilovolt.photocell_switch.0", "In-line: closes at dusk, opens at dawn");
+    }
+
+    private void drillingRig() {
+        add(KVBlocks.DRILLING_RIG.get(), "Drilling Rig");
+        add(KVItems.STEEL_DRILL_BIT.get(), "Steel Drill Bit");
+        add(KVItems.DIAMOND_DRILL_BIT.get(), "Diamond Drill Bit");
+        add("tooltip.kilovolt.drilling_rig.0", "Drills out the ground under it, layer by layer, down to bedrock");
+        add("tooltip.kilovolt.drilling_rig.1",
+                "Needs a drill bit. Spoil goes to a container beside or above it. Redstone stops it");
+        add("tooltip.kilovolt.drilling_rig.supply", "Draws %s, three-phase 400 V: needs heavy cable");
+        add("tooltip.kilovolt.drill_bit.steel", "Cuts what an iron pickaxe can");
+        add("tooltip.kilovolt.drill_bit.diamond", "Cuts what a diamond pickaxe can, with 30 % less energy");
+        add("tooltip.kilovolt.drill_bit.life", "%s of %s blocks left");
+        add("gui.kilovolt.drilling_rig.status.drilling", "Drilling");
+        add("gui.kilovolt.drilling_rig.status.no_power", "Waiting for power");
+        add("gui.kilovolt.drilling_rig.status.no_bit", "Needs a drill bit");
+        add("gui.kilovolt.drilling_rig.status.stopped", "Stopped by redstone");
+        add("gui.kilovolt.drilling_rig.status.output_full", "Spoil hopper full");
+        add("gui.kilovolt.drilling_rig.status.finished", "Reached the bottom");
+        add("gui.kilovolt.drilling_rig.bit", "Bit");
+        add("gui.kilovolt.drilling_rig.info", "%s×%s · layer y %s · %s cut");
+        add("gui.kilovolt.drilling_rig.smaller", "Smaller area (starts again from the top)");
+        add("gui.kilovolt.drilling_rig.bigger", "Bigger area (starts again from the top)");
+        add("gui.kilovolt.drilling_rig.mode.quarry", "Quarry");
+        add("gui.kilovolt.drilling_rig.mode.ore", "Ores only");
+        add("gui.kilovolt.drilling_rig.mode.hint",
+                "Quarry takes everything out. Ores only bores through rock (15 % of the energy) and takes out ores");
+        add("gui.kilovolt.drilling_rig.restart", "Restart");
+        add("gui.kilovolt.drilling_rig.restart.hint", "Start again from the top layer");
+        add("gui.kilovolt.drilling_rig.upgrade.hint", "Speed, efficiency, soft starter or power factor corrector");
+        add("message.kilovolt.drilling_rig.info", "(layer y %s, %s cut, %s of %s)");
+        add("menu.kilovolt.drilling_rig", "Drilling Rig");
     }
 
     private void advancement(String id, String title, String description) {

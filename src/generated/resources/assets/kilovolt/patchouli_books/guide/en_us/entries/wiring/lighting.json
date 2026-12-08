@@ -1,0 +1,33 @@
+{
+  "category": "kilovolt:wiring",
+  "icon": "kilovolt:incandescent_bulb",
+  "name": "book.kilovolt.guide.wiring.lighting",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.wiring.lighting.0.text",
+      "title": "book.kilovolt.guide.wiring.lighting.0.title"
+    },
+    {
+      "type": "patchouli:text",
+      "text": "book.kilovolt.guide.wiring.lighting.1.text",
+      "title": "book.kilovolt.guide.wiring.lighting.1.title"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:street_light",
+      "text": "book.kilovolt.guide.wiring.lighting.2.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:emergency_light",
+      "text": "book.kilovolt.guide.wiring.lighting.3.text"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "kilovolt:light_switch",
+      "text": "book.kilovolt.guide.wiring.lighting.4.text"
+    }
+  ],
+  "sortnum": 4
+}

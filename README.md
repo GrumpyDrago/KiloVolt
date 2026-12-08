@@ -34,7 +34,17 @@ simply asks the background thread for the answer to the mods power calculations 
 - **Distribution Board**: 4 breaker ways, each feeding one circuit of a cable tray / trench / conduit. Click a
   way to switch it, or the board's frame to open its screen (fit, remove and switch breakers, live currents).
   A breaker rated above the cable it feeds is flagged
-- **Isolator Switch, Contactor** (redstone-controlled), **Energy Meter** (counts import and export separately), **Lamp**
+- **Isolator Switch, Contactor** (redstone-controlled), **Energy Meter** (counts import and export separately)
+- **Lighting**: a **Lamp**, **Light Fitting** (ceiling, wall or floor), **Fluorescent Batten**, **Floodlight**,
+  **Street Light** (its own photocell) and **Emergency Light** (runs from its battery in a blackout), switched by a
+  **Light Switch** or **Photocell Switch**. Fittings take lamps: carbon filament, incandescent, halogen and LED
+  bulbs, fluorescent and LED tubes, and halogen, sodium and LED floodlight lamps. Each behaves like the real one:
+  filament lamps dim on a long cable and burn out fast on overvoltage, fluorescent battens flicker as they strike and
+  draw at 0.5 power factor, LEDs hold their light until the driver drops out, and sodium lamps take a minute to warm up
+  and must cool before they relight after a dip. Lamps wear while lit (`bulbLifeScale`). Floodlights and street lights
+  light where their beam lands
+- **Drilling Rig**: a 15 kW three-phase machine that drills out a square under it down to bedrock (quarry or
+  ores-only), with steel or diamond drill bits, upgrades and motor inrush
 - **Transformers**: Pole-Mount and Pad-Mount (11 kV / 230 V, 50 kVA and 500 kVA, off-circuit taps ±5 %) and the
   substation **Power Transformer** (132 kV / 11 kV, 30 MVA, automatic on-load tap changer). They work both
   ways: feed the low side to step up

@@ -1,0 +1,2596 @@
+{
+  "variants": {
+    "axis=x,facing=down,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=down,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180
+    },
+    "axis=x,facing=east,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=east,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=x,facing=north,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=north,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=x,facing=south,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=south,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=x,facing=up,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten"
+    },
+    "axis=x,facing=up,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool"
+    },
+    "axis=x,facing=up,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten"
+    },
+    "axis=x,facing=up,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium"
+    },
+    "axis=x,facing=up,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten"
+    },
+    "axis=x,facing=up,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=up,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm"
+    },
+    "axis=x,facing=west,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=x,facing=west,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=down,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=down,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 180,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=east,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,facing=north,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=north,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90
+    },
+    "axis=z,facing=south,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=south,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 180
+    },
+    "axis=z,facing=up,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=up,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "y": 90
+    },
+    "axis=z,facing=west,glow=cool,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=cool,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_cool",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=sodium,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_sodium",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=0": {
+      "model": "kilovolt:block/fluorescent_batten",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=1": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=10": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=11": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=12": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=13": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=14": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=15": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=2": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=3": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=4": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=5": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=6": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=7": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=8": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    },
+    "axis=z,facing=west,glow=warm,light=9": {
+      "model": "kilovolt:block/fluorescent_batten_warm",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

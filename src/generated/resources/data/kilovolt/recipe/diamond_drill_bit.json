@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "D": {
+      "tag": "c:gems/diamond"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "D D",
+    "DSD",
+    " S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:diamond_drill_bit"
+  }
+}

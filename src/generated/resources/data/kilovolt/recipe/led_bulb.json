@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "tag": "c:glass_panes/colorless"
+    },
+    "N": {
+      "tag": "c:ingots/copper"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    },
+    "S": {
+      "item": "kilovolt:silicon_wafer"
+    }
+  },
+  "pattern": [
+    " G ",
+    "SQS",
+    " N "
+  ],
+  "result": {
+    "count": 2,
+    "id": "kilovolt:led_bulb"
+  }
+}

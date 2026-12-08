@@ -192,6 +192,8 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 level.playSound(null, worldPosition, signal ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT,
                         SoundSource.BLOCKS, 0.3f, 1.8f);
             }
+        } else if (type == InlineDeviceBlock.Type.PHOTOCELL && level.getGameTime() % 20 == 0) {
+            photocellTick(level);
         } else if (type == InlineDeviceBlock.Type.FREQUENCY_RELAY) {
             relayTick(level, grid.frequency(lineKey()));
         } else if (type == InlineDeviceBlock.Type.METER && closed) {
@@ -204,6 +206,29 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
             if (level.getGameTime() % 100 == 0) {
                 setChanged();
             }
+        }
+    }
+
+    /** Photocell: sky light at which it closes (dusk) and opens again (dawn), and the seconds it waits. */
+    static final int PHOTOCELL_ON = 8;
+    static final int PHOTOCELL_OFF = 11;
+    static final int PHOTOCELL_DELAY = 3;
+    private int photocellCount;
+
+    /** The sky light the photocell sees, 0–15 (night, rain and shade lower it). */
+    public int photocellReading() {
+        return level == null ? 15 : level.getBrightness(net.minecraft.world.level.LightLayer.SKY, worldPosition.above())
+                - level.getSkyDarken();
+    }
+
+    private void photocellTick(ServerLevel level) {
+        int sky = photocellReading();
+        boolean want = closed ? sky < PHOTOCELL_OFF : sky < PHOTOCELL_ON;
+        photocellCount = want != closed ? photocellCount + 1 : 0;
+        if (photocellCount >= PHOTOCELL_DELAY) {
+            photocellCount = 0;
+            setClosed(want);
+            level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.4f, 1.9f);
         }
     }
 
@@ -496,6 +521,14 @@ public class InlineDeviceBlockEntity extends ElectricalBlockEntity implements Se
                 click();
             }
             case CONTACTOR -> message(player, "message.kilovolt.contactor");
+            case LIGHT_SWITCH -> {
+                setClosed(!closed);
+                message(player, closed ? "message.kilovolt.device.on" : "message.kilovolt.device.off");
+                level.playSound(null, worldPosition, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.5f,
+                        closed ? 1.6f : 1.3f);
+            }
+            case PHOTOCELL -> player.displayClientMessage(Component.translatable(closed
+                    ? "message.kilovolt.photocell.night" : "message.kilovolt.photocell.day", photocellReading()), true);
             case METER -> {
                 if (player.isShiftKeyDown()) {
                     energyJoules = 0;

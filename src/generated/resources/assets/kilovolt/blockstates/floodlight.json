@@ -1,0 +1,2164 @@
+{
+  "variants": {
+    "facing=east,glow=cool,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 90
+    },
+    "facing=east,glow=cool,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 90
+    },
+    "facing=east,glow=sodium,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 90
+    },
+    "facing=east,glow=warm,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 90
+    },
+    "facing=north,glow=cool,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0"
+    },
+    "facing=north,glow=cool,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1"
+    },
+    "facing=north,glow=cool,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2"
+    },
+    "facing=north,glow=cool,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=cool,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool"
+    },
+    "facing=north,glow=cool,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool"
+    },
+    "facing=north,glow=cool,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool"
+    },
+    "facing=north,glow=sodium,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0"
+    },
+    "facing=north,glow=sodium,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1"
+    },
+    "facing=north,glow=sodium,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2"
+    },
+    "facing=north,glow=sodium,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=sodium,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium"
+    },
+    "facing=north,glow=sodium,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium"
+    },
+    "facing=north,glow=sodium,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium"
+    },
+    "facing=north,glow=warm,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0"
+    },
+    "facing=north,glow=warm,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1"
+    },
+    "facing=north,glow=warm,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2"
+    },
+    "facing=north,glow=warm,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=north,glow=warm,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm"
+    },
+    "facing=north,glow=warm,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm"
+    },
+    "facing=north,glow=warm,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm"
+    },
+    "facing=south,glow=cool,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 180
+    },
+    "facing=south,glow=cool,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 180
+    },
+    "facing=south,glow=sodium,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 180
+    },
+    "facing=south,glow=warm,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 180
+    },
+    "facing=west,glow=cool,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_cool",
+      "y": 270
+    },
+    "facing=west,glow=cool,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_cool",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_sodium",
+      "y": 270
+    },
+    "facing=west,glow=sodium,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_sodium",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=0,tilt=0": {
+      "model": "kilovolt:block/floodlight_0",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=0,tilt=1": {
+      "model": "kilovolt:block/floodlight_1",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=0,tilt=2": {
+      "model": "kilovolt:block/floodlight_2",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=1,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=1,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=1,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=10,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=10,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=10,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=11,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=11,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=11,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=12,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=12,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=12,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=13,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=13,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=13,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=14,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=14,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=14,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=15,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=15,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=15,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=2,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=2,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=2,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=3,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=3,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=3,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=4,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=4,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=4,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=5,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=5,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=5,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=6,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=6,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=6,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=7,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=7,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=7,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=8,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=8,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=8,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=9,tilt=0": {
+      "model": "kilovolt:block/floodlight_0_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=9,tilt=1": {
+      "model": "kilovolt:block/floodlight_1_warm",
+      "y": 270
+    },
+    "facing=west,glow=warm,light=9,tilt=2": {
+      "model": "kilovolt:block/floodlight_2_warm",
+      "y": 270
+    }
+  }
+}

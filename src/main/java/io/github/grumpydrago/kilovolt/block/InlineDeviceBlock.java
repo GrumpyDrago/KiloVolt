@@ -50,7 +50,11 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
          */
         FREQUENCY_RELAY(false),
         /** Residual-current device (30 mA): trips when current leaks to earth through someone on its load side. */
-        RCD(false);
+        RCD(false),
+        /** A light switch: right-click to switch the lights on its load side. */
+        LIGHT_SWITCH(false),
+        /** Photocell switch: closes at dusk and opens at dawn (a lighting circuit's dusk-to-dawn control). */
+        PHOTOCELL(false);
 
         public final boolean protective;
 
@@ -72,7 +76,7 @@ public class InlineDeviceBlock extends TickingEntityBlock implements ElectricalB
         super(properties, beType);
         this.type = type;
         this.voltageClass = voltageClass;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ON, type != Type.CONTACTOR)
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(ON, type != Type.CONTACTOR && type != Type.PHOTOCELL)
                 .setValue(LOCKED, false));
     }
 

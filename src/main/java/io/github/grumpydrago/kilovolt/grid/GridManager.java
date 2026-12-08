@@ -895,6 +895,27 @@ public final class GridManager {
         return entry == null ? 0 : orZero(result.nodeVolts(entry.id));
     }
 
+    /**
+     * The voltage a load sees as a fraction of its nominal (its own phase's, where phases are modelled): 0 if it is
+     * dead or not solved yet.
+     */
+    public double loadVoltsPerUnit(NodeKey key) {
+        Entry entry = nodes.get(key);
+        if (entry == null || entry.node.nominalVolts() <= 0) {
+            return 0;
+        }
+        SimResult r = result;
+        IslandSummary island = r.islandOfNode(entry.id);
+        if (island == null || !island.energised()) {
+            return 0;
+        }
+        Phase phase = effectivePhase(entry);
+        boolean phases = r.threePhase() && entry.node.nominalVolts() <= 1000;
+        double volts = phases && phase != null && phase != Phase.THREE
+                ? orZero(r.nodePhaseVolts(entry.id, phase.ordinal())) : orZero(r.nodeVolts(entry.id));
+        return volts / entry.node.nominalVolts();
+    }
+
     /** Whether the last solve included this node (so "not energised" really means dead, not "too new"). */
     public boolean isSolved(NodeKey key) {
         Entry entry = nodes.get(key);

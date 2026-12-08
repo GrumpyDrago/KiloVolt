@@ -119,8 +119,41 @@ public final class KVBlocks {
                     KVBlockEntities.DISTRIBUTION_BOARD));
 
     public static final DeferredBlock<LampBlock> LAMP = BLOCKS.register("lamp", () -> new LampBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.5f).sound(SoundType.GLASS)
-                    .lightLevel(s -> s.getValue(HeaterBlock.LIT) ? 15 : 0), KVBlockEntities.LAMP));
+            light(MapColor.SAND), KVBlockEntities.LAMP));
+
+    // ---- Lighting ----
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.MountedLightBlock> LIGHT_FITTING =
+            BLOCKS.register("light_fitting", () -> new io.github.grumpydrago.kilovolt.block.MountedLightBlock(
+                    io.github.grumpydrago.kilovolt.block.Fixture.LIGHT_FITTING,
+                    new net.minecraft.world.phys.AABB(4, 0, 4, 12, 6, 12), light(MapColor.QUARTZ), KVBlockEntities.LAMP));
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.MountedLightBlock> FLUORESCENT_BATTEN =
+            BLOCKS.register("fluorescent_batten", () -> new io.github.grumpydrago.kilovolt.block.MountedLightBlock(
+                    io.github.grumpydrago.kilovolt.block.Fixture.BATTEN,
+                    new net.minecraft.world.phys.AABB(0, 0, 5, 16, 4, 11), light(MapColor.QUARTZ), KVBlockEntities.LAMP));
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.FloodlightBlock> FLOODLIGHT =
+            BLOCKS.register("floodlight", () -> new io.github.grumpydrago.kilovolt.block.FloodlightBlock(
+                    light(MapColor.COLOR_GRAY).strength(1.5f, 6f).sound(SoundType.METAL), KVBlockEntities.LAMP));
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.StreetLightBlock> STREET_LIGHT =
+            BLOCKS.register("street_light", () -> new io.github.grumpydrago.kilovolt.block.StreetLightBlock(
+                    light(MapColor.COLOR_GRAY).strength(1.5f, 6f).sound(SoundType.METAL), KVBlockEntities.LAMP));
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.MountedLightBlock> EMERGENCY_LIGHT =
+            BLOCKS.register("emergency_light", () -> new io.github.grumpydrago.kilovolt.block.MountedLightBlock(
+                    io.github.grumpydrago.kilovolt.block.Fixture.EMERGENCY_LIGHT,
+                    new net.minecraft.world.phys.AABB(3, 0, 5, 13, 4, 11), light(MapColor.SNOW),
+                    KVBlockEntities.EMERGENCY_LIGHT));
+    /** Fittings that hold a lamp (the emergency light has its own LEDs). */
+    public static final List<DeferredBlock<? extends io.github.grumpydrago.kilovolt.block.LightFixtureBlock>> LIGHT_FITTINGS =
+            List.of(LAMP, LIGHT_FITTING, FLUORESCENT_BATTEN, FLOODLIGHT, STREET_LIGHT);
+    /** Where a floodlight or street light's beam lands (no item). */
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.LightBeamBlock> LIGHT_BEAM =
+            BLOCKS.register("light_beam", () -> new io.github.grumpydrago.kilovolt.block.LightBeamBlock(
+                    BlockBehaviour.Properties.of().replaceable().strength(-1f, 3_600_000f).noLootTable().noOcclusion()
+                            .noCollission().pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)
+                            .isValidSpawn((s, l, p, e) -> false)));
+    public static final DeferredBlock<InlineDeviceBlock> LIGHT_SWITCH = inline("light_switch",
+            InlineDeviceBlock.Type.LIGHT_SWITCH, MapColor.SNOW);
+    public static final DeferredBlock<InlineDeviceBlock> PHOTOCELL_SWITCH = inline("photocell_switch",
+            InlineDeviceBlock.Type.PHOTOCELL, MapColor.COLOR_GRAY);
 
     // ---- Phase 5: transformers and transmission ----
     public static final DeferredBlock<ConnectorBlock> MV_INSULATOR = connector("mv_insulator", VoltageClass.MV,
@@ -316,6 +349,10 @@ public final class KVBlocks {
                     heavy(MapColor.COLOR_GRAY).lightLevel(s -> s.getValue(PlantControllerBlock.FORMED) ? 4 : 0),
                     KVBlockEntities.LARGE_ARC_FURNACE));
 
+    public static final DeferredBlock<io.github.grumpydrago.kilovolt.block.DrillingRigBlock> DRILLING_RIG =
+            BLOCKS.register("drilling_rig", () -> new io.github.grumpydrago.kilovolt.block.DrillingRigBlock(
+                    heavy(MapColor.COLOR_YELLOW).noOcclusion(), KVBlockEntities.DRILLING_RIG));
+
     public static final List<DeferredBlock<CableBlock>> CABLES =
             List.of(LIGHT_LV_CABLE, LIGHT_LV_TWIN_CABLE, STANDARD_LV_CABLE, STANDARD_LV_TWIN_CABLE, HEAVY_LV_CABLE,
                     MV_CABLE);
@@ -395,6 +432,11 @@ public final class KVBlocks {
         return BLOCKS.register(spec.id() + "_cable", () -> new CableBlock(spec, radius,
                 BlockBehaviour.Properties.of().mapColor(color).strength(0.3f).sound(SoundType.WOOL).noOcclusion()
                         .dynamicShape()));
+    }
+
+    /** Light fittings: small, glassy, quick to take down. */
+    private static BlockBehaviour.Properties light(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(0.5f).sound(SoundType.GLASS).noOcclusion();
     }
 
     /** Devices have modelled (not full-cube) shapes, so they must not hide their neighbours' faces. */

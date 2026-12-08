@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "G": {
+      "tag": "c:glass_panes/colorless"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "N": {
+      "tag": "c:ingots/nickel"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "NQN"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:emergency_light"
+  }
+}

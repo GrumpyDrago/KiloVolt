@@ -30,5 +30,15 @@ public final class KVDataComponents {
             COMPONENTS.registerComponentType("fuel", b -> b.persistent(net.neoforged.neoforge.fluids.SimpleFluidContent.CODEC)
                     .networkSynchronized(net.neoforged.neoforge.fluids.SimpleFluidContent.STREAM_CODEC));
 
+    /** Lit hours a used lamp has run (a new one has none, so new lamps stack). */
+    public static final Supplier<DataComponentType<Float>> BULB_HOURS = COMPONENTS.registerComponentType(
+            "bulb_hours", b -> b.persistent(com.mojang.serialization.Codec.FLOAT)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.FLOAT));
+
+    /** A drilling rig's bit wear: blocks drilled. */
+    public static final Supplier<DataComponentType<Integer>> BIT_WEAR = COMPONENTS.registerComponentType(
+            "bit_wear", b -> b.persistent(com.mojang.serialization.Codec.INT)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.VAR_INT));
+
     private KVDataComponents() {}
 }

@@ -49,6 +49,15 @@ public final class KiloVoltConfig {
                     "Cables, lines, switchgear and transformers stay in the grid when their chunks unload either way.")
             .define("chunkLoadPowerStations", true);
 
+    public static final ModConfigSpec.DoubleValue BULB_LIFE_SCALE = BUILDER
+            .comment("Multiplies how long lamps last. A lamp's rated life is in lit in-game hours (1000 ticks each):",
+                    "an incandescent bulb lasts 1000 hours, about 14 hours of real time lit. 0 = lamps never wear out.")
+            .defineInRange("bulbLifeScale", 1.0, 0.0, 1000.0);
+
+    public static final ModConfigSpec.IntValue DRILL_MAX_SIZE = BUILDER
+            .comment("Largest square a drilling rig may work, blocks a side (odd).")
+            .defineInRange("drillMaxSize", 9, 1, 15);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 
     public enum RealismPreset { CASUAL, STANDARD, HARDCORE }

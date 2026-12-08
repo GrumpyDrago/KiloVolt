@@ -46,5 +46,7 @@ public final class KiloVoltClient {
     private static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(KVMenus.MACHINE.get(), MachineScreen::new);
         event.register(KVMenus.BOARD.get(), BoardScreen::new);
+        event.register(KVMenus.DRILLING_RIG.get(),
+                io.github.grumpydrago.kilovolt.client.screen.DrillingRigScreen::new);
     }
 }

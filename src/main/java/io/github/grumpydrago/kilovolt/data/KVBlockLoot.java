@@ -25,6 +25,9 @@ final class KVBlockLoot extends BlockLootSubProvider {
                 KVBlocks.MV_CIRCUIT_BREAKER.get(), KVBlocks.HV_CIRCUIT_BREAKER.get());
         for (var entry : KVBlocks.BLOCKS.getEntries()) {
             Block block = entry.get();
+            if (block == KVBlocks.LIGHT_BEAM.get()) {
+                continue; // no drops (and no loot table)
+            }
             if (block instanceof io.github.grumpydrago.kilovolt.block.BatteryBlock) {
                 // Batteries keep their charge and health.
                 add(block, LootTable.lootTable().withPool(applyExplosionCondition(block, LootPool.lootPool()

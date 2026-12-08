@@ -127,8 +127,10 @@ final class KVBlockStates extends BlockStateProvider {
         ModelFile lampOff = models().cubeAll("lamp", tex("lamp"));
         ModelFile lampOn = models().cubeAll("lamp_on", tex("lamp_on"));
         getVariantBuilder(KVBlocks.LAMP.get()).forAllStates(state -> ConfiguredModel.builder()
-                .modelFile(state.getValue(HeaterBlock.LIT) ? lampOn : lampOff).build());
+                .modelFile(state.getValue(io.github.grumpydrago.kilovolt.block.LightFixtureBlock.LIGHT) > 0
+                        ? lampOn : lampOff).build());
         simpleBlockItem(KVBlocks.LAMP.get(), lampOff);
+        lighting();
 
         itemModels().basicItem(KVItems.LV_AERIAL_CABLE.get());
         itemModels().basicItem(KVItems.PORCELAIN_INSULATOR.get());
@@ -773,6 +775,187 @@ final class KVBlockStates extends BlockStateProvider {
             json.addProperty("cable", cable);
             return json;
         }
+    }
+
+    // ---- Lighting and the drilling rig (interim models from vanilla textures, until the Blender batch) ----
+
+    private static final String LENS_OFF = "minecraft:block/white_stained_glass";
+    private static final java.util.Map<io.github.grumpydrago.kilovolt.block.Fixture.Glow, String> LENS_ON = java.util.Map.of(
+            io.github.grumpydrago.kilovolt.block.Fixture.Glow.WARM, "minecraft:block/redstone_lamp_on",
+            io.github.grumpydrago.kilovolt.block.Fixture.Glow.COOL, "minecraft:block/white_concrete",
+            io.github.grumpydrago.kilovolt.block.Fixture.Glow.SODIUM, "minecraft:block/ochre_froglight_top");
+
+    /** One box of a model: from/to in px and the texture key its faces use. */
+    private record Box(float x0, float y0, float z0, float x1, float y1, float z1, String tex, boolean lens) {
+        Box(float x0, float y0, float z0, float x1, float y1, float z1, String tex) {
+            this(x0, y0, z0, x1, y1, z1, tex, false);
+        }
+    }
+
+    /**
+     * A model built from boxes; lens boxes take the lens texture, glowing at full brightness when {@code glow} is
+     * set. {@code tilt} rotates the boxes flagged as the head about X (floodlight aiming).
+     */
+    private ModelFile boxes(String name, java.util.Map<String, String> textures, @org.jetbrains.annotations.Nullable String lens,
+                            boolean glow, java.util.List<Box> parts, java.util.List<Box> head, float tilt) {
+        BlockModelBuilder b = models().getBuilder(name).parent(models().getExistingFile(mcLoc("block/block")))
+                .renderType("cutout");
+        textures.forEach((k, v) -> b.texture(k, v));
+        b.texture("particle", textures.values().iterator().next());
+        if (lens != null) {
+            b.texture("lens", lens);
+        }
+        for (Box box : parts) {
+            addBox(b, box, glow, 0);
+        }
+        for (Box box : head) {
+            addBox(b, box, glow, tilt);
+        }
+        return b;
+    }
+
+    private static void addBox(BlockModelBuilder b, Box box, boolean glow, float tilt) {
+        var e = b.element().from(box.x0(), box.y0(), box.z0()).to(box.x1(), box.y1(), box.z1());
+        if (tilt != 0) {
+            e.rotation().origin(8, 8, 8).axis(Direction.Axis.X).angle(tilt).end();
+        }
+        e.allFaces((d, f) -> {
+            f.texture(box.lens() ? "#lens" : "#" + box.tex());
+            if (box.lens() && glow) {
+                f.emissivity(15, 15);
+            }
+        });
+        e.end();
+    }
+
+    private void lighting() {
+        var glows = io.github.grumpydrago.kilovolt.block.Fixture.Glow.values();
+        var white = java.util.Map.of("body", "minecraft:block/white_concrete");
+        var grey = java.util.Map.of("body", "minecraft:block/gray_concrete", "metal", "minecraft:block/iron_block");
+
+        // Ceiling / wall / floor light, drawn on the floor shining up.
+        java.util.List<Box> fitting = java.util.List.of(new Box(4, 0, 4, 12, 2, 12, "body"),
+                new Box(5, 2, 5, 11, 6, 11, "body", true));
+        mounted(KVBlocks.LIGHT_FITTING.get(), "light_fitting", white, fitting, glows);
+        java.util.List<Box> batten = java.util.List.of(new Box(0, 0, 5, 16, 2, 11, "body"),
+                new Box(0.5f, 2, 6.5f, 15.5f, 4, 9.5f, "body", true));
+        mounted(KVBlocks.FLUORESCENT_BATTEN.get(), "fluorescent_batten", white, batten, glows);
+        java.util.List<Box> emergency = java.util.List.of(new Box(3, 0, 5, 13, 3, 11, "body"),
+                new Box(4, 3, 6, 12, 4, 10, "body", true));
+        mounted(KVBlocks.EMERGENCY_LIGHT.get(), "emergency_light", white, emergency, glows);
+
+        // Floodlight on its yoke, aimed north; the head tilts.
+        java.util.List<Box> yoke = java.util.List.of(new Box(4, 0, 4, 12, 2, 12, "body"),
+                new Box(3, 2, 7, 4, 9, 9, "metal"), new Box(12, 2, 7, 13, 9, 9, "metal"));
+        java.util.List<Box> head = java.util.List.of(new Box(4, 4, 4, 12, 12, 11, "body"),
+                new Box(4.5f, 4.5f, 3.5f, 11.5f, 11.5f, 4, "body", true));
+        ModelFile[][] flood = new ModelFile[3][glows.length + 1];
+        for (int t = 0; t < 3; t++) {
+            flood[t][0] = boxes("floodlight_" + t, grey, LENS_OFF, false, yoke, head, 22.5f * t);
+            for (var g : glows) {
+                flood[t][g.ordinal() + 1] = boxes("floodlight_" + t + "_" + g.getSerializedName(), grey,
+                        LENS_ON.get(g), true, yoke, head, 22.5f * t);
+            }
+        }
+        getVariantBuilder(KVBlocks.FLOODLIGHT.get()).forAllStates(state -> {
+            int light = state.getValue(io.github.grumpydrago.kilovolt.block.LightFixtureBlock.LIGHT);
+            var g = state.getValue(io.github.grumpydrago.kilovolt.block.LightFixtureBlock.GLOW);
+            return ConfiguredModel.builder().modelFile(flood[state.getValue(
+                    io.github.grumpydrago.kilovolt.block.FloodlightBlock.TILT)][light > 0 ? g.ordinal() + 1 : 0])
+                    .rotationY(yRot(state.getValue(io.github.grumpydrago.kilovolt.block.FloodlightBlock.FACING)))
+                    .build();
+        });
+        simpleBlockItem(KVBlocks.FLOODLIGHT.get(), flood[1][0]);
+
+        // Street light: bracket arm from the pole (south) out to the lantern, lens underneath.
+        java.util.List<Box> street = java.util.List.of(new Box(7, 10, 8, 9, 12, 16, "metal"),
+                new Box(4, 9, 1, 12, 13, 10, "body"), new Box(5, 8.5f, 2, 11, 9, 9, "body", true));
+        ModelFile[] streetModels = new ModelFile[glows.length + 1];
+        streetModels[0] = boxes("street_light", grey, LENS_OFF, false, street, java.util.List.of(), 0);
+        for (var g : glows) {
+            streetModels[g.ordinal() + 1] = boxes("street_light_" + g.getSerializedName(), grey, LENS_ON.get(g),
+                    true, street, java.util.List.of(), 0);
+        }
+        getVariantBuilder(KVBlocks.STREET_LIGHT.get()).forAllStates(state -> {
+            int light = state.getValue(io.github.grumpydrago.kilovolt.block.LightFixtureBlock.LIGHT);
+            var g = state.getValue(io.github.grumpydrago.kilovolt.block.LightFixtureBlock.GLOW);
+            return ConfiguredModel.builder().modelFile(streetModels[light > 0 ? g.ordinal() + 1 : 0])
+                    .rotationY(yRot(state.getValue(io.github.grumpydrago.kilovolt.block.StreetLightBlock.FACING)))
+                    .build();
+        });
+        simpleBlockItem(KVBlocks.STREET_LIGHT.get(), streetModels[0]);
+
+        // Light switch: a white switch box, rocker up (on) or down (off), on top.
+        var plate = java.util.Map.of("body", "minecraft:block/white_concrete", "metal", "minecraft:block/quartz_block_side");
+        ModelFile switchOn = boxes("light_switch", plate, null, false, java.util.List.of(
+                new Box(3, 0, 4, 13, 10, 12, "body"), new Box(6, 10, 6, 10, 11.5f, 8, "metal"),
+                new Box(6, 10, 8, 10, 10.5f, 10, "metal")), java.util.List.of(), 0);
+        ModelFile switchOff = boxes("light_switch_off", plate, null, false, java.util.List.of(
+                new Box(3, 0, 4, 13, 10, 12, "body"), new Box(6, 10, 6, 10, 10.5f, 8, "metal"),
+                new Box(6, 10, 8, 10, 11.5f, 10, "metal")), java.util.List.of(), 0);
+        simpleInline(KVBlocks.LIGHT_SWITCH.get(), switchOn, switchOff);
+        // Photocell: a grey box with the sensor window on top.
+        ModelFile cellDay = boxes("photocell_switch", java.util.Map.of("body", "minecraft:block/light_gray_concrete",
+                "metal", "minecraft:block/daylight_detector_top"), null, false, java.util.List.of(
+                new Box(4, 0, 4, 12, 8, 12, "body"), new Box(5, 8, 5, 11, 9, 11, "metal")), java.util.List.of(), 0);
+        ModelFile cellNight = boxes("photocell_switch_on", java.util.Map.of("body", "minecraft:block/light_gray_concrete",
+                "metal", "minecraft:block/daylight_detector_inverted_top"), null, false, java.util.List.of(
+                new Box(4, 0, 4, 12, 8, 12, "body"), new Box(5, 8, 5, 11, 9, 11, "metal")), java.util.List.of(), 0);
+        simpleInline(KVBlocks.PHOTOCELL_SWITCH.get(), cellNight, cellDay);
+
+        // Drilling rig: skid, motor, mast and control box (front = north).
+        var rigTex = java.util.Map.of("body", "minecraft:block/yellow_concrete", "metal", "minecraft:block/iron_block",
+                "motor", "minecraft:block/gray_concrete", "panel", "minecraft:block/black_concrete");
+        java.util.List<Box> rig = java.util.List.of(new Box(0, 0, 0, 16, 3, 16, "body"),
+                new Box(3, 3, 3, 13, 11, 13, "motor"), new Box(6, 11, 6, 10, 16, 10, "metal"),
+                new Box(5, 3, 0.5f, 11, 9, 3, "panel"), new Box(0, 3, 0, 2, 14, 2, "body"),
+                new Box(14, 3, 0, 16, 14, 2, "body"), new Box(0, 3, 14, 2, 14, 16, "body"),
+                new Box(14, 3, 14, 16, 14, 16, "body"), new Box(0, 14, 0, 16, 16, 2, "body"),
+                new Box(0, 14, 14, 16, 16, 16, "body"));
+        ModelFile rigModel = boxes("drilling_rig", rigTex, null, false, rig, java.util.List.of(), 0);
+        getVariantBuilder(KVBlocks.DRILLING_RIG.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(rigModel).rotationY(yRot(state.getValue(
+                        io.github.grumpydrago.kilovolt.block.DrillingRigBlock.FACING))).build());
+        simpleBlockItem(KVBlocks.DRILLING_RIG.get(), rigModel);
+
+        // The beam has no model (invisible).
+        getVariantBuilder(KVBlocks.LIGHT_BEAM.get()).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(models().getExistingFile(mcLoc("block/air"))).build());
+
+        for (var bulb : KVItems.BULBS.values()) {
+            itemModels().basicItem(bulb.get());
+        }
+        itemModels().basicItem(KVItems.STEEL_DRILL_BIT.get());
+        itemModels().basicItem(KVItems.DIAMOND_DRILL_BIT.get());
+    }
+
+    /** A fitting mounted on any face: off, and lit in each glow colour; turned by facing and axis. */
+    private void mounted(Block block, String name, java.util.Map<String, String> textures, java.util.List<Box> parts,
+                         io.github.grumpydrago.kilovolt.block.Fixture.Glow[] glows) {
+        ModelFile[] models = new ModelFile[glows.length + 1];
+        models[0] = boxes(name, textures, LENS_OFF, false, parts, java.util.List.of(), 0);
+        for (var g : glows) {
+            models[g.ordinal() + 1] = boxes(name + "_" + g.getSerializedName(), textures, LENS_ON.get(g), true, parts,
+                    java.util.List.of(), 0);
+        }
+        getVariantBuilder(block).forAllStates(state -> {
+            int light = state.getValue(io.github.grumpydrago.kilovolt.block.LightFixtureBlock.LIGHT);
+            var g = state.getValue(io.github.grumpydrago.kilovolt.block.LightFixtureBlock.GLOW);
+            Direction facing = state.getValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.FACING);
+            Direction.Axis axis = state.getValue(io.github.grumpydrago.kilovolt.block.MountedLightBlock.AXIS);
+            return ConfiguredModel.builder().modelFile(models[light > 0 ? g.ordinal() + 1 : 0])
+                    .rotationX(io.github.grumpydrago.kilovolt.block.MountedLightBlock.xRot(facing))
+                    .rotationY(io.github.grumpydrago.kilovolt.block.MountedLightBlock.yRot(facing, axis)).build();
+        });
+        simpleBlockItem(block, models[0]);
+    }
+
+    /** An in-line device drawn from its own on / off models (no padlock: these don't take one). */
+    private void simpleInline(InlineDeviceBlock block, ModelFile on, ModelFile off) {
+        getVariantBuilder(block).forAllStates(state -> ConfiguredModel.builder()
+                .modelFile(state.getValue(InlineDeviceBlock.ON) ? on : off)
+                .rotationY(yRot(state.getValue(InlineDeviceBlock.FACING))).build());
+        simpleBlockItem(block, on);
     }
 
     private ResourceLocation tex(String name) {

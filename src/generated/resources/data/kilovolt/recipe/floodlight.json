@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:copper_coil"
+    },
+    "G": {
+      "tag": "c:glass_panes/colorless"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    }
+  },
+  "pattern": [
+    "IGI",
+    "ICI",
+    "I I"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:floodlight"
+  }
+}

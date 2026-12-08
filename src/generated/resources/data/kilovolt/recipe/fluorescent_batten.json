@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:copper_coil"
+    },
+    "I": {
+      "tag": "c:ingots/iron"
+    },
+    "W": {
+      "tag": "c:wires/copper"
+    }
+  },
+  "pattern": [
+    "III",
+    "WCW"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:fluorescent_batten"
+  }
+}

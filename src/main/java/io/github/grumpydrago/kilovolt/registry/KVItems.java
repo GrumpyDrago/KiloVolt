@@ -72,6 +72,31 @@ public final class KVItems {
     public static final DeferredItem<?> ENERGY_METER = ITEMS.registerSimpleBlockItem(KVBlocks.ENERGY_METER);
     public static final DeferredItem<?> DISTRIBUTION_BOARD = ITEMS.registerSimpleBlockItem(KVBlocks.DISTRIBUTION_BOARD);
     public static final DeferredItem<?> LAMP = ITEMS.registerSimpleBlockItem(KVBlocks.LAMP);
+    public static final DeferredItem<?> LIGHT_FITTING = ITEMS.registerSimpleBlockItem(KVBlocks.LIGHT_FITTING);
+    public static final DeferredItem<?> FLUORESCENT_BATTEN = ITEMS.registerSimpleBlockItem(KVBlocks.FLUORESCENT_BATTEN);
+    public static final DeferredItem<?> FLOODLIGHT = ITEMS.registerSimpleBlockItem(KVBlocks.FLOODLIGHT);
+    public static final DeferredItem<?> STREET_LIGHT = ITEMS.registerSimpleBlockItem(KVBlocks.STREET_LIGHT);
+    public static final DeferredItem<?> EMERGENCY_LIGHT = ITEMS.registerSimpleBlockItem(KVBlocks.EMERGENCY_LIGHT);
+    public static final DeferredItem<?> LIGHT_SWITCH = ITEMS.registerSimpleBlockItem(KVBlocks.LIGHT_SWITCH);
+    public static final DeferredItem<?> PHOTOCELL_SWITCH = ITEMS.registerSimpleBlockItem(KVBlocks.PHOTOCELL_SWITCH);
+    /** One item per lamp type. */
+    public static final java.util.Map<io.github.grumpydrago.kilovolt.sim.lighting.Bulb,
+            DeferredItem<io.github.grumpydrago.kilovolt.item.BulbItem>> BULBS = bulbs();
+
+    private static java.util.Map<io.github.grumpydrago.kilovolt.sim.lighting.Bulb,
+            DeferredItem<io.github.grumpydrago.kilovolt.item.BulbItem>> bulbs() {
+        var map = new java.util.EnumMap<io.github.grumpydrago.kilovolt.sim.lighting.Bulb,
+                DeferredItem<io.github.grumpydrago.kilovolt.item.BulbItem>>(io.github.grumpydrago.kilovolt.sim.lighting.Bulb.class);
+        for (var b : io.github.grumpydrago.kilovolt.sim.lighting.Bulb.values()) {
+            map.put(b, ITEMS.register(b.id(), () -> new io.github.grumpydrago.kilovolt.item.BulbItem(b,
+                    new Item.Properties().stacksTo(16))));
+        }
+        return java.util.Collections.unmodifiableMap(map);
+    }
+
+    public static io.github.grumpydrago.kilovolt.item.BulbItem bulb(io.github.grumpydrago.kilovolt.sim.lighting.Bulb b) {
+        return BULBS.get(b).get();
+    }
 
     // ---- Phase 5 ----
     public static final DeferredItem<?> MV_INSULATOR = ITEMS.registerSimpleBlockItem(KVBlocks.MV_INSULATOR);
@@ -201,6 +226,14 @@ public final class KVItems {
     public static final DeferredItem<?> WIRE_DRAWING_MACHINE =
             ITEMS.registerSimpleBlockItem(KVBlocks.WIRE_DRAWING_MACHINE);
     public static final DeferredItem<?> ELECTRIC_PUMP = ITEMS.registerSimpleBlockItem(KVBlocks.ELECTRIC_PUMP);
+    public static final DeferredItem<?> DRILLING_RIG = ITEMS.registerSimpleBlockItem(KVBlocks.DRILLING_RIG,
+            new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.DrillBitItem> STEEL_DRILL_BIT = ITEMS.register(
+            "steel_drill_bit", () -> new io.github.grumpydrago.kilovolt.item.DrillBitItem(
+                    io.github.grumpydrago.kilovolt.item.DrillBitItem.Grade.STEEL, new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<io.github.grumpydrago.kilovolt.item.DrillBitItem> DIAMOND_DRILL_BIT = ITEMS.register(
+            "diamond_drill_bit", () -> new io.github.grumpydrago.kilovolt.item.DrillBitItem(
+                    io.github.grumpydrago.kilovolt.item.DrillBitItem.Grade.DIAMOND, new Item.Properties().stacksTo(1)));
     public static final DeferredItem<?> FLOTATION_CELL = ITEMS.registerSimpleBlockItem(KVBlocks.FLOTATION_CELL);
     public static final DeferredItem<?> ROLLING_MILL = ITEMS.registerSimpleBlockItem(KVBlocks.ROLLING_MILL);
     public static final DeferredItem<?> COIL_WINDER = ITEMS.registerSimpleBlockItem(KVBlocks.COIL_WINDER);

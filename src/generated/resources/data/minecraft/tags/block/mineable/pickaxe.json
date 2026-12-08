@@ -99,6 +99,15 @@
     "kilovolt:refractory_casing",
     "kilovolt:graphite_electrode",
     "kilovolt:furnace_transformer",
-    "kilovolt:large_arc_furnace_controller"
+    "kilovolt:large_arc_furnace_controller",
+    "kilovolt:lamp",
+    "kilovolt:light_fitting",
+    "kilovolt:fluorescent_batten",
+    "kilovolt:floodlight",
+    "kilovolt:street_light",
+    "kilovolt:emergency_light",
+    "kilovolt:light_switch",
+    "kilovolt:photocell_switch",
+    "kilovolt:drilling_rig"
   ]
 }

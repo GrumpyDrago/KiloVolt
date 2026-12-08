@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "A": {
+      "tag": "c:plates/aluminum"
+    },
+    "Q": {
+      "tag": "kilovolt:advanced_circuits"
+    },
+    "S": {
+      "item": "kilovolt:silicon_wafer"
+    }
+  },
+  "pattern": [
+    "SAS",
+    "AQA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:led_module"
+  }
+}

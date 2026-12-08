@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "key": {
+    "C": {
+      "item": "kilovolt:copper_coil"
+    },
+    "K": {
+      "item": "kilovolt:heavy_lv_cable"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "Q": {
+      "tag": "kilovolt:circuits"
+    },
+    "S": {
+      "tag": "c:ingots/steel"
+    }
+  },
+  "pattern": [
+    "SQS",
+    "PCP",
+    "SKS"
+  ],
+  "result": {
+    "count": 1,
+    "id": "kilovolt:drilling_rig"
+  }
+}
