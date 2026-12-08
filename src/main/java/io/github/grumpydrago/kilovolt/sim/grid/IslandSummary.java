@@ -25,6 +25,12 @@ public record IslandSummary(int id, boolean energised, int nodeCount,
                 frequencyHz, capacityWatts, 0, 0, false);
     }
 
+    /** The same island at another frequency. */
+    public IslandSummary withFrequency(double hz) {
+        return new IslandSummary(id, energised, nodeCount, demandWatts, servedWatts, generationWatts, lossesWatts,
+                shortage, converged, hz, capacityWatts, demandVars, generationVars, reactiveLimited);
+    }
+
     /** Power factor of what the sources supply (1 with no reactive flow). */
     public double powerFactor() {
         double p = Math.max(0, generationWatts);

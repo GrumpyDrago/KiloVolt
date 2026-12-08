@@ -3,6 +3,7 @@ package io.github.grumpydrago.kilovolt.sim.grid;
 import io.github.grumpydrago.kilovolt.sim.CircuitType;
 import io.github.grumpydrago.kilovolt.sim.Phase;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -24,6 +25,22 @@ final class GridModel {
     final TreeMap<Long, Branch> branches = new TreeMap<>();
     final TreeMap<Long, Load> loads = new TreeMap<>();
     final TreeMap<Long, Source> sources = new TreeMap<>();
+
+    /**
+     * Per node id: the ids of the branches, loads and sources attached to it, so removing a node touches only
+     * those (not the whole grid).
+     */
+    private final Map<Long, Attached> attached = new HashMap<>();
+
+    private static final class Attached {
+        final java.util.Set<Long> branches = new java.util.HashSet<>(4);
+        final java.util.Set<Long> loads = new java.util.HashSet<>(2);
+        final java.util.Set<Long> sources = new java.util.HashSet<>(2);
+    }
+
+    private Attached at(long node) {
+        return attached.computeIfAbsent(node, n -> new Attached());
+    }
 
     private final Map<Long, Double> loadDemand = new HashMap<>();
     private final Map<Long, Double> loadVars = new HashMap<>();
@@ -47,7 +64,7 @@ final class GridModel {
             case GridEdit.AddNode e -> addNode(e);
             case GridEdit.RemoveNode e -> removeNode(e.id());
             case GridEdit.AddBranch e -> addBranch(e);
-            case GridEdit.RemoveBranch e -> branches.remove(e.id()) != null;
+            case GridEdit.RemoveBranch e -> removeBranch(e.id());
             case GridEdit.SetBranchClosed e -> setClosed(e);
             case GridEdit.AddLoad e -> addLoad(e);
             case GridEdit.RemoveLoad e -> removeLoad(e.id());
@@ -75,10 +92,31 @@ final class GridModel {
         if (nodes.remove(id) == null) {
             return false;
         }
-        branches.values().removeIf(b -> b.from() == id || b.to() == id);
-        loads.values().stream().filter(l -> l.node() == id).map(Load::id).toList().forEach(this::removeLoad);
-        sources.values().stream().filter(s -> s.node() == id).map(Source::id).toList().forEach(this::removeSource);
+        Attached a = attached.remove(id);
+        if (a != null) {
+            List.copyOf(a.branches).forEach(this::removeBranch);
+            List.copyOf(a.loads).forEach(this::removeLoad);
+            List.copyOf(a.sources).forEach(this::removeSource);
+        }
         return true;
+    }
+
+    private boolean removeBranch(long id) {
+        Branch b = branches.remove(id);
+        if (b == null) {
+            return false;
+        }
+        detach(b.from(), id, 0);
+        detach(b.to(), id, 0);
+        return true;
+    }
+
+    /** Forgets that {@code id} (0: a branch, 1: a load, 2: a source) is attached to {@code node}. */
+    private void detach(long node, long id, int what) {
+        Attached a = attached.get(node);
+        if (a != null) {
+            (what == 0 ? a.branches : what == 1 ? a.loads : a.sources).remove(id);
+        }
     }
 
     private boolean addBranch(GridEdit.AddBranch e) {
@@ -88,9 +126,15 @@ final class GridModel {
                 || !(e.reactance() >= 0) || !Double.isFinite(e.reactance()) || ((e.phases() & Phase.ALL) == 0 && !Phase.isAnyOne(e.phases()))) {
             return false;
         }
-        branches.put(e.id(), new Branch(e.id(), e.from(), e.to(), e.kind(), e.circuit(),
+        Branch old = branches.put(e.id(), new Branch(e.id(), e.from(), e.to(), e.kind(), e.circuit(),
                 e.ohms(), e.ratio(), e.ratedAmps(), e.closed(), e.reactance(),
                 Phase.isAnyOne(e.phases()) ? e.phases() & 0x3f : e.phases() & Phase.ALL));
+        if (old != null) { // replaced: it may have moved
+            detach(old.from(), e.id(), 0);
+            detach(old.to(), e.id(), 0);
+        }
+        at(e.from()).branches.add(e.id());
+        at(e.to()).branches.add(e.id());
         return true;
     }
 
@@ -108,16 +152,22 @@ final class GridModel {
         if (!nodes.containsKey(e.node())) {
             return false;
         }
-        loads.put(e.id(), new Load(e.id(), e.node(), e.priority(), e.phase() == null ? Phase.L1 : e.phase(),
+        Load old = loads.put(e.id(), new Load(e.id(), e.node(), e.priority(), e.phase() == null ? Phase.L1 : e.phase(),
                 e.singleFallback()));
+        if (old != null) {
+            detach(old.node(), e.id(), 1);
+        }
+        at(e.node()).loads.add(e.id());
         loadDemand.putIfAbsent(e.id(), 0.0);
         return true;
     }
 
     private boolean removeLoad(long id) {
-        if (loads.remove(id) == null) {
+        Load load = loads.remove(id);
+        if (load == null) {
             return false;
         }
+        detach(load.node(), id, 1);
         loadVars.remove(id);
         Double old = loadDemand.remove(id);
         if (old != null) {
@@ -132,6 +182,10 @@ final class GridModel {
             return false;
         }
         Source previous = sources.put(e.id(), new Source(e.id(), e.node(), e.kind(), e.maxWatts(), e.setpointVolts()));
+        if (previous != null) {
+            detach(previous.node(), e.id(), 2);
+        }
+        at(e.node()).sources.add(e.id());
         if (previous == null) {
             sourceAvailable.put(e.id(), e.maxWatts());
         } else {
@@ -144,7 +198,11 @@ final class GridModel {
         sourceAvailable.remove(id);
         sourceSink.remove(id);
         sourceDynamics.remove(id);
-        return sources.remove(id) != null;
+        Source s = sources.remove(id);
+        if (s != null) {
+            detach(s.node(), id, 2);
+        }
+        return s != null;
     }
 
     /** @return absolute change in watts (0 if the load is unknown) */

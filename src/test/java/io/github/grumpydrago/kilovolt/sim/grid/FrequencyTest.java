@@ -74,6 +74,31 @@ class FrequencyTest {
         assertTrue(r.events.isEmpty(), "no trip: " + r.events);
     }
 
+    /**
+     * After a load step only the swing equation runs while the frequency settles (the loads draw the same whatever
+     * it is), and once it is back at rest the island isn't touched at all.
+     */
+    @Test
+    void aSettlingIslandIsSteppedNotSolved() {
+        Rig r = new Rig();
+        r.plant(SourceDynamics.STEAM, 500_000);
+        r.run(10);
+        r.demand(1, 700_000);
+        assertEquals(1, r.engine.lastSolvedIslands(), "the step itself is solved");
+        double served = r.last.loadServedWatts(1);
+        double hz = r.hz();
+        r.last = r.engine.step(SimInputs.builder(++r.tick).build());
+        assertEquals(0, r.engine.lastSolvedIslands(), "no power flow while it settles");
+        assertNotEquals(hz, r.hz(), "but the frequency moves on");
+        assertEquals(served, r.last.loadServedWatts(1), 1e-9);
+        r.run(400);
+        assertEquals(50, r.hz(), 1e-4, "back at rest");
+        int solves = r.engine.solveCount();
+        r.run(5);
+        assertEquals(solves + 10, r.engine.solveCount(), "a solve every 10 ticks as before");
+        assertEquals(0, r.engine.lastSolvedIslands(), "with nothing to do");
+    }
+
     @Test
     void inverterBarelyDips() {
         Rig r = new Rig();

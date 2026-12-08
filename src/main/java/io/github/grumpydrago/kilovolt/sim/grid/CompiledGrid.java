@@ -30,6 +30,8 @@ final class CompiledGrid {
     // Nodes
     final long[] nodeIds;
     final double[] nodeNominal;
+    /** 1 / nominal², for convergence checks without a square root per node. */
+    final double[] nodeInvNominal2;
     final int[] nodeIsland;
     /**
      * Per phase: index in its island's reduced system for that phase; -1 for the slack node, a dead island, or a
@@ -69,6 +71,7 @@ final class CompiledGrid {
     final double[] branchZ;
     /** Carries a neutral alongside its phases: an LV conductor (not a transformer) in three-phase mode. */
     final boolean[] branchNeutral;
+    final boolean[] branchTransformer;
     /** Per-phase series admittance, 1 / (z · (R + jX)) with z = {@link #branchZ}. */
     final double[] branchYRe;
     final double[] branchYIm;
@@ -105,6 +108,8 @@ final class CompiledGrid {
     final LongIntMap sourceIndex;
 
     final Island[] islands;
+    /** Energised islands by their slack node's id. */
+    final LongIntMap islandBySlack;
     final boolean threePhase;
     /** Islands whose factorisation was reused from the previous compile (diagnostics and tests). */
     int reusedIslands;
@@ -166,6 +171,13 @@ final class CompiledGrid {
         final PhaseSystem[] systems;
         /** Every branch carries all three phases. */
         final boolean allPhases;
+        /** Everything the island's solution depends on, by id (null for a dead island). */
+        IslandKey key;
+        /**
+         * The island in the previous compile that was the same in every respect (its solution still holds, so it
+         * carries over), or -1.
+         */
+        int previous = -1;
         /**
          * Every branch carries all three phases and every load draws from all three equally: the phases solve
          * alike, so one solve does.
@@ -209,11 +221,13 @@ final class CompiledGrid {
         int nN = m.nodes.size();
         nodeIds = new long[nN];
         nodeNominal = new double[nN];
+        nodeInvNominal2 = new double[nN];
         nodeIndex = new LongIntMap(nN);
         int i = 0;
         for (GridModel.Node n : m.nodes.values()) {
             nodeIds[i] = n.id();
             nodeNominal[i] = n.nominalVolts();
+            nodeInvNominal2[i] = 1 / (nodeNominal[i] * nodeNominal[i]);
             nodeIndex.put(n.id(), i);
             i++;
         }
@@ -237,7 +251,7 @@ final class CompiledGrid {
         branchYIm = new double[nB];
         branchIsland = new int[nB];
         boolean[] closed = new boolean[nB];
-        boolean[] transformer = new boolean[nB];
+        boolean[] transformer = branchTransformer = new boolean[nB];
         branchIndex = new LongIntMap(nB);
         i = 0;
         for (GridModel.Branch b : m.branches.values()) {
@@ -249,8 +263,7 @@ final class CompiledGrid {
             branchRated[i] = b.ratedAmps();
             branchLineFactor[i] = b.circuit().lineCurrentFactor();
             branchX[i] = b.reactance();
-            boolean aboveLv = m.nodes.get(b.from()).nominalVolts() > LV_LIMIT
-                    || m.nodes.get(b.to()).nominalVolts() > LV_LIMIT;
+            boolean aboveLv = nodeNominal[branchFrom[i]] > LV_LIMIT || nodeNominal[branchTo[i]] > LV_LIMIT;
             branchScale[i] = threePhase && (aboveLv || b.kind() == BranchKind.TRANSFORMER) ? 3 : 1;
             branchBalanced[i] = threePhase && aboveLv && b.kind() != BranchKind.TRANSFORMER;
             branchNeutral[i] = threePhase && !aboveLv && b.kind() != BranchKind.TRANSFORMER;
@@ -378,13 +391,25 @@ final class CompiledGrid {
             Arrays.fill(reducedOf[p], -1);
         }
         int[] scratch = new int[nN];
+        boolean[] mark = new boolean[nN];
         islands = new Island[islandCount];
         for (int k = 0; k < islandCount; k++) {
             islands[k] = buildIsland(k, islandNodes.get(k).toArray(), islandBranches.get(k).toArray(),
                     islandLoads.get(k).toArray(), islandSources.get(k).toArray(), previous, scratch, loadWants,
                     loadFallback);
             if (threePhase && islands[k].energised()) {
-                buildNeutral(islands[k]);
+                buildNeutral(islands[k], previous, scratch, mark);
+            }
+        }
+        islandBySlack = new LongIntMap(islandCount);
+        for (Island is : islands) {
+            if (is.energised()) {
+                is.key = islandKey(is);
+                islandBySlack.put(nodeIds[is.slackNode], is.id);
+                int before = previous == null ? -1 : previous.islandBySlack.get(nodeIds[is.slackNode]);
+                if (before >= 0 && previous.islands[before].key.sameAs(is.key)) {
+                    is.previous = before;
+                }
             }
         }
     }
@@ -394,7 +419,7 @@ final class CompiledGrid {
      * earth (the slack's node counts, if it is LV). Stretches with no earth float and are left out (their loads see
      * their phase voltage). Factorised here, per compile.
      */
-    private void buildNeutral(Island is) {
+    private void buildNeutral(Island is, CompiledGrid previous, int[] parent, boolean[] mark) {
         IntList branches = new IntList();
         for (int b : is.branches) {
             if (branchNeutral[b]) {
@@ -405,21 +430,33 @@ final class CompiledGrid {
             return;
         }
         int[] nb = branches.toArray();
-        // Union-find over the neutral, by node index (only this island's nodes are touched).
-        java.util.Map<Integer, Integer> parent = new java.util.HashMap<>();
-        for (int b : nb) {
-            nUnion(parent, branchFrom[b], branchTo[b]);
+        // Union-find over the neutral, by node index (only this island's nodes are touched); mark: on the neutral,
+        // then, for roots, reaches an earth.
+        for (int n : is.nodes) {
+            parent[n] = n;
+            mark[n] = false;
         }
-        java.util.Set<Integer> earthedRoots = new java.util.HashSet<>();
-        for (int n : parent.keySet()) {
-            if (nodeEarthed[n] || (n == is.slackNode && nodeNominal[n] <= LV_LIMIT)) {
-                earthedRoots.add(nFind(parent, n));
+        for (int b : nb) {
+            union(parent, branchFrom[b], branchTo[b]);
+            mark[branchFrom[b]] = true;
+            mark[branchTo[b]] = true;
+        }
+        boolean[] onNeutral = new boolean[is.nodes.length];
+        for (int k = 0; k < is.nodes.length; k++) {
+            onNeutral[k] = mark[is.nodes[k]];
+            mark[is.nodes[k]] = false;
+        }
+        for (int k = 0; k < is.nodes.length; k++) {
+            int n = is.nodes[k];
+            if (onNeutral[k] && (nodeEarthed[n] || (n == is.slackNode && nodeNominal[n] <= LV_LIMIT))) {
+                mark[find(parent, n)] = true;
             }
         }
         IntList order = new IntList();
-        for (int n : is.nodes) {
+        for (int k = 0; k < is.nodes.length; k++) {
+            int n = is.nodes[k];
             boolean earth = nodeEarthed[n] || n == is.slackNode;
-            if (parent.containsKey(n) && !earth && earthedRoots.contains(nFind(parent, n))) {
+            if (onNeutral[k] && !earth && mark[find(parent, n)]) {
                 neutralOf[n] = order.size;
                 order.add(n);
             }
@@ -427,48 +464,97 @@ final class CompiledGrid {
         if (order.size == 0) {
             return;
         }
-        ComplexLdl.Builder builder = ComplexLdl.builder(order.size);
-        for (int b : nb) {
-            int rf = neutralOf[branchFrom[b]];
-            int rt = neutralOf[branchTo[b]];
-            if (rf >= 0) {
-                builder.addDiagonal(rf, branchYRe[b], branchYIm[b]);
+        int[] neutralNodes = order.toArray();
+        // The matrix depends only on which nodes are in it and the branches: reuse last compile's if they match.
+        MatrixKey key = matrixKey(is.slackNode, neutralNodes, nb);
+        FactorKey at = new FactorKey(key.slackNode(), NEUTRAL);
+        Factored old = previous == null ? null : previous.factored.get(at);
+        ComplexLdl ldl;
+        if (old != null && old.key().sameAs(key)) {
+            ldl = old.ldl();
+        } else {
+            ComplexLdl.Builder builder = ComplexLdl.builder(order.size);
+            for (int b : nb) {
+                int rf = neutralOf[branchFrom[b]];
+                int rt = neutralOf[branchTo[b]];
+                if (rf >= 0) {
+                    builder.addDiagonal(rf, branchYRe[b], branchYIm[b]);
+                }
+                if (rt >= 0) {
+                    builder.addDiagonal(rt, branchYRe[b], branchYIm[b]);
+                }
+                if (rf >= 0 && rt >= 0) {
+                    builder.addSymmetric(rf, rt, -branchYRe[b], -branchYIm[b]);
+                }
             }
-            if (rt >= 0) {
-                builder.addDiagonal(rt, branchYRe[b], branchYIm[b]);
-            }
-            if (rf >= 0 && rt >= 0) {
-                builder.addSymmetric(rf, rt, -branchYRe[b], -branchYIm[b]);
-            }
+            ldl = builder.factor();
         }
-        is.neutralNodes = order.toArray();
+        factored.put(at, new Factored(key, null, null, ldl));
+        is.neutralNodes = neutralNodes;
         is.neutralBranches = nb;
-        is.neutralLdl = builder.factor();
+        is.neutralLdl = ldl;
         is.neutralRe = new double[order.size];
         is.neutralIm = new double[order.size];
     }
 
-    private static int nFind(java.util.Map<Integer, Integer> parent, int x) {
-        parent.putIfAbsent(x, x);
-        int root = x;
-        while (parent.get(root) != root) {
-            root = parent.get(root);
+    /**
+     * Everything an energised island's solution depends on: its nodes, branches, loads and sources with all their
+     * parameters, by id. Two islands with equal keys solve alike (settings don't change between compiles).
+     */
+    record IslandKey(long[] ids, double[] values) {
+        boolean sameAs(IslandKey o) {
+            return Arrays.equals(ids, o.ids) && Arrays.equals(values, o.values);
         }
-        while (parent.get(x) != root) {
-            int next = parent.get(x);
-            parent.put(x, root);
-            x = next;
-        }
-        return root;
     }
 
-    private static void nUnion(java.util.Map<Integer, Integer> parent, int a, int b) {
-        int ra = nFind(parent, a);
-        int rb = nFind(parent, b);
-        if (ra != rb) {
-            parent.put(Math.max(ra, rb), Math.min(ra, rb));
+    private IslandKey islandKey(Island is) {
+        int nIds = 1 + is.nodes.length + 5 * is.branches.length + 6 * is.loads.length + 3 * is.sources.length;
+        int nValues = is.nodes.length + 9 * is.branches.length + 2 * is.sources.length;
+        long[] ids = new long[nIds];
+        double[] values = new double[nValues];
+        int a = 0;
+        int v = 0;
+        ids[a++] = nodeIds[is.slackNode];
+        for (int n : is.nodes) {
+            ids[a++] = nodeIds[n];
+            values[v++] = nodeNominal[n];
         }
+        for (int b : is.branches) {
+            ids[a++] = branchIds[b];
+            ids[a++] = nodeIds[branchFrom[b]];
+            ids[a++] = nodeIds[branchTo[b]];
+            ids[a++] = branchPhases[b];
+            ids[a++] = (branchTransformer[b] ? 1 : 0) | (branchBalanced[b] ? 2 : 0) | (branchNeutral[b] ? 4 : 0);
+            values[v++] = branchOhms[b];
+            values[v++] = branchRatio[b];
+            values[v++] = branchX[b];
+            values[v++] = branchZ[b];
+            values[v++] = branchScale[b];
+            values[v++] = branchRated[b];
+            values[v++] = branchLineFactor[b];
+            values[v++] = branchYRe[b];
+            values[v++] = branchYIm[b];
+        }
+        for (int l : is.loads) {
+            ids[a++] = loadIds[l];
+            ids[a++] = nodeIds[loadNode[l]];
+            ids[a++] = loadPriority[l];
+            ids[a++] = loadRequested[l].ordinal();
+            ids[a++] = loadPhase[l].ordinal();
+            ids[a++] = loadServable[l] ? 1 : 0;
+        }
+        for (int s : is.sources) {
+            ids[a++] = sourceIds[s];
+            ids[a++] = nodeIds[sourceNode[s]];
+            ids[a++] = sourceForming[s] ? 1 : 0;
+            values[v++] = sourceMax[s];
+            values[v++] = sourceSetpoint[s];
+        }
+        return new IslandKey(ids, values);
     }
+
+    /** {@link FactorKey#phase} of an island's neutral system. */
+    private static final int NEUTRAL = 3;
 
     static CompiledGrid compile(GridModel model, SimSettings settings) {
         return new CompiledGrid(model, settings, null);

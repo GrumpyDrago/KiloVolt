@@ -104,6 +104,13 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     private final MotorStart motor = new MotorStart();
     /** {@link #energyFactor()} when the progress was last scaled to it. */
     private double lastEnergyFactor = 1;
+    private static final UpgradeItem.Kind[] KINDS = UpgradeItem.Kind.values();
+    /**
+     * Upgrades fitted, per kind, and the game tick they were counted at: the tick asks for them several times, so
+     * they are counted once a tick (and again after any change).
+     */
+    private final int[] upgradeCounts = new int[KINDS.length];
+    private long upgradeCountsAt = Long.MIN_VALUE;
 
     public ElectricMachineBlockEntity(BlockPos pos, BlockState state) {
         super(KVBlockEntities.ELECTRIC_MACHINE.get(), pos, state);
@@ -149,6 +156,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
             @Override
             protected void onContentsChanged(int slot) {
+                upgradeCountsAt = Long.MIN_VALUE;
                 upgradesChanged();
                 setChanged();
             }
@@ -202,13 +210,18 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     /** How many of this kind are fitted. */
     public int count(UpgradeItem.Kind kind) {
-        int n = 0;
-        for (int i = 0; i < upgrades.getSlots(); i++) {
-            if (UpgradeItem.kindOf(upgrades.getStackInSlot(i)) == kind) {
-                n++;
+        long now = level == null ? Long.MIN_VALUE : level.getGameTime();
+        if (now != upgradeCountsAt || now == Long.MIN_VALUE) {
+            java.util.Arrays.fill(upgradeCounts, 0);
+            for (int i = 0; i < upgrades.getSlots(); i++) {
+                UpgradeItem.Kind k = UpgradeItem.kindOf(upgrades.getStackInSlot(i));
+                if (k != null) {
+                    upgradeCounts[k.ordinal()]++;
+                }
             }
+            upgradeCountsAt = now;
         }
-        return n;
+        return upgradeCounts[kind.ordinal()];
     }
 
     /**
@@ -223,9 +236,10 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
     /** Running power with every upgrade counted ({@code all}), or without those that raise the power. */
     private double watts(boolean all) {
         double w = machine.ratedWatts;
-        for (UpgradeItem.Kind k : UpgradeItem.Kind.values()) {
-            if (all || k.power <= 1) {
-                w *= Math.pow(k.power, count(k));
+        for (UpgradeItem.Kind k : KINDS) {
+            int n = count(k);
+            if (n > 0 && (all || k.power <= 1)) {
+                w *= Math.pow(k.power, n);
             }
         }
         return w;
@@ -238,9 +252,10 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
 
     private double energyFactor(boolean all) {
         double f = 1;
-        for (UpgradeItem.Kind k : UpgradeItem.Kind.values()) {
-            if (all || k.power <= 1) {
-                f *= Math.pow(k.energy, count(k));
+        for (UpgradeItem.Kind k : KINDS) {
+            int n = count(k);
+            if (n > 0 && (all || k.power <= 1)) {
+                f *= Math.pow(k.energy, n);
             }
         }
         return f;
@@ -655,6 +670,7 @@ public class ElectricMachineBlockEntity extends ElectricalBlockEntity implements
             items.setStackInSlot(i, loaded.getStackInSlot(i));
         }
         upgrades = newUpgrades();
+        upgradeCountsAt = Long.MIN_VALUE;
         if (tag.contains("upgrades")) {
             upgrades.deserializeNBT(registries, tag.getCompound("upgrades"));
         }

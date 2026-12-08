@@ -377,6 +377,61 @@ class GridEngineTest {
         assertEquals(1, r.islands().size());
     }
 
+    /**
+     * Only islands whose inputs changed are solved again; an island an edit didn't touch keeps its solution
+     * through the recompile, and the answers still match a fresh engine's.
+     */
+    @Test
+    void quietIslandsAreNotSolvedAgain() {
+        List<GridEdit> setup = List.of(
+                new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230), resistor(1, 1, 2, 0.5),
+                new GridEdit.AddSource(1, 1, FORMING, 1e5, 230), new GridEdit.AddLoad(1, 2, 0),
+                new GridEdit.AddNode(10, 230), new GridEdit.AddNode(11, 230), resistor(10, 10, 11, 0.3),
+                new GridEdit.AddSource(2, 10, FORMING, 1e5, 230), new GridEdit.AddLoad(2, 11, 0));
+        engine.step(SimInputs.builder(++tick).edits(setup).loadDemand(1, 2000).loadDemand(2, 3000).build());
+        assertEquals(2, engine.lastSolvedIslands());
+        SimResult before = step();
+        assertEquals(0, engine.lastSolvedIslands(), "nothing changed, nothing solved");
+        assertEquals(3000, before.loadServedWatts(2), 1e-6, "and the result still holds");
+
+        demand(1, 2500);
+        assertEquals(1, engine.lastSolvedIslands(), "only A");
+        demand(1, 2500);
+        assertEquals(0, engine.lastSolvedIslands(), "the same demand again is no change");
+
+        SimResult after = step(new GridEdit.AddNode(3, 230), resistor(2, 2, 3, 0.2), new GridEdit.AddLoad(3, 3, 0));
+        assertEquals(1, engine.lastSolvedIslands(), "B came through the recompile unchanged");
+        assertEquals(before.nodeVolts(11), after.nodeVolts(11), 1e-12);
+        assertEquals(3000, after.loadServedWatts(2), 1e-6);
+        assertTrue(after.islandOfNode(10) != null && after.islandOfNode(10).id() == after.islandOfNode(11).id(),
+                "B's summary carries its new id");
+
+        GridEngine fresh = new GridEngine(SimSettings.defaults().withSolveIntervalTicks(1));
+        List<GridEdit> all = new java.util.ArrayList<>(setup);
+        all.addAll(List.of(new GridEdit.AddNode(3, 230), resistor(2, 2, 3, 0.2), new GridEdit.AddLoad(3, 3, 0)));
+        SimResult ref = fresh.step(SimInputs.builder(1).edits(all).loadDemand(1, 2500).loadDemand(2, 3000).build());
+        for (long node : new long[] {1, 2, 3, 10, 11}) {
+            assertEquals(ref.nodeVolts(node), after.nodeVolts(node), 1e-9, "node " + node);
+        }
+        for (long load : new long[] {1, 2, 3}) {
+            assertEquals(ref.loadServedWatts(load), after.loadServedWatts(load), 1e-6, "load " + load);
+        }
+        assertBalanced(after);
+    }
+
+    /** A branch re-added between other nodes is attached to those: removing its old end leaves it alone. */
+    @Test
+    void aMovedBranchBelongsToItsNewNodes() {
+        step(new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230), new GridEdit.AddNode(3, 230),
+                resistor(1, 1, 2, 0.1), new GridEdit.AddSource(1, 1, FORMING, 1e5, 230));
+        step(resistor(1, 1, 3, 0.1));
+        SimResult r = step(new GridEdit.RemoveNode(2));
+        assertFalse(Double.isNaN(r.branchAmps(1)), "the branch now runs 1-3");
+        assertEquals(230, r.nodeVolts(3), 1e-9);
+        r = step(new GridEdit.RemoveNode(3));
+        assertTrue(Double.isNaN(r.branchAmps(1)), "and goes with node 3");
+    }
+
     @Test
     void removingANodeRemovesWhatIsAttached() {
         step(new GridEdit.AddNode(1, 230), new GridEdit.AddNode(2, 230), resistor(1, 1, 2, 0.1),
