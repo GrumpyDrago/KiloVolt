@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/firebox_hatch.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/firebox_hatch"
+    "all": "kilovolt:block/firebox_hatch",
+    "particle": "kilovolt:block/firebox_hatch",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/furnace_transformer.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/refractory_casing",
+    "particle": "kilovolt:block/furnace_transformer_side",
     "side": "kilovolt:block/furnace_transformer_side",
-    "top": "kilovolt:block/furnace_transformer_top"
+    "top": "kilovolt:block/furnace_transformer_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

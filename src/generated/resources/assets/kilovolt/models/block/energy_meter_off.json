@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/energy_meter.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "down": "kilovolt:block/energy_meter",
     "east": "kilovolt:block/energy_meter",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/energy_meter",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/energy_meter_top_off",
-    "west": "kilovolt:block/energy_meter"
+    "west": "kilovolt:block/energy_meter",
+    "white": "kilovolt:block/kv_white"
   }
 }

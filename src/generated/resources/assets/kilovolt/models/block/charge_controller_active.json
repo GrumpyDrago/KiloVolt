@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/charge_controller.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/charge_controller_side",
     "east": "kilovolt:block/charge_controller_side",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/charge_controller_side",
     "south": "kilovolt:block/dc_terminal",
     "up": "kilovolt:block/charge_controller_top_active",
-    "west": "kilovolt:block/charge_controller_side"
+    "west": "kilovolt:block/charge_controller_side",
+    "white": "kilovolt:block/kv_white"
   }
 }

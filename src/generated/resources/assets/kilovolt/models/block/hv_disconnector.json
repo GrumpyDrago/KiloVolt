@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/hv_disconnector.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/hv_disconnector",
     "east": "kilovolt:block/hv_disconnector",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/hv_disconnector",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/hv_disconnector_top_on",
-    "west": "kilovolt:block/hv_disconnector"
+    "west": "kilovolt:block/hv_disconnector",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/pcb_etcher.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/pcb_etcher_front_active",
+    "particle": "kilovolt:block/pcb_etcher_side",
     "side": "kilovolt:block/pcb_etcher_side",
-    "top": "kilovolt:block/pcb_etcher_top"
+    "top": "kilovolt:block/pcb_etcher_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

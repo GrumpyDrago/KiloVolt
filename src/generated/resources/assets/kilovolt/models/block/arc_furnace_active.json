@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/arc_furnace.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/arc_furnace_bottom",
     "front": "kilovolt:block/arc_furnace_front_active",
+    "particle": "kilovolt:block/arc_furnace_side",
     "side": "kilovolt:block/arc_furnace_side",
-    "top": "kilovolt:block/arc_furnace_top_active"
+    "top": "kilovolt:block/arc_furnace_top_active",
+    "white": "kilovolt:block/kv_white"
   }
 }

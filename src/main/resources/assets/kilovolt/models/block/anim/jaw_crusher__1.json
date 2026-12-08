@@ -1,0 +1,10 @@
+{
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/anim/jaw_crusher__1.obj",
+  "flip_v": true,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "white": "kilovolt:block/kv_white",
+    "particle": "kilovolt:block/kv_white"
+  }
+}

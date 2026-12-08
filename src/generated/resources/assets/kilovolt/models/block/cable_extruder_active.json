@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/cable_extruder.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/cable_extruder_front_active",
+    "particle": "kilovolt:block/cable_extruder_side",
     "side": "kilovolt:block/cable_extruder_side",
-    "top": "kilovolt:block/cable_extruder_top"
+    "top": "kilovolt:block/cable_extruder_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

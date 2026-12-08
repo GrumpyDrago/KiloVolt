@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/electric_pump.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
+    "particle": "kilovolt:block/electric_pump_side",
     "side": "kilovolt:block/electric_pump_side",
-    "top": "kilovolt:block/electric_pump_top"
+    "top": "kilovolt:block/electric_pump_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

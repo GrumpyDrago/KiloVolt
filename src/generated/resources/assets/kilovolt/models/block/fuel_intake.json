@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/fuel_intake.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/fuel_intake"
+    "all": "kilovolt:block/fuel_intake",
+    "particle": "kilovolt:block/fuel_intake",
+    "white": "kilovolt:block/kv_white"
   }
 }

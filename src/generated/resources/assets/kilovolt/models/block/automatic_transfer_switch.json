@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/automatic_transfer_switch.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/automatic_transfer_switch_side",
     "east": "kilovolt:block/backup_terminal",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/automatic_transfer_switch_side",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/automatic_transfer_switch_top",
-    "west": "kilovolt:block/automatic_transfer_switch_side"
+    "west": "kilovolt:block/automatic_transfer_switch_side",
+    "white": "kilovolt:block/kv_white"
   }
 }

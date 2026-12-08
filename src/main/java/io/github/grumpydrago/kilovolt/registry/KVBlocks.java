@@ -274,7 +274,7 @@ public final class KVBlocks {
     public static final DeferredBlock<MachineBlock> WIRE_DRAWING_MACHINE = machine(Machine.WIRE_DRAWING_MACHINE,
             MapColor.COLOR_ORANGE, 0);
     public static final DeferredBlock<PumpBlock> ELECTRIC_PUMP = BLOCKS.register("electric_pump",
-            () -> new PumpBlock(heavy(MapColor.COLOR_BLUE), KVBlockEntities.ELECTRIC_PUMP));
+            () -> new PumpBlock(heavy(MapColor.COLOR_BLUE).noOcclusion(), KVBlockEntities.ELECTRIC_PUMP));
     public static final DeferredBlock<MachineBlock> FLOTATION_CELL = machine(Machine.FLOTATION_CELL,
             MapColor.COLOR_CYAN, 0);
     public static final DeferredBlock<MachineBlock> ROLLING_MILL = machine(Machine.ROLLING_MILL, MapColor.METAL, 0);
@@ -309,7 +309,8 @@ public final class KVBlocks {
     public static final DeferredBlock<Block> REFRACTORY_CASING = casing("refractory_casing", MapColor.TERRACOTTA_WHITE);
     public static final DeferredBlock<Block> GRAPHITE_ELECTRODE = casing("graphite_electrode", MapColor.COLOR_BLACK);
     public static final DeferredBlock<GeneratorTerminalBlock> FURNACE_TRANSFORMER = BLOCKS.register(
-            "furnace_transformer", () -> new GeneratorTerminalBlock(heavy(MapColor.COLOR_GRAY), "furnace_transformer"));
+            "furnace_transformer", () -> new GeneratorTerminalBlock(heavy(MapColor.COLOR_GRAY).noOcclusion(),
+                    "furnace_transformer"));
     public static final DeferredBlock<FurnaceControllerBlock> LARGE_ARC_FURNACE_CONTROLLER = BLOCKS.register(
             "large_arc_furnace_controller", () -> new FurnaceControllerBlock("large_arc_furnace_controller", 3,
                     heavy(MapColor.COLOR_GRAY).lightLevel(s -> s.getValue(PlantControllerBlock.FORMED) ? 4 : 0),
@@ -340,7 +341,7 @@ public final class KVBlocks {
     }
 
     private static DeferredBlock<MachineBlock> machine(Machine machine, MapColor color, int light) {
-        return BLOCKS.register(machine.block, () -> new MachineBlock(machine, heavy(color)
+        return BLOCKS.register(machine.block, () -> new MachineBlock(machine, heavy(color).noOcclusion()
                 .lightLevel(s -> s.getValue(MachineBlock.ACTIVE) ? light : 0), KVBlockEntities.ELECTRIC_MACHINE));
     }
 
@@ -395,8 +396,9 @@ public final class KVBlocks {
                 BlockBehaviour.Properties.of().mapColor(color).strength(0.3f).sound(SoundType.WOOL).noOcclusion()));
     }
 
+    /** Devices have modelled (not full-cube) shapes, so they must not hide their neighbours' faces. */
     private static BlockBehaviour.Properties device() {
-        return BlockBehaviour.Properties.of().strength(2.0f, 6.0f).sound(SoundType.METAL);
+        return BlockBehaviour.Properties.of().strength(2.0f, 6.0f).sound(SoundType.METAL).noOcclusion();
     }
 
     private KVBlocks() {}

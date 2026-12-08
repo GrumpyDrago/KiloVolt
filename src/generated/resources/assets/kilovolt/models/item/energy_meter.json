@@ -1,3 +1,3 @@
 {
-  "parent": "kilovolt:block/energy_meter"
+  "parent": "kilovolt:block/energy_meter_full"
 }

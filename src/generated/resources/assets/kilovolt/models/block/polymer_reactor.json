@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/polymer_reactor.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/polymer_reactor_front",
+    "particle": "kilovolt:block/polymer_reactor_side",
     "side": "kilovolt:block/polymer_reactor_side",
-    "top": "kilovolt:block/polymer_reactor_top"
+    "top": "kilovolt:block/polymer_reactor_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

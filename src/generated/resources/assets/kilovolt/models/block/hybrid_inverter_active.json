@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/hybrid_inverter.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/hybrid_inverter_side",
     "east": "kilovolt:block/hybrid_inverter_side",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/hybrid_inverter_side",
     "south": "kilovolt:block/dc_terminal",
     "up": "kilovolt:block/hybrid_inverter_top_active",
-    "west": "kilovolt:block/hybrid_inverter_side"
+    "west": "kilovolt:block/hybrid_inverter_side",
+    "white": "kilovolt:block/kv_white"
   }
 }

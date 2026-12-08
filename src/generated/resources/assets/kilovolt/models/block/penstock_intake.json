@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/penstock_intake.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/hydro_casing",
+    "particle": "kilovolt:block/hydro_casing",
     "side": "kilovolt:block/hydro_casing",
-    "top": "kilovolt:block/penstock_intake_top"
+    "top": "kilovolt:block/penstock_intake_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

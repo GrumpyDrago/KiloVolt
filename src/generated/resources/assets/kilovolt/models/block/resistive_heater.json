@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/resistive_heater.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/resistive_heater"
+    "all": "kilovolt:block/resistive_heater",
+    "particle": "kilovolt:block/resistive_heater",
+    "white": "kilovolt:block/kv_white"
   }
 }

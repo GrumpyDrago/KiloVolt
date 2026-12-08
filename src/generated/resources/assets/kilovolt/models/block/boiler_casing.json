@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/boiler_casing.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/boiler_casing"
+    "all": "kilovolt:block/boiler_casing",
+    "particle": "kilovolt:block/boiler_casing",
+    "white": "kilovolt:block/kv_white"
   }
 }

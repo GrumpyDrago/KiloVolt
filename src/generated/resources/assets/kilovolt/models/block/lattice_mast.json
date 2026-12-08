@@ -1,7 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/lattice_mast.obj",
   "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/lattice_mast"
+    "all": "kilovolt:block/lattice_mast",
+    "particle": "kilovolt:block/lattice_mast",
+    "white": "kilovolt:block/kv_white"
   }
 }

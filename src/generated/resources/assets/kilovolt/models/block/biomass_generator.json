@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/biomass_generator.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/biomass_generator_bottom",
     "front": "kilovolt:block/biomass_generator_front",
+    "particle": "kilovolt:block/biomass_generator_side",
     "side": "kilovolt:block/biomass_generator_side",
-    "top": "kilovolt:block/biomass_generator_top"
+    "top": "kilovolt:block/biomass_generator_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

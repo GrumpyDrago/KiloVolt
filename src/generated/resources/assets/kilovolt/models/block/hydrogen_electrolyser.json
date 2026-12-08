@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/hydrogen_electrolyser.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/hydrogen_electrolyser_front",
+    "particle": "kilovolt:block/hydrogen_electrolyser_side",
     "side": "kilovolt:block/hydrogen_electrolyser_side",
-    "top": "kilovolt:block/hydrogen_electrolyser_top"
+    "top": "kilovolt:block/hydrogen_electrolyser_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

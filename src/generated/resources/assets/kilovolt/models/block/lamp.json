@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/lamp.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
-    "all": "kilovolt:block/lamp"
+    "all": "kilovolt:block/lamp",
+    "particle": "kilovolt:block/lamp",
+    "white": "kilovolt:block/kv_white"
   }
 }

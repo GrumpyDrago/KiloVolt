@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/aluminium_block.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/aluminium_block"
+    "all": "kilovolt:block/aluminium_block",
+    "particle": "kilovolt:block/aluminium_block",
+    "white": "kilovolt:block/kv_white"
   }
 }

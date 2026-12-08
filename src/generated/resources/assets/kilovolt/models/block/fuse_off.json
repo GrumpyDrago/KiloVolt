@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/fuse.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "down": "kilovolt:block/fuse",
     "east": "kilovolt:block/fuse",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/fuse",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/fuse_top_off",
-    "west": "kilovolt:block/fuse"
+    "west": "kilovolt:block/fuse",
+    "white": "kilovolt:block/kv_white"
   }
 }

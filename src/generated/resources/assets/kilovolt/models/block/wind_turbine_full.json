@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/wind_turbine_full.obj",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "kilovolt:block/kv_white",
+    "white": "kilovolt:block/kv_white"
+  }
+}

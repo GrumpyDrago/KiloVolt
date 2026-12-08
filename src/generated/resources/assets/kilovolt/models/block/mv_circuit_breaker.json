@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/mv_circuit_breaker.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/mv_circuit_breaker",
     "east": "kilovolt:block/mv_circuit_breaker",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/mv_circuit_breaker",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/mv_circuit_breaker_top_on",
-    "west": "kilovolt:block/mv_circuit_breaker"
+    "west": "kilovolt:block/mv_circuit_breaker",
+    "white": "kilovolt:block/kv_white"
   }
 }

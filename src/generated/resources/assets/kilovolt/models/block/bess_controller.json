@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/orientable",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/bess_controller.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "front": "kilovolt:block/bess_controller_front",
+    "particle": "kilovolt:block/bess_rack_top",
     "side": "kilovolt:block/bess_rack_top",
-    "top": "kilovolt:block/bess_rack_top"
+    "top": "kilovolt:block/bess_rack_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

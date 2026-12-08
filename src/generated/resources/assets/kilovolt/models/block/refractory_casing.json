@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/refractory_casing.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/refractory_casing"
+    "all": "kilovolt:block/refractory_casing",
+    "particle": "kilovolt:block/refractory_casing",
+    "white": "kilovolt:block/kv_white"
   }
 }

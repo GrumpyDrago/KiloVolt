@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/chlor_alkali_cell.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/chlor_alkali_cell_front_active",
+    "particle": "kilovolt:block/chlor_alkali_cell_side",
     "side": "kilovolt:block/chlor_alkali_cell_side",
-    "top": "kilovolt:block/chlor_alkali_cell_top"
+    "top": "kilovolt:block/chlor_alkali_cell_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

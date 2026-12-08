@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/contactor.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/contactor",
     "east": "kilovolt:block/contactor",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/contactor",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/contactor_top_off",
-    "west": "kilovolt:block/contactor"
+    "west": "kilovolt:block/contactor",
+    "white": "kilovolt:block/kv_white"
   }
 }

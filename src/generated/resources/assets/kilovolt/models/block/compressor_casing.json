@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/compressor_casing.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/compressor_casing"
+    "all": "kilovolt:block/compressor_casing",
+    "particle": "kilovolt:block/compressor_casing",
+    "white": "kilovolt:block/kv_white"
   }
 }

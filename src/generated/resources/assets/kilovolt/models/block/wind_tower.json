@@ -1,43 +1,12 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "cullface": "down",
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        },
-        "north": {
-          "texture": "#side"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "up": {
-          "cullface": "up",
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        }
-      },
-      "from": [
-        3,
-        0,
-        3
-      ],
-      "to": [
-        13,
-        16,
-        13
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/wind_tower.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "particle": "kilovolt:block/wind_tower",
-    "side": "kilovolt:block/wind_tower"
+    "side": "kilovolt:block/wind_tower",
+    "white": "kilovolt:block/kv_white"
   }
 }

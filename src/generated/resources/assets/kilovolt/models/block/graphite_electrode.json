@@ -1,7 +1,13 @@
 {
   "parent": "minecraft:block/cube_column",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/graphite_electrode.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "end": "kilovolt:block/graphite_electrode_top",
-    "side": "kilovolt:block/graphite_electrode_side"
+    "particle": "kilovolt:block/graphite_electrode_side",
+    "side": "kilovolt:block/graphite_electrode_side",
+    "white": "kilovolt:block/kv_white"
   }
 }

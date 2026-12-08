@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/micro_hydro_turbine.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/micro_hydro_turbine_bottom",
+    "particle": "kilovolt:block/micro_hydro_turbine_side",
     "side": "kilovolt:block/micro_hydro_turbine_side",
-    "top": "kilovolt:block/micro_hydro_turbine_top"
+    "top": "kilovolt:block/micro_hydro_turbine_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

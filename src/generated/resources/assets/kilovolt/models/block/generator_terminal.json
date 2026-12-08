@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/generator_terminal.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/turbine_casing",
+    "particle": "kilovolt:block/generator_terminal_side",
     "side": "kilovolt:block/generator_terminal_side",
-    "top": "kilovolt:block/generator_terminal_top"
+    "top": "kilovolt:block/generator_terminal_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

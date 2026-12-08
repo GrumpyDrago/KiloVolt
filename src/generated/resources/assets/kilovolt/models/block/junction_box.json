@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/junction_box.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/junction_box"
+    "all": "kilovolt:block/junction_box",
+    "particle": "kilovolt:block/junction_box",
+    "white": "kilovolt:block/kv_white"
   }
 }

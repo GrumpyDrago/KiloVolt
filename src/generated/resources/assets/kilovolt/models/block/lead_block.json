@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/lead_block.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/lead_block"
+    "all": "kilovolt:block/lead_block",
+    "particle": "kilovolt:block/lead_block",
+    "white": "kilovolt:block/kv_white"
   }
 }

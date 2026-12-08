@@ -1,3 +1,3 @@
 {
-  "parent": "kilovolt:block/geothermal_generator"
+  "parent": "kilovolt:block/geothermal_generator_full"
 }

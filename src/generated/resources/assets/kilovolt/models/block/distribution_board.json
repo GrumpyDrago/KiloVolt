@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/distribution_board.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/distribution_board_side",
     "east": "kilovolt:block/distribution_board_side",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/distribution_board_side",
     "south": "kilovolt:block/distribution_board_back",
     "up": "kilovolt:block/distribution_board_side",
-    "west": "kilovolt:block/distribution_board_side"
+    "west": "kilovolt:block/distribution_board_side",
+    "white": "kilovolt:block/kv_white"
   }
 }

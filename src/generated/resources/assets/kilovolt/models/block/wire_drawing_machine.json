@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/wire_drawing_machine.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/wire_drawing_machine_front",
+    "particle": "kilovolt:block/wire_drawing_machine_side",
     "side": "kilovolt:block/wire_drawing_machine_side",
-    "top": "kilovolt:block/wire_drawing_machine_top"
+    "top": "kilovolt:block/wire_drawing_machine_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

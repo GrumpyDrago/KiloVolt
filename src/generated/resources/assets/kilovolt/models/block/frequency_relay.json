@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/frequency_relay.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "down": "kilovolt:block/frequency_relay",
     "east": "kilovolt:block/frequency_relay",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/frequency_relay",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/frequency_relay_top_on",
-    "west": "kilovolt:block/frequency_relay"
+    "west": "kilovolt:block/frequency_relay",
+    "white": "kilovolt:block/kv_white"
   }
 }

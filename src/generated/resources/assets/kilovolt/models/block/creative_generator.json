@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/creative_generator.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
-    "all": "kilovolt:block/creative_generator"
+    "all": "kilovolt:block/creative_generator",
+    "particle": "kilovolt:block/creative_generator",
+    "white": "kilovolt:block/kv_white"
   }
 }

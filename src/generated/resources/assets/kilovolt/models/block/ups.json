@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/ups.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/ups_side",
     "east": "kilovolt:block/ups_side",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/ups_side",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/ups_top",
-    "west": "kilovolt:block/ups_side"
+    "west": "kilovolt:block/ups_side",
+    "white": "kilovolt:block/kv_white"
   }
 }

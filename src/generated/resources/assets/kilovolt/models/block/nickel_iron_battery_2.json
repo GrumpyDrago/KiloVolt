@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/nickel_iron_battery_2.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/nickel_iron_battery_top",
+    "particle": "kilovolt:block/nickel_iron_battery_side_2",
     "side": "kilovolt:block/nickel_iron_battery_side_2",
-    "top": "kilovolt:block/nickel_iron_battery_top"
+    "top": "kilovolt:block/nickel_iron_battery_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

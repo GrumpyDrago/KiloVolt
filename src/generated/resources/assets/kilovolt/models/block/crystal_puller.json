@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/crystal_puller.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/crystal_puller_front",
+    "particle": "kilovolt:block/crystal_puller_side",
     "side": "kilovolt:block/crystal_puller_side",
-    "top": "kilovolt:block/crystal_puller_top"
+    "top": "kilovolt:block/crystal_puller_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

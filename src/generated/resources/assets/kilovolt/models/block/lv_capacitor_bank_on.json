@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/lv_capacitor_bank.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/capacitor_bank_bottom",
+    "particle": "kilovolt:block/lv_capacitor_bank_side_on",
     "side": "kilovolt:block/lv_capacitor_bank_side_on",
-    "top": "kilovolt:block/lv_capacitor_bank_top"
+    "top": "kilovolt:block/lv_capacitor_bank_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Changed
+- **New realistic block models** for almost every machine, generator, grid device, switchgear, storage block,
+  casing, port, ore and metal block, modelled in Blender (scripts in `blender/`) and loaded as OBJ models.
+  Moving parts animate while the block runs: generator fans and flywheels, wind rotors, turbine couplings,
+  pump and agitator couplings, crusher jaws, mill rolls, wire-drawing and winding drums, saw guides, conveyor
+  rollers, gantries, crust breakers, cooling fans, the energy meter disc and the creative generator's gyroscope.
+  Glowing parts (fireboxes, arcs, melts, lamps, screens) light up. Ores keep a blocky, vanilla-textured look
+  with raised mineral grains; metal blocks are strapped ingot, cathode and billet bundles.
+- Modelled blocks no longer hide the faces of the blocks next to them.
+- Still on their old models for now: cables, cable trays and catwalk lanes, the formed multiblock power
+  stations and large arc furnace, and the unformed plant controllers.
+
 ### Added
 - **Power factor**: the grid is solved as AC with reactive power. Motors draw at about 0.8 power factor, the arc
   furnaces at 0.75, rectifier cells at 0.9, heaters at 1 (each machine's tooltip says), so they take more current

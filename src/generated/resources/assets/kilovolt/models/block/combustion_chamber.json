@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/combustion_chamber.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/combustion_chamber"
+    "all": "kilovolt:block/combustion_chamber",
+    "particle": "kilovolt:block/combustion_chamber",
+    "white": "kilovolt:block/kv_white"
   }
 }

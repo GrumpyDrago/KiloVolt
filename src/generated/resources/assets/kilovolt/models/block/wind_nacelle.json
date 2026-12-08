@@ -1,105 +1,12 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#body"
-        },
-        "east": {
-          "texture": "#body"
-        },
-        "north": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        }
-      },
-      "from": [
-        5,
-        0,
-        5
-      ],
-      "to": [
-        11,
-        3,
-        11
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#body"
-        },
-        "east": {
-          "texture": "#body"
-        },
-        "north": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        }
-      },
-      "from": [
-        3,
-        3,
-        3
-      ],
-      "to": [
-        13,
-        13,
-        16
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#body"
-        },
-        "east": {
-          "texture": "#body"
-        },
-        "north": {
-          "texture": "#body"
-        },
-        "south": {
-          "texture": "#body"
-        },
-        "up": {
-          "texture": "#body"
-        },
-        "west": {
-          "texture": "#body"
-        }
-      },
-      "from": [
-        4,
-        4,
-        16
-      ],
-      "to": [
-        12,
-        12,
-        26
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/wind_nacelle.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "body": "kilovolt:block/wind_turbine",
-    "particle": "kilovolt:block/wind_turbine"
+    "particle": "kilovolt:block/wind_turbine",
+    "white": "kilovolt:block/kv_white"
   }
 }

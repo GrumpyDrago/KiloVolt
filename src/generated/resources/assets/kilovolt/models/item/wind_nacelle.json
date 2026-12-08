@@ -1,3 +1,65 @@
 {
-  "parent": "kilovolt:block/wind_nacelle"
+  "parent": "kilovolt:block/wind_nacelle_full",
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.12957565,
+        0.12957565,
+        0.12957565
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.16196956,
+        0.16196956,
+        0.16196956
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.08098478,
+        0.08098478,
+        0.08098478
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "scale": [
+        0.20246194,
+        0.20246194,
+        0.20246194
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "scale": [
+        0.12147717,
+        0.12147717,
+        0.12147717
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ]
+    }
+  }
 }

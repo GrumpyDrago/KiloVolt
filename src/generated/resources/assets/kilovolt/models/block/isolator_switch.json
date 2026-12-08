@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/isolator_switch.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/isolator_switch",
     "east": "kilovolt:block/isolator_switch",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/isolator_switch",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/isolator_switch_top_on",
-    "west": "kilovolt:block/isolator_switch"
+    "west": "kilovolt:block/isolator_switch",
+    "white": "kilovolt:block/kv_white"
   }
 }

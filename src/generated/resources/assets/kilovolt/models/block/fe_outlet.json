@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/fe_outlet.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
-    "all": "kilovolt:block/fe_outlet"
+    "all": "kilovolt:block/fe_outlet",
+    "particle": "kilovolt:block/fe_outlet",
+    "white": "kilovolt:block/kv_white"
   }
 }

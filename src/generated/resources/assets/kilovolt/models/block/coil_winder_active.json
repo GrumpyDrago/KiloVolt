@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/coil_winder.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/coil_winder_front_active",
+    "particle": "kilovolt:block/coil_winder_side",
     "side": "kilovolt:block/coil_winder_side",
-    "top": "kilovolt:block/coil_winder_top"
+    "top": "kilovolt:block/coil_winder_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

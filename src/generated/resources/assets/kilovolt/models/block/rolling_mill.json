@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/rolling_mill.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/rolling_mill_front",
+    "particle": "kilovolt:block/rolling_mill_side",
     "side": "kilovolt:block/rolling_mill_side",
-    "top": "kilovolt:block/rolling_mill_top"
+    "top": "kilovolt:block/rolling_mill_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

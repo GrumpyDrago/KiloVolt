@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/wafer_saw.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/wafer_saw_front",
+    "particle": "kilovolt:block/wafer_saw_side",
     "side": "kilovolt:block/wafer_saw_side",
-    "top": "kilovolt:block/wafer_saw_top"
+    "top": "kilovolt:block/wafer_saw_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -1,6 +1,12 @@
 {
   "parent": "minecraft:block/cube_all",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/water_intake.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
-    "all": "kilovolt:block/water_intake"
+    "all": "kilovolt:block/water_intake",
+    "particle": "kilovolt:block/water_intake",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -1,5 +1,9 @@
 {
   "parent": "minecraft:block/cube",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/rcd.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "down": "kilovolt:block/rcd",
     "east": "kilovolt:block/rcd",
@@ -7,6 +11,7 @@
     "particle": "kilovolt:block/rcd",
     "south": "kilovolt:block/terminal_in",
     "up": "kilovolt:block/rcd_top_off",
-    "west": "kilovolt:block/rcd"
+    "west": "kilovolt:block/rcd",
+    "white": "kilovolt:block/kv_white"
   }
 }

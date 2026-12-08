@@ -45,3 +45,9 @@ repo/
 
 ### Local planning notes (not published) ###
 PLAN.md
+
+### Blender (model sources) ###
+# The scripts in blender/ rebuild these scenes exactly; the .blend copies are local review snapshots.
+blender/*.blend
+blender/*.blend1
+blender/__pycache__/

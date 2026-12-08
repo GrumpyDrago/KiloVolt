@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/flotation_cell.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/flotation_cell_front",
+    "particle": "kilovolt:block/flotation_cell_side",
     "side": "kilovolt:block/flotation_cell_side",
-    "top": "kilovolt:block/flotation_cell_top"
+    "top": "kilovolt:block/flotation_cell_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

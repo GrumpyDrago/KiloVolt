@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/jaw_crusher.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/machine_bottom",
     "front": "kilovolt:block/jaw_crusher_front_active",
+    "particle": "kilovolt:block/jaw_crusher_side",
     "side": "kilovolt:block/jaw_crusher_side",
-    "top": "kilovolt:block/jaw_crusher_top"
+    "top": "kilovolt:block/jaw_crusher_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

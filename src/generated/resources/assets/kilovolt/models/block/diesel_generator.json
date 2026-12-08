@@ -1,9 +1,15 @@
 {
   "parent": "minecraft:block/orientable_with_bottom",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/diesel_generator.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "bottom": "kilovolt:block/diesel_generator_bottom",
     "front": "kilovolt:block/diesel_generator_front",
+    "particle": "kilovolt:block/diesel_generator_side",
     "side": "kilovolt:block/diesel_generator_side",
-    "top": "kilovolt:block/diesel_generator_top"
+    "top": "kilovolt:block/diesel_generator_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

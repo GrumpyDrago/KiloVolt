@@ -1,109 +1,16 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#top"
-        },
-        "east": {
-          "texture": "#side"
-        },
-        "north": {
-          "texture": "#front"
-        },
-        "south": {
-          "texture": "#back"
-        },
-        "up": {
-          "texture": "#top"
-        },
-        "west": {
-          "texture": "#side"
-        }
-      },
-      "from": [
-        3,
-        0,
-        3
-      ],
-      "to": [
-        13,
-        13,
-        13
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#bushing"
-        },
-        "east": {
-          "texture": "#bushing"
-        },
-        "north": {
-          "texture": "#bushing"
-        },
-        "south": {
-          "texture": "#bushing"
-        },
-        "up": {
-          "texture": "#bushing"
-        },
-        "west": {
-          "texture": "#bushing"
-        }
-      },
-      "from": [
-        5,
-        13,
-        11
-      ],
-      "to": [
-        6.5,
-        15,
-        12.5
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#bushing"
-        },
-        "east": {
-          "texture": "#bushing"
-        },
-        "north": {
-          "texture": "#bushing"
-        },
-        "south": {
-          "texture": "#bushing"
-        },
-        "up": {
-          "texture": "#bushing"
-        },
-        "west": {
-          "texture": "#bushing"
-        }
-      },
-      "from": [
-        9.5,
-        13,
-        11
-      ],
-      "to": [
-        11,
-        15,
-        12.5
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/pole_transformer.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "back": "kilovolt:block/pole_transformer_back",
     "bushing": "kilovolt:block/mv_insulator",
     "front": "kilovolt:block/pole_transformer_front",
     "particle": "kilovolt:block/pole_transformer_side",
     "side": "kilovolt:block/pole_transformer_side",
-    "top": "kilovolt:block/pole_transformer_top"
+    "top": "kilovolt:block/pole_transformer_top",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -36,8 +36,17 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 
 /** Block states, block models and item models. */
 final class KVBlockStates extends BlockStateProvider {
+    private final KVObjModelProvider objModels;
+
     KVBlockStates(PackOutput output, ExistingFileHelper files) {
         super(output, KiloVolt.MOD_ID, files);
+        this.objModels = new KVObjModelProvider(output, files);
+    }
+
+    /** Every model goes through the OBJ-aware provider, which swaps in exported Blender meshes by name. */
+    @Override
+    public KVObjModelProvider models() {
+        return objModels;
     }
 
     @Override
@@ -227,6 +236,35 @@ final class KVBlockStates extends BlockStateProvider {
 
         powerStations();
         materials();
+        fullItemModels();
+    }
+
+    /**
+     * Blocks with moving parts draw those parts from a block entity renderer, so their block model leaves them
+     * out. Their items point at the full model (static + moving parts at rest) instead, so icons are complete.
+     */
+    private void fullItemModels() {
+        ModelFile block = models().getExistingFile(mcLoc("block/block"));
+        for (var entry : KVObjModels.ITEMS.entrySet()) {
+            ModelFile full = models().getBuilder(entry.getValue()).parent(block)
+                    .texture("particle", modLoc("block/kv_white"));
+            var item = itemModels().getBuilder(entry.getKey()).parent(full);
+            var anim = io.github.grumpydrago.kilovolt.client.KVAnimations.BLOCKS.get(entry.getKey());
+            if (anim != null && anim.reach() > 1.0f) {  // rotors reach past the block: shrink them to fit a slot
+                float s = 1.0f / anim.reach();
+                item.transforms()
+                        .transform(net.minecraft.world.item.ItemDisplayContext.GUI)
+                        .rotation(30, 225, 0).scale(0.625f * s).end()
+                        .transform(net.minecraft.world.item.ItemDisplayContext.GROUND)
+                        .translation(0, 3, 0).scale(0.25f * s).end()
+                        .transform(net.minecraft.world.item.ItemDisplayContext.FIXED)
+                        .scale(0.5f * s).end()
+                        .transform(net.minecraft.world.item.ItemDisplayContext.FIRST_PERSON_RIGHT_HAND)
+                        .rotation(0, 45, 0).scale(0.4f * s).end()
+                        .transform(net.minecraft.world.item.ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)
+                        .rotation(75, 45, 0).translation(0, 2.5f, 0).scale(0.375f * s).end();
+            }
+        }
     }
 
     /**

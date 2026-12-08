@@ -1,73 +1,12 @@
 {
   "parent": "minecraft:block/block",
-  "elements": [
-    {
-      "faces": {
-        "down": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "up": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      },
-      "from": [
-        6,
-        0,
-        6
-      ],
-      "to": [
-        10,
-        8,
-        10
-      ]
-    },
-    {
-      "faces": {
-        "down": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "up": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        }
-      },
-      "from": [
-        5,
-        5,
-        5
-      ],
-      "to": [
-        11,
-        6.5,
-        11
-      ]
-    }
-  ],
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/lv_wire_connector.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "all": "kilovolt:block/lv_wire_connector",
-    "particle": "kilovolt:block/lv_wire_connector"
+    "particle": "kilovolt:block/lv_wire_connector",
+    "white": "kilovolt:block/kv_white"
   }
 }
