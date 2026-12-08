@@ -132,6 +132,15 @@ final class ScreenshotScene {
         OverheadLines.connect(level, s1, s2, Cables.LV_OVERHEAD);
 
         wallCables(level, o.offset(-20, 0, -8));
+        // Unformed plant controllers in a row, fronts to the north.
+        int cx = -20;
+        for (var c : java.util.List.of(KVBlocks.GAS_TURBINE_CONTROLLER, KVBlocks.STEAM_PLANT_CONTROLLER,
+                KVBlocks.HYDRO_PLANT_CONTROLLER, KVBlocks.PUMPED_STORAGE_CONTROLLER,
+                KVBlocks.LARGE_ARC_FURNACE_CONTROLLER)) {
+            set(level, o.offset(cx, 0, -14), c.get().defaultBlockState()
+                    .setValue(io.github.grumpydrago.kilovolt.block.PlantControllerBlock.FACING, Direction.SOUTH));
+            cx += 2;
+        }
         devices(level, o.offset(0, 0, -14));
         board(level, o.offset(16, 0, 0));
         transmission(level, o.offset(30, 0, 0));

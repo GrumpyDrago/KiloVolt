@@ -94,6 +94,8 @@ public final class KVAnimations {
             Map.entry("power_transformer", new Block(true, 0.792f, List.of(
                     new Part("power_transformer__0", -1, 0, 16.2500f, 7.0000f, 8.0000f, 1.00000f, 0.00000f, -0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("power_transformer__1", -1, 0, -0.2500f, 7.0000f, 8.0000f, 1.00000f, 0.00000f, -0.00000f, 0.418879f, 0.000000f, 0.000000f, 0.000000f)), null)),
+            Map.entry("pumped_storage_controller", new Block(false, 3.262f, List.of(
+                    new Part("pumped_storage__0", -1, 0, 8.0000f, 6.0000f, 24.0000f, -0.00000f, 1.00000f, 0.00000f, 0.139626f, 0.000000f, 0.000000f, 0.000000f)), "pumped_storage_body")),
             Map.entry("rolling_mill", new Block(false, 0.809f, List.of(
                     new Part("rolling_mill__0", -1, 0, 8.0000f, 5.9000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, 0.157080f, 0.000000f, 0.000000f, 0.000000f),
                     new Part("rolling_mill__1", -1, 0, 8.0000f, 9.7000f, 8.0000f, -1.00000f, 0.00000f, 0.00000f, -0.157080f, 0.000000f, 0.000000f, 0.000000f),

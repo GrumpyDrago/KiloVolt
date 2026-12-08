@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/orientable",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/hydro_plant_controller.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "front": "kilovolt:block/hydro_plant_controller_front_formed",
+    "particle": "kilovolt:block/hydro_casing",
     "side": "kilovolt:block/hydro_casing",
-    "top": "kilovolt:block/hydro_casing"
+    "top": "kilovolt:block/hydro_casing",
+    "white": "kilovolt:block/kv_white"
   }
 }

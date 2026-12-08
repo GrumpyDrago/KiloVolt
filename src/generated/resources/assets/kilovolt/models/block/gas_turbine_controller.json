@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/orientable",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/gas_turbine_controller.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "front": "kilovolt:block/gas_turbine_controller_front",
+    "particle": "kilovolt:block/compressor_casing",
     "side": "kilovolt:block/compressor_casing",
-    "top": "kilovolt:block/compressor_casing"
+    "top": "kilovolt:block/compressor_casing",
+    "white": "kilovolt:block/kv_white"
   }
 }

@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/orientable",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/steam_plant_controller.obj",
+  "render_type": "minecraft:translucent",
   "textures": {
     "front": "kilovolt:block/steam_plant_controller_front",
+    "particle": "kilovolt:block/boiler_casing",
     "side": "kilovolt:block/boiler_casing",
-    "top": "kilovolt:block/boiler_casing"
+    "top": "kilovolt:block/boiler_casing",
+    "white": "kilovolt:block/kv_white"
   }
 }

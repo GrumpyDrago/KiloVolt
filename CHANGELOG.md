@@ -17,11 +17,13 @@
   twin-and-earth) and their hitboxes follow the cable. Existing cables lie on the floor.
 - **Cable trays and catwalks** use the new models: ladder rungs (always across the cables, at turns too), side
   rails and posts, a grating deck, and modelled cables in each lane.
-- **Formed power stations are drawn as one machine**: once a gas turbine, steam plant, hydro plant or large arc
-  furnace forms, its controller draws the whole machine (with its moving parts) and the casings, ports and
+- **Formed power stations are drawn as one machine**: once a gas turbine, steam plant, hydro plant, pumped-storage
+  plant or large arc furnace forms, its controller draws the whole machine (with its moving parts) and the casings, ports and
   terminals are hidden. They still work as before (ports take fuel, the terminal connects) and come back when the
   station is broken.
-- Still on their old models for now: the unformed plant controllers and the pumped-storage plant.
+- **Plant controllers** have their own models: each matches its station's casing, with a control panel on the
+  front (screens, gauges, a sight glass, the pump/generate selector, electrode bars) and an amber "not ready" lamp.
+  The pumped-storage plant forms into a vertical-shaft pump-turbine under a motor-generator.
 
 ### Added
 - **Power factor**: the grid is solved as AC with reactive power. Motors draw at about 0.8 power factor, the arc

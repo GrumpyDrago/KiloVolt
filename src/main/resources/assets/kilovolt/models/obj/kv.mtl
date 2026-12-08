@@ -169,6 +169,11 @@ Kd 0.3815 0.3815 0.3956 1.000
 Ka 0.000 0.000 0.000
 map_Kd #white
 
+newmtl KV_lamp_amber
+Kd 1.0000 0.7898 0.4157 1.000
+Ka 1.000 1.000 1.000
+map_Kd #white
+
 newmtl KV_lamp_glow
 Kd 1.0000 0.9406 0.8164 1.000
 Ka 1.000 1.000 1.000

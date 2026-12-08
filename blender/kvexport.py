@@ -31,7 +31,8 @@ P = 1.0 / 16.0
 # the controller's cell (pattern x 1, layer 1, front row = Blender px 16..32, 0..16, 16..32) is the block itself.
 # Keep in step with PlantControllerBlock.WHOLE_MACHINE_MODELS.
 FORMED = {"gas_turbine": "gas_turbine_controller", "steam_plant": "steam_plant_controller",
-          "hydro_plant": "hydro_plant_controller", "large_arc_furnace": "large_arc_furnace_controller"}
+          "hydro_plant": "hydro_plant_controller", "large_arc_furnace": "large_arc_furnace_controller",
+          "pumped_storage": "pumped_storage_controller"}
 FORMED_CENTER = Vector((-16.0, 16.0, 0.0))  # Minecraft px subtracted from the formed models
 SKIP = {"light_lv_cable",  # cables: built in Java (client/CableModel) so they bend onto walls and ceilings
         "light_lv_cable", "standard_lv_cable", "heavy_lv_cable", "light_lv_twin_cable",

@@ -35,7 +35,8 @@ public class PlantControllerBlock extends TickingEntityBlock {
      * blender/kvexport.py's FORMED list): their structure blocks are hidden while formed.
      */
     public static final java.util.Set<String> WHOLE_MACHINE_MODELS = java.util.Set.of("gas_turbine_controller",
-            "steam_plant_controller", "hydro_plant_controller", "large_arc_furnace_controller");
+            "steam_plant_controller", "hydro_plant_controller", "pumped_storage_controller",
+            "large_arc_furnace_controller");
 
     private final String key;
     private final int tooltipLines;

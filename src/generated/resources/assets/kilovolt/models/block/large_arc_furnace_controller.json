@@ -1,8 +1,14 @@
 {
   "parent": "minecraft:block/orientable",
+  "flip_v": true,
+  "loader": "neoforge:obj",
+  "model": "kilovolt:models/obj/large_arc_furnace_controller.obj",
+  "render_type": "minecraft:cutout",
   "textures": {
     "front": "kilovolt:block/large_arc_furnace_controller_front",
+    "particle": "kilovolt:block/refractory_casing",
     "side": "kilovolt:block/refractory_casing",
-    "top": "kilovolt:block/refractory_casing"
+    "top": "kilovolt:block/refractory_casing",
+    "white": "kilovolt:block/kv_white"
   }
 }
